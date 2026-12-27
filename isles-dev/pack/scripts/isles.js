@@ -4747,6 +4747,7 @@ const ISLES = (() => {
       );
     },
     past: p => PANEL.log(p),
+    plotroom: p => PLOTROOM.page(p),
     figures: p => FIGURE.page(p),
     news: p => {
       // (by the clock of whoever reads it)
@@ -5421,11 +5422,13 @@ const ISLES = (() => {
                                     ? "Eidolons"
                                     : t === "past"
                                       ? "Log"
-                                      : t === "figures"
-                                        ? "Figures"
-                                        : t === "share"
-                                          ? SHARE.title()
-                                          : "Settings";
+                                      : t === "plotroom"
+                                        ? "Plotting room"
+                                        : t === "figures"
+                                          ? "Figures"
+                                          : t === "share"
+                                            ? SHARE.title()
+                                            : "Settings";
     tabs.replaceChildren(
       ...(TABS[t] || MAKE[t] || BAGS[t] || MEET[t]
         ? Object.entries([TABS, MAKE, BAGS, MEET].find(q => q[t])).map(([k, word]) => {
@@ -7771,6 +7774,7 @@ const ISLES = (() => {
         }
       },
     });
+    PLOTROOM.start({ el, show, version: v.short });
     PANEL.start({
       api: A,
       g,
