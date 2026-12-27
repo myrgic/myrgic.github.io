@@ -11,7 +11,7 @@
 const SHARE = (() => {
   const GAME = "https://myrgic.com/isles/",
     MOST = 8e6, // (letters in a file that comes: as in packs.js)
-    touch = matchMedia("(pointer:coarse)").matches,
+    touch = HANDS.phone,
     $ = i => document.getElementById(i),
     enc = encodeURIComponent;
   let H = null,

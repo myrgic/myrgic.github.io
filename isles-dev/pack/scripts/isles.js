@@ -2879,13 +2879,13 @@ const ISLES = (() => {
     };
   };
   // where his hands are: the far end of what he has at the end of each arm
-  const HANDS = new Map(),
+  const GRASPS = new Map(),
     hands = (m, side) => {
-      let H = HANDS.get(m.name);
+      let H = GRASPS.get(m.name);
       if (!H) {
         const D = HD_MONS[m.name],
           P = monModel(m.name).parts;
-        HANDS.set(
+        GRASPS.set(
           m.name,
           (H = [1, -1].map(q => {
             let i = -1;
@@ -3172,7 +3172,7 @@ const ISLES = (() => {
     }
     if (!SWIM.under) {
       WEATHER.scene(s, out);
-      if (!INDOORS.inside && !SWIM.under) CLOUDS.scene(s, WEATHER.cloud);
+      if (!INDOORS.inside && !SWIM.under && KNOBS.clouds()) CLOUDS.scene(s, WEATHER.cloud);
       WINTER.scene(s, out);
     }
     if (!INDOORS.inside) CARDTABLE.scene(s, out);
@@ -3374,6 +3374,7 @@ const ISLES = (() => {
     s.fx = { p, n: fx.n + out.n, solids: fx.solids.concat(out.solids) };
     // (sat down, or at something that has its own camera: what stands about there is what one came for)
     if (s.hole && s.hole.knee && (USES.on || CARDTABLE.on || FIRESIDE.on || CHESS.on)) s.hole.keep = 60;
+    if (!KNOBS.blur()) s.post = Object.assign({}, s.post, { dof: 0 });
     s.look = LIGHT.look(A.st.tod, INDOORS.inside || (SWIM.under && "sea"), WEATHER.cloud || 0, AWAY.on);
     // (at the card table and the fire the light is set for the lamps that are nearest)
     // There is room for eight, or four: those that matter most from here, by how bright and how near they are, and not whoever asked first. One that is about to lose its place, or is far off, goes down slowly: no light is switched off by somebody walking
@@ -3676,6 +3677,7 @@ const ISLES = (() => {
     u0 = (m, s, c) => -m.x * s - m.z * c < -10;
   const tick = (dt, moved) => {
     T += dt;
+    KNOBS.tick(dt);
     const st = A.st,
       m = st.me;
     if (moved || BUGS.on || CARDTABLE.on || FIRESIDE.on || CHESS.on || REGATTA.on || BOARD.on) quiet = 0;
@@ -4872,38 +4874,14 @@ const ISLES = (() => {
           }),
         ),
         part(
-          "Sound",
+          "Controls",
           rows(
-            pick(
-              "Sound",
-              [
-                ["1", "On"],
-                ["0.4", "Quiet"],
-                ["0", "Off"],
-              ],
-              String(S.sound),
-              v => {
-                S.sound = +v;
-                SOUND.set(S.sound, S.tune);
-                keep();
-              },
-            ),
-            pick(
-              "Music",
-              [
-                ["1", "On"],
-                ["0.4", "Quiet"],
-                ["0", "Off"],
-              ],
-              String(S.tune),
-              v => {
-                S.tune = +v;
-                SOUND.set(S.sound, S.tune);
-                keep();
-              },
-            ),
+            pick("Play with", [["", "By itself"], ["mouse", "Mouse and keys"], ["touch", "Touch"]], HANDS.mine, v => HANDS.set(v)), // prettier-ignore
           ),
-        ),
+          el("p", "dim", "By itself it goes by what you use: touch the screen and the thumb buttons come, move the mouse and they go. To look round, hold the right button of the mouse, or use two fingers on the trackpad."),
+        ), // prettier-ignore
+        part("Sound", KNOBS.sound(pick, rows)),
+        part("Graphics", ...KNOBS.picture(el, pick, rows)),
         part(
           "The isles",
           rows(
@@ -4995,6 +4973,17 @@ const ISLES = (() => {
           el("p", "dim", "Plain is the easiest on a phone or an old computer."),
           (() => {
             const box = el("div", ""),
+              // (a slider isn't made anew while it is held: only the word over them is put right)
+              turn = (label, k, most = 1) =>
+                KNOBS.slide(label, {
+                  v: Math.round((LIGHT.mine[k] / most) * 100),
+                  says: v => (v ? v + "%" : "Off"),
+                  f: v => {
+                    LIGHT.one(k, (v / 100) * most);
+                    for (const b of box.querySelectorAll('[aria-labelledby="set-All-of-it"] button'))
+                      b.setAttribute("aria-pressed", b.textContent.toLowerCase() === LIGHT.mine.set);
+                  },
+                }),
               one = (label, k, list) =>
                 pick(label, list, String(LIGHT.mine[k]), v => {
                   LIGHT.one(k, k === "tone" ? v : +v);
@@ -5008,22 +4997,6 @@ const ISLES = (() => {
                   say = at && at.textContent;
                 box.replaceChildren(
                   rows(
-                    pick(
-                      "Detail far off, and shadows",
-                      [
-                        ["", "By itself"],
-                        ["0", "Less"],
-                        ["1", "More"],
-                        ["2", "Most"],
-                        ["3", "Everything"],
-                      ],
-                      S.detail || "",
-                      v => {
-                        S.detail = v;
-                        A.detail(v);
-                        keep();
-                      },
-                    ),
                     pick(
                       "All of it",
                       [
@@ -5046,36 +5019,11 @@ const ISLES = (() => {
                       ["storm", "Cold"],
                       ["old", "Old photo"],
                     ]),
-                    one("Glow", "glow", [
-                      ["0.3", "Low"],
-                      ["1", "Some"],
-                      ["1.2", "More"],
-                      ["2", "Lots"],
-                    ]),
-                    one("Sunbeams", "rays", [
-                      ["0", "Off"],
-                      ["0.6", "Soft"],
-                      ["1", "Strong"],
-                    ]),
-                    one("Shaded corners", "ao", [
-                      ["0", "Off"],
-                      ["0.6", "Soft"],
-                      ["1", "Deep"],
-                    ]),
-                    one("Edge light", "rim", [
-                      ["0", "Off"],
-                      ["0.6", "Soft"],
-                      ["1", "Bright"],
-                    ]),
-                    one("Reflections", "sea", [
-                      ["0", "Off"],
-                      ["1", "On"],
-                    ]),
-                    one("Dark rim", "edge", [
-                      ["0", "Off"],
-                      ["0.5", "Soft"],
-                      ["1", "Deep"],
-                    ]),
+                    turn("Glow", "glow", 2),
+                    turn("Sunbeams", "rays"),
+                    turn("Shaded corners", "ao"),
+                    turn("Edge light", "rim"),
+                    turn("Dark rim", "edge"),
                   ),
                 );
                 if (row)
@@ -6594,7 +6542,7 @@ const ISLES = (() => {
       },
       thing,
       pick: one,
-      touch: matchMedia("(pointer:coarse)").matches,
+      touch: HANDS.phone,
       keep,
       log,
       wish,
@@ -6814,7 +6762,7 @@ const ISLES = (() => {
       },
     });
     LIGHT.start({
-      touch: matchMedia("(pointer:coarse)").matches,
+      touch: HANDS.phone,
       get S() {
         return S;
       },
@@ -7264,7 +7212,7 @@ const ISLES = (() => {
       ships: SHIPS,
       home: homeIsle,
     });
-    SOUND.set(S.sound, S.tune);
+    KNOBS.start({ api: A, keep, touch: HANDS.phone, get S() { return S; } }); // prettier-ignore
     GRIP.start({
       api: A,
       g,
@@ -7883,7 +7831,7 @@ const ISLES = (() => {
     if ((!S.last && S.setup === undefined) || settling()) {
       S.setup = 0;
       show("first");
-      if (!matchMedia("(pointer:coarse)").matches) $("firstname").focus();
+      if (!HANDS.phone) $("firstname").focus();
     } else {
       const away = () => {
         if (!news || $("book").open) return;

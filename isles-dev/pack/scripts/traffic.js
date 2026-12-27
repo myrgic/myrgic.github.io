@@ -3,7 +3,7 @@
 "use strict";
 const TRAFFIC = (() => {
   const TAU = Math.PI * 2,
-    MANY = matchMedia("(pointer:coarse)").matches ? 3 : 5,
+    MANY = HANDS.phone ? 3 : 5,
     FLEET = [
       ["The Soggy Biscuit", "sloop", { paint: "cherry", cloth: "snow", mark: "anchor", head: "duck", flag: "red" }],
       ["Marmalade", "skiff", { paint: "bee", cloth: "sun", mark: "sun", flag: "gold" }],
