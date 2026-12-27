@@ -17,7 +17,8 @@
         key: i => own()[i] ?? null,
       };
     return new Proxy(Object.create(null), {
-      get: (t, k) => (typeof k === "symbol" ? undefined : k === "length" ? own().length : k in A ? A[k] : (A.getItem(k) ?? undefined)),
+      get: (t, k) =>
+        typeof k === "symbol" ? undefined : k === "length" ? own().length : k in A ? A[k] : (A.getItem(k) ?? undefined),
       set: (t, k, v) => (A.setItem(String(k), v), true),
       has: (t, k) => typeof k === "string" && (k in A || k === "length" || A.getItem(k) !== null),
       deleteProperty: (t, k) => (A.removeItem(String(k)), true),
@@ -65,11 +66,14 @@
     }
     if (window.BroadcastChannel) {
       const B = window.BroadcastChannel;
-      put("BroadcastChannel", class extends B {
-        constructor(n) {
-          super(PRE + n);
-        }
-      });
+      put(
+        "BroadcastChannel",
+        class extends B {
+          constructor(n) {
+            super(PRE + n);
+          }
+        },
+      );
     }
     if (window.LockManager) {
       const { request } = LockManager.prototype;
@@ -91,7 +95,8 @@
       ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error("a dev build isn't kept as an app"));
   } catch (e) {
     window.stop();
-    document.documentElement.textContent = "This dev build can't keep its saves apart in this browser (" + e.message + "), so it doesn't start.";
+    document.documentElement.textContent =
+      "This dev build can't keep its saves apart in this browser (" + e.message + "), so it doesn't start.";
     throw e;
   }
 })();
