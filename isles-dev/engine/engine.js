@@ -4402,7 +4402,9 @@ const WORLD={ground,edge:0,lid:(x,z,y)=>!!(G.lid&&G.lid({y},x,z,y)),sea:(x,z)=>!
 const within=p=>!!G.within&&G.within(p,st.me);
 // (whoever sits or lies stays where they are: the bench is no wall to be pushed out of)
 const SEATED=/^(bench|sit|sleep)$/;
-const stride=(b,dx,dz,run,dt)=>{const l=Math.min(1,Math.hypot(dx,dz)),on=l>.12;if(on||jumps)b.stop=true;b.actK=clamp(b.actK+(b.act&&!b.stop?dt*2.6:-dt*(b.act==="climb"?9:5.5)),0,1);if(b.actK===0&&b.stop){b.act="";b.stop=false}
+// (whoever tries things out goes through whatever is in the way, on top of whatever ground there is)
+const haunt=(b,dx,dz,run,dt,l,on)=>{b.act="";b.actK=0;b.stop=false;b.up=b.uv=0;b.mv=null;const q=1-Math.exp(-dt*12);b.amp+=((on?1:0)-b.amp)*q;b.fast=(b.fast||0)+((on&&run?1:0)-(b.fast||0))*q;b.run+=((on&&run?1:0)-b.run)*q;if(on){const s=speed(b,b.fast)*l*dt,h=Math.hypot(dx,dz),r=st.edge/Math.max(st.edge,Math.hypot(b.x+dx/h*s,b.z+dz/h*s));b.want=Math.atan2(dx,dz);b.x=(b.x+dx/h*s)*r;b.z=(b.z+dz/h*s)*r;tread(b,s,dt)}b.yaw+=turn(b.want-b.yaw)*q;b.y+=(high(b.x,b.z)-b.y)*q};
+const stride=(b,dx,dz,run,dt)=>{const l=Math.min(1,Math.hypot(dx,dz)),on=l>.12;if(b.ghost)return haunt(b,dx,dz,run,dt,l,on);if(on||jumps)b.stop=true;b.actK=clamp(b.actK+(b.act&&!b.stop?dt*2.6:-dt*(b.act==="climb"?9:5.5)),0,1);if(b.actK===0&&b.stop){b.act="";b.stop=false}
   if(!b.stop&&SEATED.test(b.act)&&!(b.up>0)&&!(b.uv>0)){b.yaw+=turn(b.want-b.yaw)*(1-Math.exp(-dt*17));b.amp*=Math.exp(-dt*11);b.run*=Math.exp(-dt*11);b.fast=0;if(b.mv)b.mv.vx=b.mv.vz=0;return}
   const up=b.actK>.35&&b.act!=="climb",quick=1-Math.exp(-dt*12);b.fast=(b.fast||0)+((on&&run?1:0)-(b.fast||0))*quick;const v=speed(b,b.fast)*(st.haste||1)*(G&&G.drag?G.drag(b):1);
   if(!b.mv||!(b.amp>.3))if(on&&b.amp<.3&&!b.up){const o=b3Off(b.name,b.body,b.x,b.z,Math.atan2(dx,dz));if(o!==null)b.ph=o*TAU}
@@ -4573,7 +4575,7 @@ const move=dt=>{
   let x=stick.x,y=stick.y;const K=k=>keys.has(k)?1:0;x+=K("KeyD")+K("ArrowRight")-K("KeyA")-K("ArrowLeft");y+=K("KeyS")+K("ArrowDown")-K("KeyW")-K("ArrowUp");const c=Math.cos(st.yaw),s=Math.sin(st.yaw);let dx=c*x+s*y,dz=-s*x+c*y;
   // (whoever plays by words, where a game has such a way: G.steer gives [dx, dz, fast], or nothing)
   const led=G&&G.steer&&!st.free?G.steer(!!(x||y)):null;if(led){[dx,dz]=led;x=dx;y=dz}
-  if(st.free){const f=st.free.eye,v=dt*(keys.has("ShiftLeft")?90:36),p=st.pitch;f[0]+=dx*v;f[2]+=dz*v;f[1]=Math.max(high(f[0],f[2])+1.5,f[1]+y*Math.sin(p)*v+(K("KeyE")-K("KeyQ"))*v);go(st.me,0,0,false,dt)}else{const b=st.me,run=led?!!led[2]:stick.hard||keys.has("ShiftLeft")||keys.has("ShiftRight")||!!G&&G.keen(x,y,dt),lift=b.K.flies?K("Space")-K("KeyC")+rise:0;jumps=!b.K.flies&&(K("Space")>0||rise>0||!!st.hop);if(jumps&&!afoot(b))leap(b);leaping(b,dt);if(b.K.flies&&!b.fly&&lift>0){b.fly=true;b.vy=16}
+  if(st.halt&&!st.free)return;if(st.free){const f=st.free.eye,v=dt*(keys.has("ShiftLeft")?90:36),p=st.pitch;f[0]+=dx*v;f[2]+=dz*v;f[1]=Math.max(high(f[0],f[2])+1.5,f[1]+y*Math.sin(p)*v+(K("KeyE")-K("KeyQ"))*v);if(st.halt)return;go(st.me,0,0,false,dt)}else{const b=st.me,run=led?!!led[2]:stick.hard||keys.has("ShiftLeft")||keys.has("ShiftRight")||!!G&&G.keen(x,y,dt),lift=b.K.flies?K("Space")-K("KeyC")+rise:0;jumps=!b.K.flies&&(K("Space")>0||rise>0||!!st.hop);if(jumps&&!afoot(b))leap(b);leaping(b,dt);if(b.K.flies&&!b.fly&&lift>0){b.fly=true;b.vy=16}
     if(b.fly){flight(b,dx,dz,run,clamp(lift,-1,1),dt);
       // (in the air the camera comes round behind by itself, unless somebody has just turned it)
       if(b.v>8&&T-touched>1.6)st.yaw+=turn(b.yaw+Math.PI-st.yaw)*(1-Math.exp(-dt*.9))}else if(!(G&&G.drive(dx,dz,run,dt))){settle(b,dt);go(b,dx,dz,run,dt);
@@ -4593,14 +4595,16 @@ const DOT=dot;const loop=now=>{requestAnimationFrame(loop);if(still)return;
   if((document.body.classList.contains("idle")||PHONE&&document.querySelector("dialog[open]"))&&(odd=!odd))return;
   {const t=now/1000;if(t<due-.002)return;due=Math.max(due+MOST,t-MOST*.5)}
   // (the clock of a page trembles a little: small differences are left out, a real wait is kept)
-  const raw=(now-last)/1000||.016;last=now;if(raw<.1)pace+=(raw-pace)*.12;const dt=Math.min(.05,Math.abs(raw-pace)<pace*.45?pace:raw);T+=dt;
+  const raw=(now-last)/1000||.016;last=now;if(raw<.1)pace+=(raw-pace)*.12;const dt=Math.min(.05,Math.abs(raw-pace)<pace*.45?pace:raw);
+  // (st.rate: how fast time goes, where somebody tries things out: 0 is stopped, and st.steps are so many pictures all the same. Faster is more steps, never longer ones)
+  const rate=st.rate===undefined?1:st.rate,times=rate?Math.max(1,Math.round(rate)):st.steps>0?1:0,part=rate?dt*Math.min(1,rate):1/60;if(!rate&&times)st.steps--;st.halt=!times;if(times)T+=part;
   padded(dt);
   // a machine that can't keep up: first the light is made simpler (G.ease), then the picture is worked out coarser. Never fewer dots. One hiccup is no reason: more than a third of the pictures of some seconds have to be late
   // And if it is no quicker for that, it isn't the picture that is slow (a phone that saves its battery shows thirty a second whatever is done): then all of it comes back, and stays
   const wants=PHONE&&(half||seen<1/105)?seen*2:seen*Math.ceil(MOST/seen-.1);if(!done&&!document.body.classList.contains("idle")&&!document.querySelector("dialog[open]")&&raw<.25&&T>4)late+=((raw>wants*1.45?1:0)-late)*.012;
   if(fixed<0&&T>5){if(T<rest)late=0;else if(R.rich&&late>.16){most=R.rich-1;rich(most);rest=T+2.5;tries++}else if(late<.012&&!ease&&!done&&dot===DOT&&!half&&work<wants*.3&&!document.body.classList.contains("idle"))calm+=raw;else if(late>.05)calm=0;if(calm>5&&R.rich<most){rich(R.rich+1);rest=T+1}else if(calm>90&&most<TOP&&tries<3){most++;calm=0}}
   if(late>.36){late=0;const start=before||(before=pace);if(PHONE&&seen<1/80&&seen>=1/105&&!half){half=true;before=0}else if(ease<2&&G&&G.ease)G.ease(++ease);else if(dot>1&&pace>.02)dot=PHONE?1:Math.max(1,Math.min(dot,used)-1);else{done=true;if(pace>start*.88){ease=0;dot=DOT;if(G&&G.ease)G.ease(0)}}}
-  if(bootTrace?.active)bootTrace.begin("area.first.frame");move(dt);frame(...size());if(G)G.after();if(bootTrace?.active){bootTrace.end("area.first.frame");bootTrace.finish("first.frame.returned")}work+=((performance.now()-now0)/1000-work)*.05};
+  if(bootTrace?.active)bootTrace.begin("area.first.frame");move(times?part:dt);for(let i=1;i<times;i++){T+=part;move(part)}frame(...size());if(G)G.after();if(bootTrace?.active){bootTrace.end("area.first.frame");bootTrace.finish("first.frame.returned")}work+=((performance.now()-now0)/1000-work)*.05};
 // ---- keeping it: {arena, tod, me, herd: [[name, x, z, size]], props: [[name, x, z, size, yaw]]}
 const r1=v=>Math.round(v*100)/100,toFile=()=>({name:st.name,arena:st.arena,tod:st.tod,me:[st.me.name,r1(st.me.x),r1(st.me.z),st.me.size],...(st.me.rider?{rider:[st.me.rider.name,st.me.rider.size]}:{}),herd:st.herd.map(b=>[b.name,r1(b.x),r1(b.z),b.size]),props:st.props.map(p=>[p.name,r1(p.x),r1(p.z),r1(p.size),r1(p.yaw)])});
 const open=A=>{if(!A||!B3_ARENAS.A[A.arena])throw new Error("not an area: no arena called "+(A&&A.arena));const miss=[];st.name=A.name||"area";st.props=[];for(const p of A.props||[])if(!place(...p))miss.push(p[0]);const m=A.me&&being(...A.me);if(m)st.me=m;else if(A.me)miss.push(A.me[0]);if(A.rider&&st.me.K.seat){const q=being(A.rider[0],0,0,A.rider[1]);if(q)st.me.rider={name:q.name,size:q.size,K:q.K};else miss.push(A.rider[0])}st.herd=[];for(const h of A.herd||[]){const b=being(...h);if(b)st.herd.push(b);else miss.push(h[0])}enter(A.arena,B3_ARENAS.TOD[A.tod]?A.tod:"day");replant();show();if(miss.length)say("Left out, no such model (or it needs a ROM): "+[...new Set(miss)].join(", "))};

@@ -2,6 +2,7 @@
 //   PANEL.start(h), .tick()     isles.js
 //   PANEL.key(e)                ` opens and shuts it
 //   PANEL.log(p), .part(el)     the log's page in the book, and Developer mode's part of Settings
+//   PANEL.host                  what isles.js gave it: tools.js, its third page, goes by the same
 //   PANEL.lately()              the last that was said, over the box one types in
 // The commands that come with it are at the end of `start`. Another part of the game brings its own (DEV.command), and what is to be turned with a finger as well (DEV.control). Author: Cog.
 "use strict";
@@ -170,6 +171,11 @@ const PANEL = (() => {
   };
   const fill = () => {
     if (!box) return;
+    // (the tools take the room of the log, and of the line one types in)
+    const tools = seen === "tools";
+    box.root.classList.toggle("attools", tools);
+    if (tools && !box.tools) box.out.after((box.tools = TOOLS.page()));
+    TOOLS.show(tools);
     box.out.replaceChildren();
     for (const b of box.seg.children) b.setAttribute("aria-pressed", b.dataset.k === seen);
     for (const e of LOG.list(seen === "console" ? { kind: "dev", last: 80 } : { last: 120 }))
@@ -285,6 +291,7 @@ const PANEL = (() => {
     for (const [k, t] of [
       ["all", "Everything"],
       ["console", "Console"],
+      ["tools", "Tools"],
     ]) {
       const b = el("button", "", t);
       b.dataset.k = k;
@@ -326,6 +333,7 @@ const PANEL = (() => {
   const shut = () => {
     if (!box) return;
     off();
+    TOOLS.show(false);
     box.root.remove();
     box = null;
     document.body.classList.remove("deving");
@@ -355,6 +363,7 @@ const PANEL = (() => {
   const undo = () => {
     H.hour(null);
     H.g.quick = 1;
+    TOOLS.undo();
     WEATHER.force(null);
     SPEED.set(1);
     sky = "real";
@@ -568,6 +577,9 @@ const PANEL = (() => {
     shut,
     get on() {
       return !!box;
+    },
+    get host() {
+      return H;
     },
   };
 })();

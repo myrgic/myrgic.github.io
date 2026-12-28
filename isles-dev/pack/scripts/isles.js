@@ -785,6 +785,7 @@ const ISLES = (() => {
     next: 12,
     seen: -99,
     quick: 1,
+    at: null, // the hour, said in the console: a number
     dig: null,
   };
   // the hour: the one outside, or a day in a quarter of an hour
@@ -798,7 +799,11 @@ const ISLES = (() => {
       return g.slept ? g.slept[1] : t;
     },
     oclock = () =>
-      S.clock === "quick" ? ((T / 900) * 24 + 9) % 24 : new Date().getHours() + new Date().getMinutes() / 60,
+      g.at !== null
+        ? g.at
+        : S.clock === "quick"
+          ? ((T / 900) * 24 + 9) % 24
+          : new Date().getHours() + new Date().getMinutes() / 60,
     // for the dial: the hour it is, or one that goes with the light there is (slept into, or a friend's)
     // the hour the light is making for: the one it is, or where only a word is known (slept into, a friend's, said in the console) one that goes with that
     aim = () => {
@@ -3431,6 +3436,12 @@ const ISLES = (() => {
   };
   // all of it into the picture
   const pour = (s, out) => {
+    // (sat down, or at something that has its own camera: what stands about there is what one came for)
+    if (s.hole && s.hole.knee && (USES.on || CARDTABLE.on || CHESS.on)) s.hole.keep = 60;
+    if (!KNOBS.blur()) s.post = Object.assign({}, s.post, { dof: 0 });
+    s.look = LIGHT.look(A.st.tod, INDOORS.inside || (SWIM.under && "sea"), WEATHER.cloud || 0, AWAY.on);
+    RETRO.scene(s, out);
+    TOOLS.scene(s, out);
     const fx = s.fx,
       n = fx ? Math.min(fx.n, 4096 - out.n) : 0;
     if (n > 0) {
@@ -3439,11 +3450,6 @@ const ISLES = (() => {
       out.n += n;
     }
     s.fx = { p: out.p, n: out.n, solids: fx ? fx.solids.concat(out.solids) : out.solids };
-    // (sat down, or at something that has its own camera: what stands about there is what one came for)
-    if (s.hole && s.hole.knee && (USES.on || CARDTABLE.on || CHESS.on)) s.hole.keep = 60;
-    if (!KNOBS.blur()) s.post = Object.assign({}, s.post, { dof: 0 });
-    s.look = LIGHT.look(A.st.tod, INDOORS.inside || (SWIM.under && "sea"), WEATHER.cloud || 0, AWAY.on);
-    RETRO.scene(s, out);
     // (at the card table and the fire the light is set for the lamps that are nearest)
     // There is room for eight, or four: those that matter most from here, by how bright and how near they are, and not whoever asked first. One that is about to lose its place, or is far off, goes down slowly: no light is switched off by somebody walking
     {
@@ -8144,12 +8150,36 @@ const ISLES = (() => {
       },
       hour: t => {
         g.hour = t;
+        g.at = null;
         hourT = 0;
       },
       shells: n => {
         CARDS.earn(n);
         keep();
         return CARDS.purse();
+      },
+    });
+    TOOLS.start({
+      api: A,
+      isles: I,
+      el,
+      get S() {
+        return S;
+      },
+      keep,
+      fair: () => PANEL.host.fair(),
+      busy: () => PANEL.host.busy(),
+      stand: (x, z) => PANEL.host.stand(x, z),
+      here: () => PANEL.host.here(),
+      things: () => W.things,
+      nameOf: b => (b.guest ? b.guest.name : W.names[b.name] || (LOCALS.names && LOCALS.names[b.name]) || b.name),
+      calm,
+      // (at once: nobody wants to watch the sun go round for it)
+      clock: h => {
+        g.at = h;
+        g.hour = g.slept = null;
+        hourT = 0;
+        if (h !== null) HOURS.set(h);
       },
     });
     DECK.start({ api: A, g, ship, ships: SHIPS, hull, place, stow });
