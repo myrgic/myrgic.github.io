@@ -93,7 +93,7 @@ const UI = (() => {
       logo = $("logo");
     // (the same letters have been there while it loaded: they stay where they are)
     logo.classList.toggle("same", !!$("boot"));
-    logo.replaceChildren(...[document.querySelector("#boot .mark")].filter(Boolean).map(m => m.cloneNode(true)));
+    logo.replaceChildren(...[document.querySelector("#boot .wordmark")].filter(Boolean).map(m => m.cloneNode(true)));
     $("anykey").textContent = document.body.classList.contains("touch") ? "Touch to start" : "Press any key";
     box.hidden = false;
     document.body.classList.add("titled");

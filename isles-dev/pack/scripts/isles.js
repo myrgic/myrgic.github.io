@@ -5756,83 +5756,54 @@ const ISLES = (() => {
     }
     toast(FLEET.whose(m.x, m.z) ? FLEET.whose(m.x, m.z) + " says what stands here." : "No room just here.");
   };
-  // Whoever I am, head, chest and arms, in dots with a black line round them: for the boat of the loading screen
-  const bust = async n => {
+  // Whoever I am, if it is somebody made here, for the little island that is seen while it loads (page.html, #boot): those who come with the game are in the page (tools/isles-boot.js). A sheet as theirs are, twenty to a row, of two pictures each
+  const dotsOf = n => {
     const K = A.kindOf(n),
-      N = 124,
-      i = new Image(),
-      // (the eyes open: of a few moments the first in which nobody blinks)
-      now = [0, 9, 18, 27, 36, 45, 54, 63]
-        .map(k => T * 60 + k)
-        .find(t => !A.monPose(n, { ph: 0, amp: 0, run: 0, t, id: 0, yaw: 0, fine: 1 }).shut);
-    i.src = portrait(n, N * 2, 0.34, null, now);
-    await i.decode();
-    const c = document.createElement("canvas");
-    c.width = c.height = N;
-    const x = c.getContext("2d", { willReadFrequently: true });
-    x.imageSmoothingQuality = "high";
-    x.drawImage(i, 0, 0, N, N);
-    const p = x.getImageData(0, 0, N, N).data,
-      is = (u, v) => u >= 0 && v >= 0 && u < N && v < N && p[(v * N + u) * 4 + 3] > 200,
-      // (its outermost dots have some of the sky in them: they go, and the line stands in their place)
-      full = (u, v) => is(u, v) && is(u - 1, v) && is(u + 1, v) && is(u, v - 1) && is(u, v + 1),
-      R = Array.from({ length: N }, (_, v) => v),
-      rows = R.filter(v => R.some(u => full(u, v))),
-      top = rows[0],
-      tall = rows.at(-1) - top + 1,
-      // the middle of the chest: a good half of the way up to the chin (the lowest corner of the head)
-      q = A.monPose(n, { ph: 0, amp: 0, run: 0, t: 0, id: 0, yaw: 0, fine: 1 }),
-      head = q.L[HD_ANIMALS[n] ? HD_ANIMALS[n].rig.findIndex(r => r[5] === "head") : -1];
-    let chin = K.hi * 0.55;
-    if (head) {
-      chin = 1e9;
-      for (let v = 0, V = head.M.p, m = head.m; v < V.length; v += 3)
-        chin = Math.min(chin, m[3] * V[v] + m[4] * V[v + 1] + m[5] * V[v + 2] + head.o[1]);
-    }
-    const h = Math.round(tall * (1 - Math.max(0.1, Math.min(0.5, (chin / (K.hi + K.up)) * 0.56)))),
-      some = R.filter(u => R.slice(top, top + h).some(v => full(u, v))),
-      l = some[0],
-      w = some.at(-1) - l + 1,
-      W = Math.max(w, h) + 2,
-      o = document.createElement("canvas");
-    o.width = o.height = W;
-    const y = o.getContext("2d"),
-      dx = (W - w) >> 1,
-      dy = W - h,
-      d = y.createImageData(W, W),
-      // (what is below the boat's edge is no wider than the boat)
-      seen = (a, b) => full(a, b) && (b - top + dy < W * 0.88 || Math.abs(a - l + dx - W / 2) < W * 0.29);
-    for (let v = 0; v < W; v++)
-      for (let u = 0; u < W; u++) {
-        const a = u - dx + l,
-          b = v - dy + top,
-          at = (v * W + u) * 4;
-        if (seen(a, b)) {
-          const k = (b * N + a) * 4;
-          // (few shades, as if somebody had set each dot)
-          for (let j = 0; j < 3; j++) d.data[at + j] = Math.round(p[k + j] / 17) * 17;
-          d.data[at + 3] = 255;
-        } else if (seen(a - 1, b) || seen(a + 1, b) || seen(a, b - 1) || seen(a, b + 1))
-          d.data.set([10, 10, 16, 255], at);
-      }
-    y.putImageData(d, 0, 0);
-    return o.toDataURL();
+      k = (A.being(n, 0, 0).size / K.hi) * 1.09, // (2.5 dots to a unit, as they have)
+      L = ["idle", ...(K.acts ? ["wave", "cheer", "sit"] : [])].map((act, row) => [
+        act,
+        row,
+        [0, 6].map(step => {
+          SPRITES.fresh(200);
+          return SPRITES.of({ name: n, yaw: 0, k, K, amp: 0, act: "" }, 0, { act: row ? act : "", step, wait: 1 });
+        }),
+      ]),
+      all = L.flatMap(q => q[2]);
+    if (all.some(q => !q)) return null;
+    const w = Math.max(...all.map(q => q.w)),
+      up = Math.max(...all.map(q => q.h - q.low)),
+      h = up + Math.max(...all.map(q => q.low)),
+      c = document.createElement("canvas"),
+      x = c.getContext("2d");
+    c.width = w * 20;
+    c.height = h * L.length;
+    for (const [, row, two] of L)
+      two.forEach((q, i) => {
+        const d = new Uint8ClampedArray(q.rgba);
+        // (what shines is marked by being a little see-through)
+        for (let j = 3; j < d.length; j += 4) if (d[j]) d[j] = 255;
+        x.putImageData(new ImageData(d, q.w, q.h), i * w + ((w - q.w) >> 1), row * h + up - (q.h - q.low));
+      });
+    return {
+      cell: [w, h],
+      feet: [w >> 1, up],
+      does: Object.fromEntries(L.map(([act, row]) => [act, [0, row, 2, row ? 700 : 1600]])),
+      pic: c.toDataURL(),
+    };
   };
-  const aboard = async () => {
+  const sendDots = () => {
     try {
-      if (!BUGS.on && !CARDTABLE.on) {
-        const me = S.me,
-          pic = await bust(me);
-        localStorage.setItem("isles1boat", JSON.stringify({ v: 2, me, pic }));
-      }
-    } catch (e) {} // (no room: then there is a drawing)
+      const me = S.me,
+        q = MADE.called(me) && !BUGS.on && !CARDTABLE.on && dotsOf(me);
+      if (q) localStorage.setItem("isles1boat", JSON.stringify({ v: 3, me, ...q }));
+    } catch (e) {} // (no room: then it is somebody else who stands there)
   };
   const be = n => {
     if (n === S.me) {
       delete S.meant; // (whoever stood in for another is chosen now)
       return;
     }
-    setTimeout(aboard, 3000);
+    setTimeout(sendDots, 3000);
     if (WYRM.up || SWIM.on || AWAY.on) {
       toast(WYRM.up ? "Land first." : AWAY.on ? "On the isles, not here." : "Swim ashore first.");
       show("set");
@@ -7009,8 +6980,8 @@ const ISLES = (() => {
           w = el("span", "", e.firstChild.data);
         e.firstChild.replaceWith(UI.drawing(w.textContent), w);
       }
-    // (who sits in the boat while it loads next time: page.html, #boot)
-    setTimeout(aboard, 7000);
+    // (who stands on the island while it loads next time: page.html, #boot)
+    setTimeout(sendDots, 7000);
     APP.start({
       get S() {
         return S;
