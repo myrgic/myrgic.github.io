@@ -5147,7 +5147,6 @@ const ISLES = (() => {
                     turn("Edge light", "rim"),
                     turn("Dark rim", "edge"),
                     turn("Real sky light (try)", "sky"),
-                    turn("Relief (try)", "relief"),
                     turn("Film grade (try)", "film"),
                   ),
                 );

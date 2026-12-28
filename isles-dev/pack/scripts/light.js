@@ -3,9 +3,9 @@
 const LIGHT = (() => {
   // the three to choose from with one touch; a phone starts with the middle one, for it has less to draw with
   const SETS = {
-      plain: { ao: 0, rays: 0, sea: 0, glow: 0.8, rim: 0, tone: "plain", edge: 0, sky: 0, relief: 0, film: 0 },
-      soft: { ao: 0.6, rays: 0.6, sea: 0, glow: 1, rim: 0.6, tone: "natural", edge: 0, sky: 0, relief: 0, film: 0 },
-      full: { ao: 1, rays: 1, sea: 1, glow: 1.2, rim: 1, tone: "natural", edge: 0.5, sky: 0, relief: 0, film: 0 },
+      plain: { ao: 0, rays: 0, sea: 0, glow: 0.8, rim: 0, tone: "plain", edge: 0, sky: 0, film: 0 },
+      soft: { ao: 0.6, rays: 0.6, sea: 0, glow: 1, rim: 0.6, tone: "natural", edge: 0, sky: 0, film: 0 },
+      full: { ao: 1, rays: 1, sea: 1, glow: 1.2, rim: 1, tone: "natural", edge: 0.5, sky: 0, film: 0 },
     },
     // [what is added to the dark, what the light is multiplied by, how hard, how rich]
     TONES = {
@@ -43,8 +43,8 @@ const LIGHT = (() => {
         -0.122, -0.153, -0.155, -0.029, -0.038, -0.033, -0.112, -0.147, -0.149, -0.021, -0.034, -0.033,
       ],
     };
-  // (what is being tried out: off in all three, each to be turned on by itself)
-  const MORE = { sky: 0, relief: 0, film: 0 };
+  // (what is being tried out: off in both, each to be turned on by itself)
+  const MORE = { sky: 0, film: 0 };
   const GLOWS = { day: 0.9, eve: 1.15, dusk: 1.15, night: 1.5 };
   let H = null,
     tired = 0; // how far the page has asked for less, because the machine can't keep up. Not kept: next time it may
@@ -103,7 +103,6 @@ const LIGHT = (() => {
         edge: L.edge * 0.5,
         env: four || HOURS.now === null ? ENV[tod] || ENV.day : HOURS.blend(ENV),
         sky: L.sky * (inside ? 0 : 1),
-        relief: L.relief,
         film: L.film,
       };
     },

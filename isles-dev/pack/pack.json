@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "16d234a"
+  "commit": "e84e2f6"
  },
  "files": [
   {
@@ -1101,8 +1101,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 301581,
-   "sha256": "8a8326c4537817a4e1ca7468c9cc1d6348ea18662ee5de05ef97d51aed748186",
+   "bytes": 301529,
+   "sha256": "28a9386930021f360e530960be0a844c206068ea51187ffc35d10d1253e5b8e7",
    "annotations": {
     "order": 186
    }
@@ -1182,8 +1182,8 @@
   {
    "path": "scripts/light.js",
    "mediaType": "text/javascript",
-   "bytes": 5508,
-   "sha256": "a6e649792433d6fcdc4d0a1d00103fe5abafd41bf02facf83ba49f2be2bcc1a5",
+   "bytes": 5433,
+   "sha256": "ea03c65dbda0e37f7cc72e6336588b661afa73d5db94365a2fa72269750bbb1d",
    "annotations": {
     "order": 109
    }
@@ -1928,8 +1928,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 101418,
-   "sha256": "6fc391eeca925539e7a0d956b54d45694df7a91a3c157dfb1eacf91be0cc60e1",
+   "bytes": 101390,
+   "sha256": "dc4fc4b80ea8fef27a8cc3c0755fdbbf1ccf7c98f03729d20e9111ec64ab9327",
    "annotations": {}
   },
   {
