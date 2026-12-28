@@ -610,6 +610,7 @@ const B3_ISLES = (() => {
             const w = TREE[k][1];
             if (!byHand && trees.some(t => Math.hypot(t[0] - x, t[1] - z) < (w + TREE[t[2]][1]) / 2))
               return (left = [x, z]) && false;
+            if (!byHand && !rooted(x, z, a)) return (left = [x, z]) && false;
             trees.push([x, z, k]);
             return O.K[k](M, x, z, s * TREE[k][0], ...a);
           },
@@ -625,6 +626,36 @@ const B3_ISLES = (() => {
           },
         },
       );
+  // does something stand here that nothing may grow into? w: how wide what would grow there is, 6 for a tree. A swing goes to and fro
+  const crowded = (i, x, z, w) => {
+    const P = PLAN[i.id];
+    return ((P && P.props) || []).some(([k, a, b]) => {
+      const at = P.uv ? [i.x + i.dx * a + i.dz * b, i.z + i.dz * a - i.dx * b] : [i.x + a, i.z + b];
+      return Math.hypot(x - at[0], z - at[1]) < (k === "w_swing" ? 20 : 3) + w;
+    });
+  };
+  // is there ground for a tree: dry, no edge of a cliff, no wall and no path, not in the way ashore or in a house, and as high as it is put up. (In the swamp they stand in the water on roots of their own, and are meant to)
+  const rooted = (x, z, a) => {
+    const g = h(x, z),
+      o = a.find(q => q && q.y !== undefined),
+      i = L.reduce((m, i) => (Math.hypot(i.x - x, i.z - z) < Math.hypot(m.x - x, m.z - z) ? i : m));
+    if (i.id === "marsh") return true;
+    if (g < SEA + 1.2 || (o && Math.abs(o.y - g) > 2)) return false;
+    if (i.cut && OLDLAND.trod(i.id, x - i.x, z - i.z) > 0.3) return false;
+    // (where one comes ashore the way is open, and no crown grows into a house)
+    const u = (x - i.x) * i.dx + (z - i.z) * i.dz,
+      v = Math.abs((x - i.x) * i.dz - (z - i.z) * i.dx),
+      home = PLAN[i.id] && PLAN[i.id].HOUSE;
+    if (u > (i.quay || i.r * 0.84) - 44 && v < HEAD.stem + 9) return false;
+    if (home && Math.hypot(x - i.x - home[0], z - i.z - home[1]) < 36) return false;
+    // (nor into a swing, nor right beside a bench or whatever else is put there)
+    if (crowded(i, x, z, 6)) return false;
+    for (let k = 0; k < 8; k++) {
+      const d = h(x + Math.sin(k * 0.785) * 2.4, z + Math.cos(k * 0.785) * 2.4) - g;
+      if (d < -2.4 || d > 3.6) return false;
+    }
+    return true;
+  };
   // what grows on an island that is made in the game: `grow` in it says how much of each, 1 some, 2 lots
   const grow = (M, i, { f, strew, trunk, beam, r, lit }) => {
     const G = i.made.grow,
@@ -2268,6 +2299,7 @@ const B3_ISLES = (() => {
             trunk,
             clear: (x, z, w) =>
               !(typeof B3_MORE !== "undefined" && B3_MORE.taken(i, i.x + x, i.z + z, w)) &&
+              !crowded(i, i.x + x, i.z + z, Math.max(w, 5)) &&
               !(
                 i.grid &&
                 z > -160 &&

@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "9f83011"
+  "commit": "de5508c"
  },
  "files": [
   {
@@ -1216,8 +1216,8 @@
   {
    "path": "scripts/guide.js",
    "mediaType": "text/javascript",
-   "bytes": 15547,
-   "sha256": "86133cf64cf77ece8e490954283fe63e170d51a641ccfa47e8d6f23b05d7eb72",
+   "bytes": 16187,
+   "sha256": "567153b6098a28e487508075d8b805441cca51b07f077134b6e33a50c184fd79",
    "annotations": {
     "order": 75
    }
@@ -1306,8 +1306,8 @@
   {
    "path": "scripts/land.js",
    "mediaType": "text/javascript",
-   "bytes": 95943,
-   "sha256": "634a4a204181d20c6da83ca13223a7ee45348bea08405d4eb558b37fbdc583fb",
+   "bytes": 97853,
+   "sha256": "fd01c088d952010c099675156cfc965e3d26d893872b6d82f7e36414b3766586",
    "annotations": {
     "order": 41
    }
@@ -1558,8 +1558,8 @@
   {
    "path": "scripts/photo.js",
    "mediaType": "text/javascript",
-   "bytes": 28067,
-   "sha256": "5f1693c7b9174fe02d2ddb118b30e6b281f1b62ed60083ae69fd196fbb6c9997",
+   "bytes": 28063,
+   "sha256": "52c5d32b5641f3bd73c579b60307955cefaf68c4fdcceb12484e212d7c8740cc",
    "annotations": {
     "order": 162
    }
