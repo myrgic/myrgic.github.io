@@ -161,7 +161,13 @@ const PANEL = (() => {
     while (o.children.length > SHOWN) o.firstChild.remove();
     if (low) o.scrollTop = o.scrollHeight;
   };
-  const answer = (ok, text) => put(H.el("li", "dev" + (ok ? "" : " failed"), text), true);
+  const answer = (ok, text) => {
+    const li = H.el("li", "dev" + (ok ? "" : " failed"), text),
+      o = box.out;
+    put(li, true);
+    // (a long one is read from its beginning)
+    if (li.offsetHeight > o.clientHeight) o.scrollTop += li.getBoundingClientRect().top - o.getBoundingClientRect().top;
+  };
   const fill = () => {
     if (!box) return;
     box.out.replaceChildren();
@@ -170,10 +176,15 @@ const PANEL = (() => {
       box.out.append(row(e, seen === "console"));
     box.out.scrollTop = box.out.scrollHeight;
   };
-  const turns = () =>
+  // why one of them can't be turned just now, or ""
+  const why = c => (c.home && H.away() ? "On your own isles only" : (c.not && c.not()) || "");
+  const how = () => DEV.controls.map(c => c.get() + why(c)).join("|");
+  let stood = "";
+  const turns = () => {
+    stood = how();
     box.turns.replaceChildren(
       ...DEV.controls.map(c => {
-        const no = c.home && H.away(),
+        const no = why(c),
           v = String(c.get()),
           s = H.el("select", ""),
           l = H.el("label", "", c.label, s);
@@ -181,8 +192,8 @@ const PANEL = (() => {
         // (somebody typed another one into the console)
         if (!c.options.some(o => o[0] === v)) s.append(new Option(v, v));
         s.value = v;
-        s.disabled = no;
-        if (no) l.title = "On your own isles only";
+        s.disabled = !!no;
+        if (no) l.append(H.el("small", "", no));
         s.onchange = () => {
           DEV.turn(c.label, s.value);
           turns();
@@ -193,6 +204,10 @@ const PANEL = (() => {
         return l;
       }),
     );
+  };
+  const known = () =>
+    box.known &&
+    box.known.replaceChildren(...[...new Set([...typed].reverse().concat(DEV.names))].map(n => new Option("", n)));
   const send = async () => {
     const line = box.line.value.trim();
     if (!line) return;
@@ -202,6 +217,7 @@ const PANEL = (() => {
       .concat(line)
       .slice(-50);
     at = typed.length;
+    known();
     if (line === "clear") return box.out.replaceChildren();
     // (question and answer are put in by hand: the log has only the beginning of a long one, on one line)
     put(H.el("li", "dev", "> " + line), true);
@@ -283,9 +299,18 @@ const PANEL = (() => {
       send();
     };
     f.append(box.line, go);
+    // (a thumb has no Tab and no arrows: the names of the commands, and what was typed before, come up over its letters)
+    if (HANDS.phone) {
+      box.known = el("datalist", "");
+      box.known.id = "devknown";
+      box.line.setAttribute("list", "devknown");
+      f.append(box.known);
+      known();
+    }
     root.append(el("header", "", el("b", "", H.version), room, x), box.facts, box.turns, seg, box.out, f);
     document.body.append(root);
     document.body.classList.add("deving");
+    $("devopen").setAttribute("aria-expanded", "true");
     off = LOG.on(e => {
       if (!box) return;
       if (!e) return fill();
@@ -304,12 +329,16 @@ const PANEL = (() => {
     box.root.remove();
     box = null;
     document.body.classList.remove("deving");
+    $("devopen").setAttribute("aria-expanded", "false");
     H.api.cv.focus();
   };
-  const show = () =>
+  const show = () => {
     box.facts.replaceChildren(
       ...facts().map(([v, t]) => H.el("div", "", H.el("dd", "", String(v)), H.el("dt", "", t))),
     );
+    // (a visit or a game of tag has begun or ended meanwhile. Not under somebody's finger, though)
+    if (stood !== how() && !box.turns.contains(document.activeElement)) turns();
+  };
   // each picture
   const tick = () => {
     if (!box) return;
@@ -343,7 +372,7 @@ const PANEL = (() => {
     const say = () => {
       go.hidden = room.hidden = !DEV.on;
       about.textContent = DEV.on
-        ? "The button with the brackets opens the panel, and so does the key left of 1. What you turn there lasts till the page is loaded again; shells and critters you give yourself stay in your save. It shows more and gives no say you hadn't before, over a friend's isles or over what goes into the game."
+        ? "Panel, in the menu, opens it, and so does the key left of 1. What you turn there lasts till the page is loaded again; shells and critters you give yourself stay in your save. It shows more and gives no say you hadn't before, over a friend's isles or over what goes into the game."
         : "Opens the controls: how the game runs, a few things to turn, a console for commands, and the plotting room.";
     };
     go.onclick = () => {
@@ -483,6 +512,7 @@ const PANEL = (() => {
     });
     control("Speed", {
       home: true,
+      not: () => H.fair() && "Not in a game",
       options: [
         ["0.5", "× 0.5"],
         ["1", "Usual"],

@@ -226,6 +226,7 @@ const BAG = (() => {
   const backTo = () => {
     const b = press("back", leave, "‹ " + TABS[back ? back.tab : "team"]);
     b.id = "bagback";
+    b.dataset.back = "";
     return b;
   };
 

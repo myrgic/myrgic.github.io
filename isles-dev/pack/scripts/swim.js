@@ -491,8 +491,11 @@ const SWIM = (() => {
     if (T - told > 1200 || !H.S.firsts.swum) {
       told = T;
       H.toast(
-        (document.body.classList.contains("touch") ? "The arrows go down and up." : "C dives, Space comes up.") +
-          " Chests lie where gold comes up from the deep.",
+        (document.body.classList.contains("touch")
+          ? "The arrows go down and up."
+          : document.body.classList.contains("padded")
+            ? A.padName("zl") + " dives, " + A.padName("zr") + " comes up. Hold it."
+            : "C dives, Space comes up.") + " Chests lie where gold comes up from the deep.",
         null,
         "In you go",
       );
@@ -767,8 +770,8 @@ const SWIM = (() => {
         if (on.y < g) ((on.y = g), (on.vy = 0));
       }
     } else {
-      // (after a leap the water carries him up again, unless he would rather go on down)
-      if (up || on.y >= f - 0.4) on.bob = false;
+      // (after a leap the water carries him up again, unless he would rather go on down. On his way in he is still at the top for a moment, and that isn't being up again)
+      if (up || (on.y >= f - 0.4 && on.vy > -2)) on.bob = false;
       // (where it gets shallow it carries him up by itself)
       const lift1 = thin(on.x, on.z, DUCK);
       on.vy += ((lift1 ? 19 : on.bob ? 13 : up * 17) - on.vy) * ease(dt, lift1 ? 6 : 3.4);

@@ -2691,7 +2691,7 @@ const ISLES = (() => {
       BOATS.on ||
       !WYRM.calls();
     // (under a thumb they lie round the corner: the first in it, the others about it)
-    if (APP.touch) {
+    if (APP.touch || document.body.classList.contains("touch")) {
       let n = 0;
       for (const k of ["act", "fish", "deck"]) if (!$(k).hidden) $(k).dataset.at = n++;
       // (the dragon can be called nearly everywhere: she has a small place of her own, and leaves the thumb's to what there is to do here)
@@ -5339,12 +5339,12 @@ const ISLES = (() => {
           said = {
             a: "Yes",
             b: "Back, jump",
-            w: "The second button, or the bag",
+            w: "The second button, or the bag. In the water, dive",
             n: "More, or the third button",
-            l: "Further off. In here, the tab before",
-            r: "Nearer. In here, the next tab",
-            zl: "Dive. On foot, what you can always do",
-            zr: "Jump, climb",
+            l: "Further off. In here, the tab or part before",
+            r: "Nearer. In here, the next tab or part",
+            zl: "Dive, in the water and on the dragon. On foot, what you can always do",
+            zr: "Jump, come up, climb",
             minus: "Map",
             plus: "The menu",
           },
@@ -5356,7 +5356,7 @@ const ISLES = (() => {
             );
           },
           set = () => {
-            A.pads(S.pad, S.padSwap);
+            A.pads(padKind(), S.padSwap);
             keep();
             draw();
           },
@@ -5367,7 +5367,7 @@ const ISLES = (() => {
         document.addEventListener("padded", hears);
         const rows = el("div", "set");
         rows.append(
-          ...pick("Buttons", [["nintendo", "Nintendo"], ["xbox", "Xbox"], ["ps", "PlayStation"]], S.pad || "nintendo", v => ((S.pad = v), set())), // prettier-ignore
+          ...pick("Buttons", [["nintendo", "Nintendo"], ["xbox", "Xbox"], ["ps", "PlayStation"]], padKind(), v => ((S.pad = v), set())), // prettier-ignore
           ...pick("If yes and back are the wrong way round", [["", "They aren't"], ["1", "Swap them"]], S.padSwap ? "1" : "", v => ((S.padSwap = v ? 1 : 0), set())), // prettier-ignore
         );
         draw();
@@ -5691,7 +5691,9 @@ const ISLES = (() => {
     }
     p.scrollTop = 0; // (a shut book doesn't scroll: only now)
     // (the keyboard and the controller go on from the tab that is open, and where there are none from the top of the page)
-    if (what && $("bagback")) $("bagback").focus({ preventScroll: true });
+    const first = b.open && document.body.classList.contains("padded") && p.querySelector("[data-first]");
+    if (first) first.focus({ preventScroll: true });
+    else if (what && $("bagback")) $("bagback").focus({ preventScroll: true });
     else if (tab) {
       tab.focus({ preventScroll: true });
       tab.scrollIntoView({ block: "nearest", inline: "center" });
@@ -7945,7 +7947,7 @@ const ISLES = (() => {
     });
     TREK.start(A);
     A.detail(S.detail || "");
-    A.pads(S.pad, S.padSwap);
+    A.pads(padKind(), S.padSwap);
     RIPPLES.start({ isles: I });
     WAKE.start(I);
     STRIDE.start({
@@ -8089,7 +8091,8 @@ const ISLES = (() => {
         TAG.on ||
         ARCHERY.on ||
         SURF.on ||
-        SLED.on,
+        SLED.on ||
+        STONES.on,
       names: () => Object.fromEntries(Object.entries(W.names).filter(q => !W.npc.includes(q[0]))),
       here: () => (AWAY.on ? AWAY.name : (I.at(A.st.me.x, A.st.me.z, 1.7) || { name: "the sea" }).name),
       go: id => maker.go(id),
@@ -8193,11 +8196,15 @@ const ISLES = (() => {
     if (b) b.click();
   };
   // ---- a controller (area.js). What a button is to do here: the keys it presses, for each of its parts. Where something is to be chosen b always goes back, and never says yes
+  // whose buttons they are, till somebody says: Nintendo's, but for a Steam Deck, whose letters are an Xbox's
+  let padId = "";
+  const padKind = () => S.pad || (/28de|valve/i.test(padId) ? "xbox" : "nintendo");
   const choosing = () => BUGS.on || CHESS.on || CARDTABLE.on || BOARD.on || BOATS.on;
   const pad = k => {
     quiet = 0;
     if (!$("lost").hidden) return ["KeyE"];
     if (UI.titled) return ["Enter"];
+    if (PANEL.on && k === "b") return (PANEL.shut(), ["None"]);
     if (ARRIVAL.on) return /^(b|plus)$/.test(k) ? ["Escape"] : ["KeyE"];
     if (CARDTABLE.on) return (padCards(k), ["None"]);
     const way = { up: ["ArrowUp"], down: ["ArrowDown"], left: ["ArrowLeft"], right: ["ArrowRight"] }[k];
@@ -8215,7 +8222,8 @@ const ISLES = (() => {
     if (FOLDS.pad(k)) return ["None"];
     const there = id => !$(id).hidden && !!$(id).offsetParent;
     if (k === "n") return there("deck") ? ["KeyR"] : ["KeyX"];
-    if (k === "w") return there("fish") ? ["KeyF"] : there("call") ? ["KeyG"] : ["KeyI"];
+    // (in the water the second button takes one down, as the trigger does: there is no bag to look into there)
+    if (k === "w") return there("fish") ? ["KeyF"] : SWIM.on ? ["KeyC"] : there("call") ? ["KeyG"] : ["KeyI"];
     if (k === "r3") return ["KeyP"];
     return null;
   };
@@ -8291,14 +8299,18 @@ const ISLES = (() => {
     pad,
     // (there the stick goes from one thing to the next as well)
     padSteps: () => !UI.titled && (choosing() || !!FOLDS.unfolded()),
-    padMet: () => {
+    padMet: id => {
+      padId = id;
+      A.pads(padKind(), S.padSwap);
       if (S.pad || S.firsts.pad) return;
       S.firsts.pad = 1;
       keep();
       toast(
-        "With Nintendo's buttons: " +
+        (padKind() === "xbox" ? "With its own buttons: " : "With Nintendo's buttons: ") +
           A.padName("a") +
-          " is on the right, and says yes. For another kind, look under Controller in Settings.",
+          (padKind() === "xbox" ? " says yes, " : " is on the right, and says yes, ") +
+          A.padName("b") +
+          " goes back. For another kind, look under Controller in Settings.",
         null,
         "A controller",
       );

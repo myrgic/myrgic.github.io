@@ -109,7 +109,9 @@ const WYRM = (() => {
       H.toast(
         document.body.classList.contains("touch")
           ? "Point where you want to go. The arrows climb and dive."
-          : "Point where you want to go. Space climbs, C dives, Shift hurries.",
+          : document.body.classList.contains("padded")
+            ? "Point where you want to go. " + A.padName("zr") + " climbs, " + A.padName("zl") + " dives."
+            : "Point where you want to go. Space climbs, C dives, Shift hurries.",
         "Hold on",
       );
       H.wish("The first flight");

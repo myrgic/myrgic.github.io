@@ -4490,17 +4490,27 @@ const PADREST={4:"l",5:"r",6:"zl",7:"zr",8:"minus",9:"plus",10:"l3",11:"r3",12:"
 const PADKEY={a:["KeyE"],b:["Space"],w:["KeyF"],n:["KeyR","KeyG"],zl:["KeyC"],zr:["Space"],minus:["KeyM"],plus:["KeyJ"],l3:["ShiftLeft"],r3:["KeyX"],up:["Digit2"],down:["Digit3"],left:["Digit1"],right:["Digit4"]};
 const gp={kind:"nintendo",swap:false,role:{},down:new Map(),again:null};let steers=false;
 // (swap: some controllers, or what lies between them and the page, tell of a and b the other way round)
-const pads=(kind,swap)=>{gp.kind=PADS[kind]?kind:"nintendo";gp.swap=!!swap;const {at,is}=PADS[gp.kind];gp.role=Object.assign({},PADREST);for(const k in at)gp.role[at[gp.swap&&k==="a"?"b":gp.swap&&k==="b"?"a":k]]=k;const e=document.documentElement;for(const k of ["a","b","w","n","plus"])e.style.setProperty("--pad-"+k,JSON.stringify(is[k]))};pads();
+const pads=(kind,swap)=>{gp.kind=PADS[kind]?kind:"nintendo";gp.swap=!!swap;const {at,is}=PADS[gp.kind];gp.role=Object.assign({},PADREST);for(const k in at)gp.role[at[gp.swap&&k==="a"?"b":gp.swap&&k==="b"?"a":k]]=k;const e=document.documentElement;for(const k of ["a","b","w","n","l","r","zl","zr","plus"])e.style.setProperty("--pad-"+k,JSON.stringify(is[k]))};pads();
 addEventListener("keydown",e=>{if(e.isTrusted)document.body.classList.remove("padded")});const padKey=(type,code)=>dispatchEvent(new KeyboardEvent(type,{code,cancelable:true}));
 // from one thing to the nearest that lies that way
 const across=(L,at,x,y)=>{if(!L.includes(at))return null;const b=at.getBoundingClientRect();let best=null,far=1e9;for(const e of L){if(e===at)continue;const r=e.getBoundingClientRect(),h=Math.max(0,r.left-b.right,b.left-r.right),v=Math.max(0,r.top-b.bottom,b.top-r.bottom),u=r.x+r.width/2-b.x-b.width/2,w=r.y+r.height/2-b.y-b.height/2,to=u*x+w*y;if(to<4||(x?h:v)<=0&&to<(x?b.width:b.height)*.5)continue;const d=(x?h:v)+(x?v*6+Math.abs(w)*.6:h*3+Math.abs(u)*.3);if(d<far){far=d;best=e}}return best};
 const goTo=e=>{if(e){e.focus();e.scrollIntoView({block:"nearest"})}};
 // in a book the cross and the stick go from one thing to the next, a presses it, the shoulders turn to the next tab, the right stick scrolls, and b or plus shut the book
-const inBook=(d,k)=>{const at=document.activeElement,mine=at&&at!==d&&d.contains(at);if(k==="b"||k==="plus"){if(d.dispatchEvent(new Event("cancel",{cancelable:true})))d.close();return}
+// (a plan that is worked on with keys, role=application, gets them from a controller as well, for as long as it takes them: what it leaves is for going on to the next thing, or back. data-back: the button that b is, where a page lies behind another. And whatever was pressed may be gone after it: then one goes on from the nearest to where it was)
+const PLANKEY={up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight",a:" ",b:"Escape",w:"r",n:"Delete",l:"N",r:"n"};let lastAt=null;
+const things=d=>[...d.querySelectorAll('button,input,select,textarea,summary,a[href],video[controls],[role=application][tabindex="0"]')].filter(e=>!e.disabled&&e.offsetParent&&(!e.checkVisibility||e.checkVisibility()));/* (what lies in a part that is shut can't be gone to) */
+const nearest=d=>{if(!lastAt||lastAt.d!==d||lastAt.tab!==(d.dataset.tab||""))return null;let best=null,far=1e9;for(const e of things(d)){const r=e.getBoundingClientRect(),v=Math.hypot(r.x+r.width/2-lastAt.x,r.y+r.height/2-lastAt.y);if(v<far){far=v;best=e}}return best};
+document.addEventListener("focusin",e=>{const d=bookNow();if(!d||e.target===d||!d.contains(e.target)||e.target.tabIndex<0&&e.target.role!=="tab")return;const r=e.target.getBoundingClientRect();lastAt={d,tab:d.dataset.tab||"",x:r.x+r.width/2,y:r.y+r.height/2}});document.addEventListener("close",()=>lastAt=null,true);
+const inBook=(d,k)=>{let at=document.activeElement,mine=at&&at!==d&&d.contains(at);if(mine&&at.role==="application"&&PLANKEY[k]&&!at.dispatchEvent(new KeyboardEvent("keydown",{key:PLANKEY[k],shiftKey:k==="l",bubbles:true,cancelable:true})))return;
+  if(k==="b"){const e=[...d.querySelectorAll("[data-back]")].find(e=>e.offsetParent);if(e){e.click();return}}
+  if(!mine||at.id==="page"){const e=nearest(d);if(e&&(k==="a"||WAY[k])){goTo(e);return}}
+  if(k==="b"||k==="plus"){if(d.dispatchEvent(new Event("cancel",{cancelable:true})))d.close();return}
   if(k==="a"){if(!mine||!at.click)return;if(at.tagName==="SELECT"){at.selectedIndex=(at.selectedIndex+1)%at.options.length;for(const e of["input","change"])at.dispatchEvent(new Event(e,{bubbles:true}))}else if(at.tagName!=="VIDEO")at.click();else if(at.paused)at.play();else at.pause();return}
-  if(k==="l"||k==="r"){const L=[...d.querySelectorAll("[role=tab]")],i=L.findIndex(e=>e.ariaSelected==="true");if(i>=0)L[(i+(k==="r"?1:-1)+L.length)%L.length].click();return}
+  if(k==="l"||k==="r"){const L=[...d.querySelectorAll("[role=tab]")],i=L.findIndex(e=>e.ariaSelected==="true");if(i>=0){L[(i+(k==="r"?1:-1)+L.length)%L.length].click();return}
+    /* (a long page without tabs: from one part of it to the next) */
+    const P=[...d.querySelectorAll("section>h3")].map(h=>h.parentElement).filter(s=>s.offsetParent&&things(d).some(e=>s.contains(e))),n=P.findIndex(s=>s.contains(at)),to=P[n<0?0:(n+(k==="r"?1:-1)+P.length)%P.length];if(to){things(d).find(e=>to.contains(e)).focus({preventScroll:true});to.scrollIntoView({block:"start"})}return}
   const way=WAY[k];if(!way)return;if(way[0]&&mine&&(at.type==="range"||at.tagName==="SELECT")){if(at.type==="range")at.value=+at.value+way[0]*Math.max(+at.step||1,(at.max-at.min)/20);else at.selectedIndex=clamp(at.selectedIndex+way[0],0,at.options.length-1);for(const e of["input","change"])at.dispatchEvent(new Event(e,{bubbles:true}));return} /* (to the left and right on a slider moves it) */
-  const L=[...d.querySelectorAll("button,input,select,textarea,a[href],video[controls]")].filter(e=>!e.disabled&&e.offsetParent),i=L.indexOf(at),n=way[0]+way[1];
+  const L=things(d),i=L.indexOf(at),n=way[0]+way[1];
   goTo(i<0?(n>0?L.find(e=>at.compareDocumentPosition(e)&4)||L[0]:L.findLast(e=>at.compareDocumentPosition(e)&2)||L.at(-1)):across(L,at,...way)||(way[1]?L[i+n]:null))};
 // (some browsers don't know a Nintendo one by its name, and give its buttons as they come: those are in the same order, but for the cross, which is an axis)
 const theirs=g=>{if(g.mapping==="standard")return g;const hat=g.axes.length>9&&g.axes[9]<=1.01?Math.round((g.axes[9]+1)*3.5):-1,on=(...L)=>({pressed:L.includes(hat),value:0});return{id:g.id,axes:g.axes,buttons:[...[...g.buttons].slice(0,12),on(7,0,1),on(3,4,5),on(5,6,7),on(1,2,3)]}};
@@ -4538,7 +4548,7 @@ const padded=dt=>{hear();const all=pads1(),g=all.length?theirs(all.find(g=>g.map
   if(!g){if(steers){steers=false;stick.x=stick.y=0;stick.hard=false}for(const L of held1.values())for(const k of L)padKey("keyup",k);held1.clear();gp.again=null;gp.id="";return}
   if(gp.id!==g.id){gp.id=g.id;if(G&&G.padMet)G.padMet(g.id)}
   const dead=(x,y)=>{const l=Math.hypot(x,y);return l<.18?[0,0,0]:[x/l*Math.min(1,(l-.18)/.72),y/l*Math.min(1,(l-.18)/.72),l]},[x,y,l]=dead(g.axes[0],g.axes[1]),[u,v]=dead(g.axes[2],g.axes[3]),book=bookNow(),steps=!!book||!!(G&&G.padSteps&&G.padSteps());
-  if(l||held1.size)document.body.classList.add("padded");
+  if((l||held1.size)&&(typeof HANDS==="undefined"||HANDS.pad()))document.body.classList.add("padded");
   // (many a stick doesn't come to rest quite in the middle: whoever sits gets up for a real push only)
   if(l&&!steps&&!(l<.6&&SEATED.test(st.me.act))){stick.x=x;stick.y=y;stick.hard=l>.9;steers=true}else if(steers){stick.x=stick.y=0;stick.hard=false;steers=false}
   if((u||v)&&!book){touched=T;st.yaw-=u*dt*2.6;st.pitch=clamp(st.pitch+v*dt*1.7,st.free?-1.2:.04,1.35)}

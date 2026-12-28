@@ -43,7 +43,8 @@ const APP = (() => {
         // (from the page of one critter back to the list first, bag.js)
         if ($("page").dataset.tab !== "first" && $("book").dispatchEvent(new Event("cancel", { cancelable: true })))
           $("book").close();
-      } else if (["attable", "atfire", "shooting"].some(k => c.contains(k))) $("getup").click();
+      } else if (PANEL.on) PANEL.shut();
+      else if (["attable", "atfire", "shooting"].some(k => c.contains(k))) $("getup").click();
       else if (c.contains("arriving")) $("skip").click();
       else if (!c.contains("bugs")) {
         left = Date.now() + 2500;
