@@ -461,7 +461,7 @@ PLAN.gold = {
 PLAN.SPREAD = 1.5; // (how much wider Hearth became, once: for old saves, isles.js)
 // where those who live on the islands stand (locals.js), from the middle of each, plainly by x and z: nothing grows there
 const FOLK_AT = {
-  marsh: [[2, 62], [-62, -48]],
+  marsh: [[2, 62], [-62, -48], [46, 26]],
   frost: [[22, 30], [-40, 72]],
   ember: [[22, 100], [-14, -99]],
   lantern: [[4, 40], [-76, 67], [58, -34]],

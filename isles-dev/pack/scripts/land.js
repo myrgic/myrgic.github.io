@@ -591,6 +591,8 @@ const B3_ISLES = (() => {
   const O = typeof B3_ARENAS !== "undefined" ? B3_ARENAS : null,
     // (what fruit may come down of: every tree is written down as it is put up. more.js)
     trees = [],
+    // (and every flower and bush, for whoever takes a picture of one: [x, z, "flower" or "bush", its colour, how high]. guide.js)
+    blooms = [],
     kinds = { leafy: "leafy", palm: "palm", pine: "pine" },
     // how much larger than in the arenas, where nobody walks beside them, and how far apart: a tree is twice as high as a person, a pine three times
     TREE = { leafy: [1.65, 17], palm: [1.6, 15], pine: [1.6, 18] },
@@ -609,6 +611,16 @@ const B3_ISLES = (() => {
             return O.K[k](M, x, z, s * TREE[k][0], ...a);
           },
         })),
+        {
+          flower: (M, x, z, c, ...a) => {
+            blooms.push([x, z, "flower", c, 2.4]);
+            return O.K.flower(M, x, z, c, ...a);
+          },
+          bush: (M, x, z, s, c, o, ...a) => {
+            blooms.push([x, z, "bush", (o && o.dots) || c, 6 * s]);
+            return O.K.bush(M, x, z, s, c, o, ...a);
+          },
+        },
       );
   // what grows on an island that is made in the game: `grow` in it says how much of each, 1 some, 2 lots
   const grow = (M, i, { f, strew, trunk, beam, r, lit }) => {
@@ -755,6 +767,7 @@ const B3_ISLES = (() => {
         shining = [];
       K.sky(M, t, { clouds: 12, seed: 21, stars: 720 });
       trees.length = 0;
+      blooms.length = 0;
       const r = M.seed;
       // the sea, in squares, and none under dry land: a sheet that size laid close beneath the ground shows through it
       const sq = 32,
@@ -1230,7 +1243,8 @@ const B3_ISLES = (() => {
           // What grows here is on the map. What code strewed about before there was one is still made first, away from everything: it takes numbers from the seed, and so the other islands stay as they are. It goes when they have maps of their own
           {
             const nowhere = Object.assign(new B3Mesh(), { seed: M.seed, kit: M.kit }),
-              n0 = trees.length;
+              n0 = trees.length,
+              b0 = blooms.length;
             strew(
               22,
               0.42,
@@ -1271,6 +1285,7 @@ const B3_ISLES = (() => {
               4,
             );
             trees.length = n0;
+            blooms.length = b0;
             left = null;
           }
           planted();
@@ -2282,6 +2297,7 @@ const B3_ISLES = (() => {
   return {
     L,
     trees,
+    blooms,
     LAVA,
     h,
     at,
