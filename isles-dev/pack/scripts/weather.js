@@ -61,6 +61,52 @@ const WEATHER = (() => {
     return ((((u * w - c + R) % w) + w) % w) - R + c;
   };
   const rim = (x, z, c, R) => Math.min(1, (R - Math.max(Math.abs(x - c[0]), Math.abs(z - c[2]))) / 9);
+  // What the storm makes of everything under it and round it (CLOUDS.gloom, 0 to 1), on top of what a shower does: the sun goes out, all turns slate, the wind comes in gusts, leaves go by
+  const gust = () =>
+    Math.max(0, Math.sin(T * 0.9) * 0.5 + Math.sin(T * 2.3 + 1.7) * 0.3 + Math.sin(T * 0.23) * 0.4 + 0.35);
+  const blow = [0.92, 0.39]; // (the way the wind goes: as the clouds drift)
+  const darken = (E, g) => {
+    const slate = (v, k, t) => {
+      const y = (v[0] * 0.3 + v[1] * 0.59 + v[2] * 0.11) * k;
+      return v.map((c, i) => c + (y * t[i % 3] - c) * g);
+    };
+    const F = E.flow;
+    return Object.assign({}, E, {
+      sunC: slate(E.sunC, 0.16, [0.8, 1, 1.25]),
+      sky: slate(E.sky, 0.55, [0.78, 0.98, 1.25]),
+      gnd: slate(E.gnd, 0.6, [0.85, 1, 1.15]),
+      fogC: slate(E.fogC, 0.36, [0.82, 1, 1.18]),
+      fog: [E.fog[0] * (1 - 0.6 * g), E.fog[1] * (1 - 0.38 * g), E.fog[2] + (1 - E.fog[2]) * g, E.fog[3]],
+      wat: E.wat && slate(E.wat, 0.6, [0.7, 1, 1.15]),
+      wat2: E.wat2 && slate(E.wat2, 0.55, [0.75, 1, 1.1]),
+      day: (E.day === undefined ? 1 : E.day) * (1 - 0.45 * g),
+      flow:
+        F &&
+        Object.assign({}, F, {
+          dome: slate(Array.from(F.dome), 0.34, [0.82, 1, 1.22]),
+          clouds: slate(Array.from(F.clouds), 0.5, [0.85, 1, 1.2]),
+          lit: Math.max(F.lit, g * 0.85), // (lamps and windows come on in the dark of it)
+          stars: F.stars * (1 - g),
+          shine: Array.from(F.shine).map(v => v * (1 - g)),
+        }),
+    });
+  };
+  const leaves = (out, m, g) => {
+    const R = 46,
+      C = [
+        [0.36, 0.55, 0.18],
+        [0.62, 0.5, 0.16],
+        [0.48, 0.3, 0.12],
+      ];
+    for (let i = 0, n = Math.round((HANDS.phone ? 30 : 70) * g); i < n; i++) {
+      const v = 30 + hash(i + 5) * 26,
+        x = field((hash(i * 2.7) + (T * v * blow[0]) / (2 * R)) % 1, m.x, R),
+        z = field((hash(i * 4.1) + (T * v * blow[1]) / (2 * R)) % 1, m.z, R),
+        y = Math.max(H.isles.h(x, z), H.isles.SEA) + 2 + hash(i + 70) * 16 + Math.sin(T * (3 + hash(i) * 4) + i) * 2.4;
+      out.dot([x, y, z], 0.3 + hash(i + 9) * 0.25, C[i % 3], 0.95 * rim(x, z, [m.x, 0, m.z], R + 2), { s: 0, add: 0 });
+    }
+  };
+
   // in midwinter: a few flakes always, and many when it would have rained
   const flakes = (out, e) => {
     const m = A.st.me,
@@ -86,7 +132,14 @@ const WEATHER = (() => {
   };
   const scene = (s, out) => {
     const m = A.st.me;
-    const snow = WINTER.on();
+    const snow = WINTER.on(),
+      g = CLOUDS.gloom,
+      blast = gust() * g;
+    if (g > 0.01) {
+      s.env = darken(s.env, g);
+      s.env.wind = (s.env.wind === undefined ? 1 : s.env.wind) * (1 + g * (0.8 + 2.2 * gust()));
+      if (!snow && !INDOORS.inside) leaves(out, m, blast);
+    }
     if (snow) flakes(out, s.cam.eye);
     if (wet > 0.01) {
       const E = s.env;
@@ -94,7 +147,9 @@ const WEATHER = (() => {
         fog: [E.fog[0] * (1 - 0.3 * cloud - 0.2 * rain), E.fog[1] * (1 - 0.2 * cloud - 0.2 * rain), E.fog[2], E.fog[3]],
         wind: (E.wind === undefined ? 1 : E.wind) * (1 + 0.9 * cloud),
       });
-      const n = snow ? 0 : Math.round((HANDS.phone ? 110 : 230) * rain),
+      const n = snow ? 0 : Math.round((HANDS.phone ? 110 : 230) * rain * (1 + 0.7 * g)),
+        lean = 1 + g * (2.2 + 1.6 * gust()), // (driven sideways by the wind)
+        long = 1 + 0.2 * g,
         e = s.cam.eye,
         c = [(e[0] + m.x * 2) / 3, 0, (e[2] + m.z * 2) / 3],
         R = 62;
@@ -108,7 +163,10 @@ const WEATHER = (() => {
           y = y0 + (1 - f) * 58;
         // (one right before the lens would be a beam across the whole picture)
         if (Math.hypot(x - (1 - f) * 7 - e[0], z - e[2]) < 15) continue;
-        out.dot([x - (1 - f) * 7, y, z], 0.11, [0.78, 0.86, 0.95], 0.55 * rim(x, z, c, R), { dir: [1, -5.2, 0], s: 1 });
+        out.dot([x - (1 - f) * 7 * lean, y, z], 0.11 * long, [0.78, 0.86, 0.95], (0.55 - 0.17 * g) * rim(x, z, c, R), {
+          dir: [lean, -5.2, 0],
+          s: 1,
+        });
         // where the last one fell
         if (i % 3 === 0 && f < 0.3) {
           const g = Math.floor(T * v + hash(i + 900)) - 1,

@@ -3917,7 +3917,7 @@ const ISLES = (() => {
     MARKET.tick(dt);
     COUNTER.tick(dt);
     BOATS.tick(dt);
-    SWELL.tick(dt, WEATHER.cloud + CLOUDS.near * 0.7);
+    SWELL.tick(dt, WEATHER.cloud + CLOUDS.near * 0.7 + CLOUDS.gloom * 0.9);
     LOST.tick(dt);
     GREEN.tick(dt, moved);
     PATCH.tick(dt, moved);
@@ -5146,6 +5146,9 @@ const ISLES = (() => {
                     turn("Shaded corners", "ao"),
                     turn("Edge light", "rim"),
                     turn("Dark rim", "edge"),
+                    turn("Real sky light (try)", "sky"),
+                    turn("Relief (try)", "relief"),
+                    turn("Film grade (try)", "film"),
                   ),
                 );
                 if (row)

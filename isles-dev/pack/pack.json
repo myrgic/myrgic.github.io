@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "8f1bcbb"
+  "commit": "16d234a"
  },
  "files": [
   {
@@ -137,52 +137,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-26-an-example-pack-to-start-from/an-example-pack-to-start-from.webp",
-   "mediaType": "image/webp",
-   "bytes": 22668,
-   "sha256": "ef5a8d137b6a7a9e05bd19ff8726a1beec6a4cc8c4bbb3c8ba6039e3b8a076e3",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-27-a-plotting-room/a-plotting-room.webp",
    "mediaType": "image/webp",
    "bytes": 30062,
    "sha256": "bfe059ff407f02850f1d0bcc5ba201267734fd0d3787cd970e11169c79e122fc",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-all-sail/all-sail-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 51348,
-   "sha256": "fe754c3d6c7898dc13a91fa58c762ceaa0b59fa293fa06b0d395f7a67a9801a4",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-all-sail/all-sail.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 173587,
-   "sha256": "b6d09d71010bbd61563f05d23ee4cb85402097e19ff8ee3699b09ede932f3e0d",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-all-sail/all-sail.webp",
-   "mediaType": "image/webp",
-   "bytes": 19772,
-   "sha256": "ee20bfe942de8f479132a8257deaa09bdb60720650de8b08b791b6525787b9c3",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-better-map/better-map.webp",
-   "mediaType": "image/webp",
-   "bytes": 18892,
-   "sha256": "569b8d4128ba59cd654d2aa0bfd335b4d5443b4acdc93a45da0a59634f98defc",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-characters-in-a-code/characters-in-a-code.webp",
-   "mediaType": "image/webp",
-   "bytes": 66542,
-   "sha256": "e0cea638ac56d0e9839d68eff6ef76e7ac59b0e3562d0b0e74717ca3669ecad2",
    "annotations": {}
   },
   {
@@ -193,38 +151,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-company-at-sea/company-at-sea-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 61180,
-   "sha256": "187b151e022579eed62f361584c43dc84b5a0aa581ef6b9cc1bf60a39e1c34eb",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-company-at-sea/company-at-sea.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 154310,
-   "sha256": "d8eab0a7f5f04a19585ea4b946b9e5def8e0f4dfead05e46bb36520ad19fc983",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-company-at-sea/company-at-sea.webp",
-   "mediaType": "image/webp",
-   "bytes": 8992,
-   "sha256": "8630e96ab3bc8e1f36c32554eb6550d33dc840f3b498cfbf0abd03c085ea79da",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-27-crystals-with-sides/crystals-with-sides.webp",
    "mediaType": "image/webp",
    "bytes": 63220,
    "sha256": "59eaab4b7f9e7d57ea23b884b0fefb20cc786fea535e9d3c255b58c267143232",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-elbows/elbows.webp",
-   "mediaType": "image/webp",
-   "bytes": 53610,
-   "sha256": "06ebbf953bbb79502d831559ac9df63fcdbdc896c4afd3ec7f4b8a57c7020159",
    "annotations": {}
   },
   {
@@ -239,13 +169,6 @@
    "mediaType": "image/webp",
    "bytes": 62322,
    "sha256": "2ed7195bc6bd9d7cfd2db4bfdf692e5e144b2f44e040f7d019a09fe229b358e9",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-go-below/go-below.webp",
-   "mediaType": "image/webp",
-   "bytes": 49266,
-   "sha256": "0f7e0b7b6e620e1e23cc093d03fcb00cc9b9b34a5b63a06e13367e53cba3efc9",
    "annotations": {}
   },
   {
@@ -312,27 +235,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-lighter-load/lighter-load.webp",
-   "mediaType": "image/webp",
-   "bytes": 79206,
-   "sha256": "8f3b275a568ea34b147ad54d3e79296173022bac9be9bc75fd6c48076d8f4cd8",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-long-grass/long-grass-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 79206,
-   "sha256": "8f3b275a568ea34b147ad54d3e79296173022bac9be9bc75fd6c48076d8f4cd8",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-long-grass/long-grass.webp",
-   "mediaType": "image/webp",
-   "bytes": 77078,
-   "sha256": "b79e2582c53e737eb35b992015acd5a82f8e28fc7d3f7a811244f6eab46e472b",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-27-pad-properly/pad-properly.webp",
    "mediaType": "image/webp",
    "bytes": 80878,
@@ -347,52 +249,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-race-the-penguins/race-the-penguins-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 36670,
-   "sha256": "09a39ae831fb5d85a3409b5ae648f0316056fa3ab9033deda49022ae8ce5077d",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-race-the-penguins/race-the-penguins.webp",
-   "mediaType": "image/webp",
-   "bytes": 89618,
-   "sha256": "615599ccd79f0de4ebb0e59df927300060bfca67895f37a52c07c118ac5bec7f",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-race-your-friends/race-your-friends.webp",
-   "mediaType": "image/webp",
-   "bytes": 89618,
-   "sha256": "615599ccd79f0de4ebb0e59df927300060bfca67895f37a52c07c118ac5bec7f",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-same-penguins/same-penguins.webp",
-   "mediaType": "image/webp",
-   "bytes": 88062,
-   "sha256": "ec0d97a5894cacb12feb92819cd7cb20782e3c0e16f9dad20c44da522bcf0e03",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-snow-on-the-grass/snow-on-the-grass.webp",
-   "mediaType": "image/webp",
-   "bytes": 43994,
-   "sha256": "d84cae800ed44d1f0f1140a015f2b61ca573a958dc8888e2d620204db6a86711",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-27-solid-cliffs/solid-cliffs.webp",
    "mediaType": "image/webp",
    "bytes": 66878,
    "sha256": "098fafe3db333499dfd24cd02fb8b9af1f644131b389c1ec2277fecac90b9d44",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-storm-round/storm-round.webp",
-   "mediaType": "image/webp",
-   "bytes": 24446,
-   "sha256": "801e9e5a8d9626c4ce674d6e9607f973b75e70a57df4245e8489838d546ebdce",
    "annotations": {}
   },
   {
@@ -610,6 +470,20 @@
    "mediaType": "image/webp",
    "bytes": 18322,
    "sha256": "abf1d7e59b20c0827ab10c99d2df68124ef9e6784f7a6a667b8982e8edf678b9",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-weather-worth-watching/weather-worth-watching.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 1246914,
+   "sha256": "3ffbd0a371af9c7c87897e21b1d57132e85c8690c12db2527655ca8158bb36ad",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-weather-worth-watching/weather-worth-watching.webp",
+   "mediaType": "image/webp",
+   "bytes": 39376,
+   "sha256": "75dd64162c97a2979a3bc24022964285eca6507d870e044b3c55b43c012a4f95",
    "annotations": {}
   },
   {
@@ -858,8 +732,8 @@
   {
    "path": "scripts/clouds.js",
    "mediaType": "text/javascript",
-   "bytes": 6102,
-   "sha256": "bb7e5ecc2e59b933a24fbb2210a965bc24cdfa73ea7719f2ac035389d73395f2",
+   "bytes": 6803,
+   "sha256": "782e0493a96bf693a3a2028ba72e8caa5c2a0f3043c158d406dcbac49f73d050",
    "annotations": {
     "order": 108
    }
@@ -1227,8 +1101,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 301397,
-   "sha256": "88eea7c3ab20d00f1dd016346ce31679131732dc33db9a2caf3ebea8719b455a",
+   "bytes": 301581,
+   "sha256": "8a8326c4537817a4e1ca7468c9cc1d6348ea18662ee5de05ef97d51aed748186",
    "annotations": {
     "order": 186
    }
@@ -1308,8 +1182,8 @@
   {
    "path": "scripts/light.js",
    "mediaType": "text/javascript",
-   "bytes": 3713,
-   "sha256": "95b1c9df019f52aad7c9f89057543575b6f766849d2b6b27ccebe836f2418db3",
+   "bytes": 5508,
+   "sha256": "a6e649792433d6fcdc4d0a1d00103fe5abafd41bf02facf83ba49f2be2bcc1a5",
    "annotations": {
     "order": 109
    }
@@ -1785,8 +1659,8 @@
   {
    "path": "scripts/sound.js",
    "mediaType": "text/javascript",
-   "bytes": 31195,
-   "sha256": "f9b8fefe143d60014d5a2b482b976094443a32c36fc5086ff8b2066438e0de9a",
+   "bytes": 31364,
+   "sha256": "5823790876c4f3d9f709bf305963856a0c73cd288e841ed3cee21258c19a4cdd",
    "annotations": {
     "order": 87
    }
@@ -1983,8 +1857,8 @@
   {
    "path": "scripts/weather.js",
    "mediaType": "text/javascript",
-   "bytes": 6914,
-   "sha256": "5abab215388fc4000148e943df4f454965a98fbcc4ce1aa607bdf564ba998270",
+   "bytes": 9563,
+   "sha256": "d72e1bd3946424338ea9a1c9407dfbe22ebac2c367858bd1524a6c0454576746",
    "annotations": {
     "order": 84
    }
@@ -2054,8 +1928,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 103572,
-   "sha256": "1dc80f7e07a3109ddcdaa5887508c67071e7f6654017e110e016d254c3b5283a",
+   "bytes": 101418,
+   "sha256": "6fc391eeca925539e7a0d956b54d45694df7a91a3c157dfb1eacf91be0cc60e1",
    "annotations": {}
   },
   {

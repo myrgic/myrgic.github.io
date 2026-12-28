@@ -21,6 +21,8 @@ const CLOUDS = (() => {
     bolt = null,
     seen = -1,
     near = 0,
+    gloom = 0, // how far its weather reaches: the sky goes dark and the wind gets up well before the first drop
+    pinned = null,
     told = 0,
     off = [0, 0],
     whole = 0, // how much of a storm there is (it goes when somebody turns the weather off)
@@ -51,9 +53,10 @@ const CLOUDS = (() => {
     const t = now();
     // (the wind: a slow steady one, and the same for all)
     off = [(t * 3.1) % SIDE, (t * 1.2) % SIDE];
-    here = path(t);
+    here = pinned || path(t);
     whole += ((H.on() ? 1 : 0) - whole) * Math.min(1, dt * 0.4);
     near = whole * (1 - sm(WIDE * 0.75, WIDE * 1.75, Math.hypot(m.x - here.x, m.z - here.z)));
+    gloom = whole * (1 - sm(WIDE * 0.9, WIDE * 3.2, Math.hypot(m.x - here.x, m.z - here.z)));
     if (near > 0.5 && !told) {
       told = 1;
       H.word();
@@ -110,7 +113,7 @@ const CLOUDS = (() => {
       out.push([here.x, 196, here.z, WIDE * g, 285 * g, 0.4 + 0.25 * Math.sin(now() * 0.01), 4, 0.96 * whole]);
       out.push([here.x, -2, here.z, WIDE * 1.15, 214, 0, 7, 0]);
     }
-    const D = F.dome,
+    const D = s.env.flow.dome,
       still = quietly.matches,
       // up at once, and down slowly: once, no flicker
       k = bolt ? (bolt.t < 0.1 ? bolt.t / 0.1 : Math.exp(-(bolt.t - 0.1) * 3.2)) * (still ? 0.35 : 1) : 0,
@@ -129,10 +132,13 @@ const CLOUDS = (() => {
     };
     // and it lights up what lies about, the more the nearer one is
     if (k > 0.02) {
-      const f = k * 0.34 * (1 - sm(60, 900, bolt.D));
-      s.env = Object.assign({}, E, {
-        sky: E.sky.map((v, i) => v + col[i] * f),
-        fogC: E.fogC.map((v, i) => v + col[i] * f * 0.35),
+      // (the darker it is, the more a flash shows. Still once up and slowly down: nothing flickers)
+      const G = s.env, // (what the weather has made of the light: not E, from before)
+        f = k * (0.34 + 0.55 * gloom) * (1 - sm(60, 900, bolt.D));
+      s.env = Object.assign({}, G, {
+        gnd: G.gnd.map((v, i) => v + col[i] * f * 0.4),
+        sky: G.sky.map((v, i) => v + col[i] * f),
+        fogC: G.fogC.map((v, i) => v + col[i] * f * 0.35),
       });
     }
   };
@@ -145,6 +151,11 @@ const CLOUDS = (() => {
     get near() {
       return near;
     },
+    get gloom() {
+      return gloom;
+    },
+    // (for a script and the console: hold the storm at [x, z]; nothing lets it go on its way)
+    park: p => (pinned = p ? { x: p[0], z: p[1] } : null),
     get at() {
       return here;
     },
