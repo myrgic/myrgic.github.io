@@ -17,8 +17,10 @@ const TOOLS = (() => {
     walls = false,
     rate = 1,
     at = 0, // which of the dots is asked about next
-    spot = [null, null];
-  const grid = new Map(),
+    spot = [null, null],
+    now = "You"; // the card a phone shows
+  const small = matchMedia("(max-width:560px),(max-height:480px)"),
+    grid = new Map(),
     open = new Set(["You", "Go to"]);
 
   const me = () => A.st.me,
@@ -439,7 +441,12 @@ const TOOLS = (() => {
     [
       "The picture",
       () => [
-        turn("Flying camera", "walk to move it, E and Q go up and down", "lens", () => !!A.st.free),
+        turn(
+          "Flying camera",
+          HANDS.phone ? "the stick moves it, the way it looks" : "walk to move it, E and Q go up and down",
+          "lens",
+          () => !!A.st.free,
+        ),
         turn("Where nobody can stand", "red dots on the ground about you", "walls", () => walls),
         chips(...Object.entries(LAYERS).map(([k, t]) => chip("No " + t.toLowerCase(), "hide " + k, () => !!hidden[k]))),
         chips(chip("Show all of it", "hide nothing")),
@@ -454,13 +461,14 @@ const TOOLS = (() => {
             "",
             "What has happened once and won't again. Press one, and it will be the first time once more.",
           );
-        let was = "";
+        let was = null;
         u.lit = () => {
           const L = Object.keys(H.S.firsts).sort(),
             key = L.join();
           if (key === was) return;
           was = key;
           u.replaceChildren(...L.map(k => chip(k, "once " + k)));
+          if (!L.length) u.append(el("small", "", "Nothing yet."));
         };
         return [p, u];
       },
@@ -497,25 +505,48 @@ const TOOLS = (() => {
   };
   const page = () => {
     root = el("div", "devtools");
+    // (on a phone there is room for one card: a row to push along says which, page.html does the rest)
+    const strip = el("div", "strip"),
+      cards = CARDS.map(([t, rows]) => {
+        const d = el("details", ""),
+          b = el("button", "chip", t);
+        d.fill = () => d.children.length < 2 && d.append(...rows());
+        d.append(el("summary", "", t));
+        if ((d.open = open.has(t))) d.fill();
+        d.ontoggle = () => {
+          if (d.open) d.fill();
+          open[d.open ? "add" : "delete"](t);
+          paint();
+        };
+        b.onclick = () => pick(t);
+        strip.append(b);
+        return d;
+      }),
+      pick = t => {
+        now = t;
+        CARDS.forEach(([q], i) => {
+          const on = q === t;
+          cards[i].classList.toggle("now", on);
+          strip.children[i].setAttribute("aria-pressed", on);
+          if (on && small.matches) cards[i].open = true;
+        });
+        root.scrollTop = 0;
+        const b = strip.children[CARDS.findIndex(c => c[0] === t)];
+        strip.scrollLeft = b.offsetLeft - strip.offsetLeft - 40;
+        paint();
+      };
+    strip.role = "group";
+    strip.setAttribute("aria-label", "Tools");
     root.live = LIVE.map(() => el("dd", ""));
     told = el("p", "told");
     told.role = "status";
     root.append(
       el("dl", "live", ...LIVE.map(([t], i) => el("div", "", el("dt", "", t), root.live[i]))),
       told,
-      ...CARDS.map(([t, rows]) => {
-        const d = el("details", ""),
-          fill = () => d.children.length < 2 && d.append(...rows());
-        d.append(el("summary", "", t));
-        if ((d.open = open.has(t))) fill();
-        d.ontoggle = () => {
-          open[d.open ? "add" : "delete"](t);
-          if (d.open) fill();
-          paint();
-        };
-        return d;
-      }),
+      strip,
+      ...cards,
     );
+    pick(now);
     return root;
   };
   const show = on => {
