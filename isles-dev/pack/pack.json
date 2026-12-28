@@ -2,7 +2,7 @@
  "apiVersion": "pack.oracle-modeller/v0",
  "kind": "Pack",
  "name": "isles",
- "version": "0.12.1",
+ "version": "0.13.0",
  "type": "game",
  "engine": ">=0.2.0 <0.3.0",
  "description": "A sea full of islands, and room for yours.",
@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "274a4b5"
+  "commit": "a13d5a1"
  },
  "files": [
   {
@@ -270,6 +270,13 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-27-friends-and-agents-under-connect/friends-and-agents-under-connect.webp",
+   "mediaType": "image/webp",
+   "bytes": 46938,
+   "sha256": "1f34d1891dd3fc16817a08a7a057d041d2752f5d6eacae3dcba67ddf7ea9ddcb",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-27-go-below/go-below.webp",
    "mediaType": "image/webp",
    "bytes": 49266,
@@ -291,31 +298,17 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-isles-0-12-1/boatyard.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 3110425,
-   "sha256": "2a9dd6070b8400dae5c6a8018d224e822e7afc9413f75c58216131ee996ce19d",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/boatyard.webp",
-   "mediaType": "image/webp",
-   "bytes": 52072,
-   "sha256": "7f74b0e6d579c41aae75b2176f689e4733c9d92817e6eeb82cbdd826a1156d2a",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-27-isles-0-12-1/company-at-sea.mp4",
    "mediaType": "video/mp4",
-   "bytes": 2836417,
-   "sha256": "a01c59256434d2c2a85aa59d51a8695b1212f610404504af83a83eea9e7d0302",
+   "bytes": 154310,
+   "sha256": "d8eab0a7f5f04a19585ea4b946b9e5def8e0f4dfead05e46bb36520ad19fc983",
    "annotations": {}
   },
   {
    "path": "news/2026-12-27-isles-0-12-1/company-at-sea.webp",
    "mediaType": "image/webp",
-   "bytes": 38744,
-   "sha256": "fe60b881351c8713aabf401e8ecba40b247b517d36b9665e585d9168402a9da9",
+   "bytes": 8992,
+   "sha256": "8630e96ab3bc8e1f36c32554eb6550d33dc840f3b498cfbf0abd03c085ea79da",
    "annotations": {}
   },
   {
@@ -333,34 +326,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-isles-0-12-1/into-the-crown.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 3140556,
-   "sha256": "852ee37bd59c8a50c78aef2cfb35c59b0b36b56ef6a8d1f30838d3f7fdba75ee",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/into-the-crown.webp",
-   "mediaType": "image/webp",
-   "bytes": 38840,
-   "sha256": "c2996fe9a7c7315a9c4a2966fa317294d359427bb37be508bf87445f60c9feea",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/islands-anew.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 2351947,
-   "sha256": "50e16e8ee7b42f799e066951d3d92c312fa726ed42f514d5444b2897a8806121",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/islands-anew.webp",
-   "mediaType": "image/webp",
-   "bytes": 57042,
-   "sha256": "3b449f1e64be7a728d483240401f5b04b3e59231def4259e107bee7b608da795",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-27-isles-0-12-1/nine-islands-none-like-another.mp4",
    "mediaType": "video/mp4",
    "bytes": 622523,
@@ -372,20 +337,6 @@
    "mediaType": "image/webp",
    "bytes": 8670,
    "sha256": "891172f70e1edfea0c7c3302b22a5c2aa5cba259bea55a690d8c61852eebe386",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/sail-race.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 2608656,
-   "sha256": "cddae5ee69945e3906caabff0224e89e2b5d350b2ee1fcf553ec9b746b8b0c86",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/sail-race.webp",
-   "mediaType": "image/webp",
-   "bytes": 81046,
-   "sha256": "9e38183714090c0996d83286902b191527a475428595d341978bc18ea6ca8e48",
    "annotations": {}
   },
   {
@@ -711,17 +662,87 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-under-the-sea/under-the-sea.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 200116,
-   "sha256": "a7b151576e4314d106332e6879e3aa054d262efcb4eb0a1bb492ae19abbc27b9",
+   "path": "news/2026-12-27-the-roadmap-up-to-date/the-roadmap-up-to-date.webp",
+   "mediaType": "image/webp",
+   "bytes": 52434,
+   "sha256": "57af4deb49a65b3d6ef81bd5b0606c768d5221a925c10b79b6da78f5b0e12a7f",
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-under-the-sea/under-the-sea.webp",
+   "path": "news/2026-12-28-isles-0-13/boatyard.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 3110425,
+   "sha256": "2a9dd6070b8400dae5c6a8018d224e822e7afc9413f75c58216131ee996ce19d",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-13/boatyard.webp",
    "mediaType": "image/webp",
-   "bytes": 6548,
-   "sha256": "84f0c14a86ff69347cbe0ed265c9fb9e01e6b985c2235764c9f2a95a12fcbb88",
+   "bytes": 52072,
+   "sha256": "7f74b0e6d579c41aae75b2176f689e4733c9d92817e6eeb82cbdd826a1156d2a",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-13/company-at-sea.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 2836417,
+   "sha256": "a01c59256434d2c2a85aa59d51a8695b1212f610404504af83a83eea9e7d0302",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-13/company-at-sea.webp",
+   "mediaType": "image/webp",
+   "bytes": 38744,
+   "sha256": "fe60b881351c8713aabf401e8ecba40b247b517d36b9665e585d9168402a9da9",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-13/into-the-crown.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 3140556,
+   "sha256": "852ee37bd59c8a50c78aef2cfb35c59b0b36b56ef6a8d1f30838d3f7fdba75ee",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-13/into-the-crown.webp",
+   "mediaType": "image/webp",
+   "bytes": 38840,
+   "sha256": "c2996fe9a7c7315a9c4a2966fa317294d359427bb37be508bf87445f60c9feea",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-13/islands-anew.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 2351947,
+   "sha256": "50e16e8ee7b42f799e066951d3d92c312fa726ed42f514d5444b2897a8806121",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-13/islands-anew.webp",
+   "mediaType": "image/webp",
+   "bytes": 57042,
+   "sha256": "3b449f1e64be7a728d483240401f5b04b3e59231def4259e107bee7b608da795",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-13/on-a-steam-deck.webp",
+   "mediaType": "image/webp",
+   "bytes": 97822,
+   "sha256": "a8f28799f66da6ab9a4ab3b82318d879b536c839a96375d5030be43f8d44e453",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-13/sail-race.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 2608656,
+   "sha256": "cddae5ee69945e3906caabff0224e89e2b5d350b2ee1fcf553ec9b746b8b0c86",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-13/sail-race.webp",
+   "mediaType": "image/webp",
+   "bytes": 81046,
+   "sha256": "9e38183714090c0996d83286902b191527a475428595d341978bc18ea6ca8e48",
    "annotations": {}
   },
   {
@@ -2074,8 +2095,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 99732,
-   "sha256": "4f8733f6d6fef6c44096edabc6a837a665c463e04379c4bf12880e80bba6dab6",
+   "bytes": 101549,
+   "sha256": "f7cc1936ee70ca9f5e574766d0f3721f9168f4926b2024962d3c745f7656567b",
    "annotations": {}
   },
   {
