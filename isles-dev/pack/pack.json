@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "cb3749f"
+  "commit": "da78710"
  },
  "files": [
   {
@@ -813,8 +813,8 @@
   {
    "path": "scripts/cardtable.js",
    "mediaType": "text/javascript",
-   "bytes": 48289,
-   "sha256": "67b3299a366cacf57566462204c22e5c10d9bf54cea6e27510a2b6b443d1c726",
+   "bytes": 48338,
+   "sha256": "460b442022b7a6c6e0038aaaa99599166c79f12e9711e809ca77562adf9515de",
    "annotations": {
     "order": 69
    }
@@ -975,8 +975,8 @@
   {
    "path": "scripts/deep.js",
    "mediaType": "text/javascript",
-   "bytes": 29685,
-   "sha256": "1eda81fda613dbfa673c792eb99f62b51246830c2871d46ac2d9431b15792586",
+   "bytes": 29789,
+   "sha256": "331683ea0043cd456823941c64247a604c7d4c79f6175bba8400e17c1662973e",
    "annotations": {
     "order": 114
    }
@@ -1281,8 +1281,8 @@
   {
    "path": "scripts/league.js",
    "mediaType": "text/javascript",
-   "bytes": 11302,
-   "sha256": "343fb0faeb50b92de2a94d00e58b5fa4fd11bdbfe7c9988d2c44e2813a127408",
+   "bytes": 11188,
+   "sha256": "011735b748e1a29e767b8a10dd578b607276635be0d10e58ace3d94a7ce64227",
    "annotations": {
     "order": 131
    }
@@ -1425,8 +1425,8 @@
   {
    "path": "scripts/mmo.js",
    "mediaType": "text/javascript",
-   "bytes": 65512,
-   "sha256": "c1444a329a5626ed7377754f6d9cce699348a8a956ce7c8e4a17ca66f98d4515",
+   "bytes": 65513,
+   "sha256": "b5936ce53d96520c3ce6024be67c5065fe4764bb98ba24c4b886f2d33e1a8bc9",
    "annotations": {
     "order": 139
    }
@@ -1443,8 +1443,8 @@
   {
    "path": "scripts/more.js",
    "mediaType": "text/javascript",
-   "bytes": 22004,
-   "sha256": "ad6b66c35c68d24faf591e6f38e3e175270b97cbdb94c8693dd5e531dbdd3e0c",
+   "bytes": 21999,
+   "sha256": "9484b7c4f9a8ece95d5479305ca8f6f2d79e6acaee382579acabed02e3dba9cf",
    "annotations": {
     "order": 107
    }
@@ -1596,8 +1596,8 @@
   {
    "path": "scripts/residents.js",
    "mediaType": "text/javascript",
-   "bytes": 2260,
-   "sha256": "e7060ce38cf6617a26f405eca77dd3e61442852741a503f53699334ea8ec328c",
+   "bytes": 3223,
+   "sha256": "d41474a69d51eb618be830c2e20a741a672ae90129abfc280657972c8ebb9503",
    "annotations": {
     "order": 29
    }
@@ -1794,8 +1794,8 @@
   {
    "path": "scripts/stride.js",
    "mediaType": "text/javascript",
-   "bytes": 7945,
-   "sha256": "f2c49da6ac6c38ac6e29a4b665e689ce882485c5e065cf3135f0cbf4b2b630fb",
+   "bytes": 7953,
+   "sha256": "c5f37603d9206925b9186dc469c6283a3db2ad89421fced6ff4c4a9c901de00a",
    "annotations": {
     "order": 93
    }
@@ -1974,8 +1974,8 @@
   {
    "path": "text/bugs.json",
    "mediaType": "application/json",
-   "bytes": 33035,
-   "sha256": "40ab2785466e90fe169ca134e69d66cd5e261aee15bebc1de4c86fb988bd4e78",
+   "bytes": 32713,
+   "sha256": "f1d24dc7e91e59353bb6c8b2cc48b98dad9f586828e22dde2f326fbdae88cf17",
    "annotations": {}
   },
   {
@@ -2016,8 +2016,8 @@
   {
    "path": "text/residents/cog.json",
    "mediaType": "application/json",
-   "bytes": 688,
-   "sha256": "0dbf5e29cbd058fe30d798a2c0fe357c413b9cc6d1b1f33e55c0ecf383461568",
+   "bytes": 1039,
+   "sha256": "16cf81ab2d28e1293fcf8822a0d18ca9df554100d85da4853487e15c80e4d3ff",
    "annotations": {}
   },
   {
@@ -2030,8 +2030,8 @@
   {
    "path": "text/residents/slow.json",
    "mediaType": "application/json",
-   "bytes": 256,
-   "sha256": "0508e9812f05416e7ed6541cbf4bee51ff31230b72f2b183a841673e39ae54a0",
+   "bytes": 1127,
+   "sha256": "379fa1627699a80598138912a13d2a45bb3f47a174d1628765076ef786132f7e",
    "annotations": {}
   },
   {
@@ -2044,15 +2044,15 @@
   {
    "path": "text/roadmap.json",
    "mediaType": "application/json",
-   "bytes": 12934,
-   "sha256": "062cfb2b357b86ab76653fe62ef4f2f06227faeced5eb4a9c2b0119d6b7aa425",
+   "bytes": 13407,
+   "sha256": "26ca92fe91338a68d012397ea35db16b7c3f421491d2ff02f6a8f9bb1337485f",
    "annotations": {}
   },
   {
    "path": "text/words.json",
    "mediaType": "application/json",
-   "bytes": 44663,
-   "sha256": "e5cbcc189c2c68b4fdf2868003af15786aded26f4622ac62c6b60197d4337003",
+   "bytes": 44128,
+   "sha256": "8a52da95ba3488f19651a46d14bd1c802ddee2495d85350837e6d81e9565beb3",
    "annotations": {}
   }
  ]
