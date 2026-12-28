@@ -675,7 +675,7 @@ const ISLES = (() => {
       return !I.L.some(i => {
         const u = (x - i.x) * i.dx + (z - i.z) * i.dz,
           v = (x - i.x) * i.dz - (z - i.z) * i.dx;
-        return u > (i.quay || i.r * 0.84) && u < i.end + 6 + R * 0.45 && Math.abs(v) < 5 + R * 0.6;
+        return u > (i.quay || i.r * 0.84) && u < i.end + 6 + R * 0.45 && Math.abs(v) < I.dockHalf(i, u) + 1 + R * 0.6;
       });
     };
   const take = o => {
@@ -793,7 +793,10 @@ const ISLES = (() => {
     if (told.length > 70) told.shift();
     return t;
   };
-  const say = (b, text, secs = Math.min(7, 2.2 + text.length * 0.055), bang) => {
+  // who: the friend who typed it. That is for me wherever they are (lay), and stays long enough to be read by whoever is steering
+  const say = (b, text, secs, bang, who) => {
+    if (secs === undefined) secs = who ? Math.min(11, 5 + text.length * 0.06) : Math.min(7, 2.2 + text.length * 0.055);
+    // prettier-ignore
     g.says = g.says.filter(s => {
       if (s.b !== b) return true;
       s.el.remove();
@@ -812,7 +815,8 @@ const ISLES = (() => {
       else UI.type(el, text);
     }
     $("says").append(el);
-    g.says.push({ b, el, t: secs, box: near, text });
+    if (who) el.dataset.from = who;
+    g.says.push({ b, el, t: secs, box: near, text, who });
     N.said(b, text, bang);
     SOUND.talk(b, text);
   };
@@ -890,7 +894,7 @@ const ISLES = (() => {
   const onDock = (i, x, z) => {
       const u = (x - i.x) * i.dx + (z - i.z) * i.dz,
         v = (x - i.x) * i.dz - (z - i.z) * i.dx;
-      return u > (i.quay || i.r * 0.84) && Math.abs(v) < 5;
+      return u > (i.quay || i.r * 0.84) && Math.abs(v) < I.dockHalf(i, u) + 1;
     },
     root = i => {
       const u = i.quay ? i.quay - 14 : i.r * 0.74;
@@ -2251,7 +2255,13 @@ const ISLES = (() => {
         act:
           SWIM.offer() ||
           ABYSS.offer() ||
-          (p ? ["Get in with " + p.who, () => join(p)] : SWIM.top && c ? about(c, ["Climb aboard", board]) : null),
+          (p
+            ? ["Get in with " + p.who, () => join(p)]
+            : SWIM.top && c
+              ? about(c, ["Climb aboard", board])
+              : (SWIM.top && !g.crew.length && FERRY.wet()) || null),
+        // (whatever has an edge he can get his hands on)
+        deck: SWIM.edge() ? ["Climb up", SWIM.climb] : null,
       };
     }
     if (g.aboard) {
@@ -2651,7 +2661,8 @@ const ISLES = (() => {
       for (const k of ["act", "fish", "deck"]) if (!$(k).hidden) $(k).dataset.at = n++;
       // (the dragon can be called nearly everywhere: she has a small place of her own, and leaves the thumb's to what there is to do here)
       $("call").dataset.at = 3;
-      if (!$("talk").hidden) $("talk").dataset.at = $("call").hidden ? Math.min(n, 3) : 4;
+      // (and saying something its own, over the thumb's, clear of the jump button and of the two that go up and down)
+      if (!$("talk").hidden) $("talk").dataset.at = $("call").hidden ? 3 : 4;
       $("more").dataset.at = "more";
     }
     $("wings").hidden = !WYRM.up && !SWIM.on;
@@ -3604,8 +3615,11 @@ const ISLES = (() => {
       if (s.box) continue;
 
       const b = s.b,
+        // (a friend on their dragon is where she is, on her back)
+        up = N.on() && !b.deck && [...N.people.values()].find(p => p.b === b && p.wyrm && p.wyrm.rider),
+        on1 = up ? [up.wyrm.x, up.wyrm.y + (s.tag ? 0 : up.wyrm.size * 0.62), up.wyrm.z] : b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + b.up, b.z], // prettier-ignore
         y =
-          (b.deck ? b.deck[13] : b.y + b.up) +
+          on1[1] +
           (b.size || 0) *
             (s.tag
               ? -0.12
@@ -3618,16 +3632,22 @@ const ISLES = (() => {
                     : b.act === "sleep"
                       ? 0.4
                       : 1.04),
-        d = V.sub([b.deck ? b.deck[12] : b.x, y, b.deck ? b.deck[14] : b.z], E.eye),
+        d = V.sub([on1[0], y, on1[2]], E.eye),
         z = V.dot(d, f),
-        x = (0.5 + V.dot(d, r) / ((z * t * w) / h) / 2) * w,
-        q = (0.5 - V.dot(d, u) / (z * t) / 2) * h,
+        x0 = (0.5 + V.dot(d, r) / ((z * t * w) / h) / 2) * w,
+        q0 = (0.5 - V.dot(d, u) / (z * t) / 2) * h,
+        // what a friend typed is never lost: from far off, from behind or from out of the picture it stands at its edge, on the side they are on, with their name
+        pin = !!s.who && !(z > 3 && z < 190 && x0 > -40 && x0 < w + 40 && q0 > 20 && q0 < h),
+        [x, q] = !pin ? [x0, q0] : z > 3 ? [Math.max(0, Math.min(w, x0)), Math.max(90, Math.min(h * 0.5, q0))] : [V.dot(d, r) > 0 ? w : 0, h * 0.4], // prettier-ignore
         // (an island's name stands back where the page says which one this is)
-        on = z > 3 && z < (s.far || 190) && x > -40 && x < w + 40 && q > 20 && q < h && !(s.i && x < 210 && q < 125);
+        on =
+          pin ||
+          (z > 3 && z < (s.far || 190) && x > -40 && x < w + 40 && q > 20 && q < h && !(s.i && x < 210 && q < 125));
       s.el.style.visibility = on ? "" : "hidden";
+      if (s.who && s.pin !== pin) s.el.classList.toggle("far", (s.pin = pin));
       if (on) {
         // (measured when what it says is new: to measure it is to have the whole page laid out)
-        const said1 = s.el.textContent + w,
+        const said1 = s.el.textContent + w + pin,
           M = MEASURED.get(s.el),
           size = M && M[0] === said1 && M[1] ? M : [said1, s.el.offsetWidth, s.el.offsetHeight];
         if (size !== M) MEASURED.set(s.el, size);
@@ -8207,6 +8227,18 @@ const ISLES = (() => {
       }
       SWIM.leap(b, vx, vz, !there);
     },
+    // the space below the boards of a landing stage is no way through for whoever wades (he climbs up on them); whoever is in there may come out
+    under: (x, z) => {
+      const m = A.st.me,
+        on = (x, z) => I.L.some(i => onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 1);
+      return !AWAY.on && m.y + m.up < -1.2 && I.h(x, z) < -1.2 && on(x, z) && !on(m.x, m.z);
+    },
+    // how deep he still stands, up to his waist, and how the water holds him back in there
+    low: b => (AWAY.on ? -3 : SEA - SWIM.waist(b) - 0.8),
+    drag: b =>
+      AWAY.on || b.up > 0.5 || I.h(b.x, b.z) > SEA || b.y > SEA
+        ? 1
+        : 1 - 0.5 * Math.min(1, (SEA - b.y) / SWIM.waist(b)),
     jumped: () => SOUND.hop(),
     raw: (x, z) => (AWAY.on ? -99 : I.h(x, z)),
     lid: (b, x, z, y) => {

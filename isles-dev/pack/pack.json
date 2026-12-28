@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "f827676"
+  "commit": "9f83011"
  },
  "files": [
   {
@@ -1063,8 +1063,8 @@
   {
    "path": "scripts/feet.js",
    "mediaType": "text/javascript",
-   "bytes": 23481,
-   "sha256": "c3e39bc9dc5d7d237d30a3a921797af8f31e8461eae0139ce5aa32a68173efa6",
+   "bytes": 23549,
+   "sha256": "a1ed71a0260f5296dd5c014a76883c95f2ba05dfb998836fa2bd862af8b6aac8",
    "annotations": {
     "order": 170
    }
@@ -1072,8 +1072,8 @@
   {
    "path": "scripts/ferry.js",
    "mediaType": "text/javascript",
-   "bytes": 21876,
-   "sha256": "b1ca7342e4e24df8768354de183b11588c53d9d9264c5bf4668c32830cf52fde",
+   "bytes": 24963,
+   "sha256": "a302eb469e2b29ad313a89822a7ed89de39d6d61dc98c9e1ac7c0dd366457a6a",
    "annotations": {
     "order": 136
    }
@@ -1162,8 +1162,8 @@
   {
    "path": "scripts/greenhorn.js",
    "mediaType": "text/javascript",
-   "bytes": 24735,
-   "sha256": "f6974569a5f31299cf179a835a7518b72144bbfef5d8c4adcd8e019aec4b63c9",
+   "bytes": 24736,
+   "sha256": "b3f276adfd8f1f82ebd975e9b9e4653c4b3e7bb02c636219d4d901a077dc162d",
    "annotations": {
     "order": 148
    }
@@ -1270,8 +1270,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 291874,
-   "sha256": "bcb0359f951a7bd87fbcbecede7c99afe08d0c201ff13d70dcc1e686e0f32c3d",
+   "bytes": 294047,
+   "sha256": "5be4f3f673a73fc65fb18b573acfca7fe1b2a8572e3087d860e7a6a955dfd5cd",
    "annotations": {
     "order": 177
    }
@@ -1306,8 +1306,8 @@
   {
    "path": "scripts/land.js",
    "mediaType": "text/javascript",
-   "bytes": 94945,
-   "sha256": "65eca280f2b5868935113d45b490d94519eb3fb53a9207fa48a0e0024516529c",
+   "bytes": 95943,
+   "sha256": "634a4a204181d20c6da83ca13223a7ee45348bea08405d4eb558b37fbdc583fb",
    "annotations": {
     "order": 41
    }
@@ -1873,8 +1873,8 @@
   {
    "path": "scripts/swim.js",
    "mediaType": "text/javascript",
-   "bytes": 39391,
-   "sha256": "efab5e7acd5a6f039829f518edeeb841ce300debdf8b5b4f4e06c0e20f9389c3",
+   "bytes": 43362,
+   "sha256": "b71de2e90715083a26440f5fede1597f169d93d551b3313fe81bfdcac162ec2e",
    "annotations": {
     "order": 164
    }
@@ -1900,8 +1900,8 @@
   {
    "path": "scripts/together.js",
    "mediaType": "text/javascript",
-   "bytes": 61593,
-   "sha256": "f8281ade000852b0bee62a82b7e6bf371b2a30b986f4e69b112409be58110d3b",
+   "bytes": 61598,
+   "sha256": "358b80305b5e9591d2b575e956aa285544f6f0ab0b29dd113fd0651091c5dba3",
    "annotations": {
     "order": 71
    }

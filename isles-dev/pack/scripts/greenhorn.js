@@ -432,9 +432,9 @@ const GREENHORN = (() => {
       };
       let u = i.r * 0.8,
         v = i.r * 1.1;
-      while (u < i.end + 30 && ![-13, 0, 13].every(a => [-8, -22].every(b => wet(i, u + a, b)))) u++;
+      while (u < i.end + 30 && ![-13, 0, 13].every(a => [-14, -28].every(b => wet(i, u + a, b)))) u++;
       while (v > 0 && !dry(v)) v--;
-      q = { key, map: i.map, i, raft: B3_ISLES.from(i, [u, -15]), at: B3_ISLES.from(i, [Math.min(u, i.end - 3), 0]), man: B3_ISLES.from(i, [v - 4, -19]), yaw: Math.atan2(i.dx, i.dz) }; // prettier-ignore
+      q = { key, map: i.map, i, raft: B3_ISLES.from(i, [u, -21]), at: B3_ISLES.from(i, [Math.min(u, i.end - 3), 0]), man: B3_ISLES.from(i, [v - 4, -19]), yaw: Math.atan2(i.dx, i.dz) }; // prettier-ignore
       berths.set(i.id, q);
       return q;
     };

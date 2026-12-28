@@ -813,7 +813,7 @@ const TOGETHER = (() => {
     if (who && AWAY.id === "city") MMO.heard(who, x);
     hearing = true;
     try {
-      H.say(b, x, undefined, bang);
+      H.say(b, x, undefined, bang, who);
     } finally {
       hearing = false;
     }

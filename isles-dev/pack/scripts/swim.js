@@ -15,6 +15,7 @@ const SWIM = (() => {
     A = null,
     I = null,
     T = 0,
+    shoal = -99, // (when it was last said that it is too shallow)
     on = null, // {x, y, z: the middle of the body, yaw, v, vy, lay: 0 upright to 1 flat, tip, roll, top: at the surface, fall, from: where I was last dry}
     lift = 0,
     dip = 0, // how much of the camera is the one under water
@@ -454,9 +455,10 @@ const SWIM = (() => {
     A.st.slide = [0, 1, 2].map(i => s[i] + was[i] - is[i]);
     if (Math.hypot(...A.st.slide) > 40) A.st.slide = null; // (that was a journey)
   };
-  // so deep it must be to dive: in less the camera lies between the ground and the light, and sees neither
+  // so deep it must be for the camera to go under as well: in less it lies between the ground and the light, and sees neither. And so deep to duck under at all: there he is seen from above
   const THIN = 13,
-    thin = (x, z) => I.SEA - bed(x, z) < THIN;
+    DUCK = 6.5,
+    thin = (x, z, k = THIN) => I.SEA - bed(x, z) < k;
   // fall: over the edge of something, and not walked in
   const go = (...a) => slide(() => go1(...a));
   const go1 = (x, z, y, fall, from = null) => {
@@ -526,6 +528,7 @@ const SWIM = (() => {
     m.stop = false;
     m.live = {};
     if (m.ways) delete m.ways.clock;
+    if (m.touch) m.touch.swims = false;
   };
   const ashore = (x, z) => slide(() => ashore1(x, z));
   const ashore1 = (x, z) => {
@@ -560,12 +563,34 @@ const SWIM = (() => {
     m.stop = false;
     // (the strokes keep time with how fast one goes)
     on.beat += dt * (0.55 + 0.9 * clamp(on.v / 30) + 0.4 * clamp(Math.abs(on.vy) / 14));
-    m.ways = Object.assign({}, m.ways, { clock: on.beat });
+    // (pace: how much of a swimmer he is, and not one who keeps his place; deep: under the water there is another stroke)
+    // (dive: 1 head first, and still so while it carries him down; -1 feet first)
+    (m.touch || (m.touch = {})).swims = true; // (his arms may go straight ahead of him: b3Fold, src/b3dbody.js)
+    const dive = on.fall ? (on.air && !on.head ? -1 : 1) : !on.top && on.vy < -11 ? 0.8 : 0;
+    on.dive = (on.dive || 0) + (dive - (on.dive || 0)) * ease(dt, 7);
+    m.ways = Object.assign({}, m.ways, {
+      dive: on.dive,
+      clock: on.beat,
+      pace: on.fall ? 0 : on.lay,
+      deep: on.top ? 0 : 1,
+      bare: 1,
+    });
   };
+  // how far down the middle of him hangs when he is upright: so that his mouth is out of the water, whoever has a large head as well
+  const HANG = new Map(),
+    hang = m => {
+      const k = m.name + m.size;
+      if (!HANG.has(k)) {
+        let v = m.size * 0.25;
+        if (m.K.acts) v = clamp((INSTR.who(m.name).mouth[1] - m.K.hi * 0.5) * m.k - 1.4, m.size * 0.04, m.size * 0.3);
+        HANG.set(k, v);
+      }
+      return HANG.get(k);
+    };
   // how high the middle of the body lies when it floats: flat it lies in the water, upright the head looks out
   const float = m =>
     I.SEA -
-    m.size * (0.05 + 0.2 * (1 - on.lay)) +
+    (m.size * 0.05 * on.lay + hang(m) * (1 - on.lay)) +
     Math.sin(T * 1.7) * 0.25 +
     (on.top ? SWELL.at(on.x, on.z) + RIPPLES.at(on.x, on.z) * 0.4 : 0);
   // what is in the way of somebody at that depth
@@ -574,6 +599,37 @@ const SWIM = (() => {
     if (H.hulls(x, z, y)) return true;
     return y > I.SEA - 5 && H.stage(x, z) && !H.stage(on.x, on.z);
   };
+  // how deep somebody stands: nearly to the waist
+  const waist = b => Math.min(6, b.size * 0.38);
+  // an edge he can get his hands on, from the water: boards, a rock, a step. a: which way he looks for it. {x, z, y: where he would stand}
+  const ledge = a => {
+    const m = A.st.me;
+    for (const d of [3, 4.6, 6.4]) {
+      const x = on.x + Math.sin(a) * d,
+        z = on.z + Math.cos(a) * d,
+        y = A.top(x, z, I.SEA + 9);
+      if (y < I.SEA + 0.8 || y > I.SEA + 12) continue;
+      // (room to stand, a step further in)
+      const o = A.top(x + Math.sin(a) * 1.8, z + Math.cos(a) * 1.8, y);
+      if (Math.abs(o - y) > 3) continue;
+      return { x, z, y, a };
+    }
+    return null;
+  };
+  // up over it by his hands, as on land (grab, src/b3dmove.js)
+  const haul = q =>
+    slide(() => {
+      const m = A.st.me,
+        o = on;
+      if (!q) q = o && o.edge;
+      if (!o || !q) return;
+      out();
+      const y0 = I.SEA - m.size * 0.4;
+      Object.assign(m, { x: o.x, z: o.z, y: y0, up: 0, uv: 0, yaw: q.a, want: q.a, amp: 0 });
+      m.mv = { vx: 0, vz: 0, off: 0, want: 9, held: true, push: 0, lean: 0, past: 0, kept: 0, from: [o.x, o.z], side: 1, x: o.x, z: o.z, grab: { x0: o.x, z0: o.z, x1: q.x, z1: q.z, y0, y1: q.y, t: 0, tall: Math.min(1.5, (q.y - y0) / 9), a: q.a } }; // prettier-ignore
+      splash(o.x, o.z, 0.7);
+      H.landed(o.isle);
+    });
   const drive = (dx, dz, run, dt) => {
     const m = A.st.me,
       l = Math.min(1, Math.hypot(dx, dz)),
@@ -581,14 +637,14 @@ const SWIM = (() => {
       ux = push ? dx / Math.hypot(dx, dz) : 0,
       uz = push ? dz / Math.hypot(dx, dz) : 0;
     if (!on) {
-      if (!push || m.deck || H.busy()) return false;
+      if (!push || m.deck || H.busy() || (m.mv && m.mv.grab)) return false;
       // (off the edge of something he falls first, like anywhere: leap, below)
       if (m.up > 0.02) return false;
       // (on boards of any kind it doesn't matter how deep it is below them)
       if (H.stage(m.x, m.z) || m.y > Math.max(I.SEA - 0.5, I.h(m.x, m.z) + 1.4)) return false;
       // or on, from where one can still stand
       const h = I.h(m.x + ux * 2, m.z + uz * 2);
-      if (h > I.SEA - 1.3 || h >= I.h(m.x, m.z) || I.h(m.x, m.z) > I.SEA) return false;
+      if (h > I.SEA - waist(m) || h >= I.h(m.x, m.z) || I.h(m.x, m.z) > I.SEA) return false;
       m.yaw = Math.atan2(ux, uz);
       // (as he stood, and as fast as he walked: the water takes his weight, and then he lies down on it)
       const v = m.mv ? Math.hypot(m.mv.vx, m.mv.vz) : 8;
@@ -622,16 +678,31 @@ const SWIM = (() => {
           z = on.z + Math.cos(on.yaw + k) * 2.5,
           h = I.h(x, z);
         if (
-          h > I.SEA - 1.1 &&
+          h > I.SEA - waist(m) * 0.85 &&
           h < I.SEA + 4.5 &&
           h > I.h(on.x, on.z) - 0.2 &&
           !H.stage(x, z) &&
-          !A.blocked(Object.assign({}, m, { x: 1e6, z: 1e6, y: undefined }), x, z)
+          !A.blocked(Object.assign({}, m, { x: 1e6, z: 1e6, y: undefined, low: I.SEA - waist(m) - 0.8 }), x, z)
         ) {
           ashore(x, z);
           return true;
         }
       }
+    // out onto whatever stands in the water: he swims at it for a moment, or presses for up
+    if (on.y > I.SEA - m.size * 0.7 && !on.fall) {
+      const q = push ? ledge(on.yaw) : null;
+      on.press = q ? (on.press || 0) + dt : 0;
+      if (q && (on.press > 0.22 || (up > 0 && on.top))) {
+        haul(q);
+        return true;
+      }
+      // (and for the button: the nearest there is, whichever way he looks)
+      if ((on.look = (on.look || 0) - dt) < 0) {
+        on.look = 0.2;
+        on.edge = null;
+        for (let k = 0; k < 8 && !on.edge; k++) on.edge = ledge(on.yaw + [0, 1, -1, 2, -2, 3, -3, 4][k] * 0.7854);
+      }
+    } else on.edge = null;
     // round what is in the way, by the least turn that is free
     let moved = false;
     const deepAt = (x, z) => I.h(x, z) < I.SEA - 0.9 || I.h(x, z) < I.h(on.x, on.z);
@@ -658,7 +729,8 @@ const SWIM = (() => {
       }
     }
     // up and down
-    const g = Math.max(bed(on.x, on.z), I.SEA - LOWEST) + m.size * (0.12 + 0.3 * (1 - on.lay)),
+    // (upright at the top he draws up his legs where it isn't deep: else he would stand there like a post)
+    const g = Math.max(bed(on.x, on.z), I.SEA - LOWEST) + m.size * (0.12 + (on.top ? 0.08 : 0.3) * (1 - on.lay)),
       f = float(m);
     if (on.fall) {
       on.vy = Math.max(-88, on.vy - (on.air ? 100 : 62) * dt);
@@ -679,7 +751,11 @@ const SWIM = (() => {
         air([on.x, on.y - 3, on.z], 14, 1.4);
       }
     } else if (on.top) {
-      if (up < 0 && g < f - 1.5 && !thin(on.x, on.z)) {
+      if (up < 0 && thin(on.x, on.z, DUCK) && T - shoal > 20) {
+        shoal = T;
+        H.toast("It's too shallow to dive here. Swim a little further out.");
+      }
+      if (up < 0 && g < f - 1.5 && !thin(on.x, on.z, DUCK)) {
         on.top = false;
         on.vy = -9;
         splash(on.x, on.z, 0.8);
@@ -693,7 +769,7 @@ const SWIM = (() => {
       // (after a leap the water carries him up again, unless he would rather go on down)
       if (up || on.y >= f - 0.4) on.bob = false;
       // (where it gets shallow it carries him up by itself)
-      const lift1 = thin(on.x, on.z);
+      const lift1 = thin(on.x, on.z, DUCK);
       on.vy += ((lift1 ? 19 : on.bob ? 13 : up * 17) - on.vy) * ease(dt, lift1 ? 6 : 3.4);
       on.y += on.vy * dt;
       if (on.y < g) {
@@ -708,7 +784,7 @@ const SWIM = (() => {
     // flat when there is somewhere to go, upright when not; down there one hangs half over
     const pace = clamp(on.v / 14),
       // (where he could stand soon he gets his feet under him)
-      stands = on.fall ? 1 : clamp((I.SEA - bed(on.x, on.z) - m.size * 0.42) / 5),
+      stands = on.fall ? 1 : clamp((I.SEA - bed(on.x, on.z) - waist(m)) / 5),
       flat = on.fall
         ? on.air && !on.head
           ? 0
@@ -760,7 +836,7 @@ const SWIM = (() => {
     }
     const deep = !!on && !on.top && !on.fall;
     // (a short ducking after a jump is seen from above: or the picture would go under and come straight up again)
-    dip = clamp(dip + (deep && on.y < I.SEA - (on.bob ? 13 : 4) ? dt : -dt) * 2.4);
+    dip = clamp(dip + (deep && on.y < I.SEA - (on.bob ? 13 : 4) && !thin(on.x, on.z) ? dt : -dt) * 2.4);
     if (!on) return;
     if ((airT -= dt) < 0) {
       airT = deep ? 1.1 + Math.random() * 1.4 : 0.6;
@@ -1014,6 +1090,9 @@ const SWIM = (() => {
     },
     lift: v => (lift = v),
     bed,
+    waist,
+    climb: () => haul(),
+    edge: () => !!on && !!on.edge,
     // out of the water without swimming ashore: into a boat, or because the isles are others now
     out,
     // (the land has been laid out anew)
@@ -1049,6 +1128,7 @@ const SWIM = (() => {
         q = p.swim;
       if (!q) {
         p.swam = null;
+        if (b.touch) b.touch.swims = false;
         return;
       }
       const w = p.swam || (p.swam = q.slice()),
@@ -1057,10 +1137,11 @@ const SWIM = (() => {
       w[3] = Math.abs(q[3] - w[3]) > 3 ? q[3] : w[3] + (q[3] - w[3]) * k;
       b.deck = body(b, [b.x, w[0], b.z], b.yaw, w[1], w[2]);
       b.amp = b.up = 0;
+      (b.touch || (b.touch = {})).swims = true;
       b.act = "swim";
       b.actK = 1;
       b.stop = false;
-      b.ways = Object.assign({}, b.ways, { clock: w[3] });
+      b.ways = Object.assign({}, b.ways, { clock: w[3], pace: clamp((w[1] - 0.18) / 1.2), deep: w[0] < I.SEA - b.size * 0.4 ? 1 : 0, bare: 1 }); // prettier-ignore
     },
   };
 })();

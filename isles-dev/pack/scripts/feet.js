@@ -203,7 +203,11 @@ const FEET = (() => {
       return I.L.some(i => {
         const u = (x - i.x) * i.dx + (z - i.z) * i.dz,
           v = (x - i.x) * i.dz - (z - i.z) * i.dx;
-        return u > i.r * 0.8 && u < i.end + 8 + R * 0.45 && Math.abs(v) < (close ? 5.5 : 8 + R * 0.6);
+        return (
+          u > i.r * 0.8 &&
+          u < i.end + 8 + R * 0.45 &&
+          Math.abs(v) < B3_ISLES.dockHalf(i, u) + (close ? 1.5 : 4 + R * 0.6)
+        );
       });
     };
     const seen = (a, b, step, shut) => {

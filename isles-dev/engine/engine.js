@@ -1758,7 +1758,18 @@ const ACTS={
   tinker:{root:t=>[[.16+.03*Math.sin(t*6),0,.03*Math.sin(t*.7)],[0,0,0]],joint:(r,s,t)=>r==="arm"?(s>0?[-1.15-.35*Math.max(0,Math.sin(t*6)),0,-.12]:[-.95,0,.3]):r==="elbow"?(s>0?[-.5-.5*Math.max(0,Math.sin(t*6)),0,-.1]:[-.55,0,.2]):r==="head"?[.14,.16*Math.sin(t*.6),.12*Math.sin(t*.35)]:null},
   climb:{root:t=>[[.12,0,.07*Math.sin(t*9)],[0,.03*Math.sin(t*18),0]],joint:(r,s,t)=>{const k=Math.sin(t*9)*s;return r==="arm"?[-2.55-.45*k,0,-s*.05]:r==="elbow"?[-.45+.35*k,0,0]:r==="leg"?[-.75+.45*k,s*.12,0]:r==="shin"?[.95-.4*k,0,0]:r==="head"?[-.3,0,0]:null}},
   // in the water: the arms reach out and pull round, the legs flutter. Which way he lies is not said here
-  swim:{root:()=>[[0,0,0],[0,0,0]],joint:(r,s,t)=>{const q=.5-.5*Math.cos(t*4.2),k=Math.sin(t*4.2);return r==="arm"?[-2.7+1.5*q,0,s*(.12+1.15*Math.max(0,k))]:r==="elbow"?[-.15-.75*q,0,-s*.2*q]:r==="leg"?[.12+.32*Math.sin(t*9)*s,0,s*.06]:r==="shin"?[.28+.26*Math.sin(t*9-1.1)*s,0,0]:r==="foot"?[.75,0,0]:r==="head"?[-.62+.06*k,0,.03*k]:r==="fingers"?[0,0,0]:null}},
+// three strokes in one: treading water (w.pace 0), a crawl along the top (1), and under the water (w.deep) arms and legs together, a pull and a long glide. The body lies as swim.js has it. In the crawl one arm pulls under him while the other comes over, he rolls with it, breathes to one side every other stroke, and his legs beat from the hip
+  swim:{root:(t,w)=>{const p=(w.pace||0)*(1-(w.deep||0)),k=Math.sin(t*4.2);return[[.05*(1-p)*Math.sin(t*4.2),.42*p*k,(1-p)*.04*Math.sin(t*2.1)],[0,0,0]]},joint:(r,s,t,p,W,w)=>{const P=w.pace===undefined?1:w.pace,D=w.deep===undefined?1:w.deep,mix3=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),c=t*4.2+(s>0?0:Math.PI),u=frac1(c/6.2832),pull=u<.5,v=pull?u*2:u*2-1,e=ease1(v),h=Math.sin(v*Math.PI),
+    q=.5-.5*Math.cos(t*4.2),g=Math.max(0,Math.sin(t*4.2)),f=t*13+(s>0?0:Math.PI),o=t*5.2+(s>0?0:2.2),
+    L={arm:[pull?[-2.3+2.4*e,0,s*(.06+.12*h)]:[.1-2.4*e,0,s*(.06+1.0*h)],[-.62+.22*Math.sin(o),0,s*(.72+.3*Math.cos(o))],[-1.9+2.4*q,0,s*(.08+.95*g)]],
+      elbow:[pull?[-.75*h,0,0]:[-1.5*h,0,-s*.25*h],[-.75-.25*Math.cos(o),0,-s*.2],[-.1-.95*g,0,-s*.2*g]],
+      leg:[[.06+.26*Math.sin(f),0,s*.04],[-.55-.32*Math.sin(o),0,s*(.24+.16*Math.cos(o))],[.1-.85*g,0,s*(.05+.5*g)]],
+      shin:[[.16+.2*Math.max(0,Math.sin(f-1.2)),0,0],[.95+.45*Math.sin(o+1),0,0],[.08+1.6*g,0,0]],
+      foot:[[.85+.15*Math.sin(f-.8),0,0],[.3,0,0],[.75-.5*g,0,0]],
+      head:[[-.72,.62*Math.max(0,Math.sin(t*2.1))**3,-.1*Math.sin(t*4.2)],[-.06,.12*Math.sin(t*.9),0],[-.6+.12*g,0,0]],
+      fingers:[[0,0,0],[0,0,s*.12],[0,0,0]]}[r];if(!L)return null;const m=mix3(mix3(L[1],L[0],P),L[2],D),
+    // (head first: long, his arms swept back along his sides like a penguin's: heads are large here and arms are short, and ahead of him they would go through his face; feet first: knees up and arms out, as one jumps in)
+    a={arm:[.5,0,s*.2],elbow:[-.04,0,0],leg:[.06,0,s*.02],shin:[.04,0,0],foot:[.95,0,0],head:[-.2,0,0],fingers:[0,0,0]}[r],b={arm:[-.35,0,s*1.15],elbow:[-.7,0,s*.3],leg:[-1.05+s*.18,0,s*.08],shin:[1.35,0,0],foot:[.3,0,0],head:[.12,0,0],fingers:[0,0,s*.2]}[r];return w.dive?mix3(mix3(m,a,Math.max(0,w.dive)),b,Math.max(0,-w.dive)):m}},
   helm:{root:t=>[[.03+.01*Math.sin(t*1.5),0,.03*Math.sin(t*.8)],[0,0,0]],joint:(r,s,t)=>r==="arm"?[-1.15+s*.16*Math.sin(t*.8),0,-s*.1]:r==="elbow"?[-.3,0,-s*.1]:r==="head"?[0,.22*Math.sin(t*.4),0]:null},
   bench:{root:t=>[[-.02+.012*Math.sin(t*1.6),0,0],[0,-.46,0]],joint:(r,s,t)=>r==="leg"?[-1.42,s*.06,0]:r==="shin"?[1.4,0,0]:r==="foot"?[.02,0,0]:r==="arm"?[-.55,0,-s*.12]:r==="elbow"?[-.5,0,-s*.15]:r==="head"?[.02+.02*Math.sin(t*1.6),.28*Math.sin(t*.45),.04*Math.sin(t*.7)]:null},
   // on a swing: w.lean how he works at it, 1 lying back with his legs thrown out, -1 sat up with his feet under him; w.low: how far the seat is tipped, for his head stays level
@@ -1876,7 +1887,7 @@ function monPose(name,q0){
   const strokes=(D.ln||[]).map(([k,c,p])=>{const w=W[k],r=[];for(let i=0;i<p.length;i+=3){const q=mv3(w.m,[p[i],p[i+1],p[i+2]]);r.push(q[0]+w.o[0],q[1]+w.o[1],q[2]+w.o[2])}return[c,r]});
   // (what src/b3dbody.js is to do for the pose: k, how far he is into it)
   const each=f=>({1:f(1),[-1]:f(-1)}),stand=act&&act.stand?Object.assign(each(s=>act.stand(aT,s,q0.ways||WAYS)),{k:aK}):null,reach=act&&act.reach?each(s=>{const r=act.reach(aT,s,q0.ways||WAYS);return r&&[r[0],r[1],r[2],(r[3]===undefined?1:r[3])*aK]}):null;
-  /* (no arm is ever held out straight and raised: b3dbody.js says why. Once, and last of all: whoever gives him a body after this, q0.body, has that do it) */if(!q0.body&&typeof b3Fold!=="undefined"&&L.length===D.rig.length)b3Fold(name,L);
+  /* (no arm is ever held out straight and raised: b3dbody.js says why. Once, and last of all: whoever gives him a body after this, q0.body, has that do it) */if(!q0.body&&q0.act!=="swim"&&typeof b3Fold!=="undefined"&&L.length===D.rig.length)b3Fold(name,L);
   return{L,stand,reach,stamps,strokes,look:face,shut:winks||undefined,k:q0.k||1,room:D.room,yaw:q0.yaw,who:"mon",mats:D.mats,ink:D.ink,air:q0.still?0:g.up||0,key:[name,q0.k||1,ph.toFixed(2),amp,run,slow,fl,blink,q0.yaw.toFixed(2),...(aw||q0.ride?[air.toFixed(2),(q0.glide||0).toFixed(1),q0.ride?1:0]:[]),...(act||q0.look?[q0.act,aK.toFixed(2),q0.look]:[])].join()}}
 // what of the game's objects is one of them: graphics id to species
 // (a third thing says how: k its size, up how much higher it hangs, turn how far it goes when it looks aside (1 the whole way), face the way it looks whatever the game says, stone and shut for the two that sleep as stone, still for a doll; box: Vigoroth holds one)
@@ -2868,7 +2879,7 @@ const B3B_WHO=new Map(),b3Limbs=name=>{let o=B3B_WHO.get(name);if(o)return o;con
   const head=R.findIndex(r=>r[5]==="head"),L=legs[0];o={R,kids,legs,arms,head,hip:L?R[L.i][3]:R[0][3],bends:legs.length>0&&legs.every(l=>l.s>=0),hi:M.D.rig.reduce((a,r)=>Math.max(a,r[3]),1)};B3B_WHO.set(name,o);return o};
 // THE RULE FOR RAISED ARMS (AGENTS.md): nobody here ever holds an arm out straight and raised, forward or to the side. It reads as a Nazi salute, whatever it was meant to be, and there is none of that here. So it is not left to whoever makes a pose: every pose goes through this last, monPose's own as well (src/hd2dmon.js). An arm between level and nearly upright has its elbow well bent; one without an elbow hangs, or goes right up. Do not take it out, and do not make an exception for a hand that has something to reach
 // (it comes on by degrees, and nowhere all at once, or an arm that swings through would twitch. st: what is kept from picture to picture, for the arms without an elbow: whether they are up or down, which they go to and don't jump to)
-// Vroku, 2026-12-28: the rule is about waving and reaching. A hand that has an instrument in it ({own, k, plays: true}, packs/isles/instruments.js) may stretch a little further, by as much as it holds it; its elbow stays bent even so, and an arm without one is no exception
+// Vroku, 2026-12-28: the rule is about waving and reaching. A hand that has an instrument in it ({own, k, plays: true}, packs/isles/instruments.js) may stretch a little further, by as much as it holds it; its elbow stays bent even so, and an arm without one is no exception. And whoever swims or dives stretches out along the water ({swims: true}, packs/isles/swim.js), for as long as they are in it
 const B3FOLD={from:-48,full:-12,till:74,most:.72,top:.88,plays:.86};
 function b3Fold(name,W,st,dt=0,hands){const I=b3Limbs(name),{sub,add,mul,dot,len,norm,cross,clamp,mm,mv,rot,pure,onto,at}=B3B,sm=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};if(W.length!==I.R.length)return;
   for(const s of [1,-1]){const a=I.arms[s];if(!a)continue;const A=at(W[a.i],a.S),C=at(W[a.last],a.H),d=sub(C,A),far=len(d)||1e-6,u=mul(d,1/far),el=Math.asin(clamp(u[1],-1,1))*57.2958;if(el<B3FOLD.from&&a.e>=0)continue;const all=(l,R,j,to)=>{for(const i of l){W[i].m=mm(R,W[i].m);W[i].o=add(mv(R,sub(W[i].o,j)),to)}};
@@ -3002,7 +3013,7 @@ function b3Body(st,name,pose,M,dt,q={}){const I=b3Limbs(name),W=pose.L,{sub,add,
   // ---- the head
   {let yaw=0,nod=0;if(q.look&&I.head>=0){const j=at(W[I.head],piv(I.head)),d=sub(into(q.look.at),add(j,[0,H*.35,0])),f=mv(W[I.head].m,[0,0,1]),a=Math.atan2(d[0],d[2])-Math.atan2(f[0],f[2]),y=Math.atan2(Math.sin(a),Math.cos(a)),lk=Math.abs(Math.atan2(d[0],d[2]))>2.1?0:q.look.k;yaw=clamp(y,-1.05,1.05)*lk;nod=clamp(-Math.atan2(d[1],Math.hypot(d[0],d[2]))-Math.asin(clamp(-f[1]/(len(f)||1),-1,1)),-.55,.6)*lk*.8}
     const e=fresh?1:1-Math.exp(-dt*7);st.yaw+=(yaw-st.yaw)*e;st.nod+=(nod-st.nod)*e;if(I.head>=0&&Math.abs(st.yaw)+Math.abs(st.nod)>.004){const j=at(W[I.head],piv(I.head)),c=Math.cos(st.yaw),s=Math.sin(st.yaw),R=mm([c,0,s,0,1,0,-s,0,c],rot([st.nod,0,0]));for(const i of [I.head,...I.kids[I.head]]){W[i].m=mm(R,W[i].m);W[i].o=add(mv(R,sub(W[i].o,j)),j)}}}
-  b3Fold(name,W,st,dt,q.hands);return pose}
+  if(!q.swims)b3Fold(name,W,st,dt,q.hands);return pose}
 
 ;
 // Battles in 3D: the arenas (src/b3dgl.js draws them). One for each kind of ground the game knows (gBattleEnvironment), each gym, the hideouts, the Elite Four, the Champion, the Frontier and the three great ones. Shapes and colours are this file's own;
@@ -3798,6 +3809,8 @@ const b3Move = (b, w, dt) => {
     n = Math.max(1, Math.ceil(far / 0.9)),
     h = dt / n,
     lift = air ? 1.6 : M.step,
+    // (as deep as he stands: below that it is water to swim in. w.low, or up to his ankles)
+    low = w.low === undefined ? -3 : w.low,
     r = b.r;
   let hit = 0,
     // (how straight he goes at an edge)
@@ -3836,11 +3849,11 @@ const b3Move = (b, w, dt) => {
       if (w.edge && Math.hypot(x, z) > w.edge) return 0;
       if (!here && w.shut && w.shut(x, z)) return 0;
       const g = bears(x, z);
-      if (g === null || g < -3) {
+      if (g === null || g < low) {
         if (w.sea(x, z)) return air || shore || y > 9 ? 2 : 0;
         // (steep rock: nobody stands on it, but one can go over its edge, and down it)
         const q = w.raw(x, z);
-        if (q < -3) return air ? 1 : 0;
+        if (q < low) return air ? 1 : 0;
         return q > -90 && q <= y + 0.7 && !w.lid(x, z, q) ? 1 : 0;
       }
       return g <= y + lift && !(g < y - 7 && w.lid(x, z, g)) && (inside || !under(x, z, g)) ? 1 : 0;
@@ -3987,7 +4000,7 @@ const b3Move = (b, w, dt) => {
   }
   // ---- what is under him now
   let g = bears(b.x, b.z);
-  const deep = (g === null || g < -3) && w.sea(b.x, b.z);
+  const deep = (g === null || g < low) && w.sea(b.x, b.z);
   let steep = false;
   if (deep) g = -40;
   else if (g === null) {
@@ -4054,7 +4067,7 @@ const b3Move = (b, w, dt) => {
       const x = b.x + a * d,
         z = b.z + c * d;
       let e = w.ground(x, z, feet + most - 4.6);
-      if (e < -3) e = -99;
+      if (e < low) e = -99;
       for (const q of w.near(x, z, r)) if (q[4] !== undefined && q[2] > 1.6 && Math.hypot(x - q[0], z - q[1]) < q[2] * 0.9) e = Math.max(e, q[4]);
       for (const q of w.boxes(x, z, r)) if (q.top !== undefined && q.flat && Math.abs(q.c * (x - q.x) - q.s * (z - q.z)) < q.w && Math.abs(q.s * (x - q.x) + q.c * (z - q.z)) < q.d) e = Math.max(e, q.top); // prettier-ignore
       const tall = e - feet;
@@ -4201,7 +4214,7 @@ const CELL=1.5,PART=64,footing=a=>{const WIDE=a.wide||112,up=new Map(),wet=new M
   // Where one can stand is worked out part by part (PART cells across), the first time anybody asks about a place in it: all of it at once was a good second before the first picture. Till then only the faces are kept that could bear, by the parts they lie in
   let P=new Float32Array(9*65536),m=0;const parts=new Map(),of=(k,j)=>((k>>6)+512)*1024+(j>>6)+512;
   for(let i=a.sky;i<n;i+=3){const A=i*11,B=A+11,C=B+11,kind=v[A+9];if(kind!==7&&!a.room&&!a.cam)for(const o of [A,B,C])if(v[o+1]>1&&v[o+1]<(a.wide?170:70))top.put(Math.round(v[o]/CELL/3),Math.round(v[o+2]/CELL/3),v[o+1]);if(a.wide&&kind===3)continue;if(kind===2||kind===7||kind===9||kind===10||kind===1)continue;
-    const ax=v[A],ay=v[A+1],az=v[A+2],bx=v[B]-ax,by=v[B+1]-ay,bz=v[B+2]-az,cx=v[C]-ax,cy=v[C+1]-ay,cz=v[C+2]-az;if(a.wide&&kind!==3&&Math.max(ay,ay+by,ay+cy)<-4.5||Math.min(ay,ay+by,ay+cy)>(a.wide?a.tall||26:14))continue;const ny=bz*cx-bx*cz,l=Math.sqrt((by*cz-bz*cy)**2+ny*ny+(bx*cy-by*cx)**2);if(l<1e-6||Math.abs(ny)/l<.55)continue;
+    const ax=v[A],ay=v[A+1],az=v[A+2],bx=v[B]-ax,by=v[B+1]-ay,bz=v[B+2]-az,cx=v[C]-ax,cy=v[C+1]-ay,cz=v[C+2]-az;if(a.wide&&kind!==3&&Math.max(ay,ay+by,ay+cy)<-9||Math.min(ay,ay+by,ay+cy)>(a.wide?a.tall||26:14))continue;const ny=bz*cx-bx*cz,l=Math.sqrt((by*cz-bz*cy)**2+ny*ny+(bx*cy-by*cx)**2);if(l<1e-6||Math.abs(ny)/l<.55)continue;
     if((m+1)*9>P.length){const Q=new Float32Array(P.length*2);Q.set(P);P=Q}const o=m*9;P[o]=ax;P[o+1]=ay-(kind===4&&a.wide?1.6:0);P[o+2]=az; /* (lava on the isles runs over uneven ground, now and then a step above it, and whoever lives there walks in it) */P[o+3]=bx;P[o+4]=by;P[o+5]=bz;P[o+6]=cx;P[o+7]=cy;P[o+8]=cz;
     const x0=Math.max(-WIDE,Math.floor(Math.min(ax,ax+bx,ax+cx)/CELL)),x1=Math.min(WIDE,Math.ceil(Math.max(ax,ax+bx,ax+cx)/CELL)),z0=Math.max(-WIDE,Math.floor(Math.min(az,az+bz,az+cz)/CELL)),z1=Math.min(WIDE,Math.ceil(Math.max(az,az+bz,az+cz)/CELL)),w=kind===3||kind===4?-m-1:m;m++;
     for(let k=x0>>6;k<=x1>>6;k++)for(let j=z0>>6;j<=z1>>6;j++){const q=(k+512)*1024+j+512;let L=parts.get(q);if(!L)parts.set(q,L=[]);L.push(w)}}
@@ -4220,7 +4233,7 @@ const SQ=24,NONE=[];let GR=null;const standing=(x,z,r)=>{const L=st.land.stands;
 // (how far from its middle a thing that has been put out can be walked into, its walls and what is out in front of them)
 const reachOf=p=>{const [mx,mz,w,d]=sceneryOf(p.name).box;return(Math.hypot(Math.abs(mx)+w,Math.abs(mz)+d)*p.size+(p.fixed?60:1))};
 // nobody walks through what stands there, out of a room, or into the deep
-const blocked=(b,x,z)=>{if(Math.hypot(x,z)>st.edge)return true;{const y=ground(x,z,b.y);if(y<-3||y<b.y-7&&G&&G.lid&&G.lid(b,x,z,y))return true}for(const [a,c,r] of standing(x,z,b.r))if(r>=.9&&Math.hypot(a-x,c-z)<Math.min(r,18)+b.r&&Math.hypot(a-b.x,c-b.z)>Math.hypot(a-x,c-z))return true;for(const p of st.props){if(p.r<1.4||p.soft)continue;{const o=p.reach||(p.reach=reachOf(p)),u=x-p.x,v=z-p.z,f=o+b.r;if(u>f||u<-f||v>f||v<-f)continue}if((b===st.me||b.inn)&&G&&G.hollow&&p.fixed){const q=G.hollow(p,b,x,z);if(q)return true;if(q===false)continue}const d=wall(p,x,z);if(d<b.r&&wall(p,b.x,b.z)>d)return true}return false}; // (what is no bigger than a foot, a post or a pebble, is stepped over; and whoever is in something can always walk out)
+const blocked=(b,x,z)=>{if(Math.hypot(x,z)>st.edge)return true;{const y=ground(x,z,b.y);if(y<(b.low||-3)||y<b.y-7&&G&&G.lid&&G.lid(b,x,z,y))return true}for(const [a,c,r] of standing(x,z,b.r))if(r>=.9&&Math.hypot(a-x,c-z)<Math.min(r,18)+b.r&&Math.hypot(a-b.x,c-b.z)>Math.hypot(a-x,c-z))return true;for(const p of st.props){if(p.r<1.4||p.soft)continue;{const o=p.reach||(p.reach=reachOf(p)),u=x-p.x,v=z-p.z,f=o+b.r;if(u>f||u<-f||v>f||v<-f)continue}if((b===st.me||b.inn)&&G&&G.hollow&&p.fixed){const q=G.hollow(p,b,x,z);if(q)return true;if(q===false)continue}const d=wall(p,x,z);if(d<b.r&&wall(p,b.x,b.z)>d)return true}return false}; // (what is no bigger than a foot, a post or a pebble, is stepped over; and whoever is in something can always walk out)
 const settleIn=b=>{const x0=b.x,z0=b.z,free=()=>!blocked(Object.assign({},b,{x:1e6,z:1e6,y:undefined}),b.x,b.z);for(let i=1;i<240&&!free();i++){const a=i*2.4,r=1.7*Math.sqrt(i);b.x=x0+Math.cos(a)*r;b.z=z0+Math.sin(a)*r}b.y=high(b.x,b.z)};
 // ---- scenery
 const OPEN=new Map(),sceneryOf=n=>{let it=OPEN.get(n);if(it===undefined){const S0=HD_TREES[n]||HD_BUILT[n];if(!S0)it=furnished(n);else{const q=hdBuiltOpen(Object.assign({},S0),Uint8Array.from(atob(S0.z),c=>c.charCodeAt(0)));it={q,art:PAINT(n,q),sway:/^(grass|long|flower|shaggy|globe|parasol|palm|tiered|b_)/.test(n)?1:0}}OPEN.set(n,it)}return it};
@@ -4250,15 +4263,15 @@ let tapped=0,jumps=false;
 const WORLD={ground,edge:0,lid:(x,z,y)=>!!(G.lid&&G.lid({y},x,z,y)),sea:(x,z)=>!!(G.open&&G.open(x,z)),raw:(x,z)=>G.raw?G.raw(x,z):-99,near:(x,z,r)=>standing(x,z,r).filter(q=>q[2]>=.9).map(topped),
   boxes:(x,z,r)=>{const L=[];for(const p of st.props){if(p.r<1.4||p.soft&&!p.low)continue;const o=p.reach||(p.reach=reachOf(p)),u=x-p.x,v=z-p.z,f=o+r+1;if(u>f||u<-f||v>f||v<-f)continue;if(G.hollow&&p.fixed){const q=G.hollow(p,st.me,x,z);if(q===false||q&&within(p))continue}L.push(boxOf(p))}return L},
   // (whoever is in a house is kept in it by its walls. As a box it would push him out through the nearest)
-  shut:(x,z)=>{if(!G.hollow)return false;for(const p of st.props){if(!p.fixed||p.r<1.4)continue;const f=(p.reach||(p.reach=reachOf(p)))+st.me.r+1;if(Math.abs(x-p.x)<f&&Math.abs(z-p.z)<f&&within(p)&&G.hollow(p,st.me,x,z))return true}return false}};
+  shut:(x,z)=>{if(G.under&&G.under(x,z))return true;if(!G.hollow)return false;for(const p of st.props){if(!p.fixed||p.r<1.4)continue;const f=(p.reach||(p.reach=reachOf(p)))+st.me.r+1;if(Math.abs(x-p.x)<f&&Math.abs(z-p.z)<f&&within(p)&&G.hollow(p,st.me,x,z))return true}return false}};
 const within=p=>!!G.within&&G.within(p,st.me);
 // (whoever sits or lies stays where they are: the bench is no wall to be pushed out of)
 const SEATED=/^(bench|sit|sleep)$/;
 const stride=(b,dx,dz,run,dt)=>{const l=Math.min(1,Math.hypot(dx,dz)),on=l>.12;if(on||jumps)b.stop=true;b.actK=clamp(b.actK+(b.act&&!b.stop?dt*2.6:-dt*(b.act==="climb"?9:5.5)),0,1);if(b.actK===0&&b.stop){b.act="";b.stop=false}
   if(!b.stop&&SEATED.test(b.act)&&!(b.up>0)&&!(b.uv>0)){b.yaw+=turn(b.want-b.yaw)*(1-Math.exp(-dt*17));b.amp*=Math.exp(-dt*11);b.run*=Math.exp(-dt*11);b.fast=0;if(b.mv)b.mv.vx=b.mv.vz=0;return}
-  const up=b.actK>.35&&b.act!=="climb",quick=1-Math.exp(-dt*12);b.fast=(b.fast||0)+((on&&run?1:0)-(b.fast||0))*quick;const v=speed(b,b.fast)*(st.haste||1);
+  const up=b.actK>.35&&b.act!=="climb",quick=1-Math.exp(-dt*12);b.fast=(b.fast||0)+((on&&run?1:0)-(b.fast||0))*quick;const v=speed(b,b.fast)*(st.haste||1)*(G&&G.drag?G.drag(b):1);
   if(!b.mv||!(b.amp>.3))if(on&&b.amp<.3&&!b.up){const o=b3Off(b.name,b.body,b.x,b.z,Math.atan2(dx,dz));if(o!==null)b.ph=o*TAU}
-  tapped=Math.max(0,tapped-dt);WORLD.edge=st.edge;const w=Object.assign({dx:up?0:dx,dz:up?0:dz,speed:v,top:speed(b,1),jump:jumps||tapped>0,still:up||!!b.astride,size:Math.max(.85,Math.min(1.15,b.size/16))},WORLD),q=b3Move(b,w,dt),m=b.mv,go1=Math.hypot(m.vx,m.vz);
+  tapped=Math.max(0,tapped-dt);WORLD.edge=st.edge;const w=Object.assign({dx:up?0:dx,dz:up?0:dz,speed:v,top:speed(b,1),jump:jumps||tapped>0,still:up||!!b.astride,low:G&&G.low?G.low(b):-3,size:Math.max(.85,Math.min(1.15,b.size/16))},WORLD),q=b3Move(b,w,dt),m=b.mv,go1=Math.hypot(m.vx,m.vz);
   if(q.climbing!==undefined){b.act="climb";b.actK=Math.min(1,Math.min(q.climbing,1-q.climbing)*7);b.stop=false;b.want=m.grab?m.grab.a:b.want;b.amp*=.8}
   else{if(b.act==="climb"){b.act="";b.actK=0}
     if(on)b.want=Math.atan2(dx,dz)}
@@ -4296,9 +4309,9 @@ let T=0,dot=PHONE?2:3;const placeOf=b=>{if(b.deck)return b.deck;if(!b.air)return
 const alive=(live,name,pose,M,q)=>{const dt=T-(live.at===undefined?T:live.at);live.at=T;if(dt>.25||dt<0)live.name=null;return b3Alive(live,name,pose,M,dt>.25||dt<0?0:dt,q)};
 // (and before that what he does about the world: src/b3dbody.js. b.touch: what his hands, his head and his feet are to do, whoever sees to that: {hands, look, kick, plant}. For those who are near and stand about on their own feet)
 const PLANT=/^(wave|flex|laugh|think|tinker|pour|fish|cast|reel|hang|throw|aim|helm|talk|dig|pick|lift|fivel?|give)$/;
-const bodied=(b,m)=>{const me=st.me,o=b.body||(b.body={}),far=b!==me&&Math.hypot(b.x-me.x,b.z-me.z)>(PHONE?60:110)*(1+R.rich*.5);if(!b.K.acts||far||b.rider||b.fly||b.air>.1){o.name=null;o.rel=null;b3Fold(b.name,m.pose.L);return}
+const bodied=(b,m)=>{const me=st.me,o=b.body||(b.body={}),far=b!==me&&Math.hypot(b.x-me.x,b.z-me.z)>(PHONE?60:110)*(1+R.rich*.5);if(!b.K.acts||far||b.rider||b.fly||b.air>.1){o.name=null;o.rel=null;if(!(b.touch&&b.touch.swims))b3Fold(b.name,m.pose.L);return}
   const dt=T-(o.t===undefined?T:o.t);o.t=T;if(dt>.25||dt<0){o.name=null;o.rel=null}const q=b.touch||{},up=!!(b.up||b.deck),act=b.act&&b.actK>.02,y=up||act&&!PLANT.test(b.act)&&!m.pose.stand||b.astride?null:ground(b.x,b.z,b.y),flat=y===null||Math.abs(y-b.y)>.5;
-  b3Body(o,b.name,m.pose,m.M,dt>.25||dt<0?0:dt,{ph:act?undefined:b.ph/TAU,hands:q.hands,look:q.look,kick:q.kick,plant:act&&(m.pose.stand?m.pose.stand.k:PLANT.test(b.act)?Math.min(1,b.actK*1.6):0),lock:!flat&&(!act||PLANT.test(b.act)||!!m.pose.stand),free:!!b.deck,arms:!!act,ground:flat?null:(x,z)=>{const h=ground(x,z,b.y);return h<-90?b.y:h},floor:b.y});if(q.kick)q.kick=null;const a=b.up>.4&&!b.deck&&!act&&!b.astride?1:0;o.air=(o.air||0)+(a-(o.air||0))*(1-Math.exp(-(dt>.25||dt<0?1:dt)*(a?16:22)));if(o.air>.02)b3Air(o,b.name,m.pose.L,b.uv||0,o.air,b.run)};
+  b3Body(o,b.name,m.pose,m.M,dt>.25||dt<0?0:dt,{ph:act?undefined:b.ph/TAU,hands:q.hands,look:q.look,kick:q.kick,plant:act&&(m.pose.stand?m.pose.stand.k:PLANT.test(b.act)?Math.min(1,b.actK*1.6):0),lock:!flat&&(!act||PLANT.test(b.act)||!!m.pose.stand),free:!!b.deck,swims:!!q.swims,arms:!!act&&!q.swims,ground:flat?null:(x,z)=>{const h=ground(x,z,b.y);return h<-90?b.y:h},floor:b.y});if(q.kick)q.kick=null;const a=b.up>.4&&!b.deck&&!act&&!b.astride?1:0;o.air=(o.air||0)+(a-(o.air||0))*(1-Math.exp(-(dt>.25||dt<0?1:dt)*(a?16:22)));if(o.air>.02)b3Air(o,b.name,m.pose.L,b.uv||0,o.air,b.run)};
 const bodyOf=b=>{const m=body0(b);bodied(b,m);const H=b.touch&&b.touch.hands;alive(b.live,b.name,m.pose,m.M,{grip:H?Math.max(...Object.values(H).map(h=>h.k)):0,floor:b.air>.1||b.up||b.deck?undefined:b.y,air:b.K.flies?b.air:HD_MONS[b.name].gait.plan==="flyer"?1:0,press:b.crouch>0?Math.sin(Math.min(1,b.crouch/.11)*Math.PI):0});return m};
 const body0=b=>({who:b.id,soul:b.size<27?1:0,whole:b.size<27||b===st.me||b.air>.1,name:b.name,pose:monPose(b.name,{body:1,ph:b.ph%TAU,amp:b.amp,run:b.run,t:T*60,id:b.id,yaw:0,fine:1,wake:b.amp,air:b.air,glide:b.glide,act:b.act,actK:b.actK,ride:b.astride?1:0,sway:b.astride||null,ways:b.ways}),M:placeOf(b),pal:b.K.pal,palKey:b.name+(b.K===COL.get(b.name)?"":"*"),flash:[1,1,1,0],ink:b.K.ink,tint:null,shut:false});
 const riderOf=(b,m)=>{const r=rider0(b,m);alive(b.rider.live||(b.rider.live={}),r.name,r.pose,r.M,{air:1});return r};
@@ -4510,7 +4523,7 @@ window.AREA={detail,padName:k=>PADS[gp.kind].is[k]||k,beat:()=>({rich:R.rich,car
   // one still: seconds: how long all have been walking about before it
   still:(w,h,{yaw,pitch,zoom,seconds=0,free}={})=>{still=true;if(yaw!==undefined)st.yaw=yaw;if(pitch!==undefined)st.pitch=pitch;if(zoom!==undefined)st.zoom=zoom;st.free=free?{eye:free}:null;for(let i=0;i<seconds*30;i++){T+=1/30;for(const b of st.herd)wander(b,1/30);go(st.me,0,0,false,1/30);leaping(st.me,1/30)}cv.width=w;cv.height=h;dot=3;D.step;const s=frame(w,h);return{url:cv.toDataURL("image/png"),gl:s.glErr||0,things:st.props.length}}};
 // (a game may have something to read first, out of the browser's database: it says so with before, a promise. It begins either way)
-const begin=()=>{if(G)G.start({detail,knobs,cap,clocked:R.clocked,beat:()=>({card:R.card1,work,pace}),pads,across,padName:k=>PADS[gp.kind].is[k]||k,speed,tread,sceneryOf,st,R,cv,b3,being,kindOf,forget:n=>{COL.delete(n);R.forget(n)},go,settle,leaping,leap,strike,flight,ROOF,over,riderOf,place,replant,high,blocked,wall,settleIn,enter,show,alive,bodyOf,camera,size,frame,monPose,turn,clamp,keys,touch:()=>touched,now:()=>T,
+const begin=()=>{if(G)G.start({top:(x,z,from)=>{let y=ground(x,z,from);for(const q of WORLD.near(x,z,1))if(q[4]!==undefined&&q[2]>1.6&&q[4]<=from+4&&Math.hypot(x-q[0],z-q[1])<q[2]*.9)y=Math.max(y,q[4]);for(const q of WORLD.boxes(x,z,1))if(q.top!==undefined&&q.flat&&q.top<=from+4&&Math.abs(q.c*(x-q.x)-q.s*(z-q.z))<q.w&&Math.abs(q.s*(x-q.x)+q.c*(z-q.z))<q.d)y=Math.max(y,q.top);return y},detail,knobs,cap,clocked:R.clocked,beat:()=>({card:R.card1,work,pace}),pads,across,padName:k=>PADS[gp.kind].is[k]||k,speed,tread,sceneryOf,st,R,cv,b3,being,kindOf,forget:n=>{COL.delete(n);R.forget(n)},go,settle,leaping,leap,strike,flight,ROOF,over,riderOf,place,replant,high,blocked,wall,settleIn,enter,show,alive,bodyOf,camera,size,frame,monPose,turn,clamp,keys,touch:()=>touched,now:()=>T,
   sim:(s,dx=0,dz=0,run=false)=>{for(let i=0;i<s*30;i++){T+=1/30;jumps=!!st.hop;if(!G.drive(dx,dz,run,1/30)){settle(st.me,1/30);go(st.me,dx,dz,run,1/30);leaping(st.me,1/30)}G.tick(1/30,dx||dz)}},step:dt=>{T+=dt;padded(dt);move(dt)},afar,again:()=>{if(!still)frame(...size())},still:(w,h)=>{still=true;cv.width=w;cv.height=h;dot=3;const s=frame(w,h);G.after();return s},live:v=>{still=!v}});else try{open(AREAS[location.hash.slice(1)]||AREAS.meadow||{arena:"grass",tod:"day"})}catch(x){say(String(x.message||x));enter("grass","day");show()}
 if(typeof HANDS!=="undefined")HANDS.start();else if(PHONE)document.body.classList.add("touch");requestAnimationFrame(loop)},first=G&&G.before&&G.before();if(first)first.then(begin,begin);else begin()})();
 

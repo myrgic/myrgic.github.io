@@ -287,9 +287,12 @@ const B3_ISLES = (() => {
       k = 1 + 0.09 * Math.sin(a * 2 + i.p) + 0.06 * Math.sin(a * 3 + i.p * 2.3) + 0.035 * Math.sin(a * 5 + i.p * 4);
     return Math.hypot(dx, dz) / (i.r * k);
   };
+  // how wide a landing stage is, from its middle to its edge: two can pass on it, and at its end there is a broad place to stand about on. u: how far out along it
+  const HEAD = { half: 13, long: 16, stem: 7.5 },
+    dockHalf = (i, u) => (u > i.end - HEAD.long ? HEAD.half : HEAD.stem);
   // a landing stage goes out to where a boat floats, on either side of it: the shore of one island runs further out than another's (those somebody has made keep theirs: what lies around them was laid out by it)
   for (const i of L)
-    for (const v of i.old ? [] : [15.5, -15.5]) {
+    for (const v of i.old ? [] : [21, -21]) {
       let u = i.r * 0.9;
       while (u < i.r * 1.6 && out(i, i.x + i.dx * u + i.dz * v, i.z + i.dz * u - i.dx * v) < 1.13) u++;
       i.end = Math.max(i.end, u + 30);
@@ -1004,7 +1007,7 @@ const B3_ISLES = (() => {
             i.x + i.dx * u,
             y0 - 0.6 + (Math.round((u - from) / 2.6) % 2) * 0.03,
             i.z + i.dz * u,
-            8,
+            dockHalf(i, u) * 2,
             0.6,
             2.64,
             mul(wood, 0.84 + r() * 0.26),
@@ -1012,40 +1015,46 @@ const B3_ISLES = (() => {
             0,
             yaw,
           );
-        for (let u = from + 6; u < i.end + 1; u += 9)
+        for (let u = i.end - 1; u > from + 2; u -= u > i.end - 14 ? 12.5 : 11)
           for (const q of [-1, 1]) {
-            const x = i.x + i.dx * u + i.dz * q * 4.2,
-              z = i.z + i.dz * u - i.dx * q * 4.2;
+            const w = dockHalf(i, u) + 0.2,
+              x = i.x + i.dx * u + i.dz * q * w,
+              z = i.z + i.dz * u - i.dx * q * w;
             M.lathe(
               x,
               z,
               [
-                [0.5, -9],
-                [0.5, y0 + 1.5],
-                [0.3, y0 + 1.9],
+                [0.75, -9],
+                [0.75, y0 + 2],
+                [0.45, y0 + 2.6],
               ],
               7,
               H(0x7a5638),
             );
           }
-        {
-          const x = i.x + i.dx * (i.end - 1) + i.dz * 4.2,
-            z = i.z + i.dz * (i.end - 1) - i.dx * 4.2;
+        // (a lamp on each side of its broad end, and a ladder down either side for whoever comes swimming)
+        for (const q of [-1, 1]) {
+          const x = i.x + i.dx * (i.end - 1) + i.dz * q * (HEAD.half + 0.2),
+            z = i.z + i.dz * (i.end - 1) - i.dx * q * (HEAD.half + 0.2);
           M.lathe(
             x,
             z,
             [
-              [0.4, y0],
-              [0.3, y0 + 8],
+              [0.45, y0],
+              [0.35, y0 + 9],
             ],
             6,
             H(0x4a3a34),
           );
-          M.ball(x, y0 + 8.8, z, 1, 1.2, 1, LIT ? [1.5, 1.2, 0.6] : [1.1, 1, 0.8], {
+          M.ball(x, y0 + 9.9, z, 1.1, 1.3, 1.1, LIT ? [1.5, 1.2, 0.6] : [1.1, 1, 0.8], {
             seg: 8,
             rows: 5,
             kind: 1.5,
           });
+          const at = (u, v) => [i.x + i.dx * u + i.dz * v, i.z + i.dz * u - i.dx * v],
+            v = q * (HEAD.half + 0.45);
+          for (const e of [-1.5, 1.5]) M.box(...((p => [p[0], -5, p[1]])(at(i.end - 8 + e, v))), 0.4, y0 + 7.4, 0.4, H(0x7a5638), 0, 0, yaw); // prettier-ignore
+          for (let k = 0; k < 4; k++) M.box(...((p => [p[0], -3.6 + k * 1.4, p[1]])(at(i.end - 8, v))), 0.36, 0.34, 3.2, wood, 0, 0, yaw); // prettier-ignore
         }
         // a pole, a log, a splinter: from a to b, so thick at each end
         const beam = (a, b, r0, r1, col, kind = 0, seg = 7, turn = 0) => {
@@ -2298,6 +2307,7 @@ const B3_ISLES = (() => {
     L,
     trees,
     blooms,
+    dockHalf,
     LAVA,
     h,
     at,
