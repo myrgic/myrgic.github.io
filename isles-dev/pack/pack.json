@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "5abdd45"
+  "commit": "3ef685d"
  },
  "files": [
   {
@@ -137,13 +137,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-26-an-example-pack-to-start-from/an-example-pack-to-start-from.webp",
-   "mediaType": "image/webp",
-   "bytes": 22668,
-   "sha256": "ef5a8d137b6a7a9e05bd19ff8726a1beec6a4cc8c4bbb3c8ba6039e3b8a076e3",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-27-a-plotting-room/a-plotting-room.webp",
    "mediaType": "image/webp",
    "bytes": 30062,
@@ -232,13 +225,6 @@
    "mediaType": "image/webp",
    "bytes": 53610,
    "sha256": "06ebbf953bbb79502d831559ac9df63fcdbdc896c4afd3ec7f4b8a57c7020159",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-friends-and-agents-under-connect/friends-and-agents-under-connect.webp",
-   "mediaType": "image/webp",
-   "bytes": 46938,
-   "sha256": "1f34d1891dd3fc16817a08a7a057d041d2752f5d6eacae3dcba67ddf7ea9ddcb",
    "annotations": {}
   },
   {
@@ -473,20 +459,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-no-more-slipping-off-the-ledges/no-more-slipping-off-the-ledges.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 375024,
-   "sha256": "8cfaa47b08a9535814c2a6ea468ab51253b89b505c55d4d7fc2278f579033c5c",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-no-more-slipping-off-the-ledges/no-more-slipping-off-the-ledges.webp",
-   "mediaType": "image/webp",
-   "bytes": 17330,
-   "sha256": "e0b3c98e5502c71b7c77812975ceca75224ad3c1d2d32981eb05f5367d09aade",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-27-packs-that-keep-themselves-up-to-date/packs-that-keep-themselves-up-to-date.webp",
    "mediaType": "image/webp",
    "bytes": 32612,
@@ -680,6 +652,20 @@
    "mediaType": "image/webp",
    "bytes": 44594,
    "sha256": "3fcdfa25dc47c92a5f4912355f6ad9ddc29328362ca1086a67d4ff44602b8564",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-swimming-a-camera-and-one-video/swimming-a-camera-and-one-video.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 429327,
+   "sha256": "b3c9c447ec44bd30b807883193d5188c782c898f88b5597117584c2d858cd768",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-swimming-a-camera-and-one-video/swimming-a-camera-and-one-video.webp",
+   "mediaType": "image/webp",
+   "bytes": 23684,
+   "sha256": "c001effc53e1785ff7cfac17bd0e31c53ec0ccbcfda7794923a0c213aa3a93e8",
    "annotations": {}
   },
   {
@@ -2070,8 +2056,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 101771,
-   "sha256": "149b2fd4b67c6cf8beb1f1929c4229ad32086f35f4544238e7f78fb0abc2a102",
+   "bytes": 101444,
+   "sha256": "db2537ac1da0502982e52a6606ff9de1cb6f1bbbbac4211d7811b4388162062a",
    "annotations": {}
   },
   {
