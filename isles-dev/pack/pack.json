@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "7d15431"
+  "commit": "274a4b5"
  },
  "files": [
   {
@@ -134,13 +134,6 @@
    "mediaType": "application/json",
    "bytes": 466721,
    "sha256": "bfbf4fa9c3b7bf2fe35204d07ae5582e94882c653028d7b080f1b58a91579f68",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
-   "mediaType": "image/webp",
-   "bytes": 13888,
-   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
    "annotations": {}
   },
   {
@@ -277,13 +270,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-friends-and-agents-under-connect/friends-and-agents-under-connect.webp",
-   "mediaType": "image/webp",
-   "bytes": 46938,
-   "sha256": "1f34d1891dd3fc16817a08a7a057d041d2752f5d6eacae3dcba67ddf7ea9ddcb",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-27-go-below/go-below.webp",
    "mediaType": "image/webp",
    "bytes": 49266,
@@ -358,6 +344,20 @@
    "mediaType": "image/webp",
    "bytes": 38840,
    "sha256": "c2996fe9a7c7315a9c4a2966fa317294d359427bb37be508bf87445f60c9feea",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/islands-anew.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 2351947,
+   "sha256": "50e16e8ee7b42f799e066951d3d92c312fa726ed42f514d5444b2897a8806121",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/islands-anew.webp",
+   "mediaType": "image/webp",
+   "bytes": 57042,
+   "sha256": "3b449f1e64be7a728d483240401f5b04b3e59231def4259e107bee7b608da795",
    "annotations": {}
   },
   {
@@ -842,8 +842,8 @@
   {
    "path": "scripts/bugs.js",
    "mediaType": "text/javascript",
-   "bytes": 94641,
-   "sha256": "bb8c6e63e09abed273593622d8a19fc313a36b75e90c6dc591ef78d44651eff4",
+   "bytes": 100573,
+   "sha256": "e9cded49629c951edb30108e2c2287feb0c49f4dbc448797f7bc77bfea3e8b80",
    "annotations": {
     "order": 106
    }
@@ -1625,8 +1625,8 @@
   {
    "path": "scripts/record.js",
    "mediaType": "text/javascript",
-   "bytes": 7362,
-   "sha256": "9186e7ba6218d5baa7e3a936d8a746df358ac3aae7c6f5916cb9e951b7fe2603",
+   "bytes": 11534,
+   "sha256": "7622c8d31e9f5c1678eba32f15f7e0c46b4da99a01ccadf354c543485e42f042",
    "annotations": {
     "order": 104
    }
@@ -2074,8 +2074,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 99364,
-   "sha256": "5a877f0054d82d689c9b74a49bd24301571d959135c428171a587414bb5ff6f6",
+   "bytes": 99732,
+   "sha256": "4f8733f6d6fef6c44096edabc6a837a665c463e04379c4bf12880e80bba6dab6",
    "annotations": {}
   },
   {
@@ -2109,8 +2109,8 @@
   {
    "path": "text/roadmap.json",
    "mediaType": "application/json",
-   "bytes": 13407,
-   "sha256": "26ca92fe91338a68d012397ea35db16b7c3f421491d2ff02f6a8f9bb1337485f",
+   "bytes": 12941,
+   "sha256": "26304e3c3ab92a96451b5385d6cc4e6034c93f043febcbd7783c59ef78b32a50",
    "annotations": {}
   },
   {
