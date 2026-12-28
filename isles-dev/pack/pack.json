@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "de5508c"
+  "commit": "5abdd45"
  },
  "files": [
   {
@@ -2070,8 +2070,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 100988,
-   "sha256": "7f45cb60cb56f8d2010647d4006992ea0b62e3069682481dab2273baacea0989",
+   "bytes": 101771,
+   "sha256": "149b2fd4b67c6cf8beb1f1929c4229ad32086f35f4544238e7f78fb0abc2a102",
    "annotations": {}
   },
   {
