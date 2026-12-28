@@ -343,7 +343,7 @@ const PANEL = (() => {
     const say = () => {
       go.hidden = room.hidden = !DEV.on;
       about.textContent = DEV.on
-        ? "The button with the brackets opens the panel, and so does the key left of 1. What you change there stays in your save. It shows more and gives no say you hadn't before, over a friend's isles or over what goes into the game."
+        ? "The button with the brackets opens the panel, and so does the key left of 1. What you turn there lasts till the page is loaded again; shells and critters you give yourself stay in your save. It shows more and gives no say you hadn't before, over a friend's isles or over what goes into the game."
         : "Opens the controls: how the game runs, a few things to turn, a console for commands, and the plotting room.";
     };
     go.onclick = () => {
@@ -377,7 +377,7 @@ const PANEL = (() => {
 
   const start = h => {
     H = h;
-    SPEED.away = H.away;
+    SPEED.fair = H.fair;
     $("devopen").onclick = () => (box ? shut() : open());
     button();
     const whole = (t, lo, hi, what) => {

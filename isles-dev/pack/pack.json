@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "59c8c63"
+  "commit": "7d15431"
  },
  "files": [
   {
@@ -137,10 +137,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-26-an-example-pack-to-start-from/an-example-pack-to-start-from.webp",
+   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
    "mediaType": "image/webp",
-   "bytes": 22668,
-   "sha256": "ef5a8d137b6a7a9e05bd19ff8726a1beec6a4cc8c4bbb3c8ba6039e3b8a076e3",
+   "bytes": 13888,
+   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
    "annotations": {}
   },
   {
@@ -277,17 +277,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-furnish-the-houses/furnish-the-houses.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 502491,
-   "sha256": "a7b5969a350198d6641381d852d52614d808f22ea100fb2ba9bf3ab5bfd33c9e",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-furnish-the-houses/furnish-the-houses.webp",
+   "path": "news/2026-12-27-friends-and-agents-under-connect/friends-and-agents-under-connect.webp",
    "mediaType": "image/webp",
-   "bytes": 29994,
-   "sha256": "d04a1ec102f56767eb7ac05c49d18176f979be6005220a7a1cddb833663e73e5",
+   "bytes": 46938,
+   "sha256": "1f34d1891dd3fc16817a08a7a057d041d2752f5d6eacae3dcba67ddf7ea9ddcb",
    "annotations": {}
   },
   {
@@ -328,15 +321,15 @@
   {
    "path": "news/2026-12-27-isles-0-12-1/company-at-sea.mp4",
    "mediaType": "video/mp4",
-   "bytes": 154310,
-   "sha256": "d8eab0a7f5f04a19585ea4b946b9e5def8e0f4dfead05e46bb36520ad19fc983",
+   "bytes": 2836417,
+   "sha256": "a01c59256434d2c2a85aa59d51a8695b1212f610404504af83a83eea9e7d0302",
    "annotations": {}
   },
   {
    "path": "news/2026-12-27-isles-0-12-1/company-at-sea.webp",
    "mediaType": "image/webp",
-   "bytes": 8992,
-   "sha256": "8630e96ab3bc8e1f36c32554eb6550d33dc840f3b498cfbf0abd03c085ea79da",
+   "bytes": 38744,
+   "sha256": "fe60b881351c8713aabf401e8ecba40b247b517d36b9665e585d9168402a9da9",
    "annotations": {}
   },
   {
@@ -354,6 +347,20 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-27-isles-0-12-1/into-the-crown.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 3140556,
+   "sha256": "852ee37bd59c8a50c78aef2cfb35c59b0b36b56ef6a8d1f30838d3f7fdba75ee",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/into-the-crown.webp",
+   "mediaType": "image/webp",
+   "bytes": 38840,
+   "sha256": "c2996fe9a7c7315a9c4a2966fa317294d359427bb37be508bf87445f60c9feea",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-27-isles-0-12-1/nine-islands-none-like-another.mp4",
    "mediaType": "video/mp4",
    "bytes": 622523,
@@ -365,6 +372,20 @@
    "mediaType": "image/webp",
    "bytes": 8670,
    "sha256": "891172f70e1edfea0c7c3302b22a5c2aa5cba259bea55a690d8c61852eebe386",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/sail-race.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 2608656,
+   "sha256": "cddae5ee69945e3906caabff0224e89e2b5d350b2ee1fcf553ec9b746b8b0c86",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/sail-race.webp",
+   "mediaType": "image/webp",
+   "bytes": 81046,
+   "sha256": "9e38183714090c0996d83286902b191527a475428595d341978bc18ea6ca8e48",
    "annotations": {}
   },
   {
@@ -606,6 +627,13 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-27-share-your-isles-with-a-code/share-your-isles-with-a-code.webp",
+   "mediaType": "image/webp",
+   "bytes": 39714,
+   "sha256": "2dc4b740cbfe3ba35aff41394151ab430a802d2665f0a48b454cf342aff419f2",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-27-snow-on-the-grass/snow-on-the-grass.webp",
    "mediaType": "image/webp",
    "bytes": 43994,
@@ -680,6 +708,27 @@
    "mediaType": "image/webp",
    "bytes": 9030,
    "sha256": "2880a74b86618c5dacd6963b7058f53259264d4c30286086cb51aa31f246cd6f",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-under-the-sea/under-the-sea.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 200116,
+   "sha256": "a7b151576e4314d106332e6879e3aa054d262efcb4eb0a1bb492ae19abbc27b9",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-under-the-sea/under-the-sea.webp",
+   "mediaType": "image/webp",
+   "bytes": 6548,
+   "sha256": "84f0c14a86ff69347cbe0ed265c9fb9e01e6b985c2235764c9f2a95a12fcbb88",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-on-a-steam-deck/on-a-steam-deck.webp",
+   "mediaType": "image/webp",
+   "bytes": 97822,
+   "sha256": "a8f28799f66da6ab9a4ab3b82318d879b536c839a96375d5030be43f8d44e453",
    "annotations": {}
   },
   {
@@ -775,8 +824,8 @@
   {
    "path": "scripts/boats.js",
    "mediaType": "text/javascript",
-   "bytes": 40773,
-   "sha256": "276177fbba0249fc22a0f872bdca9ee6296522f350c03e5e3d7da877fc731782",
+   "bytes": 40811,
+   "sha256": "0b0c6dbad283841d04cf16d9ff51c355b3a205e60f917daa4d07ca6e09498b08",
    "annotations": {
     "order": 126
    }
@@ -919,8 +968,8 @@
   {
    "path": "scripts/counter.js",
    "mediaType": "text/javascript",
-   "bytes": 15161,
-   "sha256": "f284c6c8083c1ca8d5bbd960eee9e88fb4acd32e9eae51345e4e36645d102612",
+   "bytes": 15227,
+   "sha256": "634989581aaada3f4d988cad4f608a156b2d2b88d80e5c3da9c204efadaa2491",
    "annotations": {
     "order": 156
    }
@@ -1243,8 +1292,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 286535,
-   "sha256": "cda6b8d5772ab6dc506a05615ebf20c1f42af68b8ee1ac87d3ccea5de4662c8d",
+   "bytes": 286850,
+   "sha256": "ae507caf37db481edd35045ed478784fec78f2dce5b308ad348db97ae290d3f4",
    "annotations": {
     "order": 172
    }
@@ -1495,8 +1544,8 @@
   {
    "path": "scripts/panel.js",
    "mediaType": "text/javascript",
-   "bytes": 18167,
-   "sha256": "5335da8272216c9ef7aa4d980b77895cc5f9313afde05d011a0d7dd29b92982e",
+   "bytes": 18239,
+   "sha256": "10f6115e17c9033d579af58388532e4176bccc5e36c637c3f9a1aadc6afe7bc2",
    "annotations": {
     "order": 151
    }
@@ -1774,8 +1823,8 @@
   {
    "path": "scripts/speed.js",
    "mediaType": "text/javascript",
-   "bytes": 1400,
-   "sha256": "22e5f6238eb1a07b7d91cbf05979f79582f5108964347e1e910cc7bf7953318d",
+   "bytes": 1449,
+   "sha256": "fadd0555d3c1a50a827582aaa1a959eba519eef5b178c71a30e03cba24933e5d",
    "annotations": {
     "order": 32
    }
@@ -2025,8 +2074,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 97118,
-   "sha256": "164216e989eca265cabbde0f5e8ac3047f2bc05ac3c2b6cdd2f6efac50bbce7d",
+   "bytes": 99364,
+   "sha256": "5a877f0054d82d689c9b74a49bd24301571d959135c428171a587414bb5ff6f6",
    "annotations": {}
   },
   {
