@@ -201,6 +201,7 @@ const APP = (() => {
         // (shared with the app, and not taken to #shared by sw.js)
         hash = /\/shared$/.test(u.pathname) ? "#shared" : u.hash;
       if (!SHARE.HASH.test(hash)) return;
+      if (!ENVIRONMENT.launchAllowed(u)) return H.toast(ENVIRONMENT.mismatch);
       // (set by hand, for a change of location.hash would look like the back button to a phone)
       history.replaceState(history.state, "", hash);
       dispatchEvent(new HashChangeEvent("hashchange"));

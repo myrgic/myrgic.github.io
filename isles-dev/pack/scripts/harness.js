@@ -18,6 +18,7 @@ const HARNESS = (() => {
     IDLE = 180000;
   const unfolded = {};
   let H = null,
+    lastMe = null,
     X = null; // the one line with a code: {id, code, ws, live, seat, t, busy}
   const up = new Map(), // the lines of links, id: {id, k, w, live, seat, t, busy, next, pause, tried}
     chance = n => [...crypto.getRandomValues(new Uint8Array(n))].map(v => LETTERS[v & 31]).join(""),
@@ -211,6 +212,7 @@ const HARNESS = (() => {
           try {
             keep(L);
           } catch (e) {}
+          SHARE.checkKey();
         }
       }
       hear(x, w, m);
@@ -258,6 +260,7 @@ const HARNESS = (() => {
       if (!holds(x)) hang(id);
       H.changed(id);
     }
+    SHARE.checkKey();
   };
   const link = (id, fresh) => {
     const L = kept(),
@@ -271,6 +274,7 @@ const HARNESS = (() => {
     hang(id);
     dial(id);
     LOG.write("agent", title(id) + (r && !fresh ? "'s link is on again." : " has a new link."));
+    SHARE.checkKey();
     H.changed(id);
   };
   const off = id => {
@@ -281,6 +285,7 @@ const HARNESS = (() => {
       keep(L);
       LOG.write("agent", title(id) + "'s link is off.");
     }
+    SHARE.checkKey();
     H.changed(id);
   };
   const slug = id =>
@@ -301,6 +306,12 @@ const HARNESS = (() => {
     H.toast(say, "Copied");
   };
   const SECRET = "Give it to your agent, and to nobody else.";
+  const shareKey = (id, back, shown = false) => {
+    const at = href(id),
+      current = () => H.mine(id) && H.me() !== id && href(id) === at;
+    if (!at || !current()) return;
+    SHARE.open({ kind: "eidolon", name: title(id), url: at, back, shown, current });
+  };
 
   // ---- its part of the page of all of them
   // how somebody's link is doing: "" without one that is on
@@ -333,7 +344,10 @@ const HARNESS = (() => {
     return [
       ...(at ? [["Copy the link", () => copy(at, SECRET), "Copy the link" + of]] : []),
       ...(at
-        ? [["Share", () => SHARE.open({ kind: "eidolon", name: title(id), url: at, back: show => show("agents") }), "Share the link" + of]] // prettier-ignore
+        ? [
+            ["Show QR", () => shareKey(id, show => show("agents"), true), "Show QR for " + title(id)],
+            ["Share", () => shareKey(id, show => show("agents")), "Share the link" + of],
+          ]
         : []),
       ["Turn it off", () => off(id), "Turn the link off" + of],
     ];
@@ -410,9 +424,8 @@ const HARNESS = (() => {
               "div",
               "row",
               button("Copy it", () => copy(at, SECRET)),
-              button("Share", () =>
-                SHARE.open({ kind: "eidolon", name: who, url: at, back: show => show("eidolon", id) }),
-              ),
+              button("Show QR", () => shareKey(id, show => show("eidolon", id), true)),
+              button("Share", () => shareKey(id, show => show("eidolon", id))),
               button("Turn it off", () => off(id)),
               button("Make a new one", () => {
                 link(id, true);
@@ -555,9 +568,16 @@ const HARNESS = (() => {
       try {
         keep(L);
       } catch (e) {}
+      SHARE.checkKey();
       if (to) setTimeout(() => dial(to));
     },
     // (whoever plays has become them)
-    tick: me => X && X.id === me && shut(),
+    tick: me => {
+      if (X && X.id === me) shut();
+      if (me !== lastMe) {
+        lastMe = me;
+        SHARE.checkKey();
+      }
+    },
   };
 })();

@@ -473,6 +473,32 @@ const GREENHORN = (() => {
     view: [0, 0.62, 1.5],
     wide: 176,
     edge: 262,
+    style: {
+      prompt:
+        "An old island of first lessons. Everybody arrives with nothing and leaves handy. Plain homespun, a good pair of boots, everything a little too new. No magic showing yet.",
+      // (what they do is in lessons.js: luck, fit and learn)
+      values: {
+        handy: "Wood, fish and ore come more easily",
+        sturdy: "More health to lose",
+        curious: "Every lesson teaches a little more",
+      },
+      like: {
+        handy: { handy: 6, sturdy: 3, curious: 3 },
+        daring: { handy: 3, sturdy: 6, curious: 3 },
+        stormy: { handy: 2, sturdy: 6, curious: 4 },
+        dreamy: { handy: 3, sturdy: 3, curious: 6 },
+        dozy: { handy: 3, sturdy: 5, curious: 4 },
+        unbothered: { handy: 4, sturdy: 5, curious: 3 },
+        eager: { handy: 4, sturdy: 3, curious: 5 },
+        attentive: { handy: 5, sturdy: 2, curious: 5 },
+        grand: { handy: 3, sturdy: 5, curious: 4 },
+      },
+      cut: {
+        part: { top: "shirt", print: "none", pattern: "plain", jacket: "vest", legs: "trousers", shoes: "boots", hat: "straw", neck: "bandana", glasses: "none", back2: "pack", glow: "none" }, // prettier-ignore
+        colour: { top: "#f0e4c8", trim: "#c89c5c", jacket: "#7c9c4c", legs: "#7c5c3c", shoes: "#5c4028", soles: "#3c2818", hat: "#e8c870", metal: "#c89c5c" }, // prettier-ignore
+      },
+      hat: "h_straw",
+    },
     start: q => {
       H = q;
       A = q.api;

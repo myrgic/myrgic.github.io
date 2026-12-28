@@ -2549,7 +2549,7 @@ const ISLES = (() => {
     through = p => {
       if (CARRY.on || SEEK.on || TOUR.on) return toast("Not with your hands full.");
       const q = p ? [0, p] : AWAY.at();
-      if (q) AWAY.go(q[1]);
+      if (q) ENGRAM.gate(q[1], () => AWAY.go(q[1]));
     },
     // to where a friend is, without the way to its door
     follow = id => {
@@ -2570,7 +2570,7 @@ const ISLES = (() => {
         BOARD.on
       )
         return toast("Go ashore, or put down whatever you're doing, and you can follow them.");
-      AWAY.go(q);
+      ENGRAM.gate(q, () => AWAY.go(q));
     };
   // somebody (m: me, or a friend over) says hello to b. True: the first time in a while
   const greet = (b, m) => {
@@ -4869,6 +4869,7 @@ const ISLES = (() => {
     past: p => PANEL.log(p),
     plotroom: p => PLOTROOM.page(p),
     figures: p => FIGURE.page(p),
+    engram: p => ENGRAM.page(p),
     news: p => {
       // (by the clock of whoever reads it)
       const day = d =>
@@ -5212,12 +5213,17 @@ const ISLES = (() => {
           tell("That isn't a file from the isles.");
         }
       };
-      // a double click is no answer to "Sure?", nor is a key held down: there has to be a moment's peace before it
+      // a key held down presses again and again, some only after a second: on what asks "Sure?" none of that counts, or it would say yes by itself
+      const unheld = b => {
+        b.addEventListener("keydown", e => e.repeat && e.preventDefault());
+        return b;
+      };
+      // a double click is no answer to "Sure?" either: there has to be a moment's peace before it
       const meant = b => {
           const was = +b.dataset.sure;
           return (b.dataset.sure = Date.now()) - was > 600;
         },
-        wipe = el("button", "wipe", "Start again");
+        wipe = unheld(el("button", "wipe", "Start again"));
       wipe.onclick = async () => {
         if (!SLOTS.same()) return keep(); // (they are somebody else's by now: that is said)
         if (wipe.dataset.sure) {
@@ -5279,7 +5285,7 @@ const ISLES = (() => {
             if (q.on) row.append(el("b", "", "Open now"));
             else {
               const go = el("button", "", "Open"),
-                off = el("button", "wipe", "Delete");
+                off = unheld(el("button", "wipe", "Delete"));
               go.setAttribute("aria-label", "Open " + called);
               off.setAttribute("aria-label", "Delete " + called);
               go.onclick = () => once(() => still(q) && openSlot(q.id));
@@ -5366,6 +5372,70 @@ const ISLES = (() => {
         const e = el("section", "", el("h3", "", "Controller"), rows, told, box);
         return e;
       };
+      // (only where both are: ENVIRONMENT)
+      const builds = () => {
+        if (!ENVIRONMENT.canChoose()) return [];
+        const current = ENVIRONMENT.here,
+          status = el("p", "said", ""),
+          sure = "Sure? A visit, an open door or an agent's line ends",
+          offered = ENVIRONMENT.entries.map(e => {
+            const says = e.name + (e === current ? " · Open now" : e.available ? "" : " · Not hosted yet"),
+              b = unheld(el("button", "", says));
+            b.disabled = e === current || !e.available;
+            // (asked in the page, as wherever something ends: a controller can't answer the browser's own question)
+            b.onblur = () => {
+              delete b.dataset.sure;
+              b.textContent = says;
+            };
+            b.onclick = () => {
+              let over = false;
+              status.textContent = "";
+              ENVIRONMENT.switchTo(e.id, {
+                confirm: () => {
+                  const was = +b.dataset.sure || 0;
+                  b.dataset.sure = Date.now();
+                  b.textContent = sure;
+                  // (a double click is no answer)
+                  return !!was && Date.now() - was > 600;
+                },
+                keep: () => {
+                  const ok = !leaving && keep();
+                  if (!ok)
+                    status.textContent =
+                      (over ? "Your visit, open door or line to an agent has ended, but what" : "What") +
+                      " you did here can't be kept just now, so this page stays open.";
+                  return ok;
+                },
+                close: () => {
+                  const out = !!(N.door || N.role || N.due);
+                  over = out || !!HARNESS.code;
+                  if (out) N.end();
+                  HARNESS.shut();
+                },
+                // (kept to the last: the other build may never come, stopped or without a net, and then this page plays on)
+                navigate: url => {
+                  status.textContent = "Opening " + e.name + "…";
+                  location.assign(url);
+                },
+              });
+            };
+            return b;
+          });
+        status.setAttribute("role", "status");
+        return [
+          part(
+            "Choose a build",
+            el("p", "", "Now: " + current.name + " · " + version().short),
+            el(
+              "p",
+              "dim",
+              "Release is the game as it is out. Shared Dev is what we are working on, and may break. Each keeps isles of its own, and friends meet only in the same one.",
+            ),
+            el("div", "row", ...offered),
+            status,
+          ),
+        ];
+      };
       // what does what: on a phone the touches, elsewhere the keys, and a controller's buttons for whoever has one
       const how = (t, c, L) =>
         el(
@@ -5398,6 +5468,7 @@ const ISLES = (() => {
           el("p", "dim", "Whether they may play here, and their links, are under Connect now."),
           el("div", "row", toAgents()),
         ),
+        ...builds(),
         part("Developer mode and the log", ...PANEL.part(pick)),
         how("Touch", "touches", [
           ["Stick", "Walk and steer. Hold it one way to run"],
@@ -5514,6 +5585,7 @@ const ISLES = (() => {
     const b = $("book"),
       tabs = $("tabs"),
       p = $("page");
+    if (p.dataset.tab === "share" && t !== "share") SHARE.closeKey();
     p.dataset.tab = b.dataset.tab = t;
 
     $("title").textContent = TABS[t]
@@ -5558,9 +5630,11 @@ const ISLES = (() => {
                                             ? "Plotting room"
                                             : t === "figures"
                                               ? "Figures"
-                                              : t === "share"
-                                                ? SHARE.title()
-                                                : "Settings";
+                                              : t === "engram"
+                                                ? "Engram"
+                                                : t === "share"
+                                                  ? SHARE.title()
+                                                  : "Settings";
     tabs.replaceChildren(
       ...(TABS[t] || MAKE[t] || BAGS[t] || MEET[t]
         ? Object.entries([TABS, MAKE, BAGS, MEET].find(q => q[t])).map(([k, word]) => {
@@ -6302,7 +6376,7 @@ const ISLES = (() => {
           delete S.bonds[k];
         }
       for (const f of Object.values(S.fish)) if (f.by === was) f.by = id;
-      // (what they learnt on Greenhorn Isle, and their hat)
+      // (what they learnt on Greenhorn Isle, who they are there, and their hat)
       for (const q of [S.greenhorn && S.greenhorn.who, S.more && S.more.wear])
         if (q && q[was]) {
           q[id] = q[was];
@@ -6313,8 +6387,9 @@ const ISLES = (() => {
     },
     // somebody moves in, or shows how they look now
     arrive: (id, isNew) => {
-      gather();
-      const b = A.st.herd.find(b => b.name === id),
+      // (while I am somewhere else they wait at home, and moved sees to them)
+      if (!AWAY.on) gather();
+      const b = !AWAY.on && A.st.herd.find(b => b.name === id),
         m = A.st.me;
       if (b && !adrift()) {
         b.isle = g.isle;
@@ -6348,7 +6423,7 @@ const ISLES = (() => {
   };
   // whoever is called that is gone from the isles, and from the boat
   const out = n => {
-      for (const b of A.st.herd.slice()) if (!b.guest && b.name === n) drop(b);
+      for (const b of A.st.herd.concat(AWAY.on ? AWAY.kept.herd : [])) if (!b.guest && b.name === n) drop(b);
       const o = g.crew.find(o => o.name === n);
       if (!o) return;
       hush(o);
@@ -6439,16 +6514,20 @@ const ISLES = (() => {
     };
   };
   const start = a => {
+    const bootTrace = globalThis.__ISLES_BOOT_TRACE__;
+    bootTrace?.begin("isles.start");
     A = a;
     // Whatever is on the list (W.things) is as large as the list says, whoever put it out and whenever: what lay here before the list was put right, and what a friend with an older version sends, comes out at its size too. setUp: at any size, for what belongs to an island
     A.setUp = A.place;
     A.place = (n, x, z, k, yaw) => A.setUp(n, x, z, (W.things.find(t => t.id === n) || { k }).k, yaw);
     A.st.speed = SPEED;
     const v = version();
-    $("version").textContent = v.short;
+    $("version").textContent = (ENVIRONMENT.canChoose() ? ENVIRONMENT.here.name + " · " : "") + v.short;
     $("version").classList.toggle("dev", !!v.dev);
     A.st.name = "isles";
+    bootTrace?.begin("isles.save.load");
     load();
+    bootTrace?.end("isles.save.load");
     ASIDE.start({
       get S() {
         return S;
@@ -6473,7 +6552,9 @@ const ISLES = (() => {
     });
     LOG.write("game", "Started, " + v.short, { seed: CHANCE.seed });
     ALBUM.open();
+    bootTrace?.begin("isles.made.load");
     MADE.load(maker);
+    bootTrace?.end("isles.made.load");
     S.eve = EVENING.clean(S.eve);
     if (typeof S.home !== "string") delete S.home;
     if (!S.moved || typeof S.moved !== "object") delete S.moved;
@@ -6493,7 +6574,9 @@ const ISLES = (() => {
     const st = A.st;
     st.scroll = S.scroll || "";
     g.tod = TOD();
+    bootTrace?.begin("isles.player.model");
     const m = A.being(S.me, ...(S.at || [4, 24])) || A.being("vroku", 4, 24);
+    bootTrace?.end("isles.player.model");
     st.me = m;
     m.live = {};
     m.r = 1.8;
@@ -6502,7 +6585,10 @@ const ISLES = (() => {
     st.yaw = -0.3;
     st.pitch = 0.3;
     st.zoom = 1.15;
+    bootTrace?.begin("isles.land.enter");
     A.enter("isles", g.tod);
+    bootTrace?.end("isles.land.enter");
+    bootTrace?.begin("isles.props.houses");
     sea = 0;
     for (const p of [
       ["fs_stool", BOARD.AT[0], BOARD.AT[1], 0.1, 0],
@@ -6530,6 +6616,7 @@ const ISLES = (() => {
     CARDTABLE.put(A, TABLE.x, TABLE.z);
     BOARD.put(A);
     houses();
+    bootTrace?.end("isles.props.houses");
     // (before back, which asks where whoever was sent out is)
     CHART.start({
       get S() {
@@ -6585,6 +6672,7 @@ const ISLES = (() => {
       gift,
       isleName,
     });
+    bootTrace?.begin("isles.save.restore");
     const news = back(),
       // (after a while away one wakes at home. Else where one was)
       woke = homeIsle() !== HOME && S.last && Date.now() - S.last > 6e5 ? homeIsle() : null;
@@ -6598,6 +6686,7 @@ const ISLES = (() => {
     FLEET.lay();
     A.replant();
     A.settleIn(m);
+    bootTrace?.end("isles.save.restore", S.put.length);
     // (nobody is left in the sea where an island was, of a pack that is off now, nor where there is no way out: home, or by the boat)
     if (A.blocked({ ...m, x: 1e6, z: 1e6, y: undefined }, m.x, m.z) || shutIn(m)) {
       S.at = null;
@@ -6650,6 +6739,7 @@ const ISLES = (() => {
         m.z = 24;
       }
     }
+    bootTrace?.begin("isles.systems.start");
     WYRM.start({
       api: A,
       isles: I,
@@ -6806,6 +6896,7 @@ const ISLES = (() => {
     $("book").addEventListener("close", () => {
       if ($("page").dataset.tab === "first") settled();
       if ($("book").open) return;
+      SHARE.closeKey();
       if (!PANEL.on) A.cv.focus(); // (its line has been given the keys already)
     });
     // the arrows go from tab to tab, and Home and End to the first and the last
@@ -8042,6 +8133,8 @@ const ISLES = (() => {
         keep();
       },
     });
+    bootTrace?.end("isles.systems.start");
+    bootTrace?.begin("isles.ui.save");
     // (who one is comes before what has happened, and before an invitation)
     if ((!S.last && S.setup === undefined) || settling()) {
       S.setup = 0;
@@ -8067,6 +8160,8 @@ const ISLES = (() => {
     });
     keep();
     SLOTS.opened();
+    bootTrace?.end("isles.ui.save");
+    bootTrace?.end("isles.start");
   };
   // at the card table: E takes a card (or what is lit), F stands, R doubles, T splits, 1 to 3 stake, the arrows go from one thing to the next, and Escape gets up
   const atCards = e => {

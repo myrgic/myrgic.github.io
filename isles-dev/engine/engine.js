@@ -1,3 +1,127 @@
+// How long each step of the start takes, on the device it is slow on. Off unless the address has ?startupTrace=1 (before any #). Then each step is a line in the browser's console, up to the first picture, and __ISLES_BOOT_TRACE__.snapshot() has the last 2048.
+// It sends nothing and reads no save; what it writes is names of steps from the code, times and counts, never a name, an address or the text of an error. For whoever adds a step: its name goes in STEPS, and begin(step, n, of) and end(step, n, of), by __ISLES_BOOT_TRACE__?. so that nothing is worked out while it is off.
+(function (g) {
+  if (g.__ISLES_BOOT_TRACE__ || !g.location || new URLSearchParams(g.location.search).get("startupTrace") !== "1")
+    return;
+  const now = () => g.performance.now(),
+    started = now(),
+    starts = new Map(),
+    events = [],
+    cleanup = [];
+  let last = started,
+    lastBeat = started,
+    timer,
+    observer,
+    active = true;
+  // every step there is. What isn't here is not written down, so that no name or text can get in by a slip; tests/isles-startup.js holds it against the code
+  const STEPS = new Set(
+      "area.first.frame area.first.model area.frame.director area.frame.draw area.frame.scene area.frame.scheduled area.game.before area.game.before.rejected area.game.start area.herd.count area.input.start area.land.footing area.land.geometry area.models.measured area.models.merge area.props.count area.webgl engine.evaluate engine.start event.loop first.frame.returned isles.land.enter isles.made.load isles.player.model isles.props.houses isles.save.load isles.save.restore isles.start isles.systems.start isles.ui.save js.heap.approx.mib land.details land.island.mesh land.island.meshes land.water.mesh pack.data pack.load.failed pack.manifest pack.script pack.scripts page.hidden runtime.error runtime.rejection start.failed trace.enabled trace.time.limit webgl.context.lost webgl.context.restored webgl.unavailable".split(" "), // prettier-ignore
+    ),
+    number = n => (Number.isFinite(n) ? Math.max(0, Math.round(n)) : undefined);
+  const emit = (kind, phase, current, total, elapsed) => {
+    if (!active || !STEPS.has(phase)) return;
+    const t = now(),
+      row = { kind, phase, ms: number(t - started), deltaMs: number(t - last) };
+    if (current !== undefined) row.current = number(current);
+    if (total !== undefined) row.total = number(total);
+    if (elapsed !== undefined) row.elapsedMs = number(elapsed);
+    last = t;
+    if (events.length >= 2048) events.shift();
+    events.push(row);
+    try {
+      g.console.info("[isles-startup]", JSON.stringify(row));
+    } catch (_) {}
+  };
+  const mark = (phase, n, total) => emit("mark", phase, n, total);
+  const begin = (phase, n, total) => {
+    if (!active) return;
+    starts.set(phase, now());
+    emit("begin", phase, n, total);
+  };
+  const end = (phase, n, total) => {
+    if (!active) return;
+    const at = starts.get(phase);
+    starts.delete(phase);
+    emit("end", phase, n, total, at === undefined ? undefined : now() - at);
+  };
+  const longtasks = entries => {
+    for (const e of entries)
+      if (Number.isFinite(e.duration)) emit("longtask", "event.loop", undefined, undefined, e.duration);
+  };
+  const watchWebGL = canvas => {
+    if (!active || !canvas) return;
+    const lost = () => mark("webgl.context.lost"),
+      restored = () => mark("webgl.context.restored");
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
+    cleanup.push(() => {
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+    });
+  };
+  const finish = phase => {
+    if (!active) return;
+    // Flush entries queued during the final synchronous frame before disconnecting.
+    try {
+      if (observer?.takeRecords) longtasks(observer.takeRecords());
+    } catch (_) {}
+    emit("finish", phase);
+    active = false;
+    g.clearInterval(timer);
+    observer?.disconnect();
+    for (const release of cleanup) release();
+    cleanup.length = 0;
+    g.removeEventListener("error", error, true);
+    g.removeEventListener("unhandledrejection", rejection);
+    g.removeEventListener("pagehide", hide);
+  };
+  // (what is thrown while one of these is open came out of it, for nothing in them waits: then there is no more start to time, and a first picture that fails would fail again sixty times a second)
+  const thrown = phase => {
+    mark(phase);
+    if (["area.game.start", "area.input.start", "area.first.frame"].some(s => starts.has(s))) finish("start.failed");
+  };
+  const error = () => thrown("runtime.error"),
+    rejection = () => thrown("runtime.rejection"),
+    hide = () => finish("page.hidden");
+  g.__ISLES_BOOT_TRACE__ = Object.freeze({
+    get active() {
+      return active;
+    },
+    mark,
+    begin,
+    end,
+    finish,
+    watchWebGL,
+    snapshot: () => events.map(e => ({ ...e })),
+  });
+  g.addEventListener("error", error, true);
+  g.addEventListener("unhandledrejection", rejection);
+  g.addEventListener("pagehide", hide, { once: true });
+  try {
+    observer = new g.PerformanceObserver(list => {
+      longtasks(list.getEntries());
+    });
+    observer.observe({ entryTypes: ["longtask"] });
+  } catch (_) {
+    observer = null;
+  }
+  timer = g.setInterval(() => {
+    const t = now();
+    emit("heartbeat", "event.loop", undefined, undefined, Math.max(0, t - lastBeat - 1000));
+    lastBeat = t;
+    // Chromium-only approximate JS heap; no forced GC, GPU memory or allocation introspection.
+    try {
+      const bytes = g.performance.memory?.usedJSHeapSize;
+      if (Number.isFinite(bytes) && bytes >= 0) mark("js.heap.approx.mib", bytes / 1048576);
+    } catch (_) {}
+    if (t - started > 300000) finish("trace.time.limit");
+  }, 1000);
+  mark("trace.enabled");
+})(globalThis);
+
+;
+globalThis.__ISLES_BOOT_TRACE__?.begin("engine.evaluate");
+;
 const HD_MONS={};const AREAS={};
 ;
 // The HD-2D renderer of Pokemon Emerald (WebGL2). Author: wingnut, forked from src/hd2d.js (Rivet and wingnut), which stays the other games'. The two share nothing: change this one as Emerald needs.
@@ -4182,22 +4306,22 @@ const ENGINE={version:"0.2.0",start(){(form => {
 const $=i=>document.getElementById(i),TAU=Math.PI*2,cv=$("c"),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),turn=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI,nice=s=>s.replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
 // a pack's script puts its game in GAME, where this page is the ground of one (packs/README.md). What the game has no word on is as it is without one
 const G=typeof GAME==="undefined"?null:GAME;if(G){const usual={land(){},soft:()=>false,ink:()=>.5,keen:()=>false,drive:()=>false,key:()=>false,scene(){},tick(){},after(){}};for(const k in usual)if(!(k in G))G[k]=usual[k]}
-Object.assign(HD_MONS,HD_ANIMALS);for(const n in HD_ANIMALS){MON_FACE[n]=HD_ANIMALS[n].face;MON_STANCE[n]=HD_ANIMALS[n].stance}
-const PHONE=typeof HANDS!=="undefined"?HANDS.phone:matchMedia("(pointer:coarse)").matches,R=b3Renderer(cv,{shadow:PHONE?1024:2048,keep:!PHONE});if(!R){$("sorry").hidden=false;return}
+const bootTrace=globalThis.__ISLES_BOOT_TRACE__;bootTrace?.begin("area.models.merge");Object.assign(HD_MONS,HD_ANIMALS);for(const n in HD_ANIMALS){MON_FACE[n]=HD_ANIMALS[n].face;MON_STANCE[n]=HD_ANIMALS[n].stance}bootTrace?.end("area.models.merge",Object.keys(HD_ANIMALS).length);
+bootTrace?.watchWebGL(cv);bootTrace?.begin("area.webgl");const PHONE=typeof HANDS!=="undefined"?HANDS.phone:matchMedia("(pointer:coarse)").matches,R=b3Renderer(cv,{shadow:PHONE?1024:2048,keep:!PHONE});bootTrace?.end("area.webgl");if(!R){bootTrace?.finish("webgl.unavailable");$("sorry").hidden=false;return}
 // the browser may take the picture away: a graphics card that starts anew, or too many pages that draw. Nothing that is drawn after that is seen, and all that was laid on the card is gone, so it doesn't come back by itself. A game can say what to do (G.lost)
 cv.addEventListener("webglcontextlost",()=>{if(G&&G.lost)G.lost();else{$("sorry").textContent="The browser has stopped drawing this page. Load it again.";$("sorry").hidden=false}});
 // how high each stands: ten units are a metre (a person: about 17). The largest are kept a little under their real height, or there would be no room for anybody else; who is not here gets 11
 const TALL={fox:7,bear:15,stag:20,owl:6,rook:17,mallard:5,penguin:8,elephant:32,furry:15,horror:24,angel:26,duke:20,bobobson:14,rince:19,slowbrow:14,vroku:17,wingnut:15,cog:13,dragon:36,trex:40,triceratops:27,stegosaurus:32,brachiosaurus:64,velociraptor:9,frog:5,capybara:7.5,hedgehog:5,tortoise:8,flamingo:13,panda:8,yeti:25,mossy:13,nettle:13,bill:17.5,peep:5.5,mudge:13.5,yuki:15.5,bjorn:19,cinder:12.5,lumi:15,coco:12,thistle:14,wisp:15,storm:18,echo:15.5,juniper:17,basalt:22,knight:20,hern:20.5,tico:14,mort:19,sol:18,pip:9.5,tyto:15};
 // ---- a model, measured once
-const COL=new Map();let rom=null,speciesOf={};
+const COL=new Map();let bootModels=0;let rom=null,speciesOf={};
 const coloursOf=n=>HD_MONS[n].pal?HD_MONS[n].pal.map(c=>parseInt(c.slice(5,7)+c.slice(3,5)+c.slice(1,3),16)):rom&&speciesOf[n]?emMonPalette(rom,speciesOf[n]).map(q=>q[0]|q[1]<<8|q[2]<<16):null;
 const kindOf=n=>{let k=COL.get(n);if(k)return k;const P=coloursOf(n),D=HD_MONS[n];if(!P||!D)return null;const mix=(a,b,t)=>{const f=s=>Math.round((a>>s&255)+((b>>s&255)-(a>>s&255))*t);return f(0)|f(8)<<8|f(16)<<16},g=e=>Array.isArray(e)?mix(P[e[0]],P[e[1]],e[2]):P[e],i=g(D.ink[1]);
   let hi=0,wd=0,fr=0,bk=0;for(const q of monModel(n).parts)for(let j=0;j<q.c.length;j++){hi=Math.max(hi,q.p[j*3+1]);wd=Math.max(wd,Math.abs(q.p[j*3]));fr=Math.max(fr,q.p[j*3+2]);bk=Math.min(bk,q.p[j*3+2])}
   const w=D.gait.walk?Object.assign({},WALK,D.gait.walk):null,leg=D.rig.find(r=>r[5]==="leg"),foot=D.rig.find(r=>r[5]==="foot"),step=w=>2*Math.sin(w.stride)*(leg[3]-(foot?foot[3]:0))/w.duty,go=w&&leg?step(w):hi*.85,acts=!!D.gait.acts,far=w&&leg&&D.gait.run?step(Object.assign({},WALK,D.gait.run)):go*1.25; // (how far one stride carries it, in its own units)
-  COL.set(n,k={hi,wd,fr,bk,go,far,acts,flies:!!D.gait.air,legs:!!leg,up:D.gait.up||0,seat:!!D.seat,rate:.95*(D.gait.quick||1),pal:D.mats.map(r=>r.map(g)),ink:[0,8,16].map(s=>(i>>s&255)/255*.7)});return k};
+  COL.set(n,k={hi,wd,fr,bk,go,far,acts,flies:!!D.gait.air,legs:!!leg,up:D.gait.up||0,seat:!!D.seat,rate:.95*(D.gait.quick||1),pal:D.mats.map(r=>r.map(g)),ink:[0,8,16].map(s=>(i>>s&255)/255*.7)});if(bootTrace?.active&&++bootModels%10===0)bootTrace.mark("area.models.measured",bootModels);return k};
 let ids=0;const being=(name,x=0,z=0,size)=>{const k=kindOf(name);if(!k)return null;const s=size||HD_MONS[name].own||TALL[name]||HD_MONS[name].tall||11;return{id:ids++,name,x,z,y:10,yaw:0,want:0,ph:Math.random()*TAU,amp:0,run:0,fly:false,air:0,v:0,vy:0,tr:0,tip:0,roll:0,glide:0,rider:null,up:0,uv:0,crouch:0,live:{},act:"",actK:0,size:s,k:s/k.hi,K:k,r:Math.min(k.wd,6/(s/k.hi),k.flies?5:99)*(s/k.hi)*.8+.4,rest:0}};
 // ---- the area
-const st={arena:"grass",tod:"day",me:HD_MONS.fox?being("fox",0,16):null,herd:[],props:[],parts:null,land:null,yaw:.5,pitch:.34,zoom:1,free:null,pick:-1,name:"meadow"},D=b3Director();
+bootTrace?.begin("area.first.model");const st={arena:"grass",tod:"day",me:HD_MONS.fox?being("fox",0,16):null,herd:[],props:[],parts:null,land:null,yaw:.5,pitch:.34,zoom:1,free:null,pick:-1,name:"meadow"},D=b3Director();bootTrace?.end("area.first.model");
 // (a game whose hours flow has one land for all of them)
 const todOf=(arena,tod)=>G&&G.flows&&G.flows(arena)?"flow":tod;
 // (hold: what one leaves is wanted again before long: its land, and what there is to stand on, are put by, and so is what the card has of it, src/b3ddir.js. It takes seconds to make a large one)
@@ -4205,7 +4329,7 @@ let shelf=null;
 const enter=(arena,tod,hold)=>{if(hold&&st.land&&!st.made)shelf={arena:st.arena,tod:todOf(st.arena,st.tod),land:st.land,foot:st.foot,edge:st.edge};
   const back=shelf&&shelf.arena===arena&&shelf.tod===todOf(arena,tod)?shelf:null;if(!hold)shelf=null;st.arena=arena;st.tod=tod;st.vis=0;
   if(back){st.land=back.land;st.foot=back.foot;st.edge=back.edge;st.made=null;for(const b of [st.me,...st.herd])settleIn(b);return}
-  st.land=b3Arena(arena,{tod:todOf(arena,tod)});if(G)G.land(st.land);st.foot=footing(st.land);st.made=Object.assign({},st.land,{env:Object.assign({},st.land.env)});st.land.v=st.land.mid=null;if(G)G.land(st.land);st.edge=st.land.edge?st.land.edge:st.land.room?st.land.room-7:st.land.cam?st.land.cam:150;for(const b of [st.me,...st.herd])settleIn(b)};
+  bootTrace?.begin("area.land.geometry");st.land=b3Arena(arena,{tod:todOf(arena,tod)});if(G)G.land(st.land);bootTrace?.end("area.land.geometry",st.land.v.length/11);bootTrace?.begin("area.land.footing");st.foot=footing(st.land);bootTrace?.end("area.land.footing");st.made=Object.assign({},st.land,{env:Object.assign({},st.land.env)});st.land.v=st.land.mid=null;if(G)G.land(st.land);st.edge=st.land.edge?st.land.edge:st.land.room?st.land.room-7:st.land.cam?st.land.cam:150;for(const b of [st.me,...st.herd])settleIn(b)};
 // what there is to stand on, read off the arena's own triangles: for each cell of 1.5 units the heights of what faces up in it, and of any water or lava. So a pad, a deck or a lily leaf carries like the ground does, in every arena there is or will be
 // (how high anything reaches, by squares of three cells: one number to a square and no table, for every corner of the land asks)
 const crowns=wide=>{const n=Math.ceil(wide/3)+2,w=2*n+1,L=new Uint16Array(w*w),at=(k,j)=>k<-n||j<-n||k>n||j>n?-1:(k+n)*w+j+n;return{put:(k,j,y)=>{const i=at(k,j),v=y*32|0;if(i>=0&&v>L[i])L[i]=v},get:(k,j)=>{const i=at(k,j);return i<0?0:L[i]/32}}};
@@ -4342,12 +4466,12 @@ const frame=(w,h)=>{
   // (a game may have something else to show than the ground it is on: all there is to draw, as R.draw wants it)
   const X=G&&G.stage&&G.stage(T,w,h);if(X){const d=large(h);X.time=T;X.fine=true;X.ink=G.ink();X.check=still;R.draw(X,w*d,h*d,smooth(),d,1);return X}
   // (or to hold the camera itself: {eye, to, fov, focus})
-  const own=G&&G.eye&&G.eye(T),pose=goOver(own,own||camera(),w),b=st.me,F=[0,1].map(i=>({slot:i,name:b.name,m:1,on:false,hp:1,max:1,pal:{rows:b.K.pal,ink:b.K.ink},palKey:b.name})),s=D.step({frame:300+T*60,key:"area",arena:st.arena,tod:todOf(st.arena,st.tod),double:false,menu:false,sweep:false,fighters:F,pose,made:st.made,keep:shelf&&shelf.arena},R);st.made=null;if(still)Object.assign(s.cam,pose); // (the director's camera glides to where it is wanted: a still wants it there)
+  if(bootTrace?.active)bootTrace.begin("area.frame.director");const own=G&&G.eye&&G.eye(T),pose=goOver(own,own||camera(),w),b=st.me,F=[0,1].map(i=>({slot:i,name:b.name,m:1,on:false,hp:1,max:1,pal:{rows:b.K.pal,ink:b.K.ink},palKey:b.name})),s=D.step({frame:300+T*60,key:"area",arena:st.arena,tod:todOf(st.arena,st.tod),double:false,menu:false,sweep:false,fighters:F,pose,made:st.made,keep:shelf&&shelf.arena},R);st.made=null;if(bootTrace?.active){bootTrace.end("area.frame.director");bootTrace.begin("area.frame.scene")}if(still)Object.assign(s.cam,pose); // (the director's camera glides to where it is wanted: a still wants it there)
   s.mons=bodies(b,pose.eye);if(G)G.scene(s,T);s.at=[st.free?st.free.eye[0]:b.x,0,st.free?st.free.eye[2]:b.z];if(own&&own.at)s.at=own.at;if(st.parts)s.props=(s.props||[]).concat(st.parts);Object.assign(s.cam,{focus:Math.hypot(...b3.sub(pose.eye,pose.to))},own,pose); // (as it is: the director's own springs are for battles)
   // what stands between the camera and the one it follows is left out
   // nothing is left out for being in the way: a window opens in it, dot by dot, and whoever is behind something shows through as a ghost (S.hole, src/b3dgl.js)
   s.hidden=()=>false;s.visKey=[st.arena,todOf(st.arena,st.tod),st.props.length].join();if(!st.free&&(!own||own.see)){const q=b.deck?[b.deck[12],b.deck[13],b.deck[14]]:[b.x,b.y+b.up,b.z];s.hole={p:[q[0],q[1]+b.size*.56,q[2]],r:b.size*.8+1.5,y:q[1],far:260,keep:b.size*.42,knee:b.size*.3}}
-  const d=large(h);s.fine=true;s.ink=G?G.ink():.5;s.check=still;R.draw(s,w*d,h*d,smooth(),d,1);return s};
+  if(bootTrace?.active){bootTrace.end("area.frame.scene");bootTrace.mark("area.props.count",st.props.length);bootTrace.mark("area.herd.count",st.herd.length);bootTrace.begin("area.frame.draw")}const d=large(h);s.fine=true;s.ink=G?G.ink():.5;s.check=still;R.draw(s,w*d,h*d,smooth(),d,1);if(bootTrace?.active)bootTrace.end("area.frame.draw");return s};
 // Every dot is a square of whole pixels of the screen, as near as that comes to the height asked for: stretched to fit, some would be wider than others
 const size0=()=>{const q=devicePixelRatio||1,n=Math.max(1,Math.round(innerHeight*q/+$("dots").value)),lw=Math.max(80,Math.ceil(innerWidth*q/n/2)*2),lh=Math.max(48,Math.ceil(innerHeight*q/n));if(cv.width!==lw||cv.height!==lh){cv.width=lw;cv.height=lh}const a=lw*n/q+"px",b=lh*n/q+"px";if(cv.style.width!==a||cv.style.height!==b){cv.style.width=a;cv.style.height=b}return[lw,lh]};
 // (asked of the page only when something may have changed: the asking makes it lay itself out)
@@ -4453,7 +4577,7 @@ const DOT=dot;const loop=now=>{requestAnimationFrame(loop);if(still)return;
   const wants=PHONE&&(half||seen<1/105)?seen*2:seen*Math.ceil(MOST/seen-.1);if(!done&&!document.body.classList.contains("idle")&&!document.querySelector("dialog[open]")&&raw<.25&&T>4)late+=((raw>wants*1.45?1:0)-late)*.012;
   if(fixed<0&&T>5){if(T<rest)late=0;else if(R.rich&&late>.16){most=R.rich-1;rich(most);rest=T+2.5;tries++}else if(late<.012&&!ease&&!done&&dot===DOT&&!half&&work<wants*.3&&!document.body.classList.contains("idle"))calm+=raw;else if(late>.05)calm=0;if(calm>5&&R.rich<most){rich(R.rich+1);rest=T+1}else if(calm>90&&most<TOP&&tries<3){most++;calm=0}}
   if(late>.36){late=0;const start=before||(before=pace);if(PHONE&&seen<1/80&&seen>=1/105&&!half){half=true;before=0}else if(ease<2&&G&&G.ease)G.ease(++ease);else if(dot>1&&pace>.02)dot=PHONE?1:Math.max(1,Math.min(dot,used)-1);else{done=true;if(pace>start*.88){ease=0;dot=DOT;if(G&&G.ease)G.ease(0)}}}
-  move(dt);frame(...size());if(G)G.after();work+=((performance.now()-now0)/1000-work)*.05};
+  if(bootTrace?.active)bootTrace.begin("area.first.frame");move(dt);frame(...size());if(G)G.after();if(bootTrace?.active){bootTrace.end("area.first.frame");bootTrace.finish("first.frame.returned")}work+=((performance.now()-now0)/1000-work)*.05};
 // ---- keeping it: {arena, tod, me, herd: [[name, x, z, size]], props: [[name, x, z, size, yaw]]}
 const r1=v=>Math.round(v*100)/100,toFile=()=>({name:st.name,arena:st.arena,tod:st.tod,me:[st.me.name,r1(st.me.x),r1(st.me.z),st.me.size],...(st.me.rider?{rider:[st.me.rider.name,st.me.rider.size]}:{}),herd:st.herd.map(b=>[b.name,r1(b.x),r1(b.z),b.size]),props:st.props.map(p=>[p.name,r1(p.x),r1(p.z),r1(p.size),r1(p.yaw)])});
 const open=A=>{if(!A||!B3_ARENAS.A[A.arena])throw new Error("not an area: no arena called "+(A&&A.arena));const miss=[];st.name=A.name||"area";st.props=[];for(const p of A.props||[])if(!place(...p))miss.push(p[0]);const m=A.me&&being(...A.me);if(m)st.me=m;else if(A.me)miss.push(A.me[0]);if(A.rider&&st.me.K.seat){const q=being(A.rider[0],0,0,A.rider[1]);if(q)st.me.rider={name:q.name,size:q.size,K:q.K};else miss.push(A.rider[0])}st.herd=[];for(const h of A.herd||[]){const b=being(...h);if(b)st.herd.push(b);else miss.push(h[0])}enter(A.arena,B3_ARENAS.TOD[A.tod]?A.tod:"day");replant();show();if(miss.length)say("Left out, no such model (or it needs a ROM): "+[...new Set(miss)].join(", "))};
@@ -4523,9 +4647,9 @@ window.AREA={detail,padName:k=>PADS[gp.kind].is[k]||k,beat:()=>({rich:R.rich,car
   // one still: seconds: how long all have been walking about before it
   still:(w,h,{yaw,pitch,zoom,seconds=0,free}={})=>{still=true;if(yaw!==undefined)st.yaw=yaw;if(pitch!==undefined)st.pitch=pitch;if(zoom!==undefined)st.zoom=zoom;st.free=free?{eye:free}:null;for(let i=0;i<seconds*30;i++){T+=1/30;for(const b of st.herd)wander(b,1/30);go(st.me,0,0,false,1/30);leaping(st.me,1/30)}cv.width=w;cv.height=h;dot=3;D.step;const s=frame(w,h);return{url:cv.toDataURL("image/png"),gl:s.glErr||0,things:st.props.length}}};
 // (a game may have something to read first, out of the browser's database: it says so with before, a promise. It begins either way)
-const begin=()=>{if(G)G.start({top:(x,z,from)=>{let y=ground(x,z,from);for(const q of WORLD.near(x,z,1))if(q[4]!==undefined&&q[2]>1.6&&q[4]<=from+4&&Math.hypot(x-q[0],z-q[1])<q[2]*.9)y=Math.max(y,q[4]);for(const q of WORLD.boxes(x,z,1))if(q.top!==undefined&&q.flat&&q.top<=from+4&&Math.abs(q.c*(x-q.x)-q.s*(z-q.z))<q.w&&Math.abs(q.s*(x-q.x)+q.c*(z-q.z))<q.d)y=Math.max(y,q.top);return y},detail,knobs,cap,clocked:R.clocked,beat:()=>({card:R.card1,work,pace}),pads,across,padName:k=>PADS[gp.kind].is[k]||k,speed,tread,sceneryOf,st,R,cv,b3,being,kindOf,forget:n=>{COL.delete(n);R.forget(n)},go,settle,leaping,leap,strike,flight,ROOF,over,riderOf,place,replant,high,blocked,wall,settleIn,enter,show,alive,bodyOf,camera,size,frame,monPose,turn,clamp,keys,touch:()=>touched,now:()=>T,
+const begin=()=>{bootTrace?.begin("area.game.start");if(G)G.start({top:(x,z,from)=>{let y=ground(x,z,from);for(const q of WORLD.near(x,z,1))if(q[4]!==undefined&&q[2]>1.6&&q[4]<=from+4&&Math.hypot(x-q[0],z-q[1])<q[2]*.9)y=Math.max(y,q[4]);for(const q of WORLD.boxes(x,z,1))if(q.top!==undefined&&q.flat&&q.top<=from+4&&Math.abs(q.c*(x-q.x)-q.s*(z-q.z))<q.w&&Math.abs(q.s*(x-q.x)+q.c*(z-q.z))<q.d)y=Math.max(y,q.top);return y},detail,knobs,cap,clocked:R.clocked,beat:()=>({card:R.card1,work,pace}),pads,across,padName:k=>PADS[gp.kind].is[k]||k,speed,tread,sceneryOf,st,R,cv,b3,being,kindOf,forget:n=>{COL.delete(n);R.forget(n)},go,settle,leaping,leap,strike,flight,ROOF,over,riderOf,place,replant,high,blocked,wall,settleIn,enter,show,alive,bodyOf,camera,size,frame,monPose,turn,clamp,keys,touch:()=>touched,now:()=>T,
   sim:(s,dx=0,dz=0,run=false)=>{for(let i=0;i<s*30;i++){T+=1/30;jumps=!!st.hop;if(!G.drive(dx,dz,run,1/30)){settle(st.me,1/30);go(st.me,dx,dz,run,1/30);leaping(st.me,1/30)}G.tick(1/30,dx||dz)}},step:dt=>{T+=dt;padded(dt);move(dt)},afar,again:()=>{if(!still)frame(...size())},still:(w,h)=>{still=true;cv.width=w;cv.height=h;dot=3;const s=frame(w,h);G.after();return s},live:v=>{still=!v}});else try{open(AREAS[location.hash.slice(1)]||AREAS.meadow||{arena:"grass",tod:"day"})}catch(x){say(String(x.message||x));enter("grass","day");show()}
-if(typeof HANDS!=="undefined")HANDS.start();else if(PHONE)document.body.classList.add("touch");requestAnimationFrame(loop)},first=G&&G.before&&G.before();if(first)first.then(begin,begin);else begin()})();
+bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof HANDS!=="undefined")HANDS.start();else if(PHONE)document.body.classList.add("touch");bootTrace?.end("area.input.start");requestAnimationFrame(loop);bootTrace?.mark("area.frame.scheduled")};bootTrace?.begin("area.game.before");const first=G&&G.before&&G.before();if(first)first.then(()=>{bootTrace?.end("area.game.before");begin()},()=>{bootTrace?.mark("area.game.before.rejected");bootTrace?.end("area.game.before");begin()});else{bootTrace?.end("area.game.before");begin()}})();
 
 })()}};ENGINE.suits=(range, version) => {
   const number = v => v.split(".").reduce((a, b) => a * 1000 + +b, 0),
@@ -4555,7 +4679,10 @@ if(typeof HANDS!=="undefined")HANDS.start();else if(PHONE)document.body.classLis
     if (!r.ok) throw new Error(u + ": " + r.status);
     return r.json();
   };
+  const bootTrace = globalThis.__ISLES_BOOT_TRACE__;
+  bootTrace?.begin("pack.manifest");
   const P = await get(at + "pack.json", { cache: "no-cache" });
+  bootTrace?.end("pack.manifest");
   if (P.apiVersion !== "pack.oracle-modeller/v0" || P.kind !== "Pack") throw new Error("that isn't a pack");
   if (!ENGINE.suits(P.engine, ENGINE.version))
     throw new Error(P.name + " " + P.version + " is for engine " + P.engine + ", and this is " + ENGINE.version);
@@ -4567,18 +4694,26 @@ if(typeof HANDS!=="undefined")HANDS.start();else if(PHONE)document.body.classLis
     const f = P.files.find(f => f.path === p);
     return f ? url(f) : "";
   };
-  let had = 0;
+  let had = 0,
+    count = 0;
+  bootTrace?.begin("pack.data", 0, data.length);
   await Promise.all(
     data.map(async f => {
       const J = await get(url(f));
       if (J.apiVersion !== P.apiVersion) throw new Error("what is " + f.path + "?");
       ENGINE.data(J.name, J.data);
+      bootTrace?.mark("pack.data", ++count, data.length);
       on((had += f.bytes) / all);
     }),
   );
-  for (const f of P.files
+  bootTrace?.end("pack.data", count, data.length);
+  const scripts = P.files
     .filter(f => f.mediaType === "text/javascript")
-    .sort((a, b) => a.annotations.order - b.annotations.order))
+    .sort((a, b) => a.annotations.order - b.annotations.order);
+  let script = 0;
+  bootTrace?.begin("pack.scripts", 0, scripts.length);
+  for (const f of scripts) {
+    bootTrace?.begin("pack.script", script + 1, scripts.length);
     await new Promise((ok, no) => {
       const s = document.createElement("script");
       s.src = url(f);
@@ -4586,7 +4721,12 @@ if(typeof HANDS!=="undefined")HANDS.start();else if(PHONE)document.body.classLis
       s.onerror = () => no(new Error("no " + f.path));
       document.head.append(s);
     });
+    bootTrace?.end("pack.script", ++script, scripts.length);
+  }
+  bootTrace?.end("pack.scripts", script, scripts.length);
   on(1);
   ENGINE.pack = P;
+  bootTrace?.begin("engine.start");
   ENGINE.start();
-};
+  bootTrace?.end("engine.start");
+};globalThis.__ISLES_BOOT_TRACE__?.end("engine.evaluate");

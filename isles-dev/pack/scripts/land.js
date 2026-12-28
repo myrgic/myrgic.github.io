@@ -961,6 +961,8 @@ const B3_ISLES = (() => {
           }
           quad(x, z, x + w, z + w);
         };
+      const bootTrace = globalThis.__ISLES_BOOT_TRACE__;
+      bootTrace?.begin("land.water.mesh");
       for (let x = -far; x < far; x += sq) for (let z = -far; z < far; z += sq) cut(x, z, sq);
       for (let x = -wide; x < wide; x += 256)
         for (let z = -wide; z < wide; z += 256) if (x < -far || x >= far || z < -far || z >= far) cut(x, z, 256);
@@ -975,7 +977,11 @@ const B3_ISLES = (() => {
             ][k];
           if (j === -3) quad(...c);
         }
+      bootTrace?.end("land.water.mesh");
+      let island = 0;
+      bootTrace?.begin("land.island.meshes", 0, L.length);
       for (const i of L) {
+        bootTrace?.begin("land.island.mesh", island + 1, L.length);
         const sand = mul(H(i.sand), i.id === "ember" ? 1.05 : t.stars ? 1.1 : 1.42),
           land = H(i.land),
           path = mix(sand, H(0xc9a870), 0.5),
@@ -2377,9 +2383,13 @@ const B3_ISLES = (() => {
               (typeof LOST === "undefined" || LOST.clear(i.id, x, z, w)),
           });
         if (typeof B3_MORE !== "undefined") B3_MORE.lay(M, i, { f, beam, lit: LIT });
+        bootTrace?.end("land.island.mesh", ++island, L.length);
       }
+      bootTrace?.end("land.island.meshes", island, L.length);
+      bootTrace?.begin("land.details");
       if (typeof INDOORS !== "undefined") INDOORS.build(M, B3_ISLES);
       if (typeof WINTER !== "undefined") WINTER.build(M, B3_ISLES);
+      bootTrace?.end("land.details");
       return {
         env: Object.assign(
           K.env(t, {

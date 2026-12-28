@@ -5,7 +5,7 @@
 "use strict";
 const TOGETHER = (() => {
   const V = 15,
-    APP = "myrgic.com/isles/" + V,
+    APP = "myrgic.com/isles/" + V + ENVIRONMENT.namespace,
     HOMEPAGE = "https://myrgic.com/isles/play/",
     MOST = 3,
     PATIENCE = 45000,
@@ -158,7 +158,8 @@ const TOGETHER = (() => {
         .slice(0, 24)
         .map(v => LETTERS[v & 31])
         .join(""),
-    words = (...a) => new TextEncoder().encode(["isles", V, ...a].join("|"));
+    words = (...a) =>
+      new TextEncoder().encode(["isles", V, ...(ENVIRONMENT.namespace ? [ENVIRONMENT.namespace] : []), ...a].join("|"));
   const linkTo = c =>
       (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : HOMEPAGE) + "#visit=" + c,
     codeIn = t => {
@@ -169,6 +170,7 @@ const TOGETHER = (() => {
             ? "That link is from before the isles were made safer. Ask your friend for their new one."
             : "That isn't a link to somebody's isles. Copy all of it.",
         );
+      if (!ENVIRONMENT.visitAllowed(t)) throw new Error(ENVIRONMENT.mismatch);
       return m[1];
     };
   // the connection to somebody and the certificates at its ends, ours and theirs. More than one at an end, and it can't be told which one holds: then none

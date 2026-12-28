@@ -149,6 +149,16 @@ const FEET = (() => {
       if (left(best) < cell && !shut(b.x, b.z)) way.push({ x: b.x, z: b.z });
       return way;
     };
+    const beside = (x, z) => {
+      const h = I.h(x, z);
+      if (h > -0.6 || A.high(x, z, 10) > h + 0.5) return false;
+      return [
+        [2, 0],
+        [-2, 0],
+        [0, 2],
+        [0, -2],
+      ].some(([a, c]) => A.high(x + a, z + c, 10) > h + 1.4 && I.h(x + a, z + c) < -0.6);
+    };
     // (as if he came from nowhere, so that whatever he touches is in the way; `inn`: he may use the doors)
     const solid = (x, z) => {
       const m = me(),
@@ -156,6 +166,8 @@ const FEET = (() => {
         // (a landing stage over deep water bears whoever walks, and is in the way of whoever swims)
         shut = (x, z) => A.blocked(Object.assign({}, m, { x: 1e6, z: 1e6, y: 10, inn: true }), x, z);
       if (deep && SWIM.on) return !shut(x, z);
+      // (nor does anybody step up from the water onto boards beside them: along them only from where the ground is nearly as high)
+      if (!SWIM.on && beside(x, z) && far(m, { x, z }) > 3) return true;
       return A.blocked(Object.assign({}, m, { x: 1e6, z: 1e6, y: 10, inn: true }), x, z)
         ? far(m, { x, z }) > 3 || A.blocked(m, x, z)
         : false;

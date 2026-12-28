@@ -646,6 +646,7 @@ const MORE = (() => {
     today,
     hats,
     hatOf,
+    hatted,
     wear,
     fit,
     shake,

@@ -520,6 +520,20 @@ const MADE = (() => {
   // somebody out of a pack that isn't to be handed on goes to friends as their stand-in
   const bare = c =>
     c && c.model && PACKS.shut(c.id) ? cleanFolk(Object.assign({}, c, { model: null, look: undefined, pal: {} })) : c;
+  // somebody as they are in another world (engram.js): known like a friend's, so that friends who are there see them so, but nobody who lives anywhere
+  let worn1 = null; // (mine, there: it stays when a friend's visit ends)
+  const wear = q => {
+      const c = cleanFolk(q);
+      if (!c || !c.model) return false;
+      know(c);
+      strange.set(c.id, c);
+      worn1 = c;
+      return true;
+    },
+    shed = id => {
+      worn1 = null;
+      return strange.delete(id);
+    };
   const who = id => folk.get(id) || strange.get(id) || null;
   // the islands there are now: ours, and these
   const raised = q => I.raise(q, LOOKS[q.look]);
@@ -759,6 +773,7 @@ const MADE = (() => {
   // here: I was at home all the time. It is my own sea that lies here, and an island a friend has brought waits for its moment (fleet.js)
   const home = here => {
     strange.clear();
+    if (worn1) strange.set(worn1.id, worn1);
     tries = 0;
     over = false;
     rooms = {};
@@ -2021,6 +2036,9 @@ const MADE = (() => {
     GROWS,
     MOST,
     guise,
+    wear,
+    shed,
+    modelOf: look => SHAPES.check(FORMS.build(look)).model,
     reside,
     knows: id => typeof id === "string" && (folk.has(id) || strange.has(id)),
     called: id => (who(id) || {}).name,

@@ -316,7 +316,7 @@ figure{border-radius:8px;padding:10px 10px 12px;box-shadow:var(--low)}.shots fig
 /* where the ferry goes (ferry.js): each island as it looks from high up */.port{text-align:center;cursor:pointer}.port .isle{display:grid;place-items:center;height:92px;overflow:hidden;margin-bottom:8px;border-radius:16px;background:radial-gradient(circle at 30% 25%,#7fe0ee,#36a8d4)}.port .isle::before{content:"";width:var(--big);aspect-ratio:1.18;border-radius:52% 48% 46% 54%/50% 56% 44% 50%;background:var(--land);border:6px solid var(--sand);box-shadow:0 0 0 5px #fff6,inset 0 -5px 0 #0002}.port:nth-child(even) .isle::before{border-radius:46% 54% 55% 45%/56% 46% 54% 44%;rotate:20deg}
 /* where somebody lives, under their hearts */.it .at{font-size:13px;color:var(--dim);margin-top:2px}
 /* what has not been found yet takes less room than what has */.grid .it.no{padding-top:8px}.grid .it.no img{height:74px;padding:4px;margin-bottom:2px}.it.no span{font-size:13px;line-height:1.25}
-/* the tabs: a picture beside the word, and on a narrow page over it, so that all of them are to be seen at once and none runs into the next */#tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0}#tabs svg{width:20px;height:20px;flex:none;stroke-width:2.2}#tabs{flex:1 1 auto;gap:4px;justify-content:center;overflow:visible}#tabs button{flex-direction:column;gap:2px;padding:7px 13px 6px;border-radius:16px;font-size:12.5px;line-height:1.1;white-space:nowrap}#tabs svg{width:24px;height:24px}@media(min-width:561px){#book.tabbed header{flex-wrap:nowrap;align-items:center}#book.tabbed #tabs{order:0;width:auto;margin:0}#book.tabbed header h2{flex:none}#book.tabbed header>button:last-of-type{flex:none;margin-left:0}}@media(min-width:561px) and (max-width:800px){#tabs button{padding:7px 7px 6px;font-size:11px}}@media(max-width:560px){#tabs{gap:3px;margin:2px -8px -2px;padding:4px 6px 8px;width:calc(100% + 16px);overflow:visible}#tabs button{flex:1 1 0;flex-direction:column;gap:2px;padding:7px 0 6px;border-radius:15px;font-size:11px;line-height:1.1;letter-spacing:-.01em;white-space:nowrap}#tabs svg{width:23px;height:23px}#tabs button[aria-selected=true]{box-shadow:0 3px 0 #0002;translate:0 -1px}}@media(max-width:374px){#tabs button{font-size:10px}}
+/* the tabs: a picture beside the word, and on a narrow page over it, so that all of them are to be seen at once and none runs into the next */#tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0}#tabs svg{width:20px;height:20px;flex:none;stroke-width:2.2}#tabs{flex:1 1 auto;gap:4px;justify-content:center;overflow:visible}#tabs button{flex-direction:column;gap:2px;padding:7px 13px 6px;border-radius:16px;font-size:12.5px;line-height:1.1;white-space:nowrap}#tabs svg{width:24px;height:24px}@media(min-width:561px){#book.tabbed header{flex-wrap:nowrap;align-items:center}#book.tabbed #tabs{order:0;width:auto;margin:0}#book.tabbed header h2{flex:none}#book.tabbed header>button:last-of-type{flex:none;margin-left:0}}@media(min-width:561px) and (max-width:800px){#tabs button{padding:7px 7px 6px;font-size:11px}}/* (where there is no room for all of it the title goes, and not the way out: the tab that is open says where one is) */@media(min-width:561px) and (max-width:640px){#book.tabbed header h2{position:absolute;opacity:0;pointer-events:none}}@media(max-width:560px){#tabs{gap:3px;margin:2px -8px -2px;padding:4px 6px 8px;width:calc(100% + 16px);overflow:visible}#tabs button{flex:1 1 0;flex-direction:column;gap:2px;padding:7px 0 6px;border-radius:15px;font-size:11px;line-height:1.1;letter-spacing:-.01em;white-space:nowrap}#tabs svg{width:23px;height:23px}#tabs button[aria-selected=true]{box-shadow:0 3px 0 #0002;translate:0 -1px}}@media(max-width:374px){#tabs button{font-size:10px}}
 @media(max-height:480px){.speech{bottom:84px;min-height:0;padding:20px 26px 14px;font-size:17px}#arrive{top:26%}#arrived{font-size:36px;-webkit-text-stroke-width:8px}#arrivedAt{margin-top:8px;font-size:14px;padding:2px 14px}dialog header{padding:9px 14px 20px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}#arrive.in{animation:none}}
 :is(.attable,.atfire,.shooting,.bugs) :is(#hud,#purse,#arrive){display:none!important}.idle :is(#hud,#purse){opacity:0}.tour :is(#hud,#purse){opacity:0}
@@ -370,7 +370,7 @@ body.touch:has(.speech) #do button:not(#act){display:none}.touch .speech{bottom:
 #reel{position:fixed;left:max(14px,env(safe-area-inset-left));top:calc(var(--under) + 46px);width:min(360px,calc(100vw - 28px));overflow:hidden;border-radius:26px;background:#fff;box-shadow:0 5px 0 #17334930,0 10px 30px #0004;z-index:1;font-size:15px;line-height:1.35;animation:slide .5s cubic-bezier(.2,1.3,.4,1)}#reel[hidden],:is(.shooting,.attable,.atfire,.bugs,.titled,.film,.tour,.mmo,.below) #reel,body:has(dialog[open]) #reel{display:none}body:has(#reel:not([hidden])) #fresh{visibility:hidden}#reel .poster{position:relative;display:block;width:100%;padding:0;border:0;border-radius:0;box-shadow:none;scale:none;translate:none;aspect-ratio:16/9;background:#173349;overflow:hidden}#reel .poster img{display:block;width:100%;height:100%;object-fit:cover;transition:scale .5s}#reel .poster:hover img{scale:1.04}#reel .poster:focus-visible{outline-offset:-6px!important}#reel .poster i,.stage1 .play svg{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#b8386f;color:#fff;border:4px solid #fff;box-shadow:0 5px 0 #17334960}#reel .poster i{position:absolute;left:50%;top:50%;translate:-50% -50%}#reel .poster svg{width:36px;height:36px}#reel .poster span{position:absolute;right:10px;bottom:10px;padding:1px 10px;border-radius:99px;background:#173349e0;color:#fff;font-size:13px;font-weight:800}#reel>div{display:grid;gap:2px;padding:12px 18px 14px}#reel b{font-size:19px;line-height:1.2;text-wrap:balance}#reel p{margin:0}#reel .row{margin:10px 0 0;gap:8px}#reel .row button{min-height:44px;padding:6px 20px}#reel .go{background:#b8386f;color:#fff}#reel .skip{background:none;box-shadow:none;color:var(--dim)}
 @media(max-width:1000px),(max-height:700px),(pointer:coarse){#reel{width:min(290px,calc(100vw - 100px));font-size:14px}#reel b{font-size:17px}#reel>div{padding:10px 14px 10px}#reel .poster i{width:56px;height:56px}}@media(max-width:1000px),(pointer:coarse){body:has(#says .say) #reel{opacity:0;visibility:hidden}}@media(max-height:500px) and (min-width:640px){#reel{top:max(10px,env(safe-area-inset-top));left:calc(max(14px,env(safe-area-inset-left)) + 196px);width:max(230px,calc(100vw - 540px));max-width:300px}#reel .poster{aspect-ratio:3}#reel .poster i{width:48px;height:48px}#reel p{display:none}}
 .stage1{position:relative;aspect-ratio:16/9;max-width:calc((100dvh - 130px)*16/9);margin:0 auto 10px;scroll-margin:12px;border-radius:24px;overflow:hidden;background:#173349;box-shadow:var(--low)}.stage1 video{display:block;width:100%;height:100%;object-fit:contain}.stage1 video::cue{font:700 max(1em,14px) var(--font);background:#173349e6;color:#fff}.stage1 .play,.stage1 .play:hover{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;box-shadow:none;scale:none;translate:none;background:linear-gradient(#17334900 55%,#173349b0);color:#fff;display:grid;place-items:center}.stage1 .play[hidden]{display:none}.stage1 .play:focus-visible{outline-offset:-8px!important}.stage1 .play svg{width:92px;height:92px;box-sizing:border-box;padding:18px;transition:scale .18s}.stage1 .play:hover svg{scale:1.08}.stage1 .play b{position:absolute;left:0;right:0;bottom:16px;font-size:17px;text-shadow:0 1px 0 #173349}.piece .tells{min-height:3em}.films{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 16px}.films[hidden]{display:none}.films button{display:grid;align-content:start;padding:0;border-radius:18px;overflow:hidden;text-align:left;font-size:15px;line-height:1.25}.films img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#173349}.films span{display:grid;gap:2px;padding:8px 12px 10px}.films small{color:var(--dim);font-weight:700}.films [aria-current=true]{box-shadow:0 0 0 4px var(--tab),var(--low)}@media(max-width:560px){.films{display:flex;overflow-x:auto;margin:0 -16px 12px;padding:4px 16px 8px;scroll-snap-type:x proximity}.films button{flex:0 0 148px;scroll-snap-align:center}.stage1{border-radius:18px}.stage1 .play svg{width:76px;height:76px;padding:14px}}
-.slots{list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:8px}.slots li{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;border-radius:18px;background:#fff}.slots li.on{box-shadow:inset 0 0 0 3px var(--sun)}.slots .face,.slots img{width:48px;height:48px;flex:none;object-fit:contain}.slots li>div:nth-child(2){flex:1;min-width:0;display:grid}.slots li>div:nth-child(2)>b{overflow:hidden;text-overflow:ellipsis}.slots .row{margin:0;flex:none;flex-wrap:nowrap}.said:empty{margin:0}#page .back{display:block;margin:14px auto 0}@media(max-width:560px){.slots li{flex-wrap:wrap}.slots li:not(.on) .row{flex-basis:100%;padding-left:60px}}
+.slots{list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:8px}.slots li{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;border-radius:18px;background:#fff}.slots li.on{box-shadow:inset 0 0 0 3px var(--sun)}.slots .face,.slots img{width:48px;height:48px;flex:none;object-fit:contain}.slots li>div:nth-child(2){flex:1;min-width:0;display:grid}.slots li>div:nth-child(2)>b{overflow:hidden;text-overflow:ellipsis}.slots .row{margin:0;flex:none;flex-wrap:nowrap}.said:empty{margin:0;padding:0;border:0}#page .back{display:block;margin:14px auto 0}@media(max-width:560px){.slots li{flex-wrap:wrap}.slots li:not(.on) .row{flex-basis:100%;padding-left:60px}}
 .jump{position:sticky;top:-12px;z-index:2;display:flex;gap:7px;margin:-12px -24px 6px;padding:12px 24px 10px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(var(--paper) 84%,#eef7fb00)}.jump button{flex:none;min-height:40px;padding:6px 15px;font-size:15px}#page[data-tab=set] section>h3{scroll-margin-top:58px}@media(max-width:560px){.jump{margin:-10px -16px 4px;padding:10px 16px}}
 @media(max-width:380px){#bar{gap:1px}#bar button{width:44px;font-size:10.5px}#bar i{width:39px;height:39px}#hud{max-width:calc(100vw - 254px)}#where{max-width:calc(100vw - 260px);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}}
 .shiny{color:#a86a00;text-shadow:0 0 8px #ffd23e90}.shiny::after{content:" ✦";color:#e5a000}#bugs .bugc .shiny{color:inherit}
@@ -387,7 +387,8 @@ body.touch:has(.speech) #do button:not(#act){display:none}.touch .speech{bottom:
 #ghside{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none!important}#ghside>*{pointer-events:auto}#ghtabs,#ghbar{display:flex;gap:6px}#ghbar{flex-wrap:wrap;justify-content:flex-end}#gh :is(#ghtabs,#ghbar) button{min-height:44px;min-width:44px;padding:6px 8px;border:2px solid #6b4a34;border-radius:10px;box-shadow:0 3px 0 #3a2c2466}#ghbar #ghrun{font-size:13px}#gh button[aria-pressed=true]{background:var(--sun)}#ghtabs svg{width:24px;height:24px;display:block;margin:auto}#gh .look{animation:ghlook .7s infinite alternate}@keyframes ghlook{to{background:#ff6a4a;transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){#gh .look{animation:none;background:#ff6a4a}}
 #ghpanel{width:232px;padding:8px}#ghpanel.bag{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#ghpanel.bag>*{aspect-ratio:1.12;min-height:0;border-radius:7px;background:#eadbc0;padding:3px;display:grid;place-items:center}#ghpanel.bag button:hover{background:#fff}#ghpanel img{width:38px;height:38px;image-rendering:pixelated}#ghpanel.skills{display:grid;grid-template-columns:1fr 1fr;gap:4px}#ghpanel.skills div{position:relative;display:flex;justify-content:space-between;gap:4px;padding:3px 6px 7px;border-radius:6px;background:#eadbc0;font-size:12.5px;overflow:hidden}#ghpanel.skills u{position:absolute;left:0;bottom:0;height:4px;width:calc(var(--k)*100%);background:var(--c)}#ghpanel.skills p{margin:0;align-self:center;text-align:center;font-weight:700}
 #ghpanel:not(.skills) p{margin:3px 4px;font-weight:700}#ghpanel .row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:40px;margin-top:4px;padding:4px 10px;border-radius:7px;background:#eadbc0;font-size:12.5px;text-align:left}#ghpanel .row span{text-align:right}#ghpanel .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;max-height:150px;overflow-y:auto}#ghpanel .grid button{min-height:0;aspect-ratio:1;padding:1px;border-radius:7px;background:#eadbc0;display:grid;place-items:center}#ghpanel .grid img{width:32px;height:32px}#ghpanel .grid p{grid-column:1/-1;font-weight:400}#ghpanel button{position:relative}#ghpanel small{position:absolute;left:4px;top:1px;font-size:11px;font-weight:700}#ghpanel.book p{font-weight:400}#ghpanel.book .done{color:var(--leaf)}#ghpanel.book .now{font-weight:800}
-#ghpanel.skills .row{grid-column:1/-1;margin:0}
+#ghpanel.skills .row,#ghpanel.skills .own{grid-column:1/-1;margin:0}
+/* an engram (engram.js): somebody here and there, and what counts there */.engram{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:12px;margin:12px 0 18px}.engram .counts{grid-column:1/-1}@media(min-width:760px){.engram{grid-template-columns:repeat(2,minmax(0,200px)) 1fr}.engram .counts{grid-column:auto;padding-left:14px}}.engram figure{position:relative;margin:0;padding:10px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--round)}.engram img{display:block;width:100%;max-width:176px;aspect-ratio:1;margin:auto;image-rendering:pixelated}.engram figure figcaption{font-weight:700;margin-top:4px;text-align:center}.engram .hat{position:absolute;right:8px;top:8px;width:56px}#page .engram h3{margin-top:0}.values>div{display:grid;grid-template-columns:76px 1fr 1.4em;gap:2px 10px;align-items:center;margin:8px 0}.values i{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--leaf) calc(var(--k)*100%),#0002 0)}.values span{font-weight:800;text-align:right}.values small{grid-column:2/-1}#page [aria-pressed=true]{background:var(--sun)}
 /* the figures (figure.js) */.figs{display:grid;gap:12px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.fig{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:var(--round);padding:10px;font-size:14px;line-height:1.35}#page .fig .stand{flex:none;border-radius:0;height:150px;overflow:hidden;padding:0;min-height:0;border:0;background:radial-gradient(ellipse 62px 12px at 50% 92%,#2e3138 97%,#0000);box-shadow:none}.fig .stand img{display:block;width:150px;height:150px;margin:auto;position:static}.fig b{font-size:16px}.fig button:not(.stand){background:#e2eef6}.fig .pips{display:flex;gap:3px;justify-content:center}.fig .pips u{width:14px;height:8px;border-radius:3px;background:#0002}.fig .pips .on{background:var(--leaf)}
 #ghtask{position:absolute;left:50%;top:var(--top);translate:-50% 0;width:min(400px,calc(100vw - 340px));padding:8px 14px 11px;text-align:center;overflow:hidden}#ghtask b,#ghtask span{display:block}#ghtask::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:calc(var(--done,0)*100%);background:var(--leaf);transition:width .4s}
 #ghchat{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:min(400px,calc(100vw - 290px));height:118px;overflow-y:auto;padding:7px 12px}#ghchat p{margin:0 0 2px;overflow-wrap:anywhere}#ghchat .talk{color:#2f5f9a}#ghchat .up{color:var(--leaf);font-weight:700}#ghchat .sign{color:#8a4a20}
@@ -464,7 +465,128 @@ body.mmodead #c{filter:grayscale(1) brightness(.7);transition:filter .5s}body.fi
 <div id="lost" role="alertdialog" aria-modal="true" aria-labelledby="losttitle" aria-describedby="lostsay" hidden><div><h2 id="losttitle">The picture is gone</h2><p id="lostsay">Your browser has stopped drawing the isles. Loading the page again brings them back. <span id="lostkept">All you did is kept.</span></p><button class="go" id="again">Load it again</button></div></div>
 <div id="pad" aria-hidden="true"><div id="nub"></div></div><section id="shoot" aria-label="Camera" hidden></section><button id="getup">Get up<kbd>Esc</kbd></button><p id="cardsay" class="hear" role="status"></p><div id="veil"></div><div id="sorry" hidden style="position:fixed;inset:0;display:grid;place-items:center;color:#fff">This page needs WebGL 2, and this browser has it switched off or lacks it.</div>
 <div id="loading" role="status" style="position:fixed;inset:0;display:grid;place-items:center;background:#0b1020;color:#fff7e8">Rowing over…</div>
-<script src="engine/engine.js?8afdc968f3d9"></script>
+<script>// How long each step of the start takes, on the device it is slow on. Off unless the address has ?startupTrace=1 (before any #). Then each step is a line in the browser's console, up to the first picture, and __ISLES_BOOT_TRACE__.snapshot() has the last 2048.
+// It sends nothing and reads no save; what it writes is names of steps from the code, times and counts, never a name, an address or the text of an error. For whoever adds a step: its name goes in STEPS, and begin(step, n, of) and end(step, n, of), by __ISLES_BOOT_TRACE__?. so that nothing is worked out while it is off.
+(function (g) {
+  if (g.__ISLES_BOOT_TRACE__ || !g.location || new URLSearchParams(g.location.search).get("startupTrace") !== "1")
+    return;
+  const now = () => g.performance.now(),
+    started = now(),
+    starts = new Map(),
+    events = [],
+    cleanup = [];
+  let last = started,
+    lastBeat = started,
+    timer,
+    observer,
+    active = true;
+  // every step there is. What isn't here is not written down, so that no name or text can get in by a slip; tests/isles-startup.js holds it against the code
+  const STEPS = new Set(
+      "area.first.frame area.first.model area.frame.director area.frame.draw area.frame.scene area.frame.scheduled area.game.before area.game.before.rejected area.game.start area.herd.count area.input.start area.land.footing area.land.geometry area.models.measured area.models.merge area.props.count area.webgl engine.evaluate engine.start event.loop first.frame.returned isles.land.enter isles.made.load isles.player.model isles.props.houses isles.save.load isles.save.restore isles.start isles.systems.start isles.ui.save js.heap.approx.mib land.details land.island.mesh land.island.meshes land.water.mesh pack.data pack.load.failed pack.manifest pack.script pack.scripts page.hidden runtime.error runtime.rejection start.failed trace.enabled trace.time.limit webgl.context.lost webgl.context.restored webgl.unavailable".split(" "), // prettier-ignore
+    ),
+    number = n => (Number.isFinite(n) ? Math.max(0, Math.round(n)) : undefined);
+  const emit = (kind, phase, current, total, elapsed) => {
+    if (!active || !STEPS.has(phase)) return;
+    const t = now(),
+      row = { kind, phase, ms: number(t - started), deltaMs: number(t - last) };
+    if (current !== undefined) row.current = number(current);
+    if (total !== undefined) row.total = number(total);
+    if (elapsed !== undefined) row.elapsedMs = number(elapsed);
+    last = t;
+    if (events.length >= 2048) events.shift();
+    events.push(row);
+    try {
+      g.console.info("[isles-startup]", JSON.stringify(row));
+    } catch (_) {}
+  };
+  const mark = (phase, n, total) => emit("mark", phase, n, total);
+  const begin = (phase, n, total) => {
+    if (!active) return;
+    starts.set(phase, now());
+    emit("begin", phase, n, total);
+  };
+  const end = (phase, n, total) => {
+    if (!active) return;
+    const at = starts.get(phase);
+    starts.delete(phase);
+    emit("end", phase, n, total, at === undefined ? undefined : now() - at);
+  };
+  const longtasks = entries => {
+    for (const e of entries)
+      if (Number.isFinite(e.duration)) emit("longtask", "event.loop", undefined, undefined, e.duration);
+  };
+  const watchWebGL = canvas => {
+    if (!active || !canvas) return;
+    const lost = () => mark("webgl.context.lost"),
+      restored = () => mark("webgl.context.restored");
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
+    cleanup.push(() => {
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
+    });
+  };
+  const finish = phase => {
+    if (!active) return;
+    // Flush entries queued during the final synchronous frame before disconnecting.
+    try {
+      if (observer?.takeRecords) longtasks(observer.takeRecords());
+    } catch (_) {}
+    emit("finish", phase);
+    active = false;
+    g.clearInterval(timer);
+    observer?.disconnect();
+    for (const release of cleanup) release();
+    cleanup.length = 0;
+    g.removeEventListener("error", error, true);
+    g.removeEventListener("unhandledrejection", rejection);
+    g.removeEventListener("pagehide", hide);
+  };
+  // (what is thrown while one of these is open came out of it, for nothing in them waits: then there is no more start to time, and a first picture that fails would fail again sixty times a second)
+  const thrown = phase => {
+    mark(phase);
+    if (["area.game.start", "area.input.start", "area.first.frame"].some(s => starts.has(s))) finish("start.failed");
+  };
+  const error = () => thrown("runtime.error"),
+    rejection = () => thrown("runtime.rejection"),
+    hide = () => finish("page.hidden");
+  g.__ISLES_BOOT_TRACE__ = Object.freeze({
+    get active() {
+      return active;
+    },
+    mark,
+    begin,
+    end,
+    finish,
+    watchWebGL,
+    snapshot: () => events.map(e => ({ ...e })),
+  });
+  g.addEventListener("error", error, true);
+  g.addEventListener("unhandledrejection", rejection);
+  g.addEventListener("pagehide", hide, { once: true });
+  try {
+    observer = new g.PerformanceObserver(list => {
+      longtasks(list.getEntries());
+    });
+    observer.observe({ entryTypes: ["longtask"] });
+  } catch (_) {
+    observer = null;
+  }
+  timer = g.setInterval(() => {
+    const t = now();
+    emit("heartbeat", "event.loop", undefined, undefined, Math.max(0, t - lastBeat - 1000));
+    lastBeat = t;
+    // Chromium-only approximate JS heap; no forced GC, GPU memory or allocation introspection.
+    try {
+      const bytes = g.performance.memory?.usedJSHeapSize;
+      if (Number.isFinite(bytes) && bytes >= 0) mark("js.heap.approx.mib", bytes / 1048576);
+    } catch (_) {}
+    if (t - started > 300000) finish("trace.time.limit");
+  }, 1000);
+  mark("trace.enabled");
+})(globalThis);
+</script>
+<script src="engine/engine.js?9e2c970782e9"></script>
 <script>// The isles moved from myrgic.com/isles/ to isles.myrgic.com/play/, and what a browser keeps belongs to the address it was kept at. So the first time the game opens here it asks the old address for what lies there, through a page of its own that is never seen (moved/handover.html), and puts it in place before anything of the game runs (first in pack.json, area/pack.js). Both addresses are of one site, so a browser lets the one ask the other.
 // Nothing is ever taken away there. Nothing here is written over: isles that come and find their number taken get another, with all that is theirs, and what is the device's (its packs, its rooms) comes only where there is none yet. Everything that goes by a number is moved with it, whatever it is called, but for what stands in DEVICE.
 // "isles.moved" says what came: for each of the isles there its number and mark, when it was last played, and which number and mark it has here. With ?moved in the address (from the old one's page) it looks once more, for whoever went on playing there: what came before and wasn't opened here gives way to the newer, and else the newer lies beside it, and the player says which opens. Without, once is enough. Author: Cog.
@@ -791,6 +913,11 @@ const MOVING = (() => {
   };
   return {
     start: async () => {
+      if (/^\/isles-dev(?:\/|\/index\.html)?$/.test(location.pathname)) {
+        if (self.ISLES_ENV_STORAGE !== "isles-dev:")
+          throw new Error("Dev saves are not set apart; this build will not start");
+        return; // never run the release address migration on a preview
+      }
       if (location.origin !== HERE || top !== self) return;
       try {
         localStorage.length;
@@ -803,5 +930,5 @@ const MOVING = (() => {
 })();
 ENGINE.first = MOVING.start; // (before the pack is loaded: writeSite in area/pack.js)
 </script>
-<script>{const l=document.getElementById("loading"),t=l.textContent;Promise.resolve(ENGINE.first&&ENGINE.first()).then(()=>ENGINE.run("pack/",k=>l.textContent=k<1?t+" "+Math.round(k*100)+"%":"Setting out the islands. This takes a moment…",true)).then(()=>l.remove(),e=>{console.error(e);l.textContent="The isles didn't load"+" ("+e.message+"). Reload the page to try again."})}</script>
+<script>{const l=document.getElementById("loading"),t=l.textContent;Promise.resolve(ENGINE.first&&ENGINE.first()).then(()=>ENGINE.run("pack/",k=>l.textContent=k<1?t+" "+Math.round(k*100)+"%":"Setting out the islands. This takes a moment…",true)).then(()=>l.remove(),e=>{globalThis.__ISLES_BOOT_TRACE__?.finish("pack.load.failed");console.error(e);l.textContent="The isles didn't load"+" ("+e.message+"). Reload the page to try again."})}</script>
 </body></html>

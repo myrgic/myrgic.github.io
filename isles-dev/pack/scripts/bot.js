@@ -519,6 +519,10 @@ const BOT = (() => {
     get acting() {
       return acting;
     },
+    // is the player's body an agent's just now?
+    get mine() {
+      return self;
+    },
     get allowed() {
       return allowed();
     },
