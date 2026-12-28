@@ -2,8 +2,15 @@
 <html lang="en"><head><meta charset="utf-8"><script>// First of all on a dev build that shares its address with the game (myrgic.com/isles-dev/ beside /isles/play/): whatever a page keeps in the browser goes under names of its own, so that nothing here reads, changes or clears the real isles. The game itself knows nothing of it. If a drawer can't be set apart the page stops here, before the game runs.
 (() => {
   "use strict";
-  const PRE = "isles-dev:";
+  const PRE = "isles-dev:",
+    ROOM = 2e6; // (letters. All pages of one address share about five million, and the real isles are to have room left to save)
   const drawer = S => {
+    const full = (k, v) => {
+      let n = k.length + v.length;
+      for (const o of own()) if (o !== k) n += o.length + S.getItem(PRE + o).length;
+      if (n > ROOM && v.length > (S.getItem(PRE + k) || "").length)
+        throw new DOMException("the dev build has no more room", "QuotaExceededError");
+    };
     const own = () => {
         const out = [];
         for (let i = 0; i < S.length; i++) if (S.key(i).startsWith(PRE)) out.push(S.key(i).slice(PRE.length));
@@ -11,7 +18,10 @@
       },
       A = {
         getItem: k => S.getItem(PRE + k),
-        setItem: (k, v) => S.setItem(PRE + k, v),
+        setItem: (k, v) => {
+          full(String(k), String(v));
+          S.setItem(PRE + k, v);
+        },
         removeItem: k => S.removeItem(PRE + k),
         clear: () => own().forEach(k => S.removeItem(PRE + k)),
         key: i => own()[i] ?? null,
@@ -39,7 +49,12 @@
     put("sessionStorage", drawer(window.sessionStorage));
     if (window.indexedDB) {
       const F = IDBFactory.prototype,
-        { open, deleteDatabase } = F;
+        { open, deleteDatabase, databases } = F;
+      if (databases)
+        F.databases = async function () {
+          const L = await databases.call(this);
+          return L.filter(d => d.name.startsWith(PRE)).map(d => ({ ...d, name: d.name.slice(PRE.length) }));
+        };
       F.open = function (n, ...a) {
         return open.call(this, PRE + n, ...a);
       };
@@ -60,6 +75,8 @@
       C.delete = function (n) {
         return drop.call(this, PRE + n);
       };
+      // (across all of them, the game's among them: it answers as if nothing were there)
+      C.match = async () => undefined;
       C.keys = async function () {
         return (await keys.call(this)).filter(k => k.startsWith(PRE)).map(k => k.slice(PRE.length));
       };
@@ -91,8 +108,13 @@
       true,
     );
     // (no worker of ours may stay behind on a dev build)
-    if (window.ServiceWorkerContainer)
-      ServiceWorkerContainer.prototype.register = () => Promise.reject(new Error("a dev build isn't kept as an app"));
+    if (window.ServiceWorkerContainer) {
+      const W = ServiceWorkerContainer.prototype;
+      W.register = () => Promise.reject(new Error("a dev build isn't kept as an app"));
+      // (nor is the game's one to be found, and taken off)
+      W.getRegistrations = async () => [];
+      W.getRegistration = async () => undefined;
+    }
   } catch (e) {
     window.stop();
     document.documentElement.textContent =
