@@ -9,7 +9,6 @@ const UI = (() => {
       rince: "#b34d17",
       bobobson: "#33333d",
       duke: "#13734c",
-      wingnut: "#8f5a0c",
       ...RESIDENTS.each("hue"),
       storm: "#c2407c",
       echo: "#2c62b0",

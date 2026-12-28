@@ -858,7 +858,7 @@ const ISLES = (() => {
         [W.lines.any, 3],
         [W.lines[q] || W.lines.any, 4],
       ];
-    const own = MADE.says(b.name);
+    const own = [...MADE.says(b.name), ...RESIDENTS.says(b.name)];
     if (own.length) L.push([own, 1 + own.length * 1.5]);
     if (ctx && W.lines[ctx]) L.push([W.lines[ctx], 5]);
     if (dark() && ctx !== "boat") L.push([W.lines.night, 1.5]);
@@ -2409,7 +2409,7 @@ const ISLES = (() => {
       }
       // (Rook stands by his board: who is right beside him can talk to him first)
       const chess = {},
-        rook = LOCALS.bodies.get("rook"),
+        rook = CHESS.rook(),
         byRook = rook && dist(rook, m) < 14;
       if (CHESS.near) CHESS.offer(chess);
       if (chess.act && !byRook) acts.push(chess.act);
@@ -2429,6 +2429,7 @@ const ISLES = (() => {
         ask(LOCALS);
         if (chess.act && byRook) fish.unshift(chess.act);
         ask(STORM);
+        ask(LOOSE);
         ask(LOST);
         ask(MARKET);
         if (BUGS.offer()) acts.push(BUGS.offer());
@@ -3258,6 +3259,7 @@ const ISLES = (() => {
     TAG.scene(s, out);
     LOCALS.scene(s, out);
     STORM.scene(s, out);
+    LOOSE.scene(s, out);
     FERRY.scene(s, out);
     MORE.scene(s, out);
     BOATS.scene(s, out);
@@ -3266,7 +3268,8 @@ const ISLES = (() => {
     // no sea inside the nearest rowboats
     // (where grass may stand, on a machine that draws it blade by blade, and who treads on it)
     if (!AWAY.on && !INDOORS.inside) {
-      s.lawn = (x, z, y) => A.high(x, z, y + 9) < y + 0.4 && open(A.st.me, x, z);
+      s.lawn = (x, z, y) =>
+        A.high(x, z, y + 9) < y + 0.4 && open(A.st.me, x, z) && !CHESS.paved(x, z) && !LOOSE.paved(x, z);
       s.lawnBy = [A.st.me.x, A.st.me.y, A.st.me.z];
     }
     s.dry = [boat, ...(N.visiting() ? [] : fleet), ...[...N.people.values()].filter(p => p.ship.to).map(p => p.ship)]
@@ -3928,6 +3931,7 @@ const ISLES = (() => {
     SLED.tick(dt);
     STUDIO.tick(dt);
     STORM.tick(dt);
+    LOOSE.tick(dt);
     FERRY.tick(dt);
     for (const h of g.hearts) h.t += dt;
     g.hearts = g.hearts.filter(h => h.t < 2.4);
@@ -3936,6 +3940,7 @@ const ISLES = (() => {
   // down there the isles stand still: only what goes wherever one is
   const under = (dt, moved) => {
     STORM.tick(dt);
+    LOOSE.tick(dt);
     if (g.waved && (g.waved -= dt) <= 0) {
       g.waved = 0;
       if (A.st.me.act === "wave" || A.st.me.act === "cheer") rest(A.st.me);
@@ -4727,6 +4732,7 @@ const ISLES = (() => {
     kitchen: p => BAG.page("kitchen", p),
     ferry: p => FERRY.page(p),
     memory: (p, q) => STORM.page(p, q),
+    kept: (p, q) => LOOSE.page(p, q),
     garden: p => BAG.page("garden", p),
     hats: p => BAG.page("hats", p),
     league: p => BAG.page("league", p),
@@ -5524,35 +5530,37 @@ const ISLES = (() => {
                 ? "The Briny Dash"
                 : t === "memory"
                   ? "What Storm remembers"
-                  : t === "rooms"
-                    ? "Rooms"
-                    : t === "decor"
-                      ? "Decorate"
-                      : t === "music"
-                        ? "Music"
-                        : MAKE[t]
-                          ? "Create"
-                          : t === "first"
-                            ? "Welcome to Myrgic Isles"
-                            : t === "roadmap"
-                              ? "Roadmap"
-                              : t === "news"
-                                ? "What's new"
-                                : t === "packs"
-                                  ? "Packs"
-                                  : t === "neighbour"
-                                    ? "Neighbours"
-                                    : t === "eidolon"
-                                      ? "Eidolons"
-                                      : t === "past"
-                                        ? "Log"
-                                        : t === "plotroom"
-                                          ? "Plotting room"
-                                          : t === "figures"
-                                            ? "Figures"
-                                            : t === "share"
-                                              ? SHARE.title()
-                                              : "Settings";
+                  : t === "kept"
+                    ? "Loose End"
+                    : t === "rooms"
+                      ? "Rooms"
+                      : t === "decor"
+                        ? "Decorate"
+                        : t === "music"
+                          ? "Music"
+                          : MAKE[t]
+                            ? "Create"
+                            : t === "first"
+                              ? "Welcome to Myrgic Isles"
+                              : t === "roadmap"
+                                ? "Roadmap"
+                                : t === "news"
+                                  ? "What's new"
+                                  : t === "packs"
+                                    ? "Packs"
+                                    : t === "neighbour"
+                                      ? "Neighbours"
+                                      : t === "eidolon"
+                                        ? "Eidolons"
+                                        : t === "past"
+                                          ? "Log"
+                                          : t === "plotroom"
+                                            ? "Plotting room"
+                                            : t === "figures"
+                                              ? "Figures"
+                                              : t === "share"
+                                                ? SHARE.title()
+                                                : "Settings";
     tabs.replaceChildren(
       ...(TABS[t] || MAKE[t] || BAGS[t] || MEET[t]
         ? Object.entries([TABS, MAKE, BAGS, MEET].find(q => q[t])).map(([k, word]) => {
@@ -7726,6 +7734,7 @@ const ISLES = (() => {
     FERRY.start(more);
     more.saying = b => g.says.some(q => q.b === b && q.t > 0);
     STORM.start(more);
+    LOOSE.start(more);
     ABYSS.start(
       Object.assign(Object.create(more), {
         earn: (n, x, y, z) => {

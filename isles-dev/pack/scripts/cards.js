@@ -539,7 +539,6 @@ const CARDS = (() => {
       vroku: { stop: 17, stake: [4, 10], slow: 1, double: 1 },
       bobobson: { stop: 16, stake: [10, 2], slow: 0.7 },
       duke: { stop: 17, stake: [4], slow: 1.4 },
-      wingnut: { stop: 17, stake: [2, 4], slow: 1.1, double: 1 },
       // (these rules run without the game too, in Node, where nobody lives)
       ...(typeof RESIDENTS === "undefined" ? {} : RESIDENTS.each("cards")),
       storm: { stop: 18, stake: [4, 10], slow: 0.6, double: 1 },

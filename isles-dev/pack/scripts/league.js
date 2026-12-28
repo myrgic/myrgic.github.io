@@ -114,24 +114,7 @@ const LEAGUE = (() => {
         ],
       ],
     ],
-    [
-      "bolt",
-      "Bolt Cup",
-      80,
-      "h_propeller",
-      [
-        [
-          "wingnut",
-          "Wingnut",
-          [
-            ["boltweevil", 23],
-            ["cocobeetle", 23],
-            ["baronet", 23],
-          ],
-          ["Hand-raised. Hand-tightened.", "Back to the workshop, everybody."],
-        ],
-      ],
-    ],
+    ["bolt", "Bolt Cup", 80, "h_propeller", []],
     [
       "ember",
       "Ember Cup",

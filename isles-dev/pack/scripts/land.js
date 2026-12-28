@@ -311,11 +311,11 @@ const B3_ISLES = (() => {
     pine: (d, x, z) => 27 * sm(0.72, 0.05, d) + 1.1 * Math.sin(x * 0.09) * Math.cos(z * 0.1) * sm(0.8, 0.5, d),
     ember: d => 36 * sm(0.62, 0.17, d) - (d < 0.17 ? 6 * sm(0.17, 0.1, d) : 0),
     loose: (d, x, z) => 3.4 * sm(0.78, 0.35, d) + 0.5 * Math.sin(x * 0.12 + 1) * Math.cos(z * 0.11) * sm(0.8, 0.5, d),
-    // (level where the chess board lies)
+    // (level where the chess board lay)
     lantern: (d, x, z) => {
       const y = 4.6 * sm(0.75, 0.25, d) + 1.0 * Math.sin(x * 0.11) * Math.sin(z * 0.1) * sm(0.8, 0.5, d),
         i = L.find(q => q.id === "lantern"),
-        [u, v] = PLAN.lantern.CHESS,
+        [u, v] = PLAN.lantern.WAS,
         k = sm(52, 38, Math.hypot(x - i.dx * u - i.dz * v, z - i.dz * u + i.dx * v));
       return y + (2.2 - y) * k;
     },
@@ -2347,6 +2347,7 @@ const B3_ISLES = (() => {
         }
         M.stands.push(...big);
         if (i === L[0] && typeof LOST !== "undefined") LOST.lookouts(M);
+        if (typeof LOOSE !== "undefined") LOOSE.build(M, i, { f, lit: LIT });
         if (i.grid) hearthside(M, i, { f, beam, trunk, wood, lit: LIT, r });
         if (i === L[0] && typeof BOATS !== "undefined") BOATS.pier(M, i, { f, beam, wood, r });
         if (i.arms) {
