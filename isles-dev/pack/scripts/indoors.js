@@ -1305,16 +1305,14 @@ const INDOORS = (() => {
     for (const h of LIST) if (Math.hypot(h.cx - m.x, h.cz - m.z) < 260) s.world.push({ m: shown(h) });
     if (!at || k < 0.01) return;
     const h = at,
-      p = [];
+      p = out.p;
     let n = 0;
     for (let i = 0; i < out.n; i++) {
-      const q = out.p.slice(i * 16, i * 16 + 16);
-      if (within(h, q[0], q[2], 1.5) && q[1] < h.y + 40) continue;
-      p.push(...q);
+      const o = i * 16;
+      if (within(h, p[o], p[o + 2], 1.5) && p[o + 1] < h.y + 40) continue;
+      if (n < i) p.copyWithin(n * 16, o, o + 16);
       n++;
     }
-    out.p.length = 0;
-    out.p.push(...p);
     out.n = n;
     s.cut = {
       c: [h.cx, h.cz, Math.cos(h.yaw), Math.sin(h.yaw)],

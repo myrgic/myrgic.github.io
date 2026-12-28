@@ -27,7 +27,14 @@ const SWELL = (() => {
     rings = []; // (that run out over it: [x, z, how far out, how high], as in src/b3dgl.js)
   const open = (x, z) => {
     let m = 1e3;
-    for (const [a, b, r] of near) m = Math.min(m, Math.hypot(x - a, z - b) - r);
+    // (asked for a hundred times and more in every picture: no lists are taken apart here, and nothing is made)
+    for (let i = 0; i < near.length; i++) {
+      const q = near[i],
+        u = x - q[0],
+        v = z - q[1],
+        d = Math.sqrt(u * u + v * v) - q[2];
+      if (d < m) m = d;
+    }
     return m;
   };
   // how far above its middle the water stands there just now
@@ -36,11 +43,16 @@ const SWELL = (() => {
     const a = k * sm(0, 110, open(x, z)) * (1 - sm(0.72, 1, Math.max(Math.abs(x - C[0]), Math.abs(z - C[1])) / REACH));
     if (a <= 0) return 0;
     let y = 0;
-    for (const [u, v, l, h, w] of WAVES)
-      y += h * (2 * Math.pow(0.5 + 0.5 * Math.sin(((u * x + v * z) * TAU) / l - T * w), 1.6) - 0.86);
-    for (const [u, v, r, h] of rings) {
-      const d = (Math.hypot(x - u, z - v) - r) / (9 + r * 0.03);
-      y += h * (Math.exp(-d * d) - 0.45 * Math.exp(-((d + 1.7) ** 2)));
+    for (let i = 0; i < WAVES.length; i++) {
+      const q = WAVES[i];
+      y += q[3] * (2 * Math.pow(0.5 + 0.5 * Math.sin(((q[0] * x + q[1] * z) * TAU) / q[2] - T * q[4]), 1.6) - 0.86);
+    }
+    for (let i = 0; i < rings.length; i++) {
+      const q = rings[i],
+        u = x - q[0],
+        v = z - q[1],
+        d = (Math.sqrt(u * u + v * v) - q[2]) / (9 + q[2] * 0.03);
+      y += q[3] * (Math.exp(-d * d) - 0.45 * Math.exp(-((d + 1.7) ** 2)));
     }
     return y * a;
   };

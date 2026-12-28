@@ -13,6 +13,7 @@ const WEATHER = (() => {
     puddles = 0,
     arch = null, // where the rainbow stands: [x, z, which way]
     bow = 0,
+    airy = 0, // how many leaves the wind has up
     force = null;
   const hash = n => {
     const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -53,14 +54,33 @@ const WEATHER = (() => {
     if (was >= 0.52 && wet < 0.52) bow = 100;
     if (was < 0.5 && wet >= 0.5 && H.near()) H.word();
     bow = Math.max(0, bow - dt);
+    const g = CLOUDS.gloom * Math.min(1, gust());
+    airy += (g - airy) * Math.min(1, dt * (g > airy ? 1.2 : 0.25));
   };
   const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
   // A drop falls where it falls, whoever walks by and wherever he looks from: its place is on the ground, and the same field of them is laid beside itself over and over, so that there is always some of it about c. (u: 0 to 1, where in the field; R: half as wide as that is.) Near the edge, where one of them changes over to the other side, there is nothing to be seen of it
-  const field = (u, c, R) => {
-    const w = 2 * R;
-    return ((((u * w - c + R) % w) + w) % w) - R + c;
+  const field = (u, c, R) => (u + Math.floor((c + R) / (2 * R) - u)) * 2 * R;
+  const rim = (x, z, cx, cz, R) => Math.max(0, Math.min(1, (R - Math.max(Math.abs(x - cx), Math.abs(z - cz))) / 9));
+  // What falls or flies keeps its place from one picture to the next, and is given another only when it begins anew or changes over to the other side: so little is worked out, and nothing is made anew for each picture (that would be a hitch every few seconds). P, O, WAY are filled again and again: out.dot takes from them what it needs
+  const P = [0, 0, 0],
+    WAY = [0, 0, 0],
+    FLAT = { s: 0, add: 0 },
+    FALLS = { dir: WAY, s: 1 },
+    RINGS = { lie: 1, s: 1 },
+    SHINES = { s: 0, add: 0.6, r: 0 };
+  // n of them: how fast each is, and what is drawn by lot once and for all
+  const lot = n => Array.from({ length: n }, (_, i) => ({ i, a: hash(i), b: hash(i + 900), c: hash(i + 40), l: NaN, u: 0, w: 0, x: NaN, z: NaN, y: 0, lean: 1, px: NaN, pz: 0, py: 0 })); // prettier-ignore
+  const DROPS = lot(400),
+    FLAKES = lot(190),
+    LEAVES = lot(70),
+    FLIES = lot(26);
+  const bed = (x, z) => Math.max(H.isles.h(x, z), H.isles.SEA);
+  // where q lies now, in a field of half the width R about cx, cz: [q.x, q.y, q.z]
+  const lie = (q, cx, cz, R) => {
+    const x = field(q.u, cx, R),
+      z = field(q.w, cz, R);
+    if (x !== q.x || z !== q.z) ((q.x = x), (q.z = z), (q.y = bed(x, z)));
   };
-  const rim = (x, z, c, R) => Math.min(1, (R - Math.max(Math.abs(x - c[0]), Math.abs(z - c[2]))) / 9);
   // What the storm makes of everything under it and round it (CLOUDS.gloom, 0 to 1), on top of what a shower does: the sun goes out, all turns slate, the wind comes in gusts, leaves go by
   const gust = () =>
     Math.max(0, Math.sin(T * 0.9) * 0.5 + Math.sin(T * 2.3 + 1.7) * 0.3 + Math.sin(T * 0.23) * 0.4 + 0.35);
@@ -91,54 +111,136 @@ const WEATHER = (() => {
         }),
     });
   };
-  const leaves = (out, m, g) => {
-    const R = 46,
-      C = [
-        [0.36, 0.55, 0.18],
-        [0.62, 0.5, 0.16],
-        [0.48, 0.3, 0.12],
-      ];
-    for (let i = 0, n = Math.round((HANDS.phone ? 30 : 70) * g); i < n; i++) {
-      const v = 30 + hash(i + 5) * 26,
-        x = field((hash(i * 2.7) + (T * v * blow[0]) / (2 * R)) % 1, m.x, R),
-        z = field((hash(i * 4.1) + (T * v * blow[1]) / (2 * R)) % 1, m.z, R),
-        y = Math.max(H.isles.h(x, z), H.isles.SEA) + 2 + hash(i + 70) * 16 + Math.sin(T * (3 + hash(i) * 4) + i) * 2.4;
-      out.dot([x, y, z], 0.3 + hash(i + 9) * 0.25, C[i % 3], 0.95 * rim(x, z, [m.x, 0, m.z], R + 2), { s: 0, add: 0 });
+  const GREENS = [
+    [0.36, 0.55, 0.18],
+    [0.62, 0.5, 0.16],
+    [0.48, 0.3, 0.12],
+  ];
+  // (they come with a gust and are a while in settling, each fading by itself: none is gone in the middle of its way. Where there is no land near there are none)
+  const leaves = (out, m) => {
+    const R = 46;
+    let shore = 1e9;
+    for (const i of H.isles.L) shore = Math.min(shore, (H.isles.out(i, m.x, m.z) - 1) * i.r);
+    const some = airy * (1 - sm(20, 110, shore)) * (HANDS.phone ? 30 : 70);
+    for (let i = 0; i < some && i < LEAVES.length; i++) {
+      const q = LEAVES[i],
+        v = (30 + q.a * 26) / (2 * R),
+        x = field((q.b + T * v * blow[0]) % 1, m.x, R),
+        z = field((q.c + T * v * blow[1]) % 1, m.z, R);
+      P[0] = x;
+      P[1] = bed(x, z) + 2 + hash(i + 70) * 16 + Math.sin(T * (3 + q.a * 4) + i) * 2.4;
+      P[2] = z;
+      out.dot(P, 0.3 + q.c * 0.25, GREENS[i % 3], 0.95 * Math.min(1, (some - i) / 12) * rim(x, z, m.x, m.z, R), FLAT);
+    }
+  };
+  // Fireflies, and on Lantern Reef its lights: each has its patch of ground and stays about it, and whoever walks on leaves them behind and comes to others
+  const GOLDS = [
+      [0.91, 1, 0.604],
+      [1, 0.94, 0.627],
+    ],
+    BLUES = [
+      [0.541, 0.541, 1],
+      [0.753, 0.627, 1],
+    ];
+  const flies = (out, wisps) => {
+    const m = A.st.me,
+      R = 58;
+    SHINES.s = wisps ? 3 : 0;
+    for (let i = 0, n = wisps ? 14 : 26; i < n; i++) {
+      const q = FLIES[i],
+        // (it goes up slowly, and is out when it begins again: only then does it take another place)
+        t = T * (wisps ? 0.0205 : 0.0118) * (0.7 + 0.6 * q.a) + q.b,
+        l = Math.floor(t),
+        f = t - l;
+      if (q.l !== l) ((q.l = l), (q.u = hash(i * 3.1 + l * 7.7)), (q.w = hash(i * 5.3 + l * 3.3)));
+      lie(q, m.x, m.z, R);
+      if (!wisps && q.y <= H.isles.SEA) continue;
+      P[0] = q.x + Math.sin(T * 0.8 + i) * 1.6 + Math.sin(T * 0.23 + i * 2.1) * 3;
+      P[1] = q.y + 0.6 + f * 13;
+      P[2] = q.z + Math.cos(T * 0.6 + i * 2) * 1.4 + Math.cos(T * 0.19 + i * 1.3) * 3;
+      const k = Math.min(1, f * 8, (1 - f) * 6) * rim(q.x, q.z, m.x, m.z, R);
+      SHINES.r = i + T * 0.4;
+      out.dot(P, (wisps ? 2.1 : 1.1) * (0.7 + q.c * 0.6), (wisps ? BLUES : GOLDS)[i % 2], k * (wisps ? 0.85 : 0.42 * (0.4 + 0.6 * Math.sin(T * 3 + i * 5))), SHINES); // prettier-ignore
     }
   };
 
   // in midwinter: a few flakes always, and many when it would have rained
+  const WHITE = [1, 1, 1];
   const flakes = (out, e) => {
     const m = A.st.me,
       n = Math.round((HANDS.phone ? 90 : 190) * (0.35 + 0.65 * rain)),
       R = 56;
     for (let i = 0; i < n; i++) {
-      const v = 0.085 + hash(i) * 0.06,
-        q = T * v + hash(i + 900),
-        f = q % 1,
+      const d = FLAKES[i],
+        q = T * (0.085 + d.a * 0.06) + d.b,
         l = Math.floor(q),
-        x = field(hash(i * 3.1 + l * 7.7), m.x, R) + Math.sin(T * 0.8 + i) * 2.2,
-        z = field(hash(i * 5.3 + l * 3.3), m.z, R) + Math.cos(T * 0.6 + i * 1.7) * 2.2,
-        y = Math.max(H.isles.h(x, z), H.isles.SEA) + (1 - f) * 50;
-      if (Math.hypot(x - e[0], y - e[1], z - e[2]) < 9) continue;
-      out.dot(
-        [x, y, z],
-        0.26 + hash(i + 40) * 0.2,
-        [1, 1, 1],
-        Math.min(1, f * 6) * 0.92 * Math.max(0, rim(x, z, [m.x, 0, m.z], R + 2)),
-        { s: 0, add: 0 },
-      );
+        f = q - l;
+      if (d.l !== l) ((d.l = l), (d.u = hash(i * 3.1 + l * 7.7)), (d.w = hash(i * 5.3 + l * 3.3)));
+      lie(d, m.x, m.z, R);
+      P[0] = d.x + Math.sin(T * 0.8 + i) * 2.2;
+      P[1] = d.y + (1 - f) * 50;
+      P[2] = d.z + Math.cos(T * 0.6 + i * 1.7) * 2.2;
+      if (Math.hypot(P[0] - e[0], P[1] - e[1], P[2] - e[2]) < 9) continue;
+      out.dot(P, 0.26 + d.c * 0.2, WHITE, Math.min(1, f * 6) * 0.92 * rim(P[0], P[2], m.x, m.z, R + 2), FLAT);
     }
   };
+  const BLUE = [0.78, 0.86, 0.95],
+    PALE = [0.9, 0.96, 1];
+  // how far the storm throws the rain aside. A drop keeps to the way it began: were it to follow each gust, all of it would sway in the air
+  const pour = (out, n, g, e, cx, cz) => {
+    const R = 62,
+      slant = 1 + g * (2.2 + 1.6 * gust());
+    WAY[1] = -5.2;
+    for (let i = 0; i < n && i < DROPS.length; i++) {
+      const d = DROPS[i],
+        t = T * (1.5 + d.a * 0.5) + d.b,
+        l = Math.floor(t),
+        f = t - l;
+      if (d.l !== l) {
+        // (where the last one fell)
+        d.px = d.l === l - 1 ? d.x : NaN;
+        d.pz = d.z;
+        d.py = d.y;
+        d.l = l;
+        d.u = hash(i * 3.1 + l * 7.7);
+        d.w = hash(i * 5.3 + l * 3.3);
+        d.lean = slant;
+      }
+      lie(d, cx, cz, R);
+      const x = d.x - (1 - f) * 7 * d.lean;
+      // (one right before the lens would be a beam across the whole picture)
+      if (Math.hypot(x - e[0], d.z - e[2]) >= 15) {
+        P[0] = x;
+        P[1] = d.y + (1 - f) * 58;
+        P[2] = d.z;
+        WAY[0] = d.lean;
+        out.dot(P, 0.11 * (1 + 0.2 * g), BLUE, (0.55 - 0.17 * g) * rim(d.x, d.z, cx, cz, R), FALLS);
+      }
+      if (i % 3 === 0 && f < 0.3 && d.px === d.px) {
+        P[0] = d.px;
+        P[1] = d.py + 0.25;
+        P[2] = d.pz;
+        out.dot(P, 0.25 + f * 2.2, PALE, 0.5 * (1 - f / 0.3) * rim(d.px, d.pz, cx, cz, R), RINGS);
+      }
+    }
+  };
+  const ARC = [
+      [1, 0.35, 0.35],
+      [1, 0.66, 0.3],
+      [1, 0.95, 0.4],
+      [0.45, 0.95, 0.5],
+      [0.4, 0.75, 1],
+      [0.7, 0.5, 1],
+    ],
+    FAIR = { day: 1, eve: 1, dusk: 0, night: 0 };
   const scene = (s, out) => {
     const m = A.st.me;
     const snow = WINTER.on(),
-      g = CLOUDS.gloom,
-      blast = gust() * g;
+      g = CLOUDS.gloom;
     if (g > 0.01) {
       s.env = darken(s.env, g);
-      s.env.wind = (s.env.wind === undefined ? 1 : s.env.wind) * (1 + g * (0.8 + 2.2 * gust()));
-      if (!snow && !INDOORS.inside) leaves(out, m, blast);
+      s.env.wind = (s.env.wind === undefined ? 1 : s.env.wind) * (1 + g * (0.4 + 0.8 * gust()));
+      if (!snow && !INDOORS.inside) leaves(out, m);
     }
     if (snow) flakes(out, s.cam.eye);
     if (wet > 0.01) {
@@ -147,71 +249,27 @@ const WEATHER = (() => {
         fog: [E.fog[0] * (1 - 0.3 * cloud - 0.2 * rain), E.fog[1] * (1 - 0.2 * cloud - 0.2 * rain), E.fog[2], E.fog[3]],
         wind: (E.wind === undefined ? 1 : E.wind) * (1 + 0.9 * cloud),
       });
-      const n = snow ? 0 : Math.round((HANDS.phone ? 110 : 230) * rain * (1 + 0.7 * g)),
-        lean = 1 + g * (2.2 + 1.6 * gust()), // (driven sideways by the wind)
-        long = 1 + 0.2 * g,
-        e = s.cam.eye,
-        c = [(e[0] + m.x * 2) / 3, 0, (e[2] + m.z * 2) / 3],
-        R = 62;
-      for (let i = 0; i < n; i++) {
-        const v = 1.5 + hash(i) * 0.5,
-          f = (T * v + hash(i + 900)) % 1,
-          l = Math.floor(T * v + hash(i + 900)),
-          x = field(hash(i * 3.1 + l * 7.7), c[0], R),
-          z = field(hash(i * 5.3 + l * 3.3), c[2], R),
-          y0 = Math.max(H.isles.h(x, z), H.isles.SEA),
-          y = y0 + (1 - f) * 58;
-        // (one right before the lens would be a beam across the whole picture)
-        if (Math.hypot(x - (1 - f) * 7 - e[0], z - e[2]) < 15) continue;
-        out.dot([x - (1 - f) * 7 * lean, y, z], 0.11 * long, [0.78, 0.86, 0.95], (0.55 - 0.17 * g) * rim(x, z, c, R), {
-          dir: [lean, -5.2, 0],
-          s: 1,
-        });
-        // where the last one fell
-        if (i % 3 === 0 && f < 0.3) {
-          const g = Math.floor(T * v + hash(i + 900)) - 1,
-            u = field(hash(i * 3.1 + g * 7.7), c[0], R),
-            w = field(hash(i * 5.3 + g * 3.3), c[2], R);
-          out.dot(
-            [u, Math.max(H.isles.h(u, w), H.isles.SEA) + 0.25, w],
-            0.25 + f * 2.2,
-            [0.9, 0.96, 1],
-            0.5 * (1 - f / 0.3) * rim(u, w, c, R),
-            { lie: 1, s: 1 },
-          );
-        }
-      }
+      const e = s.cam.eye;
+      if (!snow) pour(out, Math.round((HANDS.phone ? 110 : 230) * rain * (1 + 0.7 * g)), g, e, (e[0] + m.x * 2) / 3, (e[2] + m.z * 2) / 3); // prettier-ignore
     }
     // the sun comes out on the last of it
-    const b =
-      (snow ? 0 : 1) *
-      Math.min(1, bow / 25, (100 - bow) / 8) *
-      HOURS.blend({ day: 1, eve: 1, dusk: 0, night: 0 }) *
-      (1 - rain * 2);
+    const b = (snow ? 0 : 1) * Math.min(1, bow / 25, (100 - bow) / 8) * HOURS.blend(FAIR) * (1 - rain * 2);
     if (b <= 0.02) arch = null;
     if (b > 0.02) {
       const d = s.env.sun,
         w = arch ? arch[2] : Math.atan2(-d[2], -d[0]),
         // (it stands where it came up)
-        [X, Z] = arch || (arch = [m.x + Math.cos(w) * 340, m.z + Math.sin(w) * 340, w]),
-        C = [
-          [1, 0.35, 0.35],
-          [1, 0.66, 0.3],
-          [1, 0.95, 0.4],
-          [0.45, 0.95, 0.5],
-          [0.4, 0.75, 1],
-          [0.7, 0.5, 1],
-        ];
-      for (let k = 0; k < C.length; k++)
+        [X, Z] = arch || (arch = [m.x + Math.cos(w) * 340, m.z + Math.sin(w) * 340, w]);
+      for (let k = 0; k < ARC.length; k++)
         for (let i = 0; i < 110; i++) {
           const a = (i / 109) * Math.PI,
             r = 172 - k * 4.6;
           out.dot(
             [X - Math.sin(w) * Math.cos(a) * r, -14 + Math.sin(a) * r * 0.82, Z + Math.cos(w) * Math.cos(a) * r],
             4.6,
-            C[k],
+            ARC[k],
             0.34 * b,
-            { s: 0, add: 0 },
+            FLAT,
           );
         }
     }
@@ -220,6 +278,11 @@ const WEATHER = (() => {
     start,
     tick,
     scene,
+    flies,
+    // for whatever else falls about whoever plays and is to stay where it is: its place in a field, and how much there is of it toward the edge
+    hash,
+    field,
+    rim,
     // how hard it rains
     get wet() {
       return rain;

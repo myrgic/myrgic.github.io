@@ -453,14 +453,17 @@ const MORE = (() => {
         if (!near(i.x, i.z, i.r + 170)) continue;
         if (i.id === "frost") {
           // it snows, a little, always
+          const cx = eye[0] + (m.x - eye[0]) * 0.6,
+            cz = eye[2] + (m.z - eye[2]) * 0.6;
           for (let k = 0; k < 90; k++) {
-            const u = (T * (0.07 + (k % 5) * 0.012) + k * 0.618) % 1,
-              a = k * 2.39996,
-              d = 8 + ((k * 37) % 90),
-              x = eye[0] + (m.x - eye[0]) * 0.6 + Math.cos(a) * d + Math.sin(T * 0.6 + k) * 3,
-              z = eye[2] + (m.z - eye[2]) * 0.6 + Math.sin(a) * d;
+            // (each falls where it falls, whoever walks by)
+            const t = T * (0.07 + (k % 5) * 0.012) + k * 0.618,
+              u = t % 1,
+              n = Math.floor(t),
+              x = WEATHER.field(WEATHER.hash(k * 3.1 + n * 7.7), cx, 52),
+              z = WEATHER.field(WEATHER.hash(k * 5.3 + n * 3.3), cz, 52);
             if (H.isles.out(i, x, z) < 1.25)
-              out.dot([x, 34 * (1 - u) - 1, z], 0.34 + (k % 3) * 0.14, [1, 1, 1], 0.9, { s: k % 4 ? 0 : 8, r: T + k });
+              out.dot([x + Math.sin(T * 0.6 + k) * 3, 34 * (1 - u) - 1, z], 0.34 + (k % 3) * 0.14, [1, 1, 1], 0.9 * WEATHER.rim(x, z, cx, cz, 52), { s: k % 4 ? 0 : 8, r: T + k }); // prettier-ignore
           }
           const [u, v] = B3_MORE.SPRING,
             x = i.x + u,

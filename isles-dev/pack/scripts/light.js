@@ -76,21 +76,16 @@ const LIGHT = (() => {
     // (four: not in the isles, where the hour flows, but somewhere it is one of four)
     look: (tod, inside, wet = 0, four = false) => {
       const M = mine(),
-        L = tired
-          ? Object.assign(
-              {},
-              M,
-              { sea: 0, ao: tired > 1 ? 0 : M.ao, rays: tired > 1 ? 0 : M.rays },
-              tired > 1 ? MORE : {},
-            )
-          : M;
+        L = tired ? Object.assign({}, M, { sea: 0, ao: tired > 1 ? 0 : M.ao, rays: tired > 1 ? 0 : M.rays }, MORE) : M;
       if (L.set === "plain") return null;
       const t = TONES[L.tone] || TONES.natural,
         h = L.tone === "plain" ? TINTS.day : four || HOURS.now === null ? TINTS[tod] || TINTS.day : HOURS.blend(TINTS),
-        sun = 1 - 0.8 * wet;
+        sun = 1 - 0.8 * wet,
+        // (no beams in the dark of a storm: they go before it is quite there, and cost nothing then)
+        clear = four ? 1 : Math.max(0, 1 - CLOUDS.gloom * 1.25);
       return {
         ao: L.ao * (inside ? 1.15 : 1),
-        rays: inside === "sea" ? L.rays * (1 - 0.5 * wet) : inside ? 0 : L.rays * h[2] * sun * 0.6,
+        rays: inside === "sea" ? L.rays * (1 - 0.5 * wet) : inside ? 0 : L.rays * h[2] * sun * clear * 0.6,
         haze: inside ? 0 : L.rays * 0.7 * sun,
         sea: L.sea,
         glow: L.glow * (four || HOURS.now === null ? GLOWS[tod] || 0.9 : HOURS.blend(GLOWS)),
@@ -101,7 +96,7 @@ const LIGHT = (() => {
         hard: t[2],
         rich: t[3],
         edge: L.edge * 0.5,
-        env: four || HOURS.now === null ? ENV[tod] || ENV.day : HOURS.blend(ENV),
+        env: !L.sky || inside ? null : four || HOURS.now === null ? ENV[tod] || ENV.day : HOURS.blend(ENV),
         sky: L.sky * (inside ? 0 : 1),
         film: L.film,
       };

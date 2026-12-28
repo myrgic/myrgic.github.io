@@ -17,7 +17,7 @@ const PLAN = {
     LINE: [176, -84, 206, -96],
     PATCH: [-158, -36], // (eight by eight: patch.js)
     CART: [-108, -46],
-    HOME: [-92, -112],
+    HOME: [-92, -104],
     COTTAGE: [128, -124],
     VAN: [-206, 66],
     TABLE: [18, -92],

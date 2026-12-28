@@ -2918,10 +2918,22 @@ const ISLES = (() => {
       ),
       o,
     );
+  // (what surely isn't in the picture keeps its pose for four of them: A.maybe. Not what has springs: its pose is worked on further)
+  // (a few of them in each picture and never all in the same one, or every fourth would be late)
+  const POSED = new Map();
+  let turn = 0;
   const thing = (who, n, M, live, o, [ph, amp] = [0, 0]) => {
     const K = A.kindOf(n),
-      p = A.monPose(n, { ph, amp, run: 0, t: T * 60, id: 0, yaw: 0, fine: 1 });
+      was = live ? null : POSED.get(who),
+      p =
+        was && was.n === n && was.t > T - 0.2 && was.t <= T && (turn + was.k) % 4 && !A.maybe(M[12], M[13], M[14])
+          ? was.p
+          : A.monPose(n, { ph, amp, run: 0, t: T * 60, id: 0, yaw: 0, fine: 1 });
     if (live) A.alive(live, n, p, M, Object.assign({ air: 1 }, o));
+    else if (!was) {
+      if (POSED.size > 500) POSED.clear();
+      POSED.set(who, { n, p, t: T, k: POSED.size });
+    } else if (was.p !== p) ((was.n = n), (was.p = p), (was.t = T));
     return {
       who,
       name: n,
@@ -3113,11 +3125,13 @@ const ISLES = (() => {
     SOUND.plop(p[0], p[2]);
   };
   // ---- the frame: what area.js does not know of
+  const DOTS = new Float32Array(4096 * 16); // (what flies about in a picture. The next one writes over it)
   const scene = (s, t) => {
     if (!AWAY.on) s.env = HOURS.env(s.env, WEATHER.cloud, WEATHER.puddles);
     const V = A.b3,
-      out = new B3FX.Out(),
+      out = new B3FX.Out(DOTS),
       st = A.st;
+    turn++;
     out.most = 60; // (which of them there is room for is seen to at the end: pour)
     last = s.cam;
     // (whoever makes somebody sees them, and the sea)
@@ -3380,18 +3394,8 @@ const ISLES = (() => {
         );
       }
     }
-    if (dark() && !SWIM.under && !(WINTER.on() && !(g.isle && g.isle.id === "lantern"))) {
-      const F = new B3FX.Out();
-      B3FX.ambient(F, g.isle && g.isle.id === "lantern" ? "wisp" : "firefly", T);
-      if (!g.aboard)
-        for (let i = 0; i < F.n; i++) {
-          F.p[i * 16] += st.me.x;
-          F.p[i * 16 + 2] += st.me.z;
-          F.p[i * 16 + 1] = F.p[i * 16 + 1] * 0.4 + land(st.me.x, st.me.z);
-          out.p.push(...F.p.slice(i * 16, i * 16 + 16));
-          out.n++;
-        }
-    }
+    if (dark() && !SWIM.under && !g.aboard && !(WINTER.on() && !(g.isle && g.isle.id === "lantern")))
+      WEATHER.flies(out, !!g.isle && g.isle.id === "lantern");
     INDOORS.scene(s, out);
     SWIM.scene(s, out);
     LURK.scene(s, out);
@@ -3427,15 +3431,19 @@ const ISLES = (() => {
   };
   // all of it into the picture
   const pour = (s, out) => {
-    const fx = s.fx || { p: new Float32Array(0), n: 0, solids: [] },
-      p = new Float32Array((fx.n + out.n) * 16);
-    p.set(fx.p.subarray(0, fx.n * 16));
-    p.set(out.p.slice(0, out.n * 16), fx.n * 16);
-    s.fx = { p, n: fx.n + out.n, solids: fx.solids.concat(out.solids) };
+    const fx = s.fx,
+      n = fx ? Math.min(fx.n, 4096 - out.n) : 0;
+    if (n > 0) {
+      out.p.copyWithin(n * 16, 0, out.n * 16);
+      out.p.set(fx.p.subarray(0, n * 16));
+      out.n += n;
+    }
+    s.fx = { p: out.p, n: out.n, solids: fx ? fx.solids.concat(out.solids) : out.solids };
     // (sat down, or at something that has its own camera: what stands about there is what one came for)
     if (s.hole && s.hole.knee && (USES.on || CARDTABLE.on || CHESS.on)) s.hole.keep = 60;
     if (!KNOBS.blur()) s.post = Object.assign({}, s.post, { dof: 0 });
     s.look = LIGHT.look(A.st.tod, INDOORS.inside || (SWIM.under && "sea"), WEATHER.cloud || 0, AWAY.on);
+    RETRO.scene(s, out);
     // (at the card table and the fire the light is set for the lamps that are nearest)
     // There is room for eight, or four: those that matter most from here, by how bright and how near they are, and not whoever asked first. One that is about to lose its place, or is far off, goes down slowly: no light is switched off by somebody walking
     {
@@ -3906,6 +3914,7 @@ const ISLES = (() => {
 
     CLOUDS.tick(dt, st.me);
     WEATHER.tick(dt);
+    RETRO.tick(dt);
     WILD.tick(dt);
     DRIFT.tick(dt);
     TRAFFIC.tick(dt);
@@ -5161,6 +5170,23 @@ const ISLES = (() => {
         part(
           "Picture",
           rows(
+            pick(
+              "Drawn",
+              [
+                ["0", "As it is"],
+                ["1", "Retro sprites"],
+              ],
+              RETRO.on ? "1" : "0",
+              v => {
+                RETRO.set(v === "1");
+                for (const b of document.querySelectorAll('[aria-labelledby="set-Dots"] button'))
+                  b.setAttribute(
+                    "aria-pressed",
+                    b.textContent === { 216: "Chunky", 360: "Pixelly", 540: "Normal", 1080: "Smooth" }[S.dots],
+                  );
+                keep();
+              },
+            ),
             pick(
               "Dots",
               [
@@ -7965,6 +7991,13 @@ const ISLES = (() => {
       },
       aboard: () => !!g.aboard,
       busy: () => $("book").open || elsewhere() || !!g.line,
+    });
+    RETRO.start({
+      api: A,
+      get S() {
+        return S;
+      },
+      dots: n => ($("dots").value = n),
     });
     CLOUDS.start({
       on: () => S.weather !== 0,
