@@ -252,7 +252,11 @@ const APP = (() => {
       const L = [];
       if (offer) {
         const word = el("span", "", "As an app"),
-          b = el("button", "go", "Install Myrgic Isles");
+          b = el(
+            "button",
+            "go",
+            (ENVIRONMENT.here || {}).id === "shared-dev" ? "Install the dev build" : "Install Myrgic Isles",
+          );
         b.onclick = async () => {
           const o = offer;
           offer = null;

@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "66115c0"
+  "commit": "0f78a50"
  },
  "files": [
   {
@@ -437,8 +437,8 @@
   {
    "path": "scripts/app.js",
    "mediaType": "text/javascript",
-   "bytes": 11791,
-   "sha256": "f4c7c62578a76922aca521fe791e6c7c261b9a65844fdbea9d50d2cdea86d7df",
+   "bytes": 11913,
+   "sha256": "4cfdc0095ff173b12bc6cf2022aa188f7b6b3cb6717bdd0afb97c4fe5a44df35",
    "annotations": {
     "order": 70
    }
