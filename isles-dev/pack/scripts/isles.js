@@ -3817,6 +3817,9 @@ const ISLES = (() => {
       JAM.hush();
       return under(dt, moved);
     }
+    STREAM.tick(A.R);
+    if (canFill()) fillIn();
+    else if (tidying.length) tidying.shift()();
     ARRIVAL.tick(dt);
     HOURS.tick(dt, aim());
     TREK.tick();
@@ -6107,6 +6110,7 @@ const ISLES = (() => {
     // (while I am in a realm its land is the one that is up: the isles are laid out when I am back)
     if (AWAY.on) return void (owed = true);
     owed = false;
+    STREAM.stop(A.R);
     const st = A.st,
       m = st.me,
       was = st.arena;
@@ -6156,6 +6160,48 @@ const ISLES = (() => {
     spot();
     where();
   };
+  // The rest of the isles is there (stream.js): it goes in place of the rough shapes. Whoever stands on land that was there already isn't moved, and all others are set down on what they stand on now
+  const fillIn = () => {
+    const st = A.st,
+      was = st.arena,
+      there = I.L.filter(STREAM.near),
+      firm = b => (b === st.me && adrift()) || there.some(i => Math.hypot(b.x - i.x, b.z - i.z) < i.r * 1.5),
+      at = [st.me, ...st.herd].filter(firm).map(b => [b, b.x, b.y, b.z]),
+      full = STREAM.take();
+    B3_ARENAS.A["isles" + ++sea] = Object.assign((...q) => B3_ARENAS.A.isles(...q), { made: full });
+    A.enter("isles" + sea, st.tod);
+    for (const [b, x, y, z] of at) Object.assign(b, { x, y, z });
+    if (was !== "isles") delete B3_ARENAS.A[was];
+    tidying.push(
+      () => {
+        houses();
+        A.replant();
+      },
+      () => {
+        for (const o of N.visiting() ? [boat] : [boat, ...fleet])
+          if (!(g.aboard && o === ship()) && !fits(o.x, o.z, o.kind)) {
+            const q = moor(o.kind, HOME, overBy(o.kind));
+            [o.x, o.z, o.yaw, o.v] = [q.x, q.z, q.yaw, 0];
+          }
+      },
+      () => WILD.flock(),
+      () => SHELLS.again(),
+    );
+  };
+  const tidying = []; // (what is left to do then, one of them to a picture)
+  // (not while somebody is in the middle of something that hangs on what stands about them)
+  const canFill = () =>
+    STREAM.arrived &&
+    !AWAY.on &&
+    !INDOORS.inside &&
+    !BUGS.on &&
+    !CARDTABLE.on &&
+    !CARRY.on &&
+    !SURF.on &&
+    !SLED.on &&
+    !CHESS.on &&
+    !STUDIO.on &&
+    !(A.st.me.uv || A.st.me.up > 0.5);
   // behind a curtain, for the land takes a moment
   const behind = f => {
     $("book").close();
@@ -6592,6 +6638,8 @@ const ISLES = (() => {
     st.yaw = -0.3;
     st.pitch = 0.3;
     st.zoom = 1.15;
+    // (first what one sees, and the rest beside the page: stream.js)
+    STREAM.start(I.L.filter(i => i === HOME || i === homeIsle() || Math.hypot(i.x - m.x, i.z - m.z) < i.r + 260));
     bootTrace?.begin("isles.land.enter");
     A.enter("isles", g.tod);
     bootTrace?.end("isles.land.enter");
@@ -8470,10 +8518,7 @@ const ISLES = (() => {
         a.edge = p.edge;
         return;
       }
-      // (in cells of 1.5, and as far as there may be an island: past it nothing bears, and whoever is there stands in the sea)
-      a.wide = Math.ceil(I.edge / 1.5);
-      a.tall = 170; // (higher than any land there is, and the stones on it)
-      a.edge = I.edge;
+      Object.assign(a, STREAM.measure(I));
     },
   };
 })();

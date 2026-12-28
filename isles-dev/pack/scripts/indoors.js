@@ -175,13 +175,17 @@ const INDOORS = (() => {
   const build = (M, I) => {
     for (const h of HOUSES(I)) {
       // whatever had grown where the house stands goes (its corners are drawn together: the pieces keep their numbers)
-      for (let k = 0; k < M.v.length; k += 33) {
-        if (M.v[k + 9] > 2.5 && M.v[k + 9] < 4.5) continue;
-        const x = (M.v[k] + M.v[k + 11] + M.v[k + 22]) / 3,
-          z = (M.v[k + 2] + M.v[k + 13] + M.v[k + 24]) / 3;
-        if (M.v[k + 9] > 5.5 && M.v[k + 9] < 6.5) continue;
+      // (there are millions of them, and next to none of them is anywhere near it)
+      const V = M.v,
+        far = h.ow + h.od + 40;
+      for (let k = 0; k < V.length; k += 33) {
+        if (Math.abs(V[k] - h.cx) > far || Math.abs(V[k + 2] - h.cz) > far) continue;
+        if (V[k + 9] > 2.5 && V[k + 9] < 4.5) continue;
+        const x = (V[k] + V[k + 11] + V[k + 22]) / 3,
+          z = (V[k + 2] + V[k + 13] + V[k + 24]) / 3;
+        if (V[k + 9] > 5.5 && V[k + 9] < 6.5) continue;
         if (within(h, x, z, 1) || parked(h, x, z, 1.4))
-          for (let j = 0; j < 3; j++) for (let a = 0; a < 3; a++) M.v[k + j * 11 + a] = a === 1 ? -40 : 0;
+          for (let j = 0; j < 3; j++) for (let a = 0; a < 3; a++) V[k + j * 11 + a] = a === 1 ? -40 : 0;
       }
       M.stands = M.stands.filter(q => !within(h, q[0], q[1], 1) && !parked(h, q[0], q[1], 1.4));
       furnish(h);
@@ -191,6 +195,12 @@ const INDOORS = (() => {
         M.stands.push([...h.at(e + 12, 2.4), 1.6]);
       }
     }
+  };
+  // what stands about, with the houses furnished as they are here: for land that was made where nobody knew how (stream.js)
+  const standing = (I, stands) => {
+    const M = { v: [], stands };
+    build(M, I);
+    return M.stands;
   };
   // how a house is furnished: as whoever plays has it, or the island it came with, or as it was built. null: nobody furnishes it (decor.js)
   const wanted = h => {
@@ -1377,6 +1387,7 @@ const INDOORS = (() => {
     out,
     HOUSES,
     build,
+    about: standing,
     furnish,
     start,
     hollow,

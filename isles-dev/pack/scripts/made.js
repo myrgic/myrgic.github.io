@@ -681,6 +681,14 @@ const MADE = (() => {
       i => !I.L.some(o => o.made === i.q && o.x === i.x && o.z === i.z && o.r === i.r),
     );
   };
+  // what the land follows from, as numbers and words, and the sea laid out by that: for a worker, which has nothing else of the game (stream.js)
+  const state = () => ({ isles: now(), ours: over ? guests : kept().ours }),
+    stage = (isles, q) => {
+      I = isles;
+      base = I.L.length;
+      CHANGES.lay(q.ours);
+      sea(q.isles);
+    };
   // at the start: what the save has. An island that lies in the way of a new one of ours drifts to the nearest open water
   const load = h => {
     H = h;
@@ -731,6 +739,7 @@ const MADE = (() => {
     H.landAt(typeof m.home === "string" && I.L.some(i => i.made && i.id === m.home) ? m.home : "");
   };
   let over = false, // (it is a host's sea that lies here)
+    guests = {}, // (what they have changed on ours)
     rooms = {}; // (and their houses, as they have furnished them)
   // a house by its name (DECOR.key): as somebody has furnished it, or nothing. The same object as long as it is the same (indoors.js goes by that)
   const roomOf = k => {
@@ -761,6 +770,7 @@ const MADE = (() => {
     for (const i of list(m.isles, cleanIsle, MOST.isles + PACKS.MOST.islands + FLEET.MOST.laid + PACKS.MOST.theirs))
       if (I.room(i.x, i.z, i.r, [...I.L.slice(0, base), ...away.map(raised)], Infinity)) away.push(i);
     // (and how ours look where they live)
+    guests = m.ours;
     const land = CHANGES.lay(m.ours);
     const there = over;
     over = true;
@@ -2000,6 +2010,8 @@ const MADE = (() => {
   };
 
   return {
+    state,
+    stage,
     load,
     visit,
     home,

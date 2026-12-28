@@ -837,6 +837,42 @@ const B3_ISLES = (() => {
       },
     });
   };
+  // is all of it wanted now, or only its shape, till the rest has been made beside the page (stream.js)?
+  const whole = i => typeof STREAM === "undefined" || STREAM.near(i);
+  // an island as one sees it from far off: how high it is, in the colours of its beach and its land, in some hundred pieces
+  const rough = (M, i, t) => {
+    const sand = mul(H(i.sand), i.id === "ember" ? 1.05 : t.stars ? 1.1 : 1.42),
+      land = i.id === "frost" ? mul(H(i.land), 1.5) : H(i.land),
+      rock = mul(
+        i.cut && OLDLAND.LAND[i.id] && OLDLAND.LAND[i.id].rock
+          ? H(OLDLAND.LAND[i.id].rock)
+          : mix(land, H(0x8a7a68), 0.6),
+        0.9,
+      ), // (its cliffs)
+      n = 40,
+      rings = 13,
+      wide = i.r * (i.arms ? 1.45 : 1.2),
+      P = [];
+    for (let j = 0; j <= rings; j++)
+      P.push(
+        Array.from({ length: n }, (_, k) => {
+          const a = (k / n) * TAU,
+            d = wide * (j / rings) ** 0.8,
+            x = i.x + Math.cos(a) * d,
+            z = i.z - Math.sin(a) * d;
+          return [x, Math.max(-6, h(x, z)), z];
+        }),
+      );
+    for (let j = 0; j < rings; j++)
+      for (let k = 0; k < n; k++) {
+        const q = [P[j][k], P[j + 1][k], P[j + 1][(k + 1) % n], P[j][(k + 1) % n]],
+          y = q.map(p => p[1]),
+          top = Math.max(...y);
+        if (top < SEA - 1) continue;
+        const steep = (top - Math.min(...y)) / (wide / rings);
+        M.quad(...q, steep > 0.9 ? rock : top < SEA + 2.6 ? sand : land, 0, 0);
+      }
+  };
   if (O)
     O.A.isles = (M, t) => {
       // (the hour is said for each picture: lamps are built lit, as what gets light when it is dark, kinds 1.5 and 1.25)
@@ -981,6 +1017,10 @@ const B3_ISLES = (() => {
       let island = 0;
       bootTrace?.begin("land.island.meshes", 0, L.length);
       for (const i of L) {
+        if (!whole(i)) {
+          rough(M, i, t);
+          continue;
+        }
         bootTrace?.begin("land.island.mesh", island + 1, L.length);
         const sand = mul(H(i.sand), i.id === "ember" ? 1.05 : t.stars ? 1.1 : 1.42),
           land = H(i.land),
@@ -2411,7 +2451,11 @@ const B3_ISLES = (() => {
         },
       };
     };
-  O.A.isles.about = 57e6; // (b3darena.js: how much room it wants, with a little over)
+  // (b3darena.js: how much room it wants, with a little over; tools/isles-land.js says when it is too little. For a part of it only what a part needs: a phone has none to spare)
+  if (O)
+    Object.defineProperty(O.A.isles, "about", {
+      get: () => (typeof STREAM !== "undefined" && STREAM.part ? 12e6 : 64e6),
+    });
   return {
     L,
     trees,
