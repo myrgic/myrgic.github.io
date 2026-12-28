@@ -115,6 +115,8 @@
       W.getRegistrations = async () => [];
       W.getRegistration = async () => undefined;
     }
+    // (the game looks for this before it starts there, and won't without it)
+    put("ISLES_ENV_STORAGE", PRE);
   } catch (e) {
     window.stop();
     document.documentElement.textContent =
