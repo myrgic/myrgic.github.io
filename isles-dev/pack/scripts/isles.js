@@ -50,7 +50,7 @@ const ISLES = (() => {
       letter: null,
       firsts: {},
       yard: { boats: ["rowboat"], own: {}, look: {} },
-      wide: 8,
+      wide: 9,
     });
   // a save from before the isles were as wide as they are: what I had put out goes along with its island, beside whatever it stood by, and the boats are at their moorings. Once from when they were half as wide (no `wide`), and once from after that (1)
   const widen = q => {
@@ -389,10 +389,42 @@ const ISLES = (() => {
     q.at = q.boat = q.fleet = null;
     return q;
   };
+  // and one from before Slow's and Cog's islands were built anew: what was put out there lies as far from the middle as it did, or on the nearest ground beside it that is dry, level and nobody's way
+  const rebuilt = q => {
+    if (q.wide > 8) return q;
+    q.wide = 9;
+    const WAS = 90, // (neither was wider than that)
+      lay = (q.lay && typeof q.lay === "object" && q.lay) || {},
+      L = PACKS.places(q.packs)
+        // (one that the save has never laid out has nothing on it: what lies there is the player's own)
+        .filter(
+          o =>
+            o.ours &&
+            Object.hasOwn(SHORES.LENT, o.lay) &&
+            Array.isArray(lay[o.id]) &&
+            lay[o.id].slice(0, 2).every(Number.isFinite),
+        ) // prettier-ignore
+        .map(o => ({ S: SHORES.LENT[o.lay], x: lay[o.id][0], z: lay[o.id][1] })),
+      on = (x, z, w) => L.find(o => Math.hypot(x - o.x, z - o.z) < w);
+    for (const p of Array.isArray(q.put) ? q.put : []) {
+      const o = Array.isArray(p) && Number.isFinite(p[1]) && Number.isFinite(p[2]) && on(p[1], p[2], WAS);
+      if (!o) continue;
+      const [a, b] = [p[1] - o.x, p[2] - o.z];
+      for (let k = 0; k < 900; k++) {
+        const [x, z] = [a + Math.sin(k * 2.4) * Math.sqrt(k) * 6, b + Math.cos(k * 2.4) * Math.sqrt(k) * 6];
+        if (!SHORES.free(o.S, x, z, 4)) continue;
+        [p[1], p[2]] = [o.x + x, o.z + z];
+        break;
+      }
+    }
+    const near = v => Array.isArray(v) && [0, 1].some(k => Number.isFinite(v[k]) && Number.isFinite(v[k + 1]) && on(v[k], v[k + 1], 330)); // prettier-ignore
+    if (near(q.at) || near(q.boat) || (Array.isArray(q.fleet) && q.fleet.some(near))) q.at = q.boat = q.fleet = null;
+    return q;
+  };
   const mended = q => {
     const gone = new Set();
     part(spread(widen(q)));
-    for (const f of [others, grown, anew, apart, farther]) f(q, gone);
+    for (const f of [others, grown, anew, apart, farther, rebuilt]) f(q, gone);
     // (the rings lie as far apart as the islands do: a time from the narrower sea could never be beaten)
     if (q.sky && typeof q.sky === "object" && !q.sky.wide) {
       q.sky.wide = 1;
@@ -451,7 +483,7 @@ const ISLES = (() => {
                 .filter(p => !mine.includes(p[2]))
                 .concat(S.album)
                 .sort((a, b) => a[2] - b[2])
-                .slice(-14);
+                .slice(-40); // (as many as the drawer holds: see snap)
               last = had.map(p => p[2]).join();
               // (only when they are in there do they leave the other place)
               const good = () => {
@@ -1441,7 +1473,7 @@ const ISLES = (() => {
     g.says = g.says.filter(s => s.b !== b || (s.el.remove(), false));
     if (b.met) {
       const m = S.met[b.guest.id];
-      if (m.n === 1 || Math.random() < 0.25) {
+      if (m.n === 1 || CHANCE.of("gift").likely(0.25)) {
         const t = gift();
         if (t) {
           m.gift = t.name;
@@ -1462,14 +1494,14 @@ const ISLES = (() => {
       }
     return null;
   };
-  const pick = (where, skill) => {
+  const pick = (where, skill, die) => {
     const i = I.L.find(i => i.id === where),
       at = (i && i.like) || where; // (off an island somebody made, what bites is what bites off the one it is like)
     const L = W.fish.filter(
         f => (!f.at || f.at.includes(at)) && (!f.on || f.on.includes(g.tod)) && (!f.wet || WEATHER.wet > 0.3),
       ),
       w = f => (f.w < 10 && skill ? f.w * (MORE.has("line") ? 2.6 : 1.8) : f.w);
-    let r = rnd(L.reduce((s, f) => s + w(f), 0));
+    let r = die.roll() * L.reduce((s, f) => s + w(f), 0);
     for (const f of L) if ((r -= w(f)) <= 0) return f;
     return L[0];
   };
@@ -1518,15 +1550,17 @@ const ISLES = (() => {
     } else if (L.phase === "bite") {
       tug(L, dt, 0.5, 3.2);
       if (L.struck || L.t > 2.4) {
-        L.f = pick(b.deck && !lies(b) ? "sea" : (lies(b) || { id: "sea" }).id, L.struck);
-        if (me && !L.struck && Math.random() < 0.12) {
+        // (what others catch has dice of its own: they fish while one does something else)
+        const die = CHANCE.of(me ? "fish" : "their fish");
+        L.f = pick(b.deck && !lies(b) ? "sea" : (lies(b) || { id: "sea" }).id, L.struck, die);
+        if (me && !L.struck && die.likely(0.12)) {
           to("wait");
           L.wait = rnd(7, 18) / g.quick;
           say(b, one(["Ah. Nearly.", "It'll be back.", "Slippery."]));
           return;
         }
         L.cm = Math.round(
-          L.f.cm[0] + (L.f.cm[1] - L.f.cm[0]) * Math.min(1, Math.pow(Math.random(), 1.6) + (L.struck ? 0.2 : 0)),
+          L.f.cm[0] + (L.f.cm[1] - L.f.cm[0]) * Math.min(1, Math.pow(die.roll(), 1.6) + (L.struck ? 0.2 : 0)),
         );
         L.bonus = L.struck;
         // (pulled in time, it has to be got in: every press brings it nearer, and by and by it tires)
@@ -3463,6 +3497,8 @@ const ISLES = (() => {
     behind(() => {
       if (AWAY.on || g.aboard || WYRM.up || FERRY.on || (!SWIM.on && stuck()))
         return toast(stuck() || "Go ashore first.");
+      // (these go on wherever one is put, and one would shoot from the doorstep)
+      if ([ARCHERY, SLED, STONES, SURF].some(q => q.on)) return toast("Finish what you're doing first.");
       if (JAM.on) JAM.quit();
       if (SWIM.on) SWIM.out();
       const m = A.st.me,
@@ -5989,7 +6025,7 @@ const ISLES = (() => {
     B3_ARENAS.A["isles" + ++sea] = B3_ARENAS.A.isles;
     // (land has risen where I swim: then I stand on it, and am not left in a river or a pond of it)
     // (on one of ours the ground says whether I swim there: a bay reaches far in)
-    if (SWIM.on && (I.h(m.x, m.z) > SEA - 0.9 || (I.at(m.x, m.z, 0.95) || {}).made)) SWIM.out();
+    if (SWIM.on && (I.h(m.x, m.z) > SEA - 0.9 || (q => q && q.made && !q.cut)(I.at(m.x, m.z, 0.95)))) SWIM.out();
     SWIM.again();
     const up = adrift() || g.riding !== null;
     if (!up) {
@@ -6427,7 +6463,7 @@ const ISLES = (() => {
       },
       away: () => N.visiting(),
     });
-    LOG.write("game", "Started, " + v.short);
+    LOG.write("game", "Started, " + v.short, { seed: CHANCE.seed });
     ALBUM.open();
     MADE.load(maker);
     S.eve = EVENING.clean(S.eve);
@@ -7724,6 +7760,12 @@ const ISLES = (() => {
                 : adrift()
                   ? "Go ashore first."
                   : "",
+      called: n => cap(String(name(n))),
+      // why no battle can be watched just now
+      still: () =>
+        adrift() || AWAY.on || INDOORS.inside || !GUESTS.may || g.line || [WYRM.up, SWIM.on, CARDTABLE.on, JAM.on, CHESS.on, REGATTA.on, BOARD.on, SEEK.on, TAG.on, ARCHERY.on, SLED.on, STONES.on, SURF.on, CARRY.on, RINGS.on, USES.on, PHOTO.on, BUGS.on].some(Boolean) // prettier-ignore
+          ? "Come back to this when you stand on an island, with nothing else going on."
+          : "",
       take: t => {
         $("book").close();
         set(t);

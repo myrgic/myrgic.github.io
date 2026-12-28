@@ -40,7 +40,7 @@ const ABC = (() => {
   // how long a bar is, and what one counts in it, in quarters
   const metreOf = t => {
     if (/^\s*C\|/.test(t)) return { bar: 4, beat: 1, n: 4 };
-    const m = /([\d+\s()]+)\/\s*(\d+)/.exec(t);
+    const m = /([\d+\s()]{1,40})\/\s{0,9}(\d{1,4})/.exec(t.slice(0, 200));
     if (!m) return { bar: 4, beat: 1, n: 4 };
     const n = clamp(
         (m[1].match(/\d+/g) || [4]).reduce((a, b) => a + +b, 0),
@@ -53,8 +53,9 @@ const ABC = (() => {
   };
   // quarters a minute
   const paceOf = (t, unit, metre) => {
+    t = t.slice(0, 200); // (a line without end would hold the page up)
     let v = 0,
-      m = /(\d+)\s*\/\s*(\d+)[^=]*=\s*(\d+)/.exec(t);
+      m = /(\d{1,4})\s{0,9}\/\s{0,9}(\d{1,4})[^=]*=\s*(\d{1,4})/.exec(t);
     if (m) v = ((4 * m[1]) / m[2]) * m[3];
     else if ((m = /(\d+)/.exec(t.replace(/"[^"]*"/g, "")))) {
       v = m[1] * unit;
@@ -90,7 +91,7 @@ const ABC = (() => {
     const voice = id => {
       let v = V.get(id);
       if (!v)
-        V.set(id, (v = { id, name: "", program: -1, bass: false, shift: base.shift, items: [], key: head.key, metre: head.metre, unit: head.unit, loud: 0.72, acc: {}, more: 1, tup: null })); // prettier-ignore
+        V.set(id, (v = { id, name: "", program: -1, bass: false, shift: base.shift, items: [], key: head.key, metre: head.metre, unit: head.unit, loud: 0.72, acc: {}, more: 1, tup: null, last: null })); // prettier-ignore
       return v;
     };
     const how = (v, t) => {
@@ -105,6 +106,7 @@ const ABC = (() => {
       if (/(treble|clef=\S*)\+8/i.test(t)) v.shift += 12;
     };
     const field = (k, t) => {
+      t = t.slice(0, 400); // (longer than any that means something; one without end would hold the page up)
       const v = on;
       if (k === "V") {
         const m = /^\s*(\S+)\s*(.*)$/.exec(t);
@@ -173,7 +175,7 @@ const ABC = (() => {
         k *= v.tup.k;
         if (--v.tup.n <= 0) v.tup = null;
       }
-      v.items.push(Object.assign({ k: "n", p, d: d * v.unit * k, v: v.loud }, o));
+      v.items.push((v.last = Object.assign({ k: "n", p, d: d * v.unit * k, v: v.loud }, o)));
     };
     const music = (v0, s) => {
       let i = 0,
@@ -248,7 +250,7 @@ const ABC = (() => {
           const n = m[0].length,
             long = 2 - 0.5 ** n,
             short = 0.5 ** n,
-            o = v.items.findLast(q => q.k === "n");
+            o = v.last;
           if (o) o.d *= m[0][0] === ">" ? long : short;
           v.more = m[0][0] === ">" ? short : long;
         } else if (c === "-") {
@@ -257,7 +259,7 @@ const ABC = (() => {
           i++;
         } else if ((m = at(/[zx](\d*)(\/*)(\d*)/y))) put(v, [], fraction(m[1], m[2], m[3]));
         else if ((m = at(/[ZX](\d*)/y)))
-          v.items.push({ k: "n", p: [], d: v.metre.bar * clamp(+m[1] || 1, 1, 200), v: 0 }); // prettier-ignore
+          v.items.push((v.last = { k: "n", p: [], d: v.metre.bar * clamp(+m[1] || 1, 1, 200), v: 0 })); // prettier-ignore
         else if (c === "&") {
           // (a second line within the bar: only the first of them is played)
           const e = s.indexOf("|", i);
@@ -289,10 +291,13 @@ const ABC = (() => {
     return { head, V: [...V.values()].filter(v => v.items.some(q => q.k === "n" && q.p.length)) };
   };
   const endings = t =>
-    t.split(",").flatMap(q => {
-      const [a, b] = q.split("-").map(Number);
-      return b > a && b < 12 ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : a ? [a] : [];
-    });
+    t
+      .slice(0, 60)
+      .split(",")
+      .flatMap(q => {
+        const [a, b] = q.split("-").map(Number);
+        return b > a && b < 12 ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : a ? [a] : [];
+      });
   // what is repeated, written out
   const unroll = L => {
     const out = [];
@@ -300,6 +305,13 @@ const ABC = (() => {
       from = 0,
       pass = 1,
       first = -1;
+    // every ending's times, one after another, and how many of them come before each thing: asked at every bar line, and a tune can have thousands
+    const ends = [],
+      upTo = L.map(q => {
+        const n = ends.length;
+        if (q.k === "v") ends.push(...q.L);
+        return n;
+      });
     for (let guard = 0; i < L.length && guard < MOST.notes * 4; guard++) {
       const q = L[i];
       if (q.k === "v") {
@@ -313,7 +325,7 @@ const ABC = (() => {
       } else if (q.k === "|") {
         out.push(q);
         // (how often: as many times as there are endings, and twice without any)
-        const times = Math.max(2, ...L.slice(from, i).flatMap(o => (o.k === "v" ? o.L : [])).slice(-6)); // prettier-ignore
+        const times = Math.max(2, ...ends.slice(Math.max(upTo[from], upTo[i] - 6), upTo[i]));
         if (q.e && pass < times && !q.done) {
           pass++;
           q.done = pass >= times;
@@ -441,7 +453,7 @@ const ABC = (() => {
     // (which chord holds at a time)
     let ci = 0;
     const at = t => {
-      if (ci >= chords.length || chords[ci][0] > t + 1e-6) ci = 0;
+      while (ci > 0 && chords[ci][0] > t + 1e-6) ci--;
       while (ci + 1 < chords.length && chords[ci + 1][0] <= t + 1e-6) ci++;
       return chords.length && chords[ci][0] <= t + 1e-6 ? chords[ci][1] : null;
     };

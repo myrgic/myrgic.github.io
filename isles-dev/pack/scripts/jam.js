@@ -22,6 +22,7 @@ const JAM = (() => {
     clock = () => performance.now() / 1000;
   const JAMS = new Map(), // every jam there is, by its own number
     BOOK = new Map(), // tunes that are known, by what is in them: {text, songs}
+    DUDS = new Set(), // what came over and is no tune: not asked for again
     CLOCKS = new Map(); // how far the others' clocks are from mine
   const $ = id => document.getElementById(id),
     el = (t, c, ...k) => {
@@ -48,8 +49,9 @@ const JAM = (() => {
   const know = text => {
     const h = sum(text);
     if (!BOOK.has(h)) {
+      if (DUDS.has(h)) return null;
       const songs = ABC.read(text);
-      if (!songs.length) return null;
+      if (!songs.length) return (DUDS.add(h), null);
       BOOK.set(h, { h, text, songs });
     }
     return BOOK.get(h);
@@ -266,7 +268,7 @@ const JAM = (() => {
       J.got = null;
       if (J.song) for (const c of J.crew.values()) if (!J.song.parts[c.part]) c.part = 0;
       fresh();
-    } else if (!J.asked || T - J.asked > 6) {
+    } else if (!DUDS.has(J.h) && (!J.asked || T - J.asked > 6)) {
       J.asked = T;
       J.got = [];
       tell(J.by, { a: "want", h: J.h });
@@ -870,6 +872,8 @@ const JAM = (() => {
   const tick = (dt, moved) => {
     T += dt;
     const now = clock();
+    // (a place is given to somebody else once its friend has gone, and their clock is another)
+    for (const i of CLOCKS.keys()) if (!TOGETHER.on() || !TOGETHER.people.has(i)) CLOCKS.delete(i);
     if (!TOGETHER.on() && me() === 0) for (const J of [...JAMS.values()]) if (!leads(J)) over(J);
     evening(dt);
     const q = mineIn(),

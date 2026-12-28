@@ -4,7 +4,7 @@
 // For a script: TOGETHER.open() (the link), .visit(link), .end(). isles.js calls start, tick, scene, said; what this needs of it comes in start. Author: Cog.
 "use strict";
 const TOGETHER = (() => {
-  const V = 14,
+  const V = 15,
     APP = "myrgic.com/isles/" + V,
     HOMEPAGE = "https://myrgic.com/isles/play/",
     MOST = 3,
@@ -668,7 +668,7 @@ const TOGETHER = (() => {
       } else if (m.t === "card" && people.has(i)) CARDS.heard(i, m, people.get(i).who);
       else if (m.t === "jam" && m.to === undefined && people.has(i)) {
         JAM.heard(i, m);
-        all(Object.assign({}, m, { i }), false, l);
+        all(Object.assign({}, m, { i, from: undefined }), false, l); // (from: only what is for one person has it, and only we say it)
       } else if (PAIRS[m.t] && people.has(i)) {
         // (to me, or to somebody else who is over: passed on, with the name of whoever it is from)
         const to = whole(m.to, 0, MOST);

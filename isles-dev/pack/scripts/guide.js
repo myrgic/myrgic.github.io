@@ -55,7 +55,9 @@ const GUIDE = (() => {
     bug = id => (Object.hasOwn(CRITTERS.KINDS, id) ? CRITTERS.KINDS[id] : null);
   // all of it: {id, kind: "plant" | "animal" | "critter", name, where, say, worth}
   const what = id => {
-    const [k, n] = id.split(":");
+    // (only the first colon parts them: a kind out of a pack has one in its name, "slow-bro:akari")
+    const k = id[0],
+      n = id.slice(2);
     if (k === "p" && Object.hasOwn(PLANTS, n)) {
       const [name, where, say, worth] = PLANTS[n];
       return { id, kind: "plant", name, where, say, worth };
