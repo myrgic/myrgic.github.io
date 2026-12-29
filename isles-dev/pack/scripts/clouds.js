@@ -115,7 +115,7 @@ const CLOUDS = (() => {
       [brew, gone] = WEATHER.omen(),
       wet = damp(t),
       // (what there is of everything: before a shower it gathers and climbs, after one it is torn up and there is blue between)
-      much = 0.16 + 0.62 * wet + 0.34 * brew + 0.35 * cloud - 0.16 * gone,
+      much = 0.16 + 0.62 * wet + 0.34 * brew + 0.35 * cloud - 0.16 * gone + WATERS.now.clouds,
       lean = 0.12 + 0.35 * brew + 0.5 * cloud,
       WIND = -0.4;
     for (let n = 0; n < L.length; n++) {
@@ -167,7 +167,7 @@ const CLOUDS = (() => {
         w * (0.7 + 0.4 * d1) * g * tall * climb,
         yaw,
         always >= 0 && cloud < 0.4 ? always : (d1 * 4) | 0,
-        clamp(0.42 * brew + 0.45 * cloud + 0.62 * ring + 0.7 * close),
+        clamp(0.42 * brew + 0.45 * cloud + 0.62 * ring + 0.7 * close + WATERS.now.dirty),
         clamp(torn + 0.4 * gone + (1 - there) * 0.5),
         lean + 0.6 * ring,
       ]);

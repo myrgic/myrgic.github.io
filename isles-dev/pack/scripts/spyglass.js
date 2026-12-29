@@ -57,7 +57,12 @@ const GLASS = (() => {
           off = Math.abs(A.turn(Math.atan2(e[0] - x, e[2] - z) - X.yaw)) * d;
         return d > r + 40 && off < r * 0.8 + d * X.fov * 0.05 ? d : 0;
       };
-    if (Math.abs(X.tip) > 0.3) return "";
+    // (up among the stars it is they that have names)
+    if (X.tip < -0.07) {
+      const c = Math.cos(X.tip);
+      return STARS.named([-Math.sin(X.yaw) * c, -Math.sin(X.tip), -Math.cos(X.yaw) * c], 0.1 + X.fov * 0.6);
+    }
+    if (X.tip > 0.3) return "";
     let best = "",
       near = 1e9;
     const see = (n, x, z, r) => {
@@ -138,7 +143,7 @@ const GLASS = (() => {
     pan: (dx, dz, dt) => {
       if (!X) return;
       X.yaw -= dx * dt * X.fov * 1.6;
-      X.tip = clamp(X.tip + dz * dt * X.fov * 1.4, -0.5, 0.5);
+      X.tip = clamp(X.tip + dz * dt * X.fov * 1.4, -1.15, 0.5);
       X.still = 0;
     },
     tick: dt => {
@@ -152,7 +157,7 @@ const GLASS = (() => {
         dv = st.pitch - MID;
       // (the further it is drawn out, the finer: a hand's width on the glass is always the same way across the picture)
       X.yaw += du * k;
-      X.tip = clamp(X.tip + dv * k, -0.5, 0.5);
+      X.tip = clamp(X.tip + dv * k, -1.15, 0.5);
       X.last = st.yaw;
       st.pitch = MID;
       if (st.zoom !== 1) {

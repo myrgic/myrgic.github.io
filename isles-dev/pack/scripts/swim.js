@@ -950,7 +950,9 @@ const SWIM = (() => {
       d = 1 - 0.3 * clamp((I.SEA - on.y) / 40),
       // (and past the shelf the green goes out of it: there is only blue, and it goes on)
       far = sm(120, 260, off(on.x, on.z)),
-      fogC = c.map((v, i) => v * d * (1 - far * [0.72, 0.52, 0.2][i]));
+      // (and it has something of the colour these waters have from above)
+      own = WATERS.now.crest.map(v => 0.55 + 0.45 * Math.min(1.25, v)),
+      fogC = c.map((v, i) => v * d * own[i] * (1 - far * [0.72, 0.52, 0.2][i]));
     s.env = Object.assign({}, E, {
       fogC,
       fog: [14, 172, 1, 0],

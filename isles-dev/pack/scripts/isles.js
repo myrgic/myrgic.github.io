@@ -3261,6 +3261,7 @@ const ISLES = (() => {
     }
     if (!SWIM.under) {
       WEATHER.scene(s, out);
+      WATERS.scene(s, out);
       if (!INDOORS.inside && !SWIM.under && KNOBS.clouds()) {
         CLOUDS.scene(s, WEATHER.cloud);
         LOOMS.scene(s);
@@ -3841,6 +3842,8 @@ const ISLES = (() => {
     else if (tidying.length) tidying.shift()();
     ARRIVAL.tick(dt);
     HOURS.tick(dt, aim());
+    WATERS.tick(dt);
+    STARS.tick(dt);
     TREK.tick();
     stir(dt);
     RIPPLES.tick(dt, A.st.me.x, A.st.me.z);
@@ -3957,7 +3960,10 @@ const ISLES = (() => {
     MARKET.tick(dt);
     COUNTER.tick(dt);
     BOATS.tick(dt);
-    SWELL.tick(dt, WEATHER.cloud + CLOUDS.near * 0.7 + CLOUDS.gloom * 0.9 + LOOMS.gloom * 0.25 + LURK.dread * 0.8);
+    SWELL.tick(
+      dt,
+      WEATHER.cloud + CLOUDS.near * 0.7 + CLOUDS.gloom * 0.9 + LOOMS.gloom * 0.25 + LURK.dread * 0.8 + WATERS.now.rough,
+    );
     LOST.tick(dt);
     GREEN.tick(dt, moved);
     PATCH.tick(dt, moved);
@@ -7861,6 +7867,7 @@ const ISLES = (() => {
     more.ship = ship;
     TRAFFIC.start(more);
     SAILRACE.start(more);
+    WATERS.start(more);
     SWELL.start(more);
     LOST.start(more);
     MARKET.start(more);

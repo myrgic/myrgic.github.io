@@ -16,7 +16,7 @@ const LOOMS = (() => {
       storm: [1.25, 0.6, 1.8], // (over Thunderhead: storm.js)
     },
     // so many places in the sky for them, and how long one stays (seconds)
-    PLACES = 5,
+    PLACES = 4,
     LONG = 1500,
     STRIKE = 9.5,
     PX = 128,
@@ -168,7 +168,11 @@ const LOOMS = (() => {
         // (they go with the wind, like all that is up there)
         x = Math.cos(way) * d + (u - 0.5) * LONG * 1.4,
         z = Math.sin(way) * d + (u - 0.5) * LONG * 0.6,
-        much = sm(0, 0.16, u) * (1 - sm(0.86, 1, u)) * sm(420, 900, Math.hypot(x - CLOUDS.at.x, z - CLOUDS.at.z));
+        // (not every place has one every time: they are to be met with, and not to be always about)
+        much =
+          hash(h + 6) > 0.5
+            ? 0
+            : sm(0, 0.16, u) * (1 - sm(0.86, 1, u)) * sm(420, 900, Math.hypot(x - CLOUDS.at.x, z - CLOUDS.at.z));
       if ([...homes.values()].some(q => Math.hypot(q.x - x, q.z - z) < 900)) continue;
       if (much < 0.04 || Math.hypot(x - eye[0], z - eye[2]) > 3000) continue;
       L.push({ who: names[Math.floor(hash(h + 3) * names.length)], x, y: 175 + 50 * hash(h + 4), z, k: 190 + 80 * hash(h + 5), there: much, torn: 0.8 * (1 - much), n: n + 1 }); // prettier-ignore
@@ -208,7 +212,7 @@ const LOOMS = (() => {
       const e = H.view()[0];
       let g = 0;
       about = sky(e);
-      for (const q of about) g = Math.max(g, q.there * (q.dark === undefined ? 1 : q.dark / 0.74) * (1 - sm(650, 1750, Math.hypot(q.x - e[0], q.z - e[2])))); // prettier-ignore
+      for (const q of about) g = Math.max(g, q.there * (q.dark === undefined ? 1 : q.dark / 0.74) * (1 - sm(480, 1250, Math.hypot(q.x - e[0], q.z - e[2])))); // prettier-ignore
       gloom += (g - gloom) * (1 - Math.exp(-dt * 0.5));
     },
     // how grey it is for one of them, 0 to 1
@@ -220,7 +224,7 @@ const LOOMS = (() => {
       let best = null;
       for (const q of about) {
         const d = Math.hypot(q.x - x, q.z - z),
-          k = q.there * (1 - sm(700, 1700, d));
+          k = q.there * (1 - sm(620, 1350, d));
         if (k > 0.02 && (!best || k > best[3])) best = [q.x, q.z, d, k];
       }
       return best;
