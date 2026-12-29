@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "8661c9e"
+  "commit": "6a070b6"
  },
  "files": [
   {
@@ -732,8 +732,8 @@
   {
    "path": "scripts/clouds.js",
    "mediaType": "text/javascript",
-   "bytes": 11956,
-   "sha256": "ec0c43d542c72b8232b474e210160f4e71bcff57f108d9161a5ba77eee7b554d",
+   "bytes": 13094,
+   "sha256": "2a7197e3d1598b2148d65f85becb935419227566558a0c442d101e6482880b54",
    "annotations": {
     "order": 112
    }
@@ -1101,8 +1101,8 @@
   {
    "path": "scripts/indoors.js",
    "mediaType": "text/javascript",
-   "bytes": 53060,
-   "sha256": "380414ad610d52c6c5d9ead48848c8221f0f857f820eb70aae8d963069b1a3de",
+   "bytes": 53178,
+   "sha256": "e67feebcbbd18d636abe3aace1a03e5f92095009e6c867c8c97f3bdb18b09070",
    "annotations": {
     "order": 66
    }
@@ -1947,8 +1947,8 @@
   {
    "path": "scripts/weather.js",
    "mediaType": "text/javascript",
-   "bytes": 14120,
-   "sha256": "35403d0d2017d7c8f276c20c8ae68c47c69fef3d2430fc0f7d434dd1bebadee8",
+   "bytes": 14388,
+   "sha256": "82dd5b03675df9db7c1630f16e310123d3a4e022fc9442fd4e542e372df1a755",
    "annotations": {
     "order": 86
    }
@@ -1974,8 +1974,8 @@
   {
    "path": "scripts/winter.js",
    "mediaType": "text/javascript",
-   "bytes": 13252,
-   "sha256": "b6bc822607c4145b6ba7035566e4d02831e3453eba012fab6059cf496939afd8",
+   "bytes": 13266,
+   "sha256": "2e04d7a08b834b53d1b8dd7921cd6497939e35b4f19aa8581080c3a84fb358fc",
    "annotations": {
     "order": 68
    }

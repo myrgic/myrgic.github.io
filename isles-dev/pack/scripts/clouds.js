@@ -104,6 +104,10 @@ const CLOUDS = (() => {
     }
     if (bolt && (bolt.t += dt) > 1.4) bolt = null;
   };
+  // What kind each is, and how it is built: [shape in src/b3dcloud.js, how wide, how tall, how high up]. Small ones and flat ones for a fine day; when it is damp more of them climb
+  const FINE = [[10, 0.5, 0.8, 0], [11, 1.05, 0.9, 20], [9, 1.25, 0.95, 40], [13, 0.9, 0.9, 0], [14, 0.95, 0.75, 120], [0, 1, 0.8, 0], [10, 0.32, 0.55, 30], [2, 0.9, 0.8, 10]], // prettier-ignore
+    DAMP = [[8, 1, 1.25, 0], [12, 1.1, 1.05, 0], [13, 1.15, 1.1, 0], [1, 1.1, 1, 0], [9, 1.5, 1.1, 10], [8, 0.8, 1.6, -10], [3, 1.1, 1, 0], [11, 1.2, 1, 30]]; // prettier-ignore
+  const broad = (x, z, e) => Math.atan2(e[0] - x, e[2] - z);
   const scene = (s, cloud) => {
     if (!L) return;
     const E = s.env,
@@ -116,8 +120,7 @@ const CLOUDS = (() => {
       wet = damp(t),
       // (what there is of everything: before a shower it gathers and climbs, after one it is torn up and there is blue between)
       much = 0.16 + 0.62 * wet + 0.34 * brew + 0.35 * cloud - 0.16 * gone + WATERS.now.clouds,
-      lean = 0.12 + 0.35 * brew + 0.5 * cloud,
-      WIND = -0.4;
+      lean = 0.12 + 0.35 * brew + 0.5 * cloud;
     for (let n = 0; n < L.length; n++) {
       const [x0, z0, w0, soon, long, from, always] = L[n],
         // which one it is that lives there now, and how far on it is
@@ -133,7 +136,8 @@ const CLOUDS = (() => {
         q = Math.hypot(x - here.x, z - here.z),
         ring = whole * (1 - sm(WIDE * 1.5, WIDE * 3.4, q));
       // (the storm draws in what is near: toward it and round it, and the nearer the longer it is pulled)
-      let yaw = WIND + (d2 - 0.5) * 0.8,
+      // (its broad side is toward whoever looks, one way round or the other, and never quite)
+      let yaw = broad(x, z, eye) + (d2 - 0.5) * 0.9 + (d1 < 0.5 ? Math.PI : 0),
         pull = 1;
       if (ring > 0.01) {
         const b = Math.atan2(z - here.z, x - here.x) + ring * (0.7 + 0.12 * Math.sin(t * 0.03 + n)),
@@ -158,15 +162,20 @@ const CLOUDS = (() => {
         (1 - sm(SIDE * 0.42, SIDE * 0.5, d));
       if (there < 0.03 || (whole > 0.3 && q < WIDE * 0.9) || LOOMS.room(x, z)) continue;
       const g = Math.pow(there, 0.6),
+        // (which it is to be is settled with its life, and no cloud turns into another before one's eyes)
+        kind = (hash(n * 5.1 + (g0 % 997) * 2.3) < 0.3 + 0.3 * hash(Math.floor(t / 5200)) ? DAMP : FINE)[
+          (hash(n * 9.7 + (g0 % 997) * 4.7) * 8) | 0
+        ],
+        [form, broader, taller, higher] = always >= 0 ? [cloud < 0.4 ? always : 12, 1, 1, 0] : kind,
         climb = 1 + 0.75 * brew * (always < 0 ? 1 : 0) * sm(0.3, 0.9, d1) + 0.25 * wet - 0.3 * gone;
       out.push([
         x,
-        205 + 95 * d2 + w * 0.12 - 26 * brew,
+        205 + 95 * d2 + w * 0.12 + higher - 26 * brew,
         z,
-        w * g * wide * pull,
-        w * (0.7 + 0.4 * d1) * g * tall * climb,
+        w * g * wide * pull * broader,
+        w * (0.7 + 0.4 * d1) * g * tall * climb * taller,
         yaw,
-        always >= 0 && cloud < 0.4 ? always : (d1 * 4) | 0,
+        form,
         clamp(0.42 * brew + 0.45 * cloud + 0.62 * ring + 0.7 * close + WATERS.now.dirty),
         clamp(torn + 0.4 * gone + (1 - there) * 0.5),
         lean + 0.6 * ring,
@@ -182,7 +191,7 @@ const CLOUDS = (() => {
         const k = hash(i.x * 0.13 + i.z * 0.07),
           u = 0.5 + 0.5 * Math.sin(t * 0.008 + k * 40),
           w = (80 + i.r * 0.42) * (0.75 + 0.3 * u) * Math.sqrt(warm);
-        out.push([i.x + 60, 212 + 40 * k, i.z + 26, w, w * (0.62 + 0.5 * u + 0.4 * brew), WIND + (k - 0.5) * 0.5, (k * 4) | 0, clamp(0.3 * brew + 0.3 * cloud), clamp(0.12 + 0.4 * (1 - warm) + 0.18 * (1 - u)) * sm(0, 260, d - i.r), lean]); // prettier-ignore
+        out.push([i.x + 60, 212 + 40 * k, i.z + 26, w, w * (0.62 + 0.5 * u + 0.4 * brew), broad(i.x + 60, i.z + 26, eye) + (k - 0.5) * 0.8, [8, 12, 13, 1, 10][(k * 5) | 0], clamp(0.3 * brew + 0.3 * cloud), clamp(0.12 + 0.4 * (1 - warm) + 0.18 * (1 - u)) * sm(0, 260, d - i.r), lean]); // prettier-ignore
       }
     // (torn dark rags, low under the rest and three times as fast)
     if (gloom > 0.1)

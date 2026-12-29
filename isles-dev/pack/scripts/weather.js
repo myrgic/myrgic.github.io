@@ -200,10 +200,12 @@ const WEATHER = (() => {
   const BLUE = [0.78, 0.86, 0.95],
     PALE = [0.9, 0.96, 1];
   // how far the storm throws the rain aside. A drop keeps to the way it began: were it to follow each gust, all of it would sway in the air
+  // (what is drawn of a drop lies along the way it falls: over a height of 58 it goes as far aside as the wind says, and no less)
+  const FALL = 5.2;
   const pour = (out, n, g, e, cx, cz) => {
     const R = 62,
       slant = 1 + g * (3 + 2 * gust());
-    WAY[1] = -5.2;
+    WAY[1] = -FALL;
     for (let i = 0; i < n && i < DROPS.length; i++) {
       const d = DROPS[i],
         t = T * (1.5 + d.a * 0.5) + d.b,
@@ -220,13 +222,16 @@ const WEATHER = (() => {
         d.lean = slant;
       }
       lie(d, cx, cz, R);
-      const x = d.x - (1 - f) * 7 * d.lean;
+      const back = ((1 - f) * 58 * d.lean) / FALL,
+        x = d.x - back * blow[0],
+        z = d.z - back * blow[1];
       // (one right before the lens would be a beam across the whole picture)
-      if (Math.hypot(x - e[0], d.z - e[2]) >= 15) {
+      if (Math.hypot(x - e[0], z - e[2]) >= 15) {
         P[0] = x;
         P[1] = d.y + (1 - f) * 58;
-        P[2] = d.z;
-        WAY[0] = d.lean;
+        P[2] = z;
+        WAY[0] = d.lean * blow[0];
+        WAY[2] = d.lean * blow[1];
         out.dot(P, 0.11 * (1 + 0.35 * g), BLUE, (0.55 - 0.05 * g) * rim(d.x, d.z, cx, cz, R), FALLS);
       }
       if (i % 3 === 0 && f < 0.3 && d.px === d.px) {

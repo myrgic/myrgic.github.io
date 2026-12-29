@@ -57,7 +57,7 @@ const WINTER = (() => {
     // (what had grown there makes room)
     for (let k = 0; k < M.v.length; k += 33) {
       const kind = M.v[k + 9];
-      if ((kind > 2.5 && kind < 4.5) || (kind > 5.5 && kind < 6.5)) continue;
+      if ((kind > 2.5 && kind < 4.5) || (kind > 5.5 && kind < 6.5) || kind === 7) continue;
       if (Math.hypot(M.v[k] - x, M.v[k + 2] - z) < 13)
         for (let j = 0; j < 3; j++) for (let a = 0; a < 3; a++) M.v[k + j * 11 + a] = a === 1 ? -40 : 0;
     }

@@ -180,7 +180,8 @@ const INDOORS = (() => {
         far = h.ow + h.od + 40;
       for (let k = 0; k < V.length; k += 33) {
         if (Math.abs(V[k] - h.cx) > far || Math.abs(V[k + 2] - h.cz) > far) continue;
-        if (V[k + 9] > 2.5 && V[k + 9] < 4.5) continue;
+        // (nor the sky over it: that is of the same mesh, and had holes right above every house)
+        if ((V[k + 9] > 2.5 && V[k + 9] < 4.5) || V[k + 9] === 7) continue;
         const x = (V[k] + V[k + 11] + V[k + 22]) / 3,
           z = (V[k + 2] + V[k + 13] + V[k + 24]) / 3;
         if (V[k + 9] > 5.5 && V[k + 9] < 6.5) continue;
