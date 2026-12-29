@@ -159,7 +159,9 @@ const CLOUDS = (() => {
       }
       const there =
         Math.min(here0, sm(soon - 0.14, soon + 0.14, much + 0.5 * ring + 0.75 * close)) *
-        (1 - sm(SIDE * 0.42, SIDE * 0.5, d));
+        (1 - sm(SIDE * 0.42, SIDE * 0.5, d)) *
+        // (the ship on the great arch lies as high as they do, and is to be seen)
+        (MARKS.great ? sm(260, 480, Math.hypot(x - MARKS.great.x, z - MARKS.great.z)) : 1);
       if (there < 0.03 || (whole > 0.3 && q < WIDE * 0.9) || LOOMS.room(x, z)) continue;
       const g = Math.pow(there, 0.6),
         // (which it is to be is settled with its life, and no cloud turns into another before one's eyes)

@@ -1,4 +1,4 @@
-// What stands in the open sea between the islands: great rocks (an arch, a needle, a fin, a stack that the water has eaten thin, teeth), and ships that came to grief on some of them. They are there to be steered by and to be looked at; nothing is to be had from them, and nothing is kept.
+// What stands in the open sea between the islands: great rocks (an arch, a blade, slabs, a boulder on a neck, teeth), one arch far larger than the rest with a ship on it, and ships that came to grief on some of them. They are there to be steered by and to be looked at; nothing is to be had from them, and nothing is kept.
 // Where they stand follows from where they are and nothing else, so everybody has the same ones. An island laid near one takes its place. Drawn by themselves, not with the land (that is full: land.js), so the land and its worker know nothing of them.
 // isles.js calls start, tick, scene. MARKS.hit(x, z, r): does it stand there (boats, swimmers), MARKS.list: [{x, z, yaw, k, how: its shape, wreck, tops: where a gull can sit}]. wild.js has the gulls over them. Author: wingnut.
 "use strict";
@@ -7,6 +7,7 @@ const MARKS = (() => {
     TAU = Math.PI * 2,
     FOAM = [0.84, 0.92, 0.95],
     FLAT = { s: 0 },
+    LAMP = [1, 0.78, 0.42],
     // one to a square so wide, somewhere in it
     STEP = 1080,
     FAR = HANDS.phone ? 2100 : 2900,
@@ -41,179 +42,226 @@ const MARKS = (() => {
   const LIME = [hx(0xd8ccb0), hx(0xa89c8c), hx(0x7da858)],
     RUST = [hx(0xd09a6c), hx(0x94604c), hx(0x9aa050)],
     SLATE = [hx(0x8c92a0), hx(0x5c6072), hx(0x6c9468)];
-  // a length of rock along a line of points (y: over the sea). wide(u): half as wide there, thick: its depth against that. It lies in beds: some stand out, others are eaten away
-  const stone = (M, L, wide, { thick = 0.8, seg = 11, rows = 22, seed = 1, hue = LIME, turn = 0 } = {}) => {
-    const n = L.length - 1,
-      side = [Math.sin(turn), 0, Math.cos(turn)],
-      at = u => {
-        const k = Math.min(n - 1e-6, u * n),
-          i = k | 0,
-          f = k - i,
-          [a, b, c, d] = [L[Math.max(0, i - 1)], L[i], L[i + 1], L[Math.min(n, i + 2)]];
-        return b.map((v, q) => v + 0.5 * f * (c[q] - a[q] + f * (2 * a[q] - 5 * v + 4 * c[q] - d[q] + f * (3 * (v - c[q]) + d[q] - a[q])))); // prettier-ignore
-      },
-      G = [];
-    for (let j = 0; j <= rows; j++) {
-      const u = j / rows,
-        c = at(u),
-        d = norm(sub(at(Math.min(1, u + 0.02)), at(Math.max(0, u - 0.02)))),
-        x = norm(cross(side, d)),
-        r = wide(u),
-        ring = [];
-      for (let i = 0; i < seg; i++) {
-        const a = (i / seg) * TAU + seed,
-          p = add(c, add(mul(x, Math.cos(a) * r), mul(side, Math.sin(a) * r * thick))),
-          y = p[1] + (p[0] + p[2]) * 0.14 + 5 * noise(p[0] * 0.05, p[2] * 0.05, seed),
-          b = Math.floor(y / 8.5),
-          // (one bed in three stands back, each as far as it likes; and the more it lies across the way the rock goes, the less there is of it)
-          ledge = (hash(b, seed, 7) < 0.36 ? -0.17 * hash(b, seed, 8) : 0.05 * hash(b, seed, 9)) * Math.abs(d[1]),
-          // (faces, as if pieces had split off: steps, and not swellings)
-          q = noise(Math.cos(a) * 1.7 + 5, Math.sin(a) * 1.7 + p[1] * 0.036, seed),
-          k =
-            0.74 +
-            0.34 * (0.45 * q + (0.55 * Math.round(q * 5)) / 5) +
-            0.2 * noise(Math.cos(a) * 4 + 9, p[1] * 0.09 + Math.sin(a) * 4, seed + 1) -
-            // (cracks from top to bottom, where the frost got in)
-            0.24 * sm(0.6, 0.84, noise(Math.cos(a) * 3.6 + 20, Math.sin(a) * 3.6 + p[1] * 0.012, seed + 2)) +
-            ledge +
-            // (the sea has eaten into it where it stands, and what is under water is broad)
-            0.22 * sm(-4, -24, p[1]) -
-            0.15 * Math.exp(-(((p[1] - 2.4) / 3.6) ** 2));
-        ring.push(add(c, mul(sub(p, c), k)));
+  // ---- blocks. A rock is blocks that lean on one another, and a block is what is left of a box when a few flat pieces have been struck off it: large plain faces, one side steep and the other a long shoulder, a peak that isn't in the middle and is broken off, worn edges that catch the light. Nothing round, and nothing the same all the way up: that is a pipe
+  // L: planes [nx, ny, nz, d] in the block's own measure, what lies past them goes. put: from there into the world
+  const hewn = (M, box, L, put, { hue, seed, tall, worn = 0.05 }) => {
+    const [x0, y0, z0, x1, y1, z1] = box,
+      V = (x, y, z) => [x, y, z];
+    let F = [
+      [V(x0, y0, z0), V(x1, y0, z0), V(x1, y0, z1), V(x0, y0, z1)],
+      [V(x0, y1, z0), V(x0, y1, z1), V(x1, y1, z1), V(x1, y1, z0)],
+      [V(x0, y0, z0), V(x0, y1, z0), V(x1, y1, z0), V(x1, y0, z0)],
+      [V(x0, y0, z1), V(x1, y0, z1), V(x1, y1, z1), V(x0, y1, z1)],
+      [V(x0, y0, z0), V(x0, y0, z1), V(x0, y1, z1), V(x0, y1, z0)],
+      [V(x1, y0, z0), V(x1, y1, z0), V(x1, y1, z1), V(x1, y0, z1)],
+    ];
+    for (const [a, b, c, d] of L) {
+      const far = p => p[0] * a + p[1] * b + p[2] * c - d,
+        cut = [],
+        G = [];
+      for (const f of F) {
+        const o = [];
+        f.forEach((p, k) => {
+          const q = f[(k + 1) % f.length],
+            u = far(p),
+            v = far(q);
+          if (u <= 0) o.push(p);
+          if (u < 0 !== v < 0 && Math.abs(u - v) > 1e-9) {
+            const m = mix(p, q, u / (u - v));
+            o.push(m);
+            cut.push(m);
+          }
+        });
+        if (o.length > 2) G.push(o);
       }
-      G.push([c, ring]);
+      // (the face where it broke: all the points on it, in their order round the middle)
+      if (cut.length > 2) {
+        const m = mul(cut.reduce(add), 1 / cut.length),
+          n = norm([a, b, c]),
+          e = norm(cross(Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], n)),
+          g = cross(n, e),
+          turn = p => Math.atan2(dot(sub(p, m), g), dot(sub(p, m), e)),
+          o = [];
+        for (const p of cut.sort((p, q) => turn(p) - turn(q))) if (!o.length || Math.hypot(...sub(p, o[o.length - 1])) > 1e-5) o.push(p); // prettier-ignore
+        if (o.length > 2) G.push(o);
+      }
+      F = G;
     }
-    const face = (a, b, c, m) => {
-      let n = cross(sub(b, a), sub(c, a));
-      if (Math.hypot(...n) < 1e-4) return;
+    const all = F.flat().map(put),
+      mid = mul(all.reduce(add), 1 / all.length);
+    F.forEach((f, k) => {
+      let w = f.map(put);
+      const c = mul(w.reduce(add), 1 / w.length);
+      let n = [0, 0, 0];
+      w.forEach((p, q) => (n = add(n, cross(sub(p, c), sub(w[(q + 1) % w.length], c)))));
+      if (Math.hypot(...n) < 0.05) return;
       n = norm(n);
-      const o = mul(add(add(a, b), c), 1 / 3);
-      if (dot(n, sub(o, m)) < 0) (([b, c] = [c, b]), (n = mul(n, -1)));
-      const y = o[1],
-        bed = Math.floor(y / 8.5 + (o[0] + o[2]) * 0.0165 + 0.6 * noise(o[0] * 0.05, o[2] * 0.05, seed));
-      let q = mix(hue[0], hue[1], 0.15 + 0.7 * hash(bed, seed));
-      q = mul(q, 0.9 + 0.2 * hash(Math.round(o[0] * 3), Math.round(y * 3), Math.round(o[2] * 3)));
-      // on top something grows, or gulls have sat there; at the foot it is dark and wet, with weed; and under water it goes over into coral
-      if (n[1] > 0.62 && y > 17) q = mix(q, hash(bed, seed, 3) < 0.7 ? hue[2] : [0.9, 0.89, 0.84], 0.85);
-      if (y < 7) q = mul(q, 1 - 0.5 * sm(7, 3.4, y));
-      if (y < 3 && y > -3) q = mix(q, hx(0x35563a), 0.65 * sm(3, 0.6, y));
-      if (y < -3) {
-        q = mix(q, hx(0x4c6c70), 0.6);
-        const g = hash(Math.round(o[0]), Math.round(y), Math.round(o[2]));
-        if (g > 0.8) q = mul(mix(q, [hx(0xf07a6c), hx(0xe8a848), hx(0xb080d8), hx(0x58c0a8)][Math.floor((g - 0.8) * 20) & 3], 0.75), 0.9); // prettier-ignore
-      }
-      M.tri(a, b, c, q, 0, 0, n);
-    };
-    for (let j = 0; j < rows; j++) {
-      const [c0, R0] = G[j],
-        [c1, R1] = G[j + 1],
-        m = mul(add(c0, c1), 0.5);
-      for (let i = 0; i < seg; i++) {
-        const k = (i + 1) % seg;
-        face(R0[i], R0[k], R1[k], m);
-        face(R0[i], R1[k], R1[i], m);
+      if (dot(n, sub(c, mid)) < 0) ((w = w.reverse()), (n = mul(n, -1)));
+      const shade = 0.42 + 0.3 * hash(k, seed, 5),
+        wide = Math.min(...w.map(p => Math.hypot(...sub(p, c)))),
+        inner = w.map(p => mix(p, c, Math.min(0.3, (worn * tall ** 0.75 + 0.25) / Math.max(wide, 1)))),
+        // light above, darker down; at the foot wet, with weed; and under water it goes over into coral
+        hueAt = (p, m, green) => {
+          const y = p[1];
+          let v = mix(hue[1], hue[0], clamp(shade + 0.3 * sm(0, 1, y / tall) - 0.06));
+          v = mul(v, (0.95 + 0.1 * n[1]) * m);
+          if (green) v = mix(v, mul(hue[2], 0.9 + 0.2 * hash(k, seed, 9)), green);
+          if (y < 7) v = mul(v, 1 - 0.42 * sm(7, 2, y));
+          if (y < 4) v = mix(v, hx(0x35563a), 0.55 * sm(4, 0.5, y) * sm(-14, -3, y));
+          if (y < -3) v = mix(v, hx(0x4c6c70), 0.6 * sm(-3, -12, y));
+          return v;
+        },
+        grown = n[1] > 0.52 && c[1] > 13 ? 0.92 : 0;
+      w.forEach((p, q) => {
+        const e = (q + 1) % w.length,
+          out = norm(sub(mul(add(p, w[e]), 0.5), c)),
+          rim = norm(add(n, mul(out, 0.55))),
+          m = rim[1] > -0.2 ? 1.1 : 0.94;
+        M.quad(p, w[e], inner[e], inner[q], [hueAt(p, m, grown * 0.25), hueAt(w[e], m, grown * 0.25), hueAt(inner[e], m, grown * 0.8), hueAt(inner[q], m, grown * 0.8)], 0, 0, rim); // prettier-ignore
+        M.tri(
+          c,
+          inner[q],
+          inner[e],
+          [hueAt(c, 1, grown), hueAt(inner[q], 1, grown), hueAt(inner[e], 1, grown)],
+          0,
+          0,
+          n,
+        );
+      });
+    });
+  };
+  const clamp = v => Math.max(0, Math.min(1, v));
+  // One that stands: a and b half as wide at the top of the water, h high. way: where its long shoulder is; steep: how fast it narrows (1: to nothing at its full height); lean: where its head is, against its foot
+  const crag = (M, x, z, a, b, h, o = {}) => {
+    const { seed = 1, hue = LIME, way = hash(seed, 1) * TAU, steep = 0.8, lean = [0, 0], n = 7, flat = 0, yaw = 0 } = o,
+      // (what is low and wide goes down as if it were higher, or it would be a dish)
+      hs = Math.max(h, a * 1.1),
+      top = h / hs,
+      L = [],
+      c = Math.cos(yaw),
+      s = Math.sin(yaw);
+    for (let k = 0; k < n; k++) {
+      const t = ((k + 0.7 * (hash(k, seed, 2) - 0.5)) / n) * TAU,
+        i = flat ? 0.12 : Math.max(0.1, steep * (1 + 0.62 * Math.cos(t - way)) * (0.85 + 0.3 * hash(k, seed, 3))),
+        r = 0.86 + 0.2 * hash(k, seed, 4);
+      L.push([Math.cos(t), i, Math.sin(t), r]);
+      // (another piece struck off, from some way up)
+      if (hash(k, seed, 6) < 0.6) {
+        const t2 = t + 0.5 * (hash(k, seed, 7) - 0.5),
+          at = top * (0.3 + 0.45 * hash(k, seed, 8)),
+          more = 0.35 + 0.5 * hash(k, seed, 9);
+        L.push([Math.cos(t2), i + more, Math.sin(t2), r + more * at]);
       }
     }
-    const [c, R] = G[rows],
-      m = sub(c, mul(norm(sub(c, G[rows - 1][0])), 3));
-    for (let i = 0; i < seg; i++) face(c, R[i], R[(i + 1) % seg], m);
+    const t = way + Math.PI + (hash(seed, 11) - 0.5);
+    L.push([
+      0.34 * Math.cos(t + Math.PI) * (flat ? 0.1 : 1),
+      1,
+      0.34 * Math.sin(t + Math.PI) * (flat ? 0.1 : 1),
+      top * 0.96,
+    ]);
+    if (!flat) L.push([0.9 * Math.cos(t + 1.9), 1, 0.9 * Math.sin(t + 1.9), top * 1.02]);
+    hewn(M, [-4, FOOT / hs, -4, 4, top * 1.02, 4], L, ([X, Y, Z]) => {
+      const u = X * a + (lean[0] * Y) / top,
+        v = Z * b + (lean[1] * Y) / top;
+      return [x + u * c + v * s, Y * hs, z - u * s + v * c];
+    }, { hue, seed, tall: Math.max(14, h) }); // prettier-ignore
   };
-  // up from the depths to so high, leaning so far by the time it is up there
-  const post = (M, x, z, h, r, o = {}) => {
-    const [lx, lz] = o.lean || [0, 0];
-    stone(
-      M,
-      [0, 0.3, 0.55, 0.8, 1].map(u => {
-        const y = FOOT + (h - FOOT) * u,
-          v = Math.max(0, y / h) ** 1.5;
-        return [x + lx * v, y, z + lz * v];
-      }),
-      u => {
-        const y = FOOT + (h - FOOT) * u,
-          v = Math.max(0, y / h);
-        return r * (y < 0 ? 1 + 0.9 * sm(0, FOOT, y) : (o.form || (q => 1 - 0.72 * q ** 1.4))(v)) * (1 - 0.6 * sm(0.93, 1, v) * (o.flat ? 0.4 : 1)); // prettier-ignore
-      },
-      o,
-    );
+  // one that lies, from one place to another
+  const slab = (M, p, q, a, b, o = {}) => {
+    const { seed = 1, hue = LIME, taper = 0.25, tall = 60, n = 6 } = o,
+      l = Math.hypot(...sub(q, p)),
+      d = norm(sub(q, p)),
+      x = norm(cross(Math.abs(d[2]) > 0.8 ? [0, 1, 0] : [0, 0, 1], d)),
+      y = cross(d, x),
+      L = [];
+    for (let k = 0; k < n; k++) {
+      const t = ((k + 0.6 * (hash(k, seed, 2) - 0.5)) / n) * TAU,
+        i = taper * (0.4 + 1.2 * hash(k, seed, 3));
+      L.push([Math.cos(t), i, Math.sin(t), 0.9 + 0.2 * hash(k, seed, 4) + i * 0.3]);
+    }
+    for (const e of [1, -1])
+      for (const m of [0, 1]) {
+        const t = hash(e, m, seed) * TAU + m * 2.6;
+        L.push([Math.cos(t) * (0.12 + 0.3 * m), e, Math.sin(t) * (0.12 + 0.3 * m), (e > 0 ? 1 : 0) + 0.02 + 0.12 * m]);
+      }
+    hewn(M, [-2.5, -0.3, -2.5, 2.5, 1.3, 2.5], L, ([X, Y, Z]) => add(add(p, mul(d, Y * l)), add(mul(x, X * a), mul(y, Z * b))), { hue, seed, tall }); // prettier-ignore
   };
+  // (the stones on the bottom of the sea, swim.js: along a line, so thick)
+  const stone = (M, L, wide, { thick = 0.8, seed = 1, hue = LIME } = {}) => slab(M, L[0], L[L.length - 1], wide(0.25), wide(0.25) * thick, { seed, hue, taper: 0.5, tall: 30 }); // prettier-ignore
+  const post = (M, x, z, h, r, { seed = 1, hue = LIME, lean = [0, 0], thick = 0.8, flat = 0 } = {}) =>
+    crag(M, x, z, r, r * Math.max(0.6, thick), h, { seed, hue, lean, flat, steep: flat ? 0.1 : 0.72, n: flat ? 9 : 6 });
   // each: what draws it, [x, z, how wide] of what one runs into, and where a gull sits
   const ROCKS = {
+    // (two crags that fell against each other, and one can sail through under them)
     arch: {
       often: 3,
-      hit: [[-53, 0, 17], [47, 3, 14], [-74, 16, 9], [66, -9, 6]], // prettier-ignore
-      tops: [[-22, 61, 0], [8, 62, 1], [-62, 21, 16]], // prettier-ignore
+      hit: [[-60, 0, 28], [58, 2, 28], [88, 8, 13], [-84, 12, 11]], // prettier-ignore
+      tops: [[-2, 88, 0], [-84, 28, 12], [88, 26, 8]], // prettier-ignore
       make: M => {
-        stone(
-          M,
-          [[-64, FOOT, 0], [-55, -14, 0], [-51, 18, 0], [-42, 46, 1], [-20, 64, 2], [6, 66, 2], [30, 50, 1], [43, 24, 2], [47, 0, 3], [54, FOOT, 4]], // prettier-ignore
-          u => 7.2 + 9 * Math.abs(u - 0.5) + 9 * sm(0.24, 0, u) + 8 * sm(0.8, 1, u) + 2.6 * Math.sin(u * 13) + 5 * Math.exp(-(((u - 0.36) / 0.07) ** 2)), // prettier-ignore
-          { thick: 1.15, seg: 16, rows: 64, seed: 3, hue: LIME },
-        );
-        post(M, -74, 16, 27, 10, { seed: 5, rows: 12, seg: 8, hue: LIME, lean: [-3, 2] });
-        post(M, 66, -9, 13, 6, { seed: 8, rows: 10, seg: 7, hue: LIME });
+        crag(M, -60, 0, 33, 24, 70, { seed: 3, way: Math.PI, steep: 0.55, lean: [27, 0] });
+        crag(M, 58, 2, 34, 25, 66, { seed: 8, way: 0, steep: 0.58, lean: [-24, 0] });
+        crag(M, -44, 16, 17, 13, 40, { seed: 23, way: 2.6, steep: 0.6, lean: [9, -5] });
+        slab(M, [-44, 48, 0], [-4, 74, 1], 19, 20, { seed: 26, taper: 0.35, tall: 80 });
+        slab(M, [48, 44, 2], [6, 70, 0], 18, 19, { seed: 29, taper: 0.3, tall: 80 });
+        slab(M, [-15, 72, 1], [14, 76, 0], 12, 15, { seed: 37, taper: 0.4, tall: 80 });
+        crag(M, 88, 8, 15, 12, 28, { seed: 14, way: 0.3, lean: [-5, 0] });
+        crag(M, -84, 12, 13, 11, 30, { seed: 17, way: 2.8, lean: [6, -2] });
+        crag(M, 74, 24, 9, 8, 11, { seed: 19 });
       },
     },
+    // (a high blade, and others that broke off it and lean against its foot)
     needle: {
       often: 3,
-      hit: [[0, 0, 17], [21, 12, 9], [-17, 19, 6]], // prettier-ignore
-      tops: [[13, 88, 5], [22, 39, 14]], // prettier-ignore
+      hit: [[0, 0, 21], [24, 11, 14], [-20, 16, 11], [40, -4, 8]], // prettier-ignore
+      tops: [[9, 90, 3], [27, 45, 13]], // prettier-ignore
       make: M => {
-        post(M, 0, 0, 90, 17, {
-          seed: 2,
-          rows: 46,
-          seg: 18,
-          hue: SLATE,
-          lean: [13, 5],
-          form: q => 1 - 0.8 * q ** 0.75,
-        });
-        post(M, 21, 12, 40, 10, { seed: 6, rows: 26, seg: 13, hue: SLATE, lean: [3, 4] });
-        post(M, -17, 19, 17, 7, { seed: 9, rows: 12, seg: 8, hue: SLATE });
+        crag(M, 0, 0, 25, 17, 94, { seed: 2, way: 0.35, steep: 0.74, lean: [6, 3], hue: SLATE, n: 6 });
+        crag(M, 24, 11, 17, 13, 47, { seed: 21, way: 0.6, steep: 0.7, lean: [-3, 1], hue: SLATE });
+        crag(M, -20, 16, 13, 11, 30, { seed: 9, way: 2.4, lean: [6, -5], hue: SLATE });
+        crag(M, 40, -4, 11, 9, 17, { seed: 24, way: 0, hue: SLATE });
       },
     },
+    // (a boulder on a neck it has long been about to fall from)
     stack: {
-      // (stands on a foot half as wide as itself)
       often: 2,
-      hit: [[0, 0, 15]],
-      tops: [[4, 57, 3], [-8, 57, -4]], // prettier-ignore
+      hit: [[0, 0, 22], [-24, 10, 11]], // prettier-ignore
+      tops: [[-14, 70, 2], [8, 82, 0]], // prettier-ignore
       make: M => {
-        post(M, 0, 0, 57, 14, { seed: 4, rows: 40, seg: 18, hue: RUST, flat: 1, form: q => 0.86 + 0.95 * sm(0.12, 0.62, q) }); // prettier-ignore
-        const r = b3.rnd(5);
-        M.seed = r;
-        for (let k = 0; k < 16; k++) {
-          const a = r() * TAU,
-            d = Math.sqrt(r()) * 15;
-          M.ball(Math.cos(a) * d, 56 + r() * 2, Math.sin(a) * d * 0.8, 3 + r() * 3, 2.4 + r() * 2.6, 3 + r() * 3, mix(hx(0x4c8848), hx(0x8cb050), r()), { seg: 7, rows: 4, flat: true, jag: 0.16 }); // prettier-ignore
-        }
+        crag(M, 0, 0, 25, 21, 34, { seed: 6, way: 2.7, steep: 0.6, hue: RUST });
+        slab(M, [1, 24, 0], [3, 42, 0], 11, 10, { seed: 7, taper: 0.1, tall: 60, hue: RUST });
+        slab(M, [-24, 53, 2], [22, 60, -3], 19, 21, { seed: 44, taper: 0.45, tall: 78, hue: RUST });
+        slab(M, [-6, 66, 3], [18, 72, -2], 11, 13, { seed: 47, taper: 0.4, tall: 78, hue: RUST });
+        crag(M, -24, 10, 13, 10, 16, { seed: 31, hue: RUST });
       },
     },
+    // (slabs of one bed, all tipped the same way by whatever it was)
     fin: {
-      // (three blades that lean one way, the way the wind comes)
       often: 3,
-      hit: [[-16, 0, 13], [3, 2, 13], [20, 3, 11], [44, 14, 8], [-40, -10, 6]], // prettier-ignore
-      tops: [[24, 62, 6], [55, 32, 17]], // prettier-ignore
+      hit: [[-12, 0, 17], [16, 4, 16], [42, 12, 13], [-38, -8, 9]], // prettier-ignore
+      tops: [[30, 66, 5], [54, 40, 15]], // prettier-ignore
       make: M => {
-        post(M, 0, 0, 64, 27, { seed: 7, thick: 0.42, rows: 38, seg: 18, hue: RUST, lean: [28, 8], form: q => 1 - 0.78 * q ** 1.1 }); // prettier-ignore
-        post(M, 44, 14, 34, 14, { seed: 11, thick: 0.5, rows: 26, seg: 13, hue: RUST, lean: [14, 4] });
-        post(M, -40, -10, 15, 9, { seed: 13, thick: 0.6, rows: 12, seg: 8, hue: RUST, lean: [7, 2] });
+        crag(M, -4, 0, 31, 13, 70, { seed: 7, way: Math.PI, steep: 0.72, lean: [36, 4], hue: RUST });
+        crag(M, 22, 12, 23, 10, 45, { seed: 33, way: Math.PI, steep: 0.7, lean: [26, 4], hue: RUST });
+        crag(M, 46, 4, 16, 9, 26, { seed: 11, way: Math.PI, steep: 0.7, lean: [15, 2], hue: RUST });
+        crag(M, -38, -8, 11, 8, 13, { seed: 13, way: Math.PI, lean: [6, 0], hue: RUST });
       },
     },
     teeth: {
       often: 2,
-      hit: [[-34, 6, 8], [-13, -4, 10], [10, 3, 8], [31, -5, 7], [50, 4, 5]], // prettier-ignore
-      tops: [[-12, 30, -4], [33, 21, -5]], // prettier-ignore
+      hit: [[-36, 6, 11], [-13, -4, 15], [12, 3, 10], [33, -5, 12], [52, 4, 8]], // prettier-ignore
+      tops: [[-10, 35, -3], [33, 25, -5]], // prettier-ignore
       make: M =>
         [
-          [-34, 6, 18, 8],
-          [-13, -4, 31, 11],
-          [10, 3, 13, 9],
-          [31, -5, 22, 8],
-          [50, 4, 9, 6],
-        ].forEach(([x, z, h, r], k) =>
-          // prettier-ignore
-          post(M, x, z, h, r, { seed: 14 + k, rows: 20, seg: 11, hue: SLATE, lean: [(k % 2 ? 3 : -2) + 1, 2] }),
-        ),
+          [-36, 6, 21, 12, 2.6],
+          [-13, -4, 38, 16, 3.4],
+          [12, 3, 14, 12, 1],
+          [33, -5, 28, 13, 0.2],
+          [52, 4, 11, 9, 0],
+        ].forEach(([x, z, h, r, way], k) => crag(M, x, z, r, r * 0.75, h, { seed: 41 + k * 3, way, steep: 0.72, lean: [(x > 0 ? -0.12 : 0.12) * h, 1], hue: SLATE })), // prettier-ignore
     },
   };
+
   // ---- ships. A hull of ribs and strakes, laid out along z (the stern at -46, the bow at 46), whole or only from `from` to `to`, where it broke; the ribs stand out past the planks there. gone: how many planks it has lost
   const OAK = [hx(0x8a6244), hx(0x6c4a36), hx(0x57402f)],
     WORN = hx(0x9a8a70),
@@ -456,6 +504,64 @@ const MARKS = (() => {
       else M.box(x, 0.1, z, 7 + r() * 6, 0.5, 1.3, mul(WORN, 0.7 + 0.3 * r()), 0, 0, r() * 3);
     }
   };
+  // ---- and one there is only one of, far larger than any island is high: High and Dry. An arch that broke at the top, and a ship that lies across the gap, who knows since when. Somebody keeps a lantern lit aboard her
+  const GREAT = {
+    // where, the first of these that no island is too near to
+    at: [[-790, -1240], [2300, 1980], [-2750, 1650], [-420, 3050], [3300, -1500]], // prettier-ignore
+    far: 3350,
+    r: 290,
+    hit: [[-178, 0, 66], [-150, 38, 38], [-232, -24, 42], [196, 4, 60], [168, -34, 36], [246, 26, 38], [-262, 34, 24], [292, -26, 22], [104, 48, 17], [-84, -52, 13]], // prettier-ignore
+    tops: [[-116, 236, 2], [-262, 50, 32], [146, 222, 2], [292, 38, -26]], // prettier-ignore
+    make: M => {
+      const at = (x, z, a, b, h, seed, way, lean, steep = 0.6) =>
+          crag(M, x, z, a, b, h, { seed, way, lean, steep, n: 8 }),
+        lie = (p, q, a, b, seed, taper = 0.2) => slab(M, p, q, a, b, { seed, taper, tall: 240, n: 7 });
+      // the western half: a mountain with its long side to the west, and blocks that climb out over the water
+      at(-178, 0, 78, 52, 214, 3, Math.PI, [62, 0], 0.56);
+      at(-150, 38, 46, 30, 128, 52, 2.2, [22, -8]);
+      at(-232, -24, 50, 38, 104, 55, 3.4, [20, 6]);
+      lie([-158, 128, 0], [-62, 214, 2], 48, 46, 5);
+      lie([-98, 186, -4], [-8, 236, 0], 34, 40, 58, 0.3);
+      lie([-124, 150, 30], [-64, 206, 26], 26, 20, 61);
+      lie([-70, 214, -18], [-22, 246, -14], 18, 18, 91, 0.35);
+      // the eastern one, steeper and more broken
+      at(196, 4, 70, 50, 196, 63, 0, [-52, 0], 0.56);
+      at(168, -34, 42, 30, 120, 66, 5.4, [-18, 8]);
+      at(246, 26, 46, 34, 92, 68, 0.4, [-16, -6]);
+      lie([182, 118, 4], [116, 196, -2], 46, 46, 71);
+      lie([152, 168, 0], [84, 226, -2], 32, 38, 74, 0.3);
+      lie([158, 132, 32], [112, 186, 28], 24, 19, 77);
+      lie([136, 208, 14], [98, 238, 12], 16, 16, 94, 0.35);
+      // what fell out of the middle
+      at(-262, 34, 27, 20, 50, 79, 3, [8, -4]);
+      at(292, -26, 25, 19, 38, 82, 0, [-6, 2]);
+      at(104, 48, 19, 15, 19, 85, 1.4, [0, 0]);
+      at(-84, -52, 15, 12, 12, 88, 4.4, [0, 0]);
+    },
+    ship: M => {
+      const { r } = ship(M, -46, 46, 0.045, 5);
+      mast(M, [0, 2, 8], [2, 56, 5], 17, r);
+      mast(M, [0, 4, -22], [-3, 34, -25], 11, r, true);
+      // (an anchor on a long line, that never found any ground)
+      timber(M, [[9, 8, 30], [11, -8, 31], [11.4, -38, 31]], 0.22, hx(0x4c4438), 4); // prettier-ignore
+      timber(
+        M,
+        [
+          [0, 9, -46],
+          [0, 19, -47],
+          [0, 21, -49],
+        ],
+        0.5,
+        OAK[0],
+        5,
+      );
+      timber(M, [[11.4, -38, 31], [11.4, -45, 31]], 0.6, hx(0x4a5058), 5); // prettier-ignore
+      timber(M, [[7.6, -41, 31], [11.4, -45.6, 31], [15.2, -41, 31]], 0.55, hx(0x4a5058), 5); // prettier-ignore
+    },
+    // she lies along the arch, down by the head, and leans
+    lies: [[44, 257, 1], Math.PI / 2, 2.5, 0.13, 0.17], // prettier-ignore
+  };
+  let great = null;
   const made = new Map(),
     done = f => {
       const M = new B3Mesh();
@@ -480,6 +586,28 @@ const MARKS = (() => {
     down = null;
     by = sig;
     list = [];
+    const put = (q, D) =>
+      list.push(
+        Object.assign(q, {
+          id: list.length,
+          hit: D.hit.map(h => {
+            const [c, s] = [Math.cos(q.yaw) * q.k, Math.sin(q.yaw) * q.k];
+            return [q.x + c * h[0] + s * h[1], q.z - s * h[0] + c * h[1], h[2] * q.k];
+          }),
+          tops: D.tops.map(h => {
+            const [c, s] = [Math.cos(q.yaw) * q.k, Math.sin(q.yaw) * q.k];
+            return [q.x + c * h[0] + s * h[2], I.SEA + h[1] * q.k, q.z - s * h[0] + c * h[2]];
+          }),
+          wet: D.hit.map((_, i) => ({ up: 0, t: i })),
+        }),
+      );
+    // (there is always one, and it is where there is room for it)
+    const G = GREAT.at.find(([x, z]) => Math.hypot(x, z) < I.charted && !I.L.some(i => Math.hypot(i.x - x, i.z - z) < i.r * 1.3 + GREAT.r + 210) && !(ABYSS.near && ABYSS.near(x, z, 260))); // prettier-ignore
+    great = null;
+    if (G) {
+      great = { x: G[0], z: G[1], yaw: 0.5, k: 1, how: "great", wreck: false, name: "High and Dry", r: GREAT.r, high: 210, gulls: 12 }; // prettier-ignore
+      put(great, GREAT);
+    }
     const n = Math.ceil(I.charted / STEP);
     let w = 0;
     for (let a = -n; a <= n; a++)
@@ -493,22 +621,10 @@ const MARKS = (() => {
           k = wreck ? 1.12 : 0.85 + 0.55 * hash(a, b, 5);
         if (I.L.some(i => Math.hypot(i.x - x, i.z - z) < i.r * (i.arms ? 1.5 : 1.2) + 250)) continue;
         if (ABYSS.near && ABYSS.near(x, z, 150)) continue;
+        if (great && Math.hypot(great.x - x, great.z - z) < 640) continue;
         const yaw = hash(a, b, 6) * TAU,
-          c = Math.cos(yaw) * k,
-          s = Math.sin(yaw) * k,
           D = wreck ? WRECKS[how] : ROCKS[how];
-        list.push({
-          id: list.length,
-          x,
-          z,
-          yaw,
-          k,
-          how,
-          wreck,
-          hit: D.hit.map(q => [x + c * q[0] + s * q[1], z - s * q[0] + c * q[1], q[2] * k]),
-          tops: D.tops.map(q => [x + c * q[0] + s * q[2], I.SEA + q[1] * k, z - s * q[0] + c * q[2]]),
-          wet: D.hit.map((_, i) => ({ up: 0, t: i })),
-        });
+        put({ x, z, yaw, k, how, wreck }, D);
       }
     I.reefs = list.filter(q => q.wreck).map(q => [q.x, q.z]);
     about = [];
@@ -516,7 +632,8 @@ const MARKS = (() => {
   };
   const hit = (x, z, r = 0) => {
     for (const q of about) {
-      if (Math.abs(q.x - x) > 120 || Math.abs(q.z - z) > 120) continue;
+      const w = 120 + (q.r || 0);
+      if (Math.abs(q.x - x) > w || Math.abs(q.z - z) > w) continue;
       for (const h of q.hit) if ((h[0] - x) ** 2 + (h[1] - z) ** 2 < (h[2] + r) ** 2) return true;
     }
     return false;
@@ -532,6 +649,10 @@ const MARKS = (() => {
       return list;
     },
     hit,
+    // (the one there is only one of, or nothing)
+    get great() {
+      return great;
+    },
     stone,
     sunk,
     // is something of a sunken one there, at that depth?
@@ -545,12 +666,12 @@ const MARKS = (() => {
       if ((askT -= dt) < 0) {
         askT = 0.6;
         lay();
-        about = list.filter(q => Math.hypot(q.x - m.x, q.z - m.z) < FAR + 200);
+        about = list.filter(q => Math.hypot(q.x - m.x, q.z - m.z) < (q.r ? GREAT.far : FAR) + 200);
       }
       // the swell breaks on them: foam that comes and goes with it, and where it comes up fast it is thrown into the air
       const sea = H.isles.SEA;
       for (const q of about) {
-        if (Math.hypot(q.x - m.x, q.z - m.z) > 420) continue;
+        if (Math.hypot(q.x - m.x, q.z - m.z) > 420 + (q.r || 0)) continue;
         for (let i = 0; i < q.hit.length; i++) {
           const [x, z, r] = q.hit[i],
             w = q.wet[i],
@@ -605,7 +726,23 @@ const MARKS = (() => {
         far = SWIM.under ? 260 : FAR;
       const L = [];
       for (const q of about) {
-        if (Math.hypot(q.x - e[0], q.z - e[2]) > far) continue;
+        if (Math.hypot(q.x - e[0], q.z - e[2]) > (q.r && !SWIM.under ? GREAT.far : far)) continue;
+        if (q.r) {
+          if (!GREAT.m) GREAT.m = [done(GREAT.make), done(GREAT.ship)];
+          const M = b3.trs([q.x, sea, q.z], q.yaw, q.k),
+            [p, yaw, k, tip, roll] = GREAT.lies,
+            S = b3.mm(M, b3.trs(p, yaw, k, tip, roll + 0.006 * Math.sin(T * 0.4)));
+          L.push({ m: GREAT.m[0], M }, { m: GREAT.m[1], M: S });
+          // (a light to steer by. It breathes, and doesn't flicker)
+          if (H.dark && H.dark()) {
+            const w = A.b3.at(S, [0, 21, -47]),
+              d = Math.hypot(w[0] - e[0], w[2] - e[2]),
+              b = 0.85 + 0.15 * Math.sin(T * 0.9);
+            out.dot(w, 3 + d * 0.0035, LAMP, 1, { s: 1, add: 1 });
+            out.dot(w, 16 + d * 0.022, LAMP, 0.42 * b, { s: 0, add: 1 });
+          }
+          continue;
+        }
         const [a, b] = mesh(q.how),
           W = WRECKS[q.how],
           M = b3.trs([q.x, sea, q.z], q.yaw, q.k);

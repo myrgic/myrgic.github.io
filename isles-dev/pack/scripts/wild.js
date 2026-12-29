@@ -43,7 +43,7 @@ const WILD = (() => {
     SPOTS.length = gulls.length = 0;
     // (none over the volcano, where the dragon lives)
     for (const i of I.L) if (i.id !== "ember") SPOTS.push({ x: i.x, z: i.z, r: i.r * 0.95, y: 30, tops: [], n: 5 });
-    for (const q of MARKS.list) SPOTS.push({ x: q.x, z: q.z, r: 46, y: 34 + (q.how === "needle" ? 30 : 0), tops: q.tops, n: q.wreck ? 9 : 4 }); // prettier-ignore
+    for (const q of MARKS.list) SPOTS.push({ x: q.x, z: q.z, r: q.r ? 170 : 46, y: q.high || 34 + (q.how === "needle" ? 30 : 0), tops: q.tops, n: q.gulls || (q.wreck ? 9 : 4) }); // prettier-ignore
     SPOTS.sig = MARKS.list;
     SPOTS.forEach((p, k) => {
       for (let n = 0; n < p.n; n++) {

@@ -104,12 +104,15 @@ const SOUND = (() => {
     return n;
   };
   // ---- one sound
+  // to: where it goes, or a number: the pitch it has come to by its end
   const puff = (hz, q, secs, vol, type = "bandpass", to, at = 0) => {
     if (!C || vol < 0.002) return;
     const t = C.currentTime + at,
       s = C.createBufferSource(),
-      g = gain(C, 0, to || N[on]),
+      ends = typeof to === "number" ? to : 0,
+      g = gain(C, 0, (!ends && to) || N[on]),
       f = filter(C, type, hz, q, g);
+    if (ends) (f.frequency.setValueAtTime(hz, t), f.frequency.exponentialRampToValueAtTime(ends, t + secs));
     s.buffer = N.rough;
     s.connect(f);
     g.gain.setValueAtTime(0, t);
@@ -273,6 +276,16 @@ const SOUND = (() => {
     puff(rnd(170, 110), 0.7, 0.9, 0.2 * v, "lowpass", 60);
     puff(rnd(900, 600), 0.6, 0.5, 0.07 * v, "bandpass", 380, 0.03);
     puff(rnd(3400, 2500), 0.7, 1.3, 0.035 * v, "bandpass", 1500, 0.28);
+  };
+  // a sail: full all at once (v 1), or beating about because it has no wind (less)
+  const canvas = v => {
+    puff(rnd(260, 170), 0.8, 0.22 + 0.2 * v, 0.13 * v, "lowpass", 70);
+    puff(rnd(1500, 900), 0.7, 0.09, 0.05 * v, "bandpass", 500);
+  };
+  // something of wood that runs into the rail
+  const knock = v => {
+    note(rnd(150, 110), 0.09, 0.1 * v, { type: "triangle", bend: 0.6 });
+    puff(rnd(700, 420), 1.6, 0.05, 0.09 * v, "bandpass");
   };
   // the timbers of a wreck, as she works in the swell: longer and lower than those of a boat that is whole
   const groan = v => {
@@ -786,6 +799,8 @@ const SOUND = (() => {
     chime: safe(chime),
     thud: safe(thud),
     slap: safe(slap, "air"),
+    canvas: safe(canvas, "air"),
+    knock: safe(knock, "air"),
     groan: safe(groan, "air"),
     card: safe(card),
     shuffle: safe(shuffle),

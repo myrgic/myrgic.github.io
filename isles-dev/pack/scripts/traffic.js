@@ -108,7 +108,8 @@ const TRAFFIC = (() => {
         z += (v / e) * w * 0.8 + (u / e) * s * w * 1.3;
       };
       for (const i of H.isles.L) if (i !== q.isle || l > i.r + 260) round(i.x, i.z, i.r * 1.15 + Q.long, 1.5);
-      for (const p of MARKS.list) if (Math.hypot(p.x - o.x, p.z - o.z) < 500) round(p.x, p.z, 75 + Q.long, 1.3);
+      for (const p of MARKS.list)
+        if (Math.hypot(p.x - o.x, p.z - o.z) < 500 + (p.r || 0)) round(p.x, p.z, (p.r || 75) + Q.long, 1.3);
       const home = H.isles.L[0];
       round(home.x + 470, home.z - 60, 210 + Q.long, 1.5);
       for (const p of list) if (p !== q) round(p.o.x, p.o.z, Q.long + H.ships[p.o.kind].long, 1);
@@ -264,7 +265,8 @@ const TRAFFIC = (() => {
     s.mons.push(t);
     BOATS.gear(s, out, t, o);
     if (dist(o, A.st.me) < 650) for (const b of q.crew) s.mons.push(Object.assign(A.bodyOf(b), { far: 600 }));
-    if (H.dark() && d < 700) for (const l of H.ships[o.kind].lamps) out.lamp(A.b3.at(t.M, l), 30, BOATS.glow(o), 0.5);
+    if (H.dark() && d < 700)
+      for (const l of H.ships[o.kind].lamps) out.lamp(A.b3.at(t.M, RIG.lamp(o, l)), 30, BOATS.glow(o), 0.5);
   };
   const scene = (s, out) => {
     if (AWAY.on || SWIM.under || INDOORS.inside) return;

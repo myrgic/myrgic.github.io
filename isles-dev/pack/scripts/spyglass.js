@@ -70,7 +70,7 @@ const GLASS = (() => {
       if (d && d < near) ((near = d), (best = n));
     };
     for (const [n, x, z, r] of H.sights()) see(n, x, z, r);
-    for (const q of MARKS.list) if (q.wreck) see("A wreck", q.x, q.z, 34);
+    for (const q of MARKS.list) if (q.wreck || q.name) see(q.name || "A wreck", q.x, q.z, q.r || 34);
     // (not through a hill)
     if (best)
       for (let d = 30; d < near - 60; d += d < 300 ? 12 : 40)

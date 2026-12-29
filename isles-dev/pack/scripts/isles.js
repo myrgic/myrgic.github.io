@@ -1799,6 +1799,13 @@ const ISLES = (() => {
     for (const p of N.people.values())
       if (p.b && p.swam && dist(p.b, m) < 90) RIPPLES.press(p.b.x, p.b.z, 2.4, 0.4, dt);
   };
+  // whatever is afloat and could be under way
+  const sailing = () => [
+    boat,
+    ...(N.visiting() ? [] : fleet),
+    ...TRAFFIC.hulls(true),
+    ...[...N.people.values()].filter(p => p.ship.to).map(p => p.ship),
+  ];
   const place = (b, x, z, rel, o = boat, y = 2) => {
     b.ship = o;
     const k = SHIPS[o.kind].size;
@@ -2930,7 +2937,7 @@ const ISLES = (() => {
               ? [(o.ph === undefined ? T * 2.6 : o.ph) % TAU, o.ph === undefined ? Math.min(1, Math.abs(o.v) / 8) : 1]
               : [0, 0],
           ),
-          { whole: R0(o.kind) },
+          { whole: R0(o.kind), wet: ABOARD.wet(o) },
         ),
         o,
       ),
@@ -3190,7 +3197,7 @@ const ISLES = (() => {
         BOATS.gear(s, out, t, o);
         if (dark() && dist(o, st.me) < 900)
           for (const q of SHIPS[o.kind].lamps)
-            out.lamp(V.at(hull(o), q), R0(o.kind) ? 28 : 32, BOATS.glow(o), R0(o.kind) ? 0.6 : 0.42);
+            out.lamp(V.at(hull(o), RIG.lamp(o, q)), R0(o.kind) ? 28 : 32, BOATS.glow(o), R0(o.kind) ? 0.6 : 0.42);
       }
     // Ember Rock: light from the crater, sparks and smoke over it
     {
@@ -3286,6 +3293,7 @@ const ISLES = (() => {
     if (!INDOORS.inside) BUGS.scene(s, out);
     WILD.scene(s, out);
     MARKS.scene(s, out);
+    ABOARD.scene(s, out, sailing());
     DRIFT.scene(s, out);
     TRAFFIC.scene(s, out);
     SAILRACE.scene(s, out);
@@ -3950,7 +3958,9 @@ const ISLES = (() => {
     RETRO.tick(dt);
     WILD.tick(dt);
     MARKS.tick(dt);
+    if (!AWAY.on) ABOARD.tick(dt, sailing());
     DRIFT.tick(dt);
+    RIG.tick(dt);
     TRAFFIC.tick(dt);
     SAILRACE.tick(dt);
     SHELLS.tick(dt);
@@ -8303,6 +8313,8 @@ const ISLES = (() => {
       },
     });
     DECK.start({ api: A, g, ship, ships: SHIPS, hull, place, stow });
+    RIG.start({ api: A, boat });
+    ABOARD.start({ api: A, g, ship, ships: SHIPS, hull, isles: I });
     ROOMS.start({
       api: A,
       isles: I,
