@@ -2274,7 +2274,7 @@ const ISLES = (() => {
   // (the spyglass goes last of all, behind whatever else there is to do)
   const offers = () => {
     const o = offer();
-    if (!AWAY.on && !PHOTO.on && o.act !== null && GLASS.may) (o.rest || (g.aboard ? (o.rest = []) : [])).push(["Spyglass", GLASS.open]); // prettier-ignore
+    if (!AWAY.on && !PHOTO.on && o.act !== null && GLASS.may) (o.rest || (g.aboard ? (o.rest = []) : [])).push(["Spyglass", GLASS.open], ["Change the view", VIEW.next]); // prettier-ignore
     return o;
   };
   const besides = (o, q) => {
@@ -3151,7 +3151,7 @@ const ISLES = (() => {
   };
   // ---- the frame: what area.js does not know of
   const DOTS = new Float32Array(4096 * 16); // (what flies about in a picture. The next one writes over it)
-  const scene = (s, t) => {
+  const scene = (s, t, cam) => {
     if (!AWAY.on) s.env = HOURS.env(s.env, WEATHER.cloud, WEATHER.puddles);
     const V = A.b3,
       out = new B3FX.Out(DOTS),
@@ -3436,6 +3436,7 @@ const ISLES = (() => {
     WAKE.scene(s, out);
     STRIDE.scene(s, out);
     ABYSS.scene(s, out);
+    VIEW.scene(s, cam);
     if (!SWIM.under && !INDOORS.inside) SWELL.scene(s, out);
     pour(s, out);
   };
@@ -3894,6 +3895,7 @@ const ISLES = (() => {
 
     PHOTO.tick(dt);
     GLASS.tick(dt);
+    VIEW.tick(dt);
 
     CARRY.tick(dt, moved);
     // (before the hands: they go where the instrument has them in this same picture)
@@ -4016,6 +4018,7 @@ const ISLES = (() => {
     UI.tick(dt);
     PHOTO.tick(dt);
     GLASS.tick(dt);
+    VIEW.tick(dt);
     MOMENTS.tick(dt, moved);
     ahead(dt, moved);
     AWAY.tick(dt, moved);
@@ -4073,6 +4076,7 @@ const ISLES = (() => {
     ["jam", () => JAM.eye()],
     ["swim", () => SWIM.eye()],
     ["away", () => AWAY.on && AWAY.eye()],
+    ["view", () => VIEW.eye()],
     // (pictures of a few dozen dots are not to be looked at closely)
     ["moment", () => (AWAY.id === "city" ? null : MOMENTS.eye())],
   ];
@@ -4121,7 +4125,8 @@ const ISLES = (() => {
       if (on && g.line) stow();
       // (nobody at the wheel: she drifts to a stop)
       const about = !!DECK.at;
-      sail(about ? 0 : dx, about ? 0 : dz, run, dt);
+      const [hx, hz] = about ? [0, 0] : VIEW.wheel(dx, dz, boat.yaw);
+      sail(hx, hz, run, dt);
       drift(dt, about && DECK.drive(dx, dz, run, dt));
       return true;
     }
@@ -5124,6 +5129,30 @@ const ISLES = (() => {
                 if (!N.people.size) location.reload();
               },
             ),
+          ),
+        ),
+        part(
+          "From where you see",
+          rows(
+            pick("View", VIEW.NAMES.map(v => [v, VIEW.SAYS[v]]), VIEW.how, v => VIEW.set(v, true)), // prettier-ignore
+            pick(
+              "Your own eyes see",
+              [
+                ["narrow", "Narrow"],
+                ["", "Normal"],
+                ["wide", "Wide"],
+              ],
+              S.sight || "",
+              v => {
+                S.sight = v;
+                keep();
+              },
+            ),
+          ),
+          el(
+            "p",
+            "dim",
+            "Q goes from one to the next, and so does coming nearer than the nearest. Through your own eyes the mouse looks round by itself; Escape lets go of it.",
           ),
         ),
         ...(APP.touch
@@ -7322,6 +7351,21 @@ const ISLES = (() => {
       // [name, x, z, how wide] of what has one
       sights: () => I.L.map(i => [i.name, i.x, i.z, i.r]),
     });
+    VIEW.start({
+      api: A,
+      S,
+      keep,
+      say: t => toast(t, null, "View"),
+      act: () => press("act"),
+      busy: () => $("book").open || choosing() || UI.titled,
+      // (is it for the player to see from where he likes just now?)
+      can: () => !(UI.titled || ARRIVAL.on || TOUR.on || WYRM.up || SWIM.on || elsewhere() || STUDIO.on || COUNTER.on || BOATS.on || SURF.on || SLED.on || FERRY.on), // prettier-ignore
+      holds: () => eyeOf === "view",
+      helm: () => (g.aboard && !DECK.at) || g.riding !== null,
+      walks: () => !!DECK.at,
+      indoors: () => !!INDOORS.inside,
+      carrier: () => (g.aboard || g.riding !== null ? ship() : null),
+    });
     PHOTO.start({
       api: A,
       pose,
@@ -8485,7 +8529,8 @@ const ISLES = (() => {
     else if (k === "KeyB") show("things");
     else if (k === "KeyP" && !e.repeat) $("photo").click();
     else if (k === "KeyV" && !e.repeat && GLASS.may) GLASS.open();
-    else if (k === "Digit9" && !JAM.on && !g.line && !adrift()) show("music");
+    else if (k === "KeyQ" && VIEW.key(e)) {
+    } else if (k === "Digit9" && !JAM.on && !g.line && !adrift()) show("music");
     else if (k === "KeyR" || (/^Digit/.test(k) && (g.line || adrift()))) {
     } else return false;
     e.preventDefault();
@@ -8566,6 +8611,8 @@ const ISLES = (() => {
       return null;
     },
     who: () => eyeOf,
+    sees: () => VIEW.on && eyeOf === "view",
+    nearer: k => VIEW.nearer(k),
     stands: USES.stands,
     // (the isles, however many of them somebody has raised, have one land for every hour)
     flows: arena => /^isles/.test(arena),

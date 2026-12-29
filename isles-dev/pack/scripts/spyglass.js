@@ -118,7 +118,7 @@ const GLASS = (() => {
       if (X || !H.can()) return;
       const st = A.st,
         m = st.me;
-      X = { u: 0, yaw: st.yaw, tip: clamp((st.pitch - 0.36) * 0.5, -0.12, 0.2), fov: 0.75, goal: FIRST, was: [st.pitch, st.zoom], still: 0, seen: "", at: 0 }; // prettier-ignore
+      X = { u: 0, yaw: st.yaw, tip: VIEW.on ? clamp(st.pitch, -1.15, 0.5) : clamp((st.pitch - 0.36) * 0.5, -0.12, 0.2), fov: 0.75, goal: FIRST, was: [st.pitch, st.zoom], still: 0, seen: "", at: 0 }; // prettier-ignore
       st.pitch = MID;
       st.zoom = 1;
       // (on foot one turns to what one looks at)
