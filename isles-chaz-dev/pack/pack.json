@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "ae0ad2b"
+  "commit": "40c4426"
  },
  "files": [
   {
@@ -218,13 +218,6 @@
    "mediaType": "image/webp",
    "bytes": 33946,
    "sha256": "d7839b889efd6733553e74bb8f4fd2dc9f271f73ba64cad1af5e60746e8b832c",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-quieter-fans/quieter-fans.webp",
-   "mediaType": "image/webp",
-   "bytes": 51658,
-   "sha256": "f4f94bb6140dc59c0a0d3bbc9e59defd65573b7b735e44e26b0177671675f07b",
    "annotations": {}
   },
   {
@@ -522,6 +515,13 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-29-battle-a-friend-s-agent/battle-a-friend-s-agent.webp",
+   "mediaType": "image/webp",
+   "bytes": 43998,
+   "sha256": "47003c7567a608df4f9c09d5b16b21e690a41798f54ff5da791d6303648c9e5f",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-29-through-your-own-eyes/through-your-own-eyes-2.webp",
    "mediaType": "image/webp",
    "bytes": 69858,
@@ -750,8 +750,8 @@
   {
    "path": "scripts/bugs.js",
    "mediaType": "text/javascript",
-   "bytes": 101620,
-   "sha256": "94bfd00484107ff5070df5e17175199fc39e6317cf38d4d717c45290775154a7",
+   "bytes": 102282,
+   "sha256": "004369465d3330fe661430b784a1335c32c651028f60786461d914acf4ada8a2",
    "annotations": {
     "order": 128
    }
@@ -984,8 +984,8 @@
   {
    "path": "scripts/duel.js",
    "mediaType": "text/javascript",
-   "bytes": 19773,
-   "sha256": "ca73922b31bd990541b4e7bf7aee4b9c38115ae0d19bb2f472ed93c745e0d73c",
+   "bytes": 23954,
+   "sha256": "9f4e5634d4a1afb76137abe77be730d8a81ca0723a27e0572e35a34a299d3d4c",
    "annotations": {
     "order": 125
    }
@@ -1290,8 +1290,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 271327,
-   "sha256": "1a91ee0a05bf808c3ebe044ae387e1f33a0a3e7a33912585137de4091234c918",
+   "bytes": 271372,
+   "sha256": "8af1e8a58e2e330a1612b391b8f374447604f269ed700e177364e01a74c82574",
    "annotations": {
     "order": 213
    }
@@ -1515,8 +1515,8 @@
   {
    "path": "scripts/minding.js",
    "mediaType": "text/javascript",
-   "bytes": 26132,
-   "sha256": "089cfbe06d97381e8e65e7320db1839f5dbaab5e8530529df0ff6e60ea765774",
+   "bytes": 32965,
+   "sha256": "bfca3a99e5bb86414fab107ba39e436ecb2b05e4edc03bda44c6d4c6cbbd489c",
    "annotations": {
     "order": 192
    }
@@ -1848,8 +1848,8 @@
   {
    "path": "scripts/seat.js",
    "mediaType": "text/javascript",
-   "bytes": 36352,
-   "sha256": "02cc362cdf770861f728a9d8d158c328d20c4ee98992208dad4a56c11e54821b",
+   "bytes": 36466,
+   "sha256": "93e0c8373c405cf4198b49e4db5b75ad3289f7e135d6dcb9370d055e8331e6d7",
    "annotations": {
     "order": 195
    }
@@ -2073,8 +2073,8 @@
   {
    "path": "scripts/together.js",
    "mediaType": "text/javascript",
-   "bytes": 63762,
-   "sha256": "fc516072c30ccf031e33811eb71de2553558ba65c408875b9e044431d75dc144",
+   "bytes": 63848,
+   "sha256": "9fbd89fc79b3286b5134fccfaa452a884c4fb35de19091d0f3097b1ea6331ea2",
    "annotations": {
     "order": 83
    }
@@ -2279,8 +2279,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 110138,
-   "sha256": "53bc2a227b799d18e7965fb3798eff67a94243663c57d5943bedf2b8160a0f18",
+   "bytes": 110598,
+   "sha256": "5d38c483fc6362625ae524cdaef90172812e5c2db4a4b582c77c342c6dd822db",
    "annotations": {}
   },
   {

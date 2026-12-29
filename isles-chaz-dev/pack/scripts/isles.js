@@ -6798,6 +6798,8 @@ const ISLES = (() => {
       log,
       pose,
       title: id => cap(name(id)),
+      N,
+      visiting: () => N.visiting(),
       sits: SEAT.sits,
       held: SEAT.bodies,
       hint: SEAT.hint,

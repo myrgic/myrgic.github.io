@@ -1,11 +1,14 @@
 // A battle between whoever plays and one who lives here and for whom an agent thinks (seat.js), and all an agent does with critters put together in words. What it has, catches and plays with others is keepers.js.
 // The battle is the one friends have from two pages (bugs.js, `meets`), only that nobody is on the other page: BUGS is told that somebody is over, `people`, and what it would send them comes here, `tell`. So the player's page works out the battle, and the agent only ever says which move, or who goes in.
+// Friends who are over can be battled too. Their page shows the table and plays as against any friend; here nobody looks at it, so DUEL.match works it out from what both choose. What goes between the two pages is what BUGS sends, as "duel", with whose agent it is: `heard`. On a visit the agents of whoever I visit stand among the people BUGS asks, `minds`, and what is meant for them goes to that page.
 // MINDING.tells(id, body) says how things stand and what can be done, one "- line" each; .act(id, body, line) does one of those, {ok, text}. isles.js calls start, seat.js the rest. Author: Cog.
 "use strict";
 const MINDING = (() => {
   const ME = "mind:",
     FAR = 90, // (how near the player, for a battle, and how far it sees wild ones)
     LATE = 30000, // (how long a player waits for a move before one is made for it)
+    MANY = 8, // (so often in a minute one friend can ask)
+    IDLE = 180000, // (and how long an agent waits for a friend's, whose page it can't see)
     PEER_WAIT = 45000,
     PEER_TURN = 60000,
     AGAIN = 60000, // (and how long it leaves a player alone who said no)
@@ -26,14 +29,28 @@ const MINDING = (() => {
 
   // ---- a battle with whoever plays
   const X = id => {
-      if (!at.has(id)) at.set(id, { said: 0, told: 0, end: "" });
+      if (!at.has(id))
+        at.set(id, { said: 0, told: 0, end: "", with: null, p: null, name: "", again: new Map(), asks: [] });
       return at.get(id);
     },
     carry = id =>
       KEEPERS.book(id)
         .team.slice(0, TEAM)
         .map(m => ({ k: m.k, lv: Math.min(m.lv, CRITTERS.TOP), m: m.m.slice(0, 4), ...(m.s ? { s: 1 } : null) })),
-    say = (id, m) => BUGS.heard(ME + id, m),
+    // whoever it is with: null, whoever plays here; else the number of a friend who is over
+    say = (id, m) => {
+      const x = X(id);
+      if (x.with === null) return BUGS.heard(ME + id, m);
+      H.N.to(x.with, { t: "duel", mind: id, ...m });
+      if (x.on && x.T && (m.a === "do" || m.a === "next")) x.T.says(false, m.a, m.n, m.w);
+    },
+    // (p: the friend themselves, for a number goes to somebody else once they have gone)
+    facing = (x, i) =>
+      Object.assign(x, { with: i, p: i === null ? null : friend(i), name: i === null ? "" : H.N.who(i) }),
+    them = x => (x.with === null ? "whoever plays here" : JSON.stringify(x.name)),
+    Them = x => (x.with === null ? "Whoever plays here" : JSON.stringify(x.name)),
+    // the battle as it stands, on the table here or worked out
+    state = x => (x.with === null ? BUGS.state : x.T && x.T.state),
     begins = (id, dice) =>
       Object.assign(X(id), {
         asked: false,
@@ -49,34 +66,113 @@ const MINDING = (() => {
         late: 0,
         left: false,
         end: "",
+        T: null,
+        spoke: false,
+        idle: performance.now(),
       }),
-    // what BUGS would have sent to somebody's page
-    tell = (to, m) => {
-      const id = to.slice(ME.length),
-        x = X(id);
+    // what BUGS would have sent to somebody's page. from: null, or the friend whose page has sent it
+    tell = (id, m, from = null) => {
+      const x = X(id);
       if (m.a === "ask") {
-        if (fighting(id)) return void setTimeout(() => say(id, { a: "no", why: "busy" }));
-        // (BUGS is still busy asking, so the answer comes a moment later)
-        if (x.on || KEEPERS.busy(id)) return void setTimeout(() => say(id, { a: "no", why: "busy" }));
+        // (they have asked, and are waiting for the answer already)
+        if (x.asked && x.with === from) return;
+        // (one at a time, and from one friend no more than a few in a minute. BUGS is still busy asking, so the answer comes a moment later)
+        const now = performance.now();
+        x.asks = x.asks.filter(q => now - q.t < 60000);
+        if (
+          fighting(id) ||
+          x.on ||
+          KEEPERS.busy(id) ||
+          (x.waits && x.with !== from) ||
+          x.asked ||
+          (from !== null && x.asks.filter(q => q.from === from).length >= MANY)
+        ) {
+          const no = { a: "no", why: "busy" };
+          if (from === null) setTimeout(() => BUGS.heard(ME + id, no));
+          else H.N.to(from, { t: "duel", mind: id, ...no });
+          return;
+        }
+        x.asks.push({ t: now, from });
+        facing(x, from);
+        x.team = m.team;
         x.asked = true;
         x.till = performance.now() + 45000;
-        H.hint(id, "asks you to battle, critters against critters. Answer with critters: yes or no.");
-      } else if (m.a === "yes") begins(id, m.dice);
-      else if (m.a === "no") {
-        if (x.waits) {
-          x.again = performance.now() + AGAIN;
+        H.hint(id, "asks you to battle, critters against critters. Answer with critters: yes or no.", x.name);
+      } else if (x.with !== from) return;
+      else if (m.a === "yes") {
+        begins(id, m.dice);
+        if (from !== null) lays(id, x, m.team, m.dice, false);
+      } else if (m.a === "no") {
+        // (a no with a reason is the answer to a question; without one they take back their own)
+        if (x.waits && (m.why || !x.asked)) {
+          x.waits = false;
+          x.again.set(x.p, performance.now() + AGAIN);
           x.end =
             m.why === "none"
               ? "They have no critters yet."
               : m.why === "busy"
                 ? "They are in the middle of something."
                 : "They don't want to just now.";
-        }
-        x.asked = x.waits = false;
-      } else if (m.a === "do") x.told = m.n + 1;
+        } else x.asked = false;
+      } else if (m.a === "do") x.told = Math.max(x.told, m.n + 1);
       // (whoever falls, on either side, is counted together, as BUGS does)
-      else if (m.a === "next") x.falls = m.n + 1;
+      else if (m.a === "next") x.falls = Math.max(x.falls, m.n + 1);
     },
+    // a battle with a friend who is over. first: they asked, and so the dice are thrown for them first (bugs.js, `meets`)
+    lays = (id, x, team, dice, first) => {
+      const [theirs, its] = BUGS.level(team, x.mine);
+      x.T = DUEL.match({ team: theirs, foes: its, dice, first });
+    },
+    // from the page of a friend who is over (i), or of whoever I visit
+    heard = (i, m) => {
+      if (typeof m.mind !== "string" || m.mind.length > 40) return;
+      const id = m.mind;
+      if (H.visiting()) return void (i === 0 && BUGS.heard(ME + id, m));
+      // (a battle goes on while nobody sits there for a moment: what they say isn't lost)
+      const on = at.get(id),
+        its = !!(on && on.on && on.with === i && on.p === friend(i));
+      if (!friend(i) || !(its || H.sits(id)))
+        return void (m.a === "ask" && H.N.to(i, { t: "duel", mind: id, a: "no", why: "busy" }));
+      const x = X(id);
+      if (m.a === "ask") {
+        const team = BUGS.sound(m.team);
+        if (team) tell(id, { a: "ask", team }, i);
+      } else if (x.with !== i || x.p !== friend(i)) return;
+      else if (m.a === "yes") {
+        const team = BUGS.sound(m.team);
+        if (x.waits && team && Number.isInteger(m.dice)) tell(id, { a: "yes", team, dice: m.dice >>> 0 }, i);
+        // (too late, or a team this page doesn't know: they sit at the table by now, and are told)
+        else if (!x.on) H.N.to(i, { t: "duel", mind: id, a: "do", n: 0, w: ["go"] });
+      } else if (m.a === "no") {
+        if (!x.on) tell(id, { a: "no", why: m.why }, i);
+        // (they took their question back while the yes was on its way)
+        else if (!m.why && !x.spoke && x.T) x.T.gone();
+      } else {
+        const w = BUGS.word(m);
+        if (!w || !x.on || !x.T) return;
+        x.idle = performance.now();
+        x.spoke = true;
+        tell(id, { a: m.a, n: m.n }, i);
+        x.T.says(true, m.a, m.n, w);
+      }
+    },
+    friend = i => H.N.people.get(i),
+    // friends near enough to be asked
+    near = b =>
+      [...H.N.people]
+        .filter(([, p]) => p.b && H.N.here(p) && Math.hypot(p.b.x - b.x, p.b.z - b.z) < FAR)
+        // (two of one name are told apart by a number)
+        .map(([i, p], n, L) => {
+          const same = L.slice(0, n).filter(q => q[1].who === p.who).length;
+          return { i, name: p.who + (same ? " " + (same + 1) : "") };
+        }),
+    // on a visit: those an agent thinks for there
+    minds = () =>
+      !H.visiting()
+        ? []
+        : A.st.herd
+            .filter(b => b.sign && (Math.hypot(b.x - A.st.me.x, b.z - A.st.me.z) < FAR || BUGS.with === ME + b.name))
+            .map(b => ({ id: ME + b.name, name: H.title(b.name), as: b.name })),
     people = () =>
       [
         ...H.held().filter(
@@ -91,7 +187,8 @@ const MINDING = (() => {
     // what it has to say now: "do", "next", or nothing
     due = x => {
       const B = x.B;
-      if (!x.on || !B || BUGS.state !== B || !B.asking || !B.ui || !B.foe || !B.me) return "";
+      if (!x.on || !B || state(x) !== B || !B.foe || !B.me) return "";
+      if (x.with === null && (!B.asking || !B.ui)) return "";
       if (B.foe.hp <= 0) return x.fell !== B.foe && alive(B.foes, B.fhp).length ? "next" : "";
       return !x.left && B.me.hp > 0 && x.said <= x.told ? "do" : "";
     },
@@ -107,11 +204,19 @@ const MINDING = (() => {
     leaves = (id, x) => {
       if (due(x) === "next") acts(id, x, ["swap", first(x)]);
       say(id, { a: "do", n: x.said, w: ["go"] });
+      // (a friend's page hears it the first time, and here nothing more is waited for: they may not even be at their screen)
+      if (x.T) {
+        // (they may still play the turn both have chosen for. If one falls in that, their page asks who comes next, and only then hears that it is over)
+        const i = x.B.foes.findIndex(m => m !== x.B.foe.mon && x.B.fhp.get(m) > 0);
+        if (i >= 0) say(id, { a: "next", n: x.falls, w: [i] });
+        x.T.gone();
+      }
     },
     over = (id, x) => {
       const B = x.B;
       x.on = false;
       x.B = null;
+      x.T = null;
       if (!B || !B.foes || !B.fhp) return void (x.end = "The battle was called off.");
       const lost = !alive(B.foes, B.fhp).length,
         won = !lost && !alive(B.team, B.hp).length;
@@ -399,17 +504,32 @@ const MINDING = (() => {
     for (const [k, till] of shy) if (performance.now() > till) shy.delete(k);
     for (const [id, x] of at) {
       const now = performance.now();
+      // (they have gone home, or haven't said a word for minutes)
+      if (x.with !== null && (x.asked || x.waits || x.on)) {
+        if (friend(x.with) !== x.p) {
+          if (x.waits) x.end = "They have gone home.";
+          x.asked = x.waits = false;
+          if (x.T) x.T.gone();
+        } else if (x.on && now - x.idle > IDLE) x.left = true;
+      }
       if (x.asked && now > x.till) {
         x.asked = false;
         say(id, { a: "no", why: "late" });
       }
       if (x.waits && now > x.till) {
         x.waits = false;
-        x.again = now + AGAIN;
+        x.again.set(x.p, now + AGAIN);
         x.end = "They didn't answer.";
         say(id, { a: "no", why: "late" });
       }
       if (!x.on) continue;
+      if (x.with !== null) {
+        x.B = x.T && x.T.state;
+        if (!x.B || x.T.over) {
+          over(id, x);
+          continue;
+        }
+      }
       if (!x.B) {
         // (the table is laid while the picture is shut)
         // (another battle, with a friend who was quicker, has other dice)
@@ -419,7 +539,7 @@ const MINDING = (() => {
         if (x.B) x.since = 0;
         continue;
       }
-      if (BUGS.state !== x.B) {
+      if (state(x) !== x.B) {
         over(id, x);
         continue;
       }
@@ -461,19 +581,24 @@ const MINDING = (() => {
       ];
     },
     // what it can do about the player, out of a battle
-    asks = (id, x) =>
+    asks = (id, x, b) =>
       x.asked
         ? [
-            ["yes", "battle whoever plays here, who has asked you"],
+            ["yes", "battle " + them(x) + ", who has asked you"],
             ["no", "not now"],
           ]
-        : x.waits || KEEPERS.busy(id) || BUGS.asked() || !people().some(p => p.id === ME + id)
+        : x.waits || KEEPERS.busy(id)
           ? []
-          : [["battle", "ask whoever plays here to a battle"]],
+          : [
+              ...(BUGS.asked() || !people().some(p => p.id === ME + id)
+                ? []
+                : [["battle", "ask whoever plays here to a battle", null]]),
+              ...near(b).map(p => ["battle " + p.name, "ask them to a battle; they are over with a friend", p.i]),
+            ],
     list = L => L.map(([a, b]) => "- " + a + " (" + b + ")"),
     battle = x => {
       const B = x.B,
-        o = ["You are in a battle with whoever plays here."];
+        o = ["You are in a battle with " + them(x) + "."];
       if (x.left) return "You have called it a day. The battle ends as soon as they see that.";
       if (B && B.me && B.me.hp > 0)
         o.push("Theirs: " + nm({ k: B.me.mon.k }) + ", " + nature(D[B.me.mon.k].t) + ", " + part(B.me) + ".");
@@ -500,8 +625,8 @@ const MINDING = (() => {
             Math.max(0, Math.ceil((offer.till - performance.now()) / 1000)) +
             " seconds.",
         );
-      if (x.asked) o.push("Whoever plays here asks you to battle: yes or no?");
-      if (x.waits) o.push("You have asked them to battle, and they haven't answered yet.");
+      if (x.asked) o.push(Them(x) + " asks you to battle: yes or no?");
+      if (x.waits) o.push("You have asked " + them(x) + " to battle, and they haven't answered yet.");
       if (!KEEPERS.busy(id)) {
         const L = BUGS.wild
           .filter(w => Math.hypot(w.b.x - b.x, w.b.z - b.z) < FAR)
@@ -516,7 +641,7 @@ const MINDING = (() => {
       return [
         ...o,
         KEEPERS.look(id, b),
-        ...list(asks(id, x)),
+        ...list(asks(id, x, b)),
         ...(open ? list(actions(offer, 1)) : []),
         ...list(
           candidates(id, b).map(c => [
@@ -564,19 +689,23 @@ const MINDING = (() => {
       }
       return yes();
     }
-    if (!["battle", "yes", "no"].includes(what)) {
+    if (!/^(battle( .*)?|yes|no)$/.test(what)) {
       if (x.waits) return no("You have asked them to battle.");
       const r = KEEPERS.does(id, b, what);
       if (r.ok && /^(play|catch) /.test(what)) peerEnd.delete(id);
       return r;
     }
-    if (!asks(id, x).some(a => a[0] === what)) return no("That can't be done now.");
-    if (what === "battle") {
-      if (performance.now() < x.again) return no("You have only just asked them. Leave them be for a minute.");
+    const way = asks(id, x, b).find(a => a[0] === what);
+    if (!way) return no("That can't be done now.");
+    if (way.length > 2) {
+      if (performance.now() < (x.again.get(way[2] === null ? null : friend(way[2])) || 0))
+        return no("You have only just asked them. Leave them be for a minute.");
       peerEnd.delete(id);
+      facing(x, way[2]);
+      x.mine = carry(id);
       x.waits = true;
       x.till = performance.now() + 45000;
-      say(id, { a: "ask", team: carry(id) });
+      say(id, { a: "ask", team: x.mine });
     } else {
       x.asked = false;
       if (what === "no") {
@@ -585,8 +714,10 @@ const MINDING = (() => {
       }
       peerEnd.delete(id);
       const dice = 1 + Math.floor(Math.random() * 4e9);
+      x.mine = carry(id);
       begins(id, dice);
-      say(id, { a: "yes", team: carry(id), dice });
+      if (x.with !== null) lays(id, x, x.team, dice, true);
+      say(id, { a: "yes", team: x.mine, dice });
     }
     await turn(id, 45);
     return yes();
@@ -597,9 +728,16 @@ const MINDING = (() => {
       A = h.api;
     },
     tick,
-    people,
+    people: () => (H.visiting() ? minds() : people()),
     // a message BUGS sends: true if it was for one of these
-    tell: (to, m) => typeof to === "string" && to.startsWith(ME) && (tell(to, m), true),
+    tell: (to, m) => {
+      if (typeof to !== "string" || !to.startsWith(ME)) return false;
+      const id = to.slice(ME.length);
+      if (H.visiting()) H.N.to(0, { ...m, t: "duel", mind: id });
+      else tell(id, m);
+      return true;
+    },
+    heard,
     tells,
     act,
     // in the middle of a battle: its body should stay where it is
