@@ -2196,6 +2196,8 @@ if(k>6.5&&k<7.5){if(uSea.x>.5){o=vec4(sunk(vec3(0.),uEye-v*900.),0.);return;}
  if(uFlow.x>=0.&&c.r<-.5){float what=c.r,g=c.g;vec3 d=normalize(vP-uEye);float e=d.y;c=e<0.?mix(uDome[0],uDome[1],clamp(e*4.+1.,0.,1.)):e<.1?mix(uDome[1],uDome[2],e*10.):e<.32?mix(uDome[2],uDome[3],(e-.1)/.22):mix(uDome[3],uDome[4],clamp((e-.32)/.68,0.,1.));
   if(what<-2.5){float s=uFlow.z*(.72+.28*sin(uTime*(1.+g*3.)+g*40.))-g*.45*(1.-uFlow.z);if(s<.03)discard;c=mix(c,mix(vec3(1.),vec3(.62,.72,1.),g),clamp(s,0.,1.));}
   else{float s=dot(d,uOrb[0].xyz),m=dot(d,uOrb[1].xyz);c+=uSunC*.30*uShine.x*pow(max(s,0.),24.);c=mix(c,vec3(1.6,1.42,1.02),step(uOrb[0].w,s)*uShine.x);c+=vec3(.16,.20,.30)*uShine.y*pow(max(m,0.),260.);if(m>uOrb[1].w){vec3 r=normalize(cross(vec3(0.,1.,0.),uOrb[1].xyz)),u=cross(uOrb[1].xyz,r);vec2 q=floor(vec2(dot(d,r),dot(d,u))*260.)/260.;c=mix(c,vec3(.95,.94,.85)*(1.-.13*step(.55,noise(q*70.+3.))),uShine.y);}}}
+ // (threads of ice very high up, drawn right across the sky by a wind of their own: thin, and only a few)
+ if(uFlow.x>=0.&&uDay>.02){vec3 d=normalize(vP-uEye);if(d.y>.03){vec2 h=d.xz/(d.y+.16);h=vec2(h.x*.92+h.y*.39,h.y*.92-h.x*.39)+vec2(uTime*.0015,0.);float s=0.;for(int i=0;i<3;i++){float f=float(i),b=h.y*(.55+.17*f)+f*3.7+.16*sin(h.x*(.42+.13*f)+f*2.)+.10*noise(vec2(h.x*.5,f*9.)),w=fract(b)-.5,id=floor(b);float on=step(.45,hash(vec2(id,f+3.)))*smoothstep(.25,.62,noise(vec2(h.x*.33+id*7.,f*5.)));float strand=.55+.45*noise(vec2(h.x*2.,b*90.));s+=on*strand*(smoothstep(.030,.004,abs(w))*.8+smoothstep(.085,.0,abs(w))*.30);}c=mix(c,uDome[1]*.35+uSunC*.42+.30,min(.62,s)*.46*smoothstep(.03,.16,d.y)*uDay);}}
  c=mix(c,uTintW,uFlashW);
  // (on a winter's night: northern lights, two curtains over the north with rays in them, that wander and come and go)
  if(uSnow.w>0.&&uDay<.02){vec3 d=normalize(vP-uEye);float az=atan(d.x,-d.z),t=uTime;az=floor(az*170.)/170.;float e=floor(asin(clamp(d.y,-1.,1.))*170.)/170.;for(int i=0;i<2;i++){float f=float(i),h=.085+.11*f+.055*sin(az*(2.3+f)+t*.09+f*2.)+.05*(fbm(vec2(az*1.7+f*9.,t*.035))-.5)*3.,v=(e-h)/(.24+.14*noise(vec2(az*5.+f*7.,t*.12)));if(v<0.||v>1.6)continue;float r=.35+.65*noise(vec2(az*34.+sin(t*.2+f)*2.,t*.30+f*5.)),g=smoothstep(0.,.07,v)*exp(-v*2.6)*r*smoothstep(1.75,.7,abs(az-.25*sin(t*.03)))*(.72+.28*sin(t*.07+f*2.+az*1.3))*(1.-.35*f);c+=mix(vec3(.10,.78,.46),vec3(.42,.22,.80),smoothstep(.12,.75,v))*max(0.,g)*1.38;}}
@@ -2872,21 +2874,20 @@ function b3Shape(k){const M=new B3Mesh(),uv=(u,v)=>[u,v,0];
 "use strict";
 // Clouds that stand in the world: heaps of balls, lit at their corners as if light went into them, drawn small and by themselves, blurred, and laid over the picture with ragged edges where nothing nearer is. No marching of rays: a phone draws them. After "The Technical Art of Sea of Thieves" (Ang, Catling, Cifariello Ciardi, Kozin, SIGGRAPH 2018 Talks), which says how in words; the code and the shapes are ours. Who wants them sets S.clouds (docs/CLOUDS.md). Author: wingnut.
 const B3_CLOUD_NOISE=`float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+// the same with the way it rises: x what it is, yzw its slope
+vec4 nd3(vec3 p){vec3 i=floor(p),f=fract(p),u=f*f*(3.-2.*f),t=6.*f*(1.-f);float a=h3(i),b=h3(i+vec3(1,0,0)),c=h3(i+vec3(0,1,0)),d=h3(i+vec3(1,1,0)),e=h3(i+vec3(0,0,1)),g=h3(i+vec3(1,0,1)),h=h3(i+vec3(0,1,1)),k=h3(i+vec3(1,1,1));
+ float k1=b-a,k2=c-a,k3=e-a,k4=a-b-c+d,k5=a-c-e+h,k6=a-b-e+g,k7=-a+b+c-d+e-g-h+k;return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z,t*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y));}`;
+// The heaps say only what they are: which way each point looks, how deep it lies among the others, how high up in the cloud, how dark a cloud it is and how far off. What light does with that is worked out for every dot of the picture, last of all (B3_FS_CLOUDSET)
 const B3_VS_CLOUD=`#version 300 es
 precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec4 aN;layout(location=2)in vec4 iP;layout(location=3)in vec4 iQ;
-uniform mat4 uVP;uniform vec3 uEye,uSun,uSunC,uLit,uShade,uHaze,uBoltC;uniform vec4 uBolt;uniform float uTime,uShaft;out vec4 vC;out vec3 vL;out float vE;
-void main(){float c=cos(iQ.y),s=sin(iQ.y);vec3 q=aP;q+=aN.xyz*.022*sin(uTime*.13+aP.x*9.+aP.z*7.+iQ.y*5.);q*=vec3(iP.w,iQ.x,iP.w);
- vec3 p=iP.xyz+vec3(c*q.x+s*q.z,q.y,-s*q.x+c*q.z),n=normalize(vec3(aN.x/iP.w,aN.y/iQ.x,aN.z/iP.w));n=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);vec3 v=p-uEye;float d=length(v);v/=d;
- // light that goes a way into it: round the corner on the sunny side, and out again at the thin edges when the sun is behind
- float w=smoothstep(-.55,.95,dot(n,uSun)),up=n.y*.5+.5,thin=1.-abs(dot(n,v)),back=pow(max(dot(v,uSun),0.),6.);
- float l=(w*.70+up*.36)*mix(.62,1.,aN.w);vec3 k=mix(uShade,uLit,smoothstep(.16,.74,l));k+=uSunC*(back*thin*.55*aN.w);
- {float foot=smoothstep(.42,.0,aP.y);k=mix(k,(k*mix(.52,.20,foot)+uShade*mix(.16,.07,foot))*vec3(.82,.92,1.10),iQ.z);}
- vec3 b=uBolt.xyz-p;k+=uBoltC*uBolt.w*exp(-dot(b,b)/26000.)*(.35+.65*max(0.,dot(n,normalize(b))));
- k=mix(k,uHaze,smoothstep(500.,2300.,d)*.86);vC=vec4(k,d);vL=aP;vE=1.-thin;gl_Position=uVP*vec4(p,1.);}`;
+uniform mat4 uVP;uniform vec3 uEye;uniform float uTime;out vec4 vC;out vec3 vL,vI;out float vE,vT;
+void main(){float c=cos(iQ.y),s=sin(iQ.y);vec3 q=aP;q+=aN.xyz*.022*sin(uTime*.13+aP.x*9.+aP.z*7.+iQ.y*5.);q*=vec3(iP.w,iQ.x,iP.w);float torn=fract(iQ.w),lean=floor(iQ.w)*.05;
+ vec3 p=iP.xyz+vec3(c*q.x+s*q.z,q.y,-s*q.x+c*q.z),n=normalize(vec3(aN.x/iP.w,aN.y/iQ.x,aN.z/iP.w));n=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);p.xz+=vec2(.92,.39)*q.y*lean;vec3 v=p-uEye;float d=length(v);vT=1.-.72*torn;
+ vC=vec4(n,d);vL=aP;vI=vec3(aN.w,clamp(aP.y,0.,1.),iQ.z);vE=abs(dot(n,v/d));gl_Position=uVP*vec4(p,1.);}`;
 const B3_FS_CLOUD=`#version 300 es
-precision highp float;in vec4 vC;in vec3 vL;layout(location=0)out vec4 o;layout(location=1)out vec4 z;
-void main(){o=vec4(vC.rgb,1.);z=vec4(clamp(vC.a/4000.,0.,1.),0.,0.,1.);}`;
+precision highp float;in vec4 vC;in vec3 vL,vI;in float vT;layout(location=0)out vec4 o;layout(location=1)out vec4 z;
+void main(){o=vec4(vC.rgb*.5+.5,1.)*vT;z=vec4(clamp(vC.a/4000.,0.,1.),vI)*vT;} /* (vT: how much of it is there: all else is divided by that again, and the hem eats into what is thin) */`;
 // rain as one sees it from afar: a grey veil under the storm, in strands, that thins out before it reaches the sea
 const B3_FS_SHAFT=`#version 300 es
 precision highp float;precision highp sampler2D;in vec4 vC;in vec3 vL;in float vE;uniform float uShaft,uTime;uniform vec2 uPx,uNF;uniform vec3 uRain;uniform sampler2D uDepth;out vec4 o;${B3_CLOUD_NOISE}
@@ -2895,18 +2896,45 @@ void main(){float zd=texture(uDepth,gl_FragCoord.xy/uPx).r,s=2.*uNF.x*uNF.y/(uNF
 const B3_FS_CLOUDBLUR=`#version 300 es
 precision highp float;precision highp sampler2D;in vec2 vU;uniform sampler2D uT,uZ;uniform vec2 uD;layout(location=0)out vec4 o;layout(location=1)out vec4 z;
 void main(){o=texture(uT,vU)*.29;z=texture(uZ,vU)*.29;for(int i=1;i<4;i++){float w=i==1?.215:i==2?.10:.04;vec2 d=uD*float(i);o+=(texture(uT,vU+d)+texture(uT,vU-d))*w;z+=(texture(uZ,vU+d)+texture(uZ,vU-d))*w;}}`;
+// Carved and not puffed up: large smooth masses, a few long folds laid along the wind, light and shade with a plain line between them, and a hem that the wind pulls into wisps. (Looked at for this: the clouds of Sea of Thieves. The code is ours)
 const B3_FS_CLOUDSET=`#version 300 es
-precision highp float;precision highp sampler2D;in vec2 vU;uniform sampler2D uT,uZ,uDepth;uniform mat4 uIV;uniform vec4 uPJ;uniform vec3 uEye;uniform vec2 uNF,uOff;uniform float uTime;out vec4 o;${B3_CLOUD_NOISE}
-void main(){vec4 z=texture(uZ,vU);if(z.a<.012)discard;float d=z.r/z.a*4000.;
+precision highp float;precision highp sampler2D;in vec2 vU;uniform sampler2D uT,uZ,uDepth;uniform mat4 uIV;uniform vec4 uPJ,uBolt;uniform vec3 uEye,uSun,uSunC,uLit,uShade,uHaze,uBoltC;uniform vec2 uNF,uOff,uFaceR;uniform float uTime,uFaceW;uniform sampler2D uFace;uniform vec4 uFaceAt,uFaceC;out vec4 o;${B3_CLOUD_NOISE}
+void main(){float c0=texture(uT,vU).a;if(c0<.012)discard;float d=texture(uZ,vU).r/c0*4000.;
  vec3 r=vec3((vU.x*2.-1.+uPJ.z)*uPJ.x,(vU.y*2.-1.+uPJ.w)*uPJ.y,-1.);float along=length(r);r=mat3(uIV)*(r/along);
- // the fluff: noise that lies in the world, coarse and fine. It frays the edge and pushes the picture about a little
- vec3 p=uEye+r*d-vec3(uOff.x,0.,uOff.y);float f=n3(p*.034+uTime*.02),g=n3(p*.10-uTime*.03),far=smoothstep(350.,1500.,d);
- vec2 e=(vec2(f,g)-.5)*(15./max(90.,d));vec4 c=texture(uT,vU+e);if(c.a<.01)discard;
- float k=c.a+((f-.5)*.42+(g-.5)*.34)*(1.-smoothstep(.75,1.,c.a)*.8);
- // (far off with a clear edge, as if cut out; overhead a soft one)
- float a=smoothstep(mix(.16,.40,far),mix(.80,.58,far),k);vec3 q=c.rgb/c.a;q*=1.+(f-.5)*.05;
+ // where that is, in the wind's own directions: along it, up, across
+ vec3 p=uEye+r*d-vec3(uOff.x,0.,uOff.y),q=vec3(p.x*.92+p.z*.39,p.y,p.z*.92-p.x*.39);float far=smoothstep(350.,1500.,d);
+ vec4 w0=nd3(q*vec3(.0050,.0125,.0075)+vec3(0.,uTime*.006,0.));vec3 bent=vec3(1.9,1.1,1.9)*(w0.x-.5);
+ vec4 a1=nd3(q*vec3(.0072,.0260,.0125)+bent),a2=nd3(q*vec3(.019,.074,.036)+bent*2.3+7.);
+ float hem=n3(q*vec3(.022,.080,.042)+bent*2.+vec3(-uTime*.03,0.,3.)),fine=n3(q*vec3(.052,.21,.11)-vec3(uTime*.05,0.,0.));
+ // (where one mass stands before another its distance leaps from dot to dot, and whatever is read by it would come out as rings: there is none of it there)
+ {float leap=fwidth(d)/max(.01,d*2.*uPJ.y*fwidth(vU.y)),still=1.-smoothstep(2.5,8.,leap);hem=mix(.5,hem,still);fine=mix(.5,fine,still);a1=mix(vec4(.5,0.,0.,0.),a1,still);a2=mix(vec4(.5,0.,0.,0.),a2,still);}
+ // (the hem: drawn out along the wind, further below than above)
+ vec2 e=(vec2(hem,fine)-.5)*vec2(26.,9.)/max(90.,d);vec4 c=texture(uT,vU+e),z=texture(uZ,vU+e);if(c.a<.01)discard;z/=c.a;
+ float k=c.a+((hem-.5)*.62+(fine-.5)*.26)*(1.-smoothstep(.70,1.,c.a)*.9)*mix(1.25,.75,smoothstep(.05,.5,z.b));
+ float a=smoothstep(mix(.10,.36,far),mix(.86,.62,far),k);
+ vec3 n=c.rgb/c.a*2.-1.;vec3 g=vec3(.34,1.,.55)*a1.yzw*.62+vec3(.34,1.,.55)*a2.yzw*.20*(1.-far*.7);g=vec3(g.x*.92-g.z*.39,g.y,g.x*.39+g.z*.92);
+ n=normalize(n*1.15-g+1e-4);
+ // light that goes a way in: round the corner on the sunny side, less where a thing lies deep among others or in a fold
+ float l=(dot(n,uSun)*.5+.5)*.66+(n.y*.5+.5)*.40;l*=mix(.66,1.,z.g);l+=(a1.x-.5)*.16;
+ float t=smoothstep(.40,.64,l);vec3 v=mix(uShade,uLit,t*.90+.10*smoothstep(.62,.95,l));v*=mix(.90,1.,smoothstep(.12,.40,l));
+ // (dirty through and through, not only below: from .5 up)
+ v=mix(v,v*vec3(.60,.61,.63)+uShade*.05,smoothstep(.45,.75,z.a));
+ // the sun behind: the hem glows, and a little of it comes through everywhere
+ float bk=pow(max(dot(r,uSun),0.),5.);v+=uSunC*bk*(.10+.52*(1.-smoothstep(.45,1.,k)));
+ // (a cloud with rain in it is dark below)
+ {float foot=smoothstep(.42,.0,z.b),dk=clamp(z.a,0.,1.);v=mix(v,(v*mix(.56,.22,foot)+uShade*mix(.18,.08,foot))*vec3(.84,.93,1.08),dk);}
+ // lightning in it lights it from within, brightest where it is thin
+ vec3 b=uBolt.xyz-(uEye+r*d);v+=uBoltC*uBolt.w*exp(-dot(b,b)/30000.)*(.30+.45*max(0.,dot(n,normalize(b)))+.5*a1.x*a1.x);
+ // (somebody in it, S.clouds.looms: seen only by what goes off inside, through the folds, and bent by them. uFaceAt: where, how large; uFaceR: which way is right; uFaceC: the light, and how much of it)
+ if(uFaceC.w>.01){vec3 e1=uEye+r*d-uFaceAt.xyz;float m=length(e1.xz)/uFaceAt.w,y=e1.y/uFaceAt.w;
+  if(m<2.2&&y>-.3&&y<2.){vec2 fu=vec2(dot(e1.xz,uFaceR),e1.y)/uFaceAt.w+((vec2(hem,fine)-.5)*.034+(vec2(a2.x,a1.x)-.5)*.026);vec2 uv=vec2(fu.x/uFaceW+.5,1.-fu.y/uFaceW);float fold=.45+.75*smoothstep(.15,.8,l)*mix(.6,1.2,a1.x);
+   vec3 core=uFaceC.rgb*exp(-dot(e1.xz/uFaceAt.w,e1.xz/uFaceAt.w)*1.5-pow(y-.75,2.)*2.2);v=mix(v,v*.86+core*(.20+.85*a1.x*a1.x+.40*(1.-smoothstep(.5,1.,k))),uFaceC.w);
+   if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){vec4 f=texture(uFace,uv);vec3 fc=pow(f.rgb,vec3(1.8));float y1=dot(fc,vec3(.3,.55,.15)),thin=smoothstep(.34,.70,w0.x*.55+a1.x*.45);
+    // (a hint and no picture: light and dark of them in the one colour of the light, hardly any of their own, and only where the cloud happens to be thin)
+    vec3 hint=mix(uFaceC.rgb*(.10+1.05*y1)+v*.22,fc*1.2,.26);v=mix(v,hint*fold,uFaceC.w*smoothstep(.45,1.,f.a)*(.14+.50*thin));}}}
+ v=mix(v,uHaze,smoothstep(500.,2300.,d)*.86);
  float zd=texture(uDepth,vU).r,s=2.*uNF.x*uNF.y/(uNF.y+uNF.x-(zd*2.-1.)*(uNF.y-uNF.x))*along;if(zd<.99999)a*=smoothstep(-6.,30.,s-d);
- a*=smoothstep(14.,85.,d);if(a<.004)discard;o=vec4(q*a,a);}`;
+ a*=smoothstep(14.,85.,d);if(a<.004)discard;o=vec4(v*a,a);}`;
 // lightning: one long way down with others off it. t runs along it, so that it can be seen to come
 const B3_VS_BOLT=`#version 300 es
 precision highp float;layout(location=0)in vec3 aP;layout(location=1)in vec3 aQ;layout(location=2)in vec3 aT;uniform mat4 uVP;uniform vec3 uA,uB;uniform float uYaw,uWide,uAge;uniform vec2 uPx;out float vS,vK;
@@ -2921,18 +2949,22 @@ const B3CloudShapes=(()=>{
   const T=(1+Math.sqrt(5))/2,V0=[[-1,T,0],[1,T,0],[-1,-T,0],[1,-T,0],[0,-1,T],[0,1,T],[0,-1,-T],[0,1,-T],[T,0,-1],[T,0,1],[-T,0,-1],[-T,0,1]].map(b3.norm),F0=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
   const ico=n=>{let V=V0.slice(),F=F0;for(let s=0;s<n;s++){const M=new Map(),mid=(a,b)=>{const k=a<b?a+"_"+b:b+"_"+a;if(!M.has(k)){M.set(k,V.length);V.push(b3.norm(b3.add(V[a],V[b])))}return M.get(k)},G=[];for(const [a,b,c] of F){const x=mid(a,b),y=mid(b,c),z=mid(c,a);G.push([a,x,z],[b,y,x],[c,z,y],[x,y,z])}F=G}return{V,F}},ICO=[ico(1),ico(2)];
   // B: [x, y, z, r, how far it is pressed flat]; floor: nothing hangs lower
-  const heap=(B,floor=-.04)=>{const d=[],idx=[];for(const [x,y,z,r,sq=1] of B){const {V,F}=ICO[r>.13?1:0],n0=d.length/7;for(const v of V){const b=1+.07*Math.sin(v[0]*7+x*31)*Math.sin(v[1]*8+y*17+1)*Math.sin(v[2]*7+z*23+2),p=[x+v[0]*r*b,y+v[1]*r*sq*b,z+v[2]*r*b];let n=v.slice(),deep=0,under=0;
+  const heap=(B,floor=-.04)=>{const d=[],idx=[];for(const [x,y,z,r,sq=1] of B){const {V,F}=ICO[r>.13?1:0],n0=d.length/7,by=B.filter(o=>Math.hypot(o[0]-x,o[1]-y,o[2]-z)<r*1.12+o[3]*1.24+(y-r<floor?floor-y+r:0)); /* (only those near enough to touch it) */for(const v of V){const b=1+.07*Math.sin(v[0]*7+x*31)*Math.sin(v[1]*8+y*17+1)*Math.sin(v[2]*7+z*23+2),p=[x+v[0]*r*b,y+v[1]*r*sq*b,z+v[2]*r*b];let n=v.slice(),deep=0,under=0;
         if(p[1]<floor){p[1]=floor+(p[1]-floor)*.12;under=1}
-        for(const [a,c,e,q,s2=1] of B){const l=Math.hypot(p[0]-a,(p[1]-c)/s2,p[2]-e)/q;if(l<1.22&&!(a===x&&c===y&&e===z))deep+=1.22-l}
+        for(const [a,c,e,q,s2=1] of by){const l=Math.hypot(p[0]-a,(p[1]-c)/s2,p[2]-e)/q;if(l<1.22&&!(a===x&&c===y&&e===z))deep+=1.22-l}
         const out=b3.norm([p[0]*.8,p[1]+.05,p[2]*.8]);n=b3.norm(b3.add(b3.mul(n,.68),b3.mul(out,.42)));if(under)n=b3.norm([p[0]*.5,-1,p[2]*.5]); /* (balls that are cut off at one height lie in one another there: they must look the same) */d.push(...p,...n,under?.5:Math.max(0,1-deep*.85))}
-      for(const [a,b,c] of F){const inside=[a,b,c].every(i=>{const o=(n0+i)*7,P=[d[o],d[o+1],d[o+2]];return P[1]>floor+.004&&B.some(([e,f,g,q,s2=1])=>!(e===x&&f===y&&g===z)&&Math.hypot(P[0]-e,(P[1]-f)/s2,P[2]-g)<q*.9)});if(!inside)idx.push(n0+a,n0+b,n0+c)}}
+      for(const [a,b,c] of F){const inside=[a,b,c].every(i=>{const o=(n0+i)*7,P=[d[o],d[o+1],d[o+2]];return P[1]>floor+.004&&by.some(([e,f,g,q,s2=1])=>!(e===x&&f===y&&g===z)&&Math.hypot(P[0]-e,(P[1]-f)/s2,P[2]-g)<q*.9)});if(!inside)idx.push(n0+a,n0+b,n0+c)}}
     return{d:new Float32Array(d),i:new Uint16Array(idx)}};
-  const fair=(seed,long,tall)=>{const r=b3.rnd(seed),B=[];const n=5+(r()*3|0);for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,k=1-u*u*.72;B.push([u*.74*long,.17*k*tall,(r()-.5)*.36,(.26+.13*r())*(.55+.55*k),.88])}
-    for(let i=0;i<9;i++){const u=(r()-.5)*1.3,k=1-Math.min(1,u*u*1.6);B.push([u*long*.8,(.26+.30*r())*k*tall,(r()-.5)*.36,.10+.12*r()*k+.03])}for(let i=0;i<8;i++){const a=r()*6.283;B.push([Math.cos(a)*.84*long,.05+r()*.05,Math.sin(a)*.34,.07+.05*r(),.7])}return heap(B)};
+  // (fair weather: a few large masses that lean on one another, longer than they are high, a flat shelf under them, and a tail where the wind takes it)
+  const fair=(seed,long,tall)=>{const r=b3.rnd(seed),B=[];const n=3+(r()*2|0),top=r()*n|0;for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,k=i===top?1:.55+.25*r(),q=(.25+.08*r())*(.6+.4*k);B.push([u*.52*long,.20*k*tall+.02,(r()-.5)*.26,q*1.15,.74+.2*k]);B.push([u*.52*long+.10,(.20*k+.24*k)*tall,(r()-.5)*.18,q*.86*k,.80]);if(i===top)B.push([u*.52*long+.20,.62*tall,(r()-.5)*.1,q*.62,.7])}
+    for(let i=0;i<9;i++){const u=i/8*2-1;B.push([u*.80*long,.03+.02*r(),(r()-.5)*.34,.15+.07*r()-.05*u*u,.42])}
+    for(let i=0;i<9;i++){const u=i/8;B.push([(.72+.52*u)*long,.10+.10*u*u+.02*r(),-.05+.10*u,.105*(1-u*.78),.55])}for(let i=0;i<4;i++)B.push([-(.74+.12*i)*long,.06+.03*i,.06,.085-.017*i,.6]);return heap(B)};
   // the storm: a dark shelf as broad as the whole, a bank of towers on it, no two as high, and the tops of the highest blown out flat to one side
   const storm=()=>{const r=b3.rnd(41),B=[];for(let i=0;i<26;i++){const a=i/26*6.283+r()*.2,q=.74+.24*r();B.push([Math.cos(a)*q*1.12,.05+.05*r(),Math.sin(a)*q*.9,.17+.09*r(),.55])}for(let i=0;i<14;i++){const a=i*2.4,q=.70*Math.sqrt(i/14);B.push([Math.cos(a)*q,.12+.04*r(),Math.sin(a)*q*.85,.27+.05*r(),.55])}
     for(const [cx,cz,top,w] of [[-.50,.16,.50,.27],[-.18,-.20,.86,.33],[.16,.12,1.02,.35],[.48,-.10,.70,.30],[.74,.16,.40,.22],[-.76,-.14,.34,.20],[.0,.46,.46,.25],[.34,-.42,.44,.23]]){const n=Math.ceil(top/.15);for(let j=0;j<=n;j++){const h=.14+(top-.14)*j/n,q=w*(1-.42*Math.pow(j/n,2)),lean=.16*h*h;for(let k=0;k<4;k++){const a=k/4*6.283+j*.9+cx*5;B.push([cx+lean+Math.cos(a)*q*.55,h+.04*r(),cz+Math.sin(a)*q*.55,q*(.52+.22*r())])}}B.push([cx+.16*top*top,top+.03,cz,w*.62])}
-    for(let i=0;i<26;i++){const u=i/25,a=(r()-.5);B.push([.02+u*1.34,1.10+.09*u+.03*r(),a*(.62-.34*u),(.21-.11*u)*(.8+.4*r()),.42])}return heap(B,-.03)};
+    for(let i=0;i<26;i++){const u=i/25,a=(r()-.5);B.push([.02+u*1.34,1.10+.09*u+.03*r(),a*(.62-.34*u),(.21-.11*u)*(.8+.4*r()),.42])}// (and all of it wound up: the higher the further round, with arms that come in from outside and climb)
+    for(let k=0;k<4;k++)for(let i=0;i<13;i++){const u=i/12,a=k*1.571+u*2.9,q=1.32-1.02*u;B.push([Math.cos(a)*q,.09+.62*u*u+.03*r(),Math.sin(a)*q*.92,.10+.13*Math.sin(Math.min(1,u*1.5)*1.571),.62])}
+    for(const b of B){const a=b[1]*1.15,c=Math.cos(a),e=Math.sin(a),x=b[0],z=b[2];b[0]=x*c-z*e;b[2]=x*e+z*c}return heap(B,-.03)};
   // and two that look like something, if one looks at the right moment
   const cat=()=>{const B=[[0,.34,0,.34,.88],[-.2,.24,.04,.22],[.2,.24,.04,.22],[0,.2,.06,.24]];for(const s of [-1,1])B.push([s*.24,.60,0,.12],[s*.265,.70,0,.085],[s*.285,.785,0,.055],[s*.3,.845,0,.032]);const r=b3.rnd(8);for(let i=0;i<10;i++){const a=i/10*6.283;B.push([Math.cos(a)*.40,.03+.02*r(),Math.sin(a)*.24,.10+.04*r(),.7])}for(let i=0;i<9;i++)B.push([.42+.05*i,.07+Math.pow(i/8,2)*.46,-.05,.075-.003*i]);return heap(B)};
   const whale=()=>{const B=[[-.34,.24,0,.25,.9],[-.12,.26,0,.28,.9],[.12,.24,0,.24,.9],[.32,.22,0,.18],[.47,.24,0,.13],[.59,.29,0,.095],[.68,.36,0,.075],[-.16,.1,.24,.085,.5],[-.06,.07,.33,.065,.5],[-.3,.56,0,.035],[-.3,.63,0,.045],[-.35,.69,0,.05],[-.25,.69,0,.05]];for(const s of [-1,1])B.push([.74,.44,s*.07,.07,.6],[.77,.48,s*.15,.055,.5],[.77,.5,s*.21,.035,.5]);return heap(B,-.2)};
@@ -2942,24 +2974,27 @@ const B3CloudShapes=(()=>{
     const d=[];for(const [a,b,m,t] of L){const e=b3.sub(b,a),n=b3.add(b,e),v=(p,q,s,f)=>d.push(...p,...q,s,m,t);const A=s=>v(a,b,s),Z=s=>v(b,n,s);A(-1);A(1);Z(-1);Z(-1);A(1);Z(1)}return new Float32Array(d)};
   return{heap,fair,storm,cat,whale,shaft,bolt}})();
 const B3Clouds=(gl,{prog,set,tex,fbo,buf,hdr})=>{
-  let PR=null,G=null,BO=null,Q=null;const e0=gl.createVertexArray();
+  let PR=null,G=null,BO=null,Q=null,READY=null;const MADE=new Map(),FACES=new Map();const e0=gl.createVertexArray();
   const born=()=>{const vs=B3_VS_FULL;PR={cloud:prog(B3_VS_CLOUD,B3_FS_CLOUD),blur:prog(vs,B3_FS_CLOUDBLUR),set:prog(vs,B3_FS_CLOUDSET),bolt:prog(B3_VS_BOLT,B3_FS_BOLT),shaft:prog(B3_VS_CLOUD,B3_FS_SHAFT)};const X=B3CloudShapes,ready=m=>{const v=gl.createVertexArray();gl.bindVertexArray(v);buf(m.d);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,12);const ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ib);for(const [l,o] of [[2,0],[3,16]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,32,o);gl.vertexAttribDivisor(l,1)}buf(m.i,gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);return{v,ib,n:m.i.length}};
+    READY=ready;
     // (0 to 3 fair weather, 4 the storm, 5 a cat, 6 a whale, 7 rain as one sees it from afar)
     G=[X.fair(3,1,1),X.fair(11,1.05,1.35),X.fair(27,.9,.8),X.fair(35,1.1,1.1),X.storm(),X.cat(),X.whale(),X.shaft()].map(ready);
     BO=[5,17,23,71].map(s=>{const d=X.bolt(s),v=gl.createVertexArray();gl.bindVertexArray(v);buf(d);[[0,3,0],[1,3,12],[2,3,24]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,36,o)});gl.bindVertexArray(null);return{v,n:d.length/9}})};
   const room=(w,h)=>{if(Q&&Q.w===w&&Q.h===h)return Q;if(Q){Q.t.forEach(t=>gl.deleteTexture(t));Q.f.forEach(f=>gl.deleteFramebuffer(f));gl.deleteRenderbuffer(Q.r)}const F=hdr?[gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT]:[gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE],t=[0,1,2,3].map(()=>tex(w,h,...F)),f=[0,1].map(i=>{const f=fbo(t[i*2],null);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,t[i*2+1],0);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);return f}),r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,f[0]);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,r);return Q={w,h,t,f,r}};
   const bind=(i,t)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)};
-  // C: {list: [[x, y, z, wide, tall, yaw, shape, dark]], sun, sunC, lit, shade, haze, off: how far the wind has carried them, bolt: {a, b, age, k, seed, c}, shaft: how thick the rain is}
+  // C: {list: [[x, y, z, wide, tall, yaw, shape, dark, how torn (0 to 1), how far it leans with the wind]], sun, sunC, lit, shade, haze, off: how far the wind has carried them, bolt: {a, b, age, k, seed, c}, looms: [{id, shape: a heap, face: a picture (canvas) of whoever it is, wide: of that, at, k, tall, yaw, dark, torn, lit, c}], shaft: how thick the rain is}
   return{draw:(C,{V,PJ,near,far,cam,W,H,to,depth,time})=>{if(!PR)born();const h=Math.min(H,360),w=Math.max(1,Math.round(W*h/H)),q=room(w,h),P=b3.persp(cam.fov,W/H,12,7000);P[8]=PJ[8];P[9]=PJ[9];const VP=b3.mm(P,V),B=C.bolt,glow=B?B.k:0,eye=cam.eye;
-      const L=G.map(()=>[]);for(const c of C.list){const x=c[0],y=c[1],z=c[2],r=c[3]*1.3+c[4];const cw=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];if(cw<-r||Math.abs(VP[0]*x+VP[4]*y+VP[8]*z+VP[12])>cw+r*P[0]*1.4||Math.abs(VP[1]*x+VP[5]*y+VP[9]*z+VP[13])>cw+r*P[5]*1.4)continue;L[c[6]].push(x,y,z,c[3],c[4],c[5],c[7],0)}
-      if(!L.some(l=>l.length)&&!B)return 0;
+      const L=G.map(()=>[]);for(const c of C.list){const x=c[0],y=c[1],z=c[2],r=c[3]*1.3+c[4];const cw=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];if(cw<-r||Math.abs(VP[0]*x+VP[4]*y+VP[8]*z+VP[12])>cw+r*P[0]*1.4||Math.abs(VP[1]*x+VP[5]*y+VP[9]*z+VP[13])>cw+r*P[5]*1.4)continue;L[c[6]].push(x,y,z,c[3],c[4],c[5],c[7],Math.min(.98,Math.max(0,c[8]||0))+Math.round((c[9]||0)*20))}
+      const M=(C.looms||[]).filter(h=>{const [x,y,z]=h.at,R=h.k*2.4,cw=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];return cw>-R&&Math.abs(VP[0]*x+VP[4]*y+VP[8]*z+VP[12])<cw+R*P[0]*1.4}),lit=M.reduce((a,h)=>h.lit>.01&&(!a||h.lit>a.lit)?h:a,null);
+      if(!L.some(l=>l.length)&&!B&&!M.length)return 0;
       gl.bindFramebuffer(gl.FRAMEBUFFER,q.f[0]);gl.viewport(0,0,w,h);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      gl.useProgram(PR.cloud.p);set(PR.cloud,{uVP:VP,uEye:eye,uSun:C.sun,uSunC:C.sunC,uLit:C.lit,uShade:C.shade,uHaze:C.haze,uBoltC:B?B.c:[0,0,0],uBolt:B?[(B.a[0]+B.b[0])/2,B.a[1]+40,(B.a[2]+B.b[2])/2,glow]:[0,0,0,0],uTime:time});
+      gl.useProgram(PR.cloud.p);set(PR.cloud,{uVP:VP,uEye:eye,uTime:time});
       let n=0;G.forEach((g,i)=>{const l=L[i];if(!l.length||i===7)return;gl.bindVertexArray(g.v);gl.bindBuffer(gl.ARRAY_BUFFER,g.ib);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(l),gl.DYNAMIC_DRAW);gl.drawElementsInstanced(gl.TRIANGLES,g.n,gl.UNSIGNED_SHORT,0,l.length/8);n+=g.n*l.length/8});
+      for(const h of M){let g=MADE.get(h.id);if(!g)MADE.set(h.id,g=READY(h.shape));gl.bindVertexArray(g.v);gl.bindBuffer(gl.ARRAY_BUFFER,g.ib);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([...h.at,h.k,h.tall,h.yaw,h.dark,Math.min(.98,h.torn)]),gl.DYNAMIC_DRAW);gl.drawElementsInstanced(gl.TRIANGLES,g.n,gl.UNSIGNED_SHORT,0,1);n+=g.n}
       gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.bindVertexArray(e0);gl.useProgram(PR.blur.p);for(const [a,b,d] of [[0,1,[1.15/w,0]],[1,0,[0,1.15/h]]]){gl.bindFramebuffer(gl.FRAMEBUFFER,q.f[b]);bind(0,q.t[a*2]);bind(1,q.t[a*2+1]);set(PR.blur,{uT:0,uZ:1,uD:d});gl.drawArrays(gl.TRIANGLES,0,3)}
-      gl.bindFramebuffer(gl.FRAMEBUFFER,to);gl.viewport(0,0,W,H);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);bind(0,q.t[0]);bind(1,q.t[1]);bind(4,depth);gl.useProgram(PR.set.p);
-      const I=new Float32Array([V[0],V[4],V[8],0,V[1],V[5],V[9],0,V[2],V[6],V[10],0,0,0,0,1]);set(PR.set,{uT:0,uZ:1,uDepth:4,uIV:I,uPJ:[1/PJ[0],1/PJ[5],PJ[8],PJ[9]],uEye:eye,uNF:[near,far],uOff:C.off||[0,0],uTime:time});gl.drawArrays(gl.TRIANGLES,0,3);
-      if(L[7].length&&C.shaft>.01){const g=G[7];gl.useProgram(PR.shaft.p);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);set(PR.shaft,{uVP:VP,uEye:eye,uSun:C.sun,uSunC:C.sunC,uLit:C.lit,uShade:C.shade,uHaze:C.haze,uBoltC:[0,0,0],uBolt:[0,0,0,0],uTime:time,uShaft:C.shaft,uPx:[W,H],uNF:[near,far],uRain:C.rain,uDepth:4});gl.bindVertexArray(g.v);gl.bindBuffer(gl.ARRAY_BUFFER,g.ib);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L[7]),gl.DYNAMIC_DRAW);gl.drawElementsInstanced(gl.TRIANGLES,g.n,gl.UNSIGNED_SHORT,0,L[7].length/8);gl.disable(gl.CULL_FACE)}
+      gl.bindFramebuffer(gl.FRAMEBUFFER,to);gl.viewport(0,0,W,H);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);bind(0,q.t[0]);bind(1,q.t[1]);bind(4,depth);if(lit){let t=FACES.get(lit.id);if(!t){FACES.set(lit.id,t=gl.createTexture());bind(9,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,lit.face);for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}bind(9,t);gl.activeTexture(gl.TEXTURE0)}gl.useProgram(PR.set.p);
+      const I=new Float32Array([V[0],V[4],V[8],0,V[1],V[5],V[9],0,V[2],V[6],V[10],0,0,0,0,1]);set(PR.set,{uT:0,uZ:1,uDepth:4,uIV:I,uPJ:[1/PJ[0],1/PJ[5],PJ[8],PJ[9]],uEye:eye,uNF:[near,far],uOff:C.off||[0,0],uTime:time,uSun:b3.norm(C.sun),uSunC:C.sunC,uLit:C.lit,uShade:C.shade,uHaze:C.haze,uBoltC:B?B.c:[0,0,0],uBolt:B?[(B.a[0]+B.b[0])/2,B.a[1]+40,(B.a[2]+B.b[2])/2,glow]:[0,0,0,0],uFace:9,uFaceAt:lit?[...lit.at,lit.k]:[0,0,0,1],uFaceR:lit?[Math.cos(lit.yaw),-Math.sin(lit.yaw)]:[1,0],uFaceW:lit?lit.wide:1,uFaceC:lit?[...lit.c,lit.lit]:[0,0,0,0]});gl.drawArrays(gl.TRIANGLES,0,3);
+      if(L[7].length&&C.shaft>.01){const g=G[7];gl.useProgram(PR.shaft.p);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);set(PR.shaft,{uVP:VP,uEye:eye,uTime:time,uShaft:C.shaft,uPx:[W,H],uNF:[near,far],uRain:C.rain,uDepth:4});gl.bindVertexArray(g.v);gl.bindBuffer(gl.ARRAY_BUFFER,g.ib);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(L[7]),gl.DYNAMIC_DRAW);gl.drawElementsInstanced(gl.TRIANGLES,g.n,gl.UNSIGNED_SHORT,0,L[7].length/8);gl.disable(gl.CULL_FACE)}
       // (the same view as the land's, but for how far it goes: what stands before the lightning is told by the land's own depth)
       if(B&&B.age>=0){const near2=b3.mm(PJ,V),o=BO[B.seed%BO.length];gl.useProgram(PR.bolt.p);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE);gl.bindVertexArray(o.v);set(PR.bolt,{uVP:near2,uA:B.a,uB:B.b,uYaw:B.seed*2.4,uWide:B.wide||2.6,uAge:B.age,uPx:[W,H],uDepth:4,uC:B.c});gl.drawArrays(gl.TRIANGLES,0,o.n)}
       gl.bindVertexArray(null);return n}}};

@@ -620,7 +620,8 @@ const SOUND = (() => {
     ease(N.wash.g, 0.17 * beach * (0.12 + wave(0.83, 0)) * (1 - high) * out, dt, 4);
     ease(N.wash2.g, 0.12 * beach * (0.1 + wave(0.61, 2)) * (1 - high) * out, dt, 4);
     const speed = WYRM.up ? 0.5 + 0.5 * high : o ? clamp(o.v / 60) * 0.55 : 0;
-    const howl = CLOUDS.gloom * Math.max(0.3, 0.7 + 0.3 * Math.sin(T * 0.9) + 0.2 * Math.sin(T * 2.3)); // (the storm's wind, in gusts)
+    const howl =
+      Math.max(CLOUDS.gloom, LURK.dread * 0.8) * Math.max(0.3, 0.7 + 0.3 * Math.sin(T * 0.9) + 0.2 * Math.sin(T * 2.3)); // (the storm's wind, in gusts)
     ease(N.wind.g, 0.015 + 0.11 * speed + 0.05 * high + 0.13 * howl * out, dt);
     ease(N.wind.f, 420 + 420 * speed + 90 * Math.sin(T * 0.9) + 420 * howl, dt);
     // the fire, and the mountain

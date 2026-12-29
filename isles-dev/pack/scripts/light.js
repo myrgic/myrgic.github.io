@@ -82,7 +82,7 @@ const LIGHT = (() => {
         h = L.tone === "plain" ? TINTS.day : four || HOURS.now === null ? TINTS[tod] || TINTS.day : HOURS.blend(TINTS),
         sun = 1 - 0.8 * wet,
         // (no beams in the dark of a storm: they go before it is quite there, and cost nothing then)
-        clear = four ? 1 : Math.max(0, 1 - CLOUDS.gloom * 1.25);
+        clear = four ? 1 : Math.max(0, 1 - Math.max(CLOUDS.gloom, LOOMS.gloom * 0.6) * 1.25);
       return {
         ao: L.ao * (inside ? 1.15 : 1),
         rays: inside === "sea" ? L.rays * (1 - 0.5 * wet) : inside ? 0 : L.rays * h[2] * sun * clear * 0.6,

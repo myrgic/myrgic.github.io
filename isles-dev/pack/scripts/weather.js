@@ -42,16 +42,26 @@ const WEATHER = (() => {
     // (never two wet ones together, and dry at either end of one)
     return hash(n) < OFTEN && hash(n - 1) >= OFTEN && q > 0.08 && q < 0.86 ? 1 : 0;
   };
+  // The sky knows before anybody gets wet: [how near the next shower is, how lately one has gone], 0 to 1 each. By the clock as well, so it is the same for all
+  const omen = () => {
+    if (force !== null) return [force, 0];
+    if (H.S.weather === 0) return [0, 0];
+    const t = Date.now() / SPELL,
+      n = Math.floor(t),
+      q = t - n,
+      wets = k => hash(k) < OFTEN && hash(k - 1) >= OFTEN;
+    return wets(n) ? [1 - sm(0.8, 0.98, q), sm(0.8, 0.98, q)] : [wets(n + 1) ? sm(0.35, 1, q) : 0, wets(n - 1) ? 1 - sm(0.1, 0.7, q) : 0]; // prettier-ignore
+  };
   const tick = dt => {
     T += dt;
     // (a shower by the clock, or the storm that one stands in: clouds.js)
-    const d = force !== null ? due() : Math.max(due(), CLOUDS.near),
+    const d = force !== null ? due() : Math.max(due(), CLOUDS.near, LURK.dread * 0.8),
       was = wet;
-    wet += Math.max(-dt / 38, Math.min(dt / 38, d - wet));
+    wet += Math.max(-dt / 38, Math.min(dt / (LURK.dread > 0.3 ? 14 : 38), d - wet));
     at(wet);
     // (what is wet dries when the rain is over, not with it)
     puddles += Math.max(-dt / 70, Math.min(dt / 16, rain - puddles));
-    if (was >= 0.52 && wet < 0.52) bow = 100;
+    if (was >= 0.52 && wet < 0.52 && LURK.dread < 0.05) bow = 100;
     if (was < 0.5 && wet >= 0.5 && H.near()) H.word();
     bow = Math.max(0, bow - dt);
     const g = CLOUDS.gloom * Math.min(1, gust());
@@ -239,9 +249,14 @@ const WEATHER = (() => {
   const scene = (s, out) => {
     const m = A.st.me;
     const snow = WINTER.on(),
-      g = CLOUDS.gloom;
+      g = CLOUDS.gloom,
+      // (under a cloud that looks like somebody it is grey as well, looms.js, but there it stays dry and nearly still)
+      grey = Math.max(g, LOOMS.gloom * 0.8, LURK.dread * 0.92);
+    if (grey > 0.01) s.env = darken(s.env, grey);
+    if (LOOMS.gloom > 0.01) s.env.wind = (s.env.wind === undefined ? 1 : s.env.wind) * (1 + 0.3 * LOOMS.gloom);
+    if (LURK.dread > 0.01)
+      s.env.wind = (s.env.wind === undefined ? 1 : s.env.wind) * (1 + LURK.dread * (0.4 + 0.6 * gust()));
     if (g > 0.01) {
-      s.env = darken(s.env, g);
       s.env.wind = (s.env.wind === undefined ? 1 : s.env.wind) * (1 + g * (0.4 + 0.8 * gust()));
       if (!snow && !INDOORS.inside) leaves(out, m);
     }
@@ -286,6 +301,7 @@ const WEATHER = (() => {
     hash,
     field,
     rim,
+    omen,
     // how hard it rains
     get wet() {
       return rain;

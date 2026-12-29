@@ -3261,7 +3261,10 @@ const ISLES = (() => {
     }
     if (!SWIM.under) {
       WEATHER.scene(s, out);
-      if (!INDOORS.inside && !SWIM.under && KNOBS.clouds()) CLOUDS.scene(s, WEATHER.cloud);
+      if (!INDOORS.inside && !SWIM.under && KNOBS.clouds()) {
+        CLOUDS.scene(s, WEATHER.cloud);
+        LOOMS.scene(s);
+      }
       WINTER.scene(s, out);
     }
     if (!INDOORS.inside) CARDTABLE.scene(s, out);
@@ -3939,6 +3942,7 @@ const ISLES = (() => {
     for (const L of [rings]) for (let k = L.length - 1; k >= 0; k--) if ((L[k][2] += dt) > 0.9) L.splice(k, 1);
 
     CLOUDS.tick(dt, st.me);
+    LOOMS.tick(dt);
     WEATHER.tick(dt);
     RETRO.tick(dt);
     WILD.tick(dt);
@@ -3953,7 +3957,7 @@ const ISLES = (() => {
     MARKET.tick(dt);
     COUNTER.tick(dt);
     BOATS.tick(dt);
-    SWELL.tick(dt, WEATHER.cloud + CLOUDS.near * 0.7 + CLOUDS.gloom * 0.9);
+    SWELL.tick(dt, WEATHER.cloud + CLOUDS.near * 0.7 + CLOUDS.gloom * 0.9 + LOOMS.gloom * 0.25 + LURK.dread * 0.8);
     LOST.tick(dt);
     GREEN.tick(dt, moved);
     PATCH.tick(dt, moved);
@@ -8086,7 +8090,26 @@ const ISLES = (() => {
       },
       dots: n => ($("dots").value = n),
     });
+    LOOMS.start({
+      // (who isn't in this build has no looks to ask for)
+      known: n => {
+        try {
+          return Object.hasOwn(W.names, n) && !!A.kindOf(n);
+        } catch (e) {
+          return false;
+        }
+      },
+      wide: () => I.charted,
+      thunder: v => !AWAY.on && !SWIM.under && !INDOORS.inside && SOUND.thunder(v),
+      view: () => [A.camera().eye, A.st.yaw],
+      // their head, from the front
+      head: (n, px) => {
+        const K = A.kindOf(n);
+        return K && portrait(n, px, 0, undefined, undefined, [K.up + K.hi * 0.78, K.hi * 0.56]);
+      },
+    });
     CLOUDS.start({
+      isles: () => I.L,
       on: () => S.weather !== 0,
       snow: () => WINTER.on(),
       high: (x, z) => Math.max(I.h(x, z), I.SEA),

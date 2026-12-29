@@ -146,6 +146,19 @@ const TOOLS = (() => {
         return v === "here" ? "Here it comes." : v === "away" ? "Gone." : "On its way.";
       },
     });
+    command("loom", {
+      use: "WHO [RED GREEN BLUE] | flash | off",
+      say: "a cloud that looks like that one, before you, with lightning in it of that colour (0 to 255 each) or their own; flash: now; off: as ever",
+      run: ([v, ...c]) => {
+        if (v === "flash") return (LOOMS.flash(), "There!");
+        if (v === "off") return (LOOMS.show(), "As ever.");
+        const n = String(v || "").toLowerCase();
+        if (!LOOMS.known(n)) throw new Error("Nobody of that name: vroku, wingnut, rook ...");
+        LOOMS.show(n, c.length === 3 ? c.map(q => (num(q, 0, 255, "a colour") / 255) * 1.8) : null);
+        LOOMS.flash();
+        return "Look up.";
+      },
+    });
     command("who", {
       say: "who is about, how far off, and what they do",
       run: () =>
@@ -371,6 +384,7 @@ const TOOLS = (() => {
           chip("As ever", "storm real"),
           chip("Lightning", "storm strike"),
         ),
+        chips(chip("Vroku in the clouds", "loom vroku"), chip("Light it", "loom flash"), chip("As ever", "loom off")),
         chips(chip("Rain", "weather wet"), chip("Fair", "weather fair"), chip("As it comes", "weather real")),
       ],
     ],
