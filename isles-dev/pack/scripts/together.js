@@ -15,7 +15,10 @@ const TOGETHER = (() => {
     DEAD = 9000,
     BUSY = 40000;
   // who introduces friends to each other: [] is eight of the public relays Trystero knows; the wss:// addresses of Nostr relays put here are used in their place, and nothing else has to change
-  const RELAYS = [];
+  const RELAYS = [],
+    runtimeTrace = globalThis.__ISLES_RUNTIME_TRACE__;
+  let traceReliablePending = 0,
+    traceFastPending = 0;
   let H = null,
     A = null,
     role = "",
@@ -188,6 +191,16 @@ const TOGETHER = (() => {
       theirs = f(c.remoteDescription);
     return ours && theirs ? { c, ours, theirs } : null;
   };
+  // The trace wraps only app-level dispatch; no payload or peer identity goes into it.
+  const sent = runtimeTrace
+    ? (way, m, peer) => {
+        runtimeTrace.count("sent");
+        return way.send(m, { target: peer });
+      }
+    : (way, m, peer) => way.send(m, { target: peer });
+  const sendFailed = () => {
+    runtimeTrace?.count("sendFailed");
+  };
   class Link {
     constructor(peer, visit, c) {
       this.peer = peer;
@@ -215,17 +228,32 @@ const TOGETHER = (() => {
       const r = room;
       if (fast) {
         const k = [m.t, m.i, m.a, m.to, m.from].join();
-        if (this.busy.has(k)) return;
+        if (this.busy.has(k)) {
+          runtimeTrace?.count("fastCoalesced");
+          return;
+        }
         this.busy.add(k);
-        r.way
-          .send(m, { target: this.peer })
-          .catch(() => {})
+        const traced = !!runtimeTrace?.active;
+        if (traced) runtimeTrace.gauge("fastPending", ++traceFastPending);
+        sent(r.way, m, this.peer)
+          .catch(sendFailed)
           .finally(() => {
             this.busy.delete(k);
+            if (traced) runtimeTrace.gauge("fastPending", --traceFastPending);
           });
         return;
       }
-      this.last = this.last.then(() => this.same() && r.way.send(m, { target: this.peer })).catch(() => {});
+      const traced = !!runtimeTrace?.active,
+        queuedAt = runtimeTrace?.now();
+      if (traced) runtimeTrace.gauge("reliablePending", ++traceReliablePending);
+      this.last = this.last
+        .then(() => {
+          if (!this.same()) return false;
+          runtimeTrace?.measure("reliableQueue", queuedAt);
+          return sent(r.way, m, this.peer);
+        })
+        .catch(sendFailed);
+      if (traced) this.last = this.last.finally(() => runtimeTrace.gauge("reliablePending", --traceReliablePending));
     }
     begin() {
       this.open = true;
@@ -265,7 +293,7 @@ const TOGETHER = (() => {
       due = new Map();
     room = { r, way, code };
     const mine = () => room && room.r === r,
-      tell = (m, peer) => way.send(m, { target: peer }).catch(() => {});
+      tell = (m, peer) => sent(way, m, peer).catch(sendFailed);
     // the host: somebody knocks. A seat is kept for them for a while, until they say they are here
     const answer = async (peer, n) => {
       const e = ends(peer);
@@ -304,7 +332,7 @@ const TOGETHER = (() => {
       l.last = tell({ t: "here" }, peer);
       l.begin();
     };
-    way.onMessage((m, { peerId }) => {
+    const receive = (m, { peerId }) => {
       if (!mine() || !m || typeof m !== "object" || Array.isArray(m)) return;
       const l = byPeer(peerId);
       if (l) {
@@ -327,7 +355,20 @@ const TOGETHER = (() => {
           if (e && e.c === c) new Link(peerId, false, c).begin();
         }
       } else if (going && (m.t === "in" || m.t === "full")) check(peerId, m).catch(() => {});
-    });
+    };
+    way.onMessage(
+      runtimeTrace
+        ? (m, meta) => {
+            runtimeTrace.heard();
+            const at = runtimeTrace.now();
+            try {
+              return receive(m, meta);
+            } finally {
+              runtimeTrace.measure("receive", at);
+            }
+          }
+        : receive,
+    );
     // (a knock may come before the host can tell whose connection it is, and is then not answered: so knock again)
     const knock = peer => {
       let n = knocked.get(peer);
@@ -1057,7 +1098,7 @@ const TOGETHER = (() => {
     const p = people.get(i);
     return p && p.ship.to ? p.ship : null;
   };
-  const tick = dt => {
+  const tick1 = dt => {
     clock += dt;
     if (!on() || role === "mind") return;
     if (visiting()) {
@@ -1226,6 +1267,23 @@ const TOGETHER = (() => {
       }
     }
   };
+  const tick = runtimeTrace
+    ? dt => {
+        const at = runtimeTrace.now();
+        try {
+          return tick1(dt);
+        } finally {
+          runtimeTrace.measure("togetherTick", at);
+        }
+      }
+    : tick1;
+  if (runtimeTrace)
+    runtimeTrace.network(() => ({
+      role,
+      reliablePending: traceReliablePending,
+      fastPending: traceFastPending,
+      peers: [...links.values()].filter(l => l.open && !l.over).map(l => l.c),
+    }));
   // what there is to draw of them: bodies, boats, and the lines they fish with
   const scene = (s, out) => {
     const m = A.st.me,

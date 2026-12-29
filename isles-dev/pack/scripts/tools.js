@@ -180,6 +180,8 @@ const TOOLS = (() => {
         b.actK = 0;
         b.x = m.x + Math.sin(m.yaw + 0.6) * 10;
         b.z = m.z + Math.cos(m.yaw + 0.6) * 10;
+        // (or whoever sends them anywhere has them walk to the landing stage of the island they came from)
+        b.isle = H.isles.at(m.x, m.z, 1.8) || b.isle;
         A.settleIn(b);
         return name + " is here.";
       },

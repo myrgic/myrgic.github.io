@@ -1,10 +1,11 @@
 // A seat: the place of whoever thinks for somebody who lives here. While a seat is taken its body does nothing by itself, and an agent moves it with a handful of tools: it looks, waits, goes, does and says. Who that agent is, is nothing to the seat: a Claude in the page or one far away (eidolons.js) are given the same tools.
 // What a body may do is settled here and not in anybody's prompt: `call` knows only the tools below, does only those `may` names at that moment, and none of them reaches the player's own body, boat, journal or settings. What others say comes back in quotes, a line each, for it is only talk.
 // `land` (groundwork.js) is the one that changes something of the player's, so it is off until they tick it (MORE).
-// SEAT.open({id, persona, may}) gives {id, name, persona, about(), tools, call(name, args), log, on(f), close()}. id: who, of those who live here. may: which of go, do, say (a list, or a function that gives one); looking, waiting and stopping are always allowed. isles.js calls start, tick, tags, greeted. Author: Cog.
+// `see` gives a picture as well as words, out of that body's own eyes (gaze.js): {text, isError, image: {data, mimeType}}. Whoever can't show it leaves it out.
+// SEAT.open({id, persona, may}) gives {id, name, persona, about(), tools, call(name, args), log, on(f), close()}. id: who, of those who live here. may: which of go, do, say (a list, or a function that gives one); looking, seeing, waiting and stopping are always allowed. isles.js calls start, tick, tags, greeted. Author: Cog.
 "use strict";
 const SEAT = (() => {
-  const FREE = ["look", "wait", "stop"],
+  const FREE = ["look", "see", "wait", "stop"],
     ASKED = ["go", "do", "say"],
     MORE = ["land"], // (not allowed unless somebody has said so)
     CAN = [...ASKED, ...MORE],
@@ -32,6 +33,20 @@ const SEAT = (() => {
     tool(
       "look",
       "Where you are, who is near and what they are doing, where you can go, what you can do, and what was said and happened since you last looked.",
+    ),
+    tool(
+      "see",
+      "What you see with your own eyes just now, as a picture, and who is there to be seen. Your head turns by itself, as if you wore a headset: at looks at somebody or somewhere, turn and tilt go on from where you look already, and it stays so until you walk on. A picture takes a few seconds.",
+      {
+        at: str('a name, a place, "x,z", ahead, or a way such as north-east'),
+        turn: {
+          type: "number",
+          minimum: -180,
+          maximum: 180,
+          description: "degrees to the right, or to the left with a minus",
+        },
+        tilt: { type: "number", minimum: -80, maximum: 80, description: "degrees up, or down with a minus" },
+      },
     ),
     tool("wait", "Let time go by until a player speaks to you or near you, and look.", {
       seconds: secs("at most this long (20)"),
@@ -177,20 +192,20 @@ const SEAT = (() => {
     if (Object.hasOwn(P, s)) return { name: s, near: P[s].near || 5, at: () => P[s] };
     const plain = t => t.toLowerCase().replace(/^the /, ""),
       same = o => plain(o.name) === plain(s),
-      who =
-        players().find(same) ||
-        others(b)
-          .filter(same)
-          .sort((o, p) => far(o.b, b) - far(p.b, b))[0];
-    if (who)
-      return {
+      nearest = L => L.sort((o, p) => far(o.b, b) - far(p.b, b))[0],
+      body = who => ({
         name: who.name,
         near: 11 + (who.guest ? who.b.r : 0),
         who: true,
         at: () => [...players(), ...others(b)].map(o => o.b).find(o => o === who.b || (who.own && o === A.st.me)),
-      };
+      }),
+      who = players().find(same) || nearest(others(b).filter(same));
+    if (who) return body(who);
     const i = H.isles.L.find(i => i.id === s || plain(i.name) === plain(s));
     if (i) return { name: i.name, near: i.r * 0.6, at: () => ({ x: i.x, z: i.z, isle: i }) };
+    // (and last by who they play as, for look says both)
+    const as = nearest(players().filter(p => plain(H.cap(H.name(p.b.name))) === plain(s)));
+    if (as) return body(as);
     return null;
   };
 
@@ -371,8 +386,83 @@ const SEAT = (() => {
         );
       return { ok: true, text: o.join("\n") };
     };
+    // which way the head is turned: {yaw, tilt} on the isles, or null for straight ahead
+    const looks = () => X.gaze || { yaw: X.b.yaw, tilt: 0 },
+      gaze = g => {
+        X.gaze = g;
+        if (X.b && !g) X.b.gaze = null;
+      },
+      compass = yaw => WAYS[Math.round(((Math.PI - yaw) / (Math.PI / 4) + 16) % 8) % 8];
+    const see = async ({ at, turn = 0, tilt = 0 }) => {
+      const b = X.b,
+        rad = Math.PI / 180;
+      let { yaw, tilt: up } = looks();
+      if (at !== undefined) {
+        const s = String(at).trim().toLowerCase(),
+          w = WAYS.indexOf(s.replace(/\s+/g, "-"));
+        if (w >= 0) [yaw, up] = [Math.PI - (w * Math.PI) / 4, 0];
+        else if (s === "ahead") [yaw, up] = [b.yaw, 0];
+        else {
+          const f = find(b, at),
+            p = f && f.at();
+          if (!p)
+            return { ok: false, text: "Nobody and nowhere here is called that. Use a name from look, x,z, or a way such as north-east." }; // prettier-ignore
+          const e = GAZE.head(b, b.yaw),
+            high = p.size ? (p.deck ? p.deck[13] : p.y + (p.up || 0)) + p.size * 0.6 : A.high(p.x, p.z) + 5,
+            d = Math.hypot(p.x - e[0], p.z - e[2]);
+          if (d < 0.5) return { ok: false, text: "You are right there. Look some way instead." };
+          yaw = Math.atan2(p.x - e[0], p.z - e[2]);
+          up = Math.atan2(high - e[1], d);
+        }
+      }
+      yaw -= Math.max(-180, Math.min(180, turn)) * rad;
+      up = Math.max(-80 * rad, Math.min(80 * rad, up + Math.max(-80, Math.min(80, tilt)) * rad));
+      const g = { yaw: A.turn(yaw), tilt: up };
+      gaze(g);
+      // (further round than a neck goes, the body comes along, if it is free to)
+      if (!aboard(b) && !b.path && !b.act && !b.deck && Math.abs(A.turn(g.yaw - b.yaw)) > 1) b.look = g.yaw;
+      // (everybody sees the head turn before there is a picture)
+      await new Promise(ok => setTimeout(ok, 450));
+      const here = () => X.b === b && !X.shut && bodyOf(id) === b,
+        r = here() ? await GAZE.look(b, g.yaw, g.tilt, here) : { no: "gone" };
+      if (r.no) return { ok: false, text: r.no === "gone" ? gone() : r.no };
+      const e = GAZE.head(b, g.yaw),
+        // (in the picture: so far to the side and up, for each step ahead)
+        seen = o => {
+          const v = [o.x - e[0], (o.deck ? o.deck[13] : o.y + (o.up || 0)) + o.size / 2 - e[1], o.z - e[2]],
+            f = GAZE.way(g.yaw, up),
+            z = A.b3.dot(v, f),
+            x = A.b3.dot(v, [-Math.cos(g.yaw), 0, Math.sin(g.yaw)]),
+            y = A.b3.dot(v, GAZE.way(g.yaw, up + Math.PI / 2));
+          return { x: x / z, in: z > 0 && Math.abs(x) < z * 0.83 + 2 && Math.abs(y) < z * 0.63 + o.size / 2 };
+        },
+        L = [...players().map(p => ({ name: whose(p), b: p.b })), ...others(b).map(o => ({ name: q(o.name), b: o.b }))]
+          .map(o => ({ ...o, d: far(o.b, b), at: seen(o.b) }))
+          .filter(o => o.d < 160 && o.at.in)
+          .sort((o, p) => o.d - p.d)
+          .slice(0, 8),
+        deg = Math.round(up / rad);
+      write("did", "Looks " + compass(g.yaw));
+      return {
+        ok: true,
+        image: r.image,
+        text:
+          "You look " +
+          compass(g.yaw) +
+          (Math.abs(deg) < 4 ? "" : ", " + Math.abs(deg) + " degrees " + (deg > 0 ? "up" : "down")) +
+          ". " +
+          (L.length
+            ? "That way, from left to right (something may stand before them): " +
+              L.sort((o, p) => o.at.x - p.at.x)
+                .map(o => o.name + " " + (o.d < 3 ? "right here" : Math.round(o.d) + " away"))
+                .join("; ") +
+              "."
+            : "None of those whom look names is that way."),
+      };
+    };
     const DO = {
       look,
+      see,
       wait: ({ seconds = 20 }) =>
         new Promise(ok => {
           const done = why => {
@@ -388,6 +478,7 @@ const SEAT = (() => {
       go: ({ to, run, follow, seconds = 30 }) =>
         new Promise(ok => {
           const b = X.b;
+          gaze(null);
           over(false, "You went somewhere else instead.");
           if (aboard(b)) return ok({ ok: false, text: "You are in somebody's boat, and they steer." });
           const f = find(b, to);
@@ -568,7 +659,7 @@ const SEAT = (() => {
       }
       if (!X.b) return no(gone());
       const r = await DO[n](args);
-      return { text: r.text, isError: !r.ok };
+      return { text: r.text, isError: !r.ok, ...(r.image ? { image: r.image } : {}) };
     };
     const seat = {
       id,
@@ -596,6 +687,7 @@ const SEAT = (() => {
         X.shut = true;
         over(false, "This seat has been taken from you.");
         wake("the seat is shut");
+        gaze(null);
         if (X.b) release(X.b);
         X.b = null;
         X.tag.remove();
@@ -640,6 +732,7 @@ const SEAT = (() => {
         const b = bodyOf(id);
         if (b !== X.b) {
           // (another body, or none: whatever was under way is over)
+          gaze(null);
           if (X.b) X.b.held = false;
           over(false, "Something else began on the way.");
           CARDS.minds.up(id);
@@ -648,6 +741,12 @@ const SEAT = (() => {
           if (b) take(b);
         }
         if (!b) return;
+        // (it looks ahead again once it walks on)
+        if (X.gaze && b.amp > 0.4) gaze(null);
+        if (X.gaze) {
+          const e = GAZE.head(b, X.gaze.yaw);
+          b.gaze = { at: A.b3.add(e, A.b3.mul(GAZE.way(X.gaze.yaw, X.gaze.tilt), 40)), k: 1 };
+        }
         listen();
         // (what its owner takes away is over at once, whatever was under way. Being called over is the owner's own doing)
         const L = allowed();

@@ -19,14 +19,15 @@ const ENVIRONMENT = (() => {
         storageNamespace: "isles-dev:",
         available: true,
       }),
-      // Reserved, not yet hosted. Do not put a URL here until the publisher provides a separately isolated build.
+      // Chaz's side's newest work, before it is gathered into dev (tools/dev-site, its own saves). Quiet: only the dev builds offer it, never the release.
       Object.freeze({
         id: "personal-dev",
-        name: "Personal Dev",
-        path: null,
+        name: "Chaz's Dev",
+        path: "/isles-chaz-dev/",
         protocolNamespace: "/personal-dev",
         storageNamespace: "isles-chaz-dev:",
-        available: false,
+        available: true,
+        quiet: true,
       }),
     ]),
     pathAt = p => p.replace(/\/index\.html$/, "/").replace(/\/$/, "") + "/",
@@ -38,16 +39,19 @@ const ENVIRONMENT = (() => {
       }
       if (u.origin === "https://isles.myrgic.com" && ["/", "/play/", "/play/shared/"].includes(pathAt(u.pathname)))
         return entries[0]; // the existing release migration, not a new environment
-      // Local build/tests still share their existing protocol, except a deliberately isolated dev route.
-      if (u.origin === location.origin && pathAt(u.pathname) === entries[1].path) return entries[1];
+      // Local build/tests still share their existing protocol, except the deliberately isolated dev routes.
+      if (u.origin === location.origin)
+        return entries.find(e => e.storageNamespace && e.path === pathAt(u.pathname)) || null;
       return null;
     },
     here = known(new URL(location.href)),
     space = e => (e ? e.protocolNamespace : ""),
     // The picker is offered only on the canonical same-origin hosted routes.
     canChoose = () => location.origin === ORIGIN && !!here,
+    // what the picker shows
+    offered = () => entries.filter(e => !e.quiet || (here && here.id !== "release")),
     destination = id => {
-      const e = entries.find(e => e.id === id && e.available);
+      const e = offered().find(e => e.id === id && e.available);
       return canChoose() && e && e !== here ? ORIGIN + e.path : null;
     },
     // May somebody go over by this link from here? Builds meet nobody of another build, so a link from another one is told apart by its address before any line is opened. A page that is none of ours (a copy at home, a host of one's own) speaks as the release does.
@@ -91,6 +95,7 @@ const ENVIRONMENT = (() => {
     entries,
     here,
     canChoose,
+    offered,
     destination,
     visitAllowed,
     launchAllowed,

@@ -25,6 +25,7 @@ const PORTS = [47611, 47612, 47613, 47614, 47615], // (more than one agent's pro
     calls: 4,
     wait: 60000,
     batch: 16,
+    picture: 65536,
   };
 
 // ---- what an agent can ask. The tools of a seat (TOOLS in seat.js; tests/isles-harness.js holds the two together), and each wants the code
@@ -46,7 +47,7 @@ const code = {
   }),
   DOES = ["wave", "cheer", "dance", "laugh", "flex", "sit", "think", "sleep", "jump", "fish"];
 // (for programs that ask before anything is changed: these only tell)
-const TELLS = ["look", "wait"];
+const TELLS = ["look", "see", "wait"];
 const TOOLS = [
   tool(
     "join",
@@ -55,6 +56,20 @@ const TOOLS = [
   tool(
     "look",
     "Where you are, who is near and what they are doing, where you can go, what you can do, and what was said and happened since you last looked.",
+  ),
+  tool(
+    "see",
+    "What you see with your own eyes just now, as a picture, and who is there to be seen. Your head turns by itself, as if you wore a headset: at looks at somebody or somewhere, turn and tilt go on from where you look already, and it stays so until you walk on. A picture takes a few seconds.",
+    {
+      at: str('a name, a place, "x,z", ahead, or a way such as north-east'),
+      turn: {
+        type: "number",
+        minimum: -180,
+        maximum: 180,
+        description: "degrees to the right, or to the left with a minus",
+      },
+      tilt: { type: "number", minimum: -80, maximum: 80, description: "degrees up, or down with a minus" },
+    },
   ),
   tool("wait", "Let time go by until a player speaks to you or near you, and look.", {
     seconds: secs("at most this long (20)"),
@@ -213,6 +228,7 @@ const ask = (key, name, args, nobody = NOBODY) =>
         () => done({ text: "The game doesn't answer. Its page may be asleep behind another.", isError: true }),
         MOST.wait,
       );
+    done.seen = "";
     l.due.set(n, done);
     l.send({ t: "call", n, name, args });
   });
@@ -266,7 +282,13 @@ const answer = async (msg, at, open) => {
     if (!tools.some(t => t.name === params.name)) return fail(-32602, "no such tool");
     const a = params.arguments,
       r = await run(params.name, a && typeof a === "object" && !Array.isArray(a) ? a : {}, at, open);
-    return reply({ content: [{ type: "text", text: String(r.text) }], isError: !!r.isError });
+    return reply({
+      content: [
+        { type: "text", text: String(r.text) },
+        ...(r.image ? [{ type: "image", data: r.image, mimeType: "image/jpeg" }] : []),
+      ],
+      isError: !!r.isError,
+    });
   }
   return fail(-32601, "method not found: " + method);
 };
@@ -391,8 +413,19 @@ const game = (s, first) => {
           clearTimeout(dumb);
           c.send(link ? { t: "ok", link } : { t: "ok" });
         } else if (m.t === "hi" && me) c.send({ t: "hi" });
-        else if (m.t === "did" && me && me.due.has(m.n))
-          me.due.get(m.n)({ text: typeof m.text === "string" ? m.text.slice(0, 12000) : "", isError: m.err === 1 });
+        // (a picture comes before its answer, in pieces, for no message may be long. One that is too long is none)
+        else if (m.t === "seen" && me && me.due.has(m.n) && typeof m.data === "string") {
+          const d = me.due.get(m.n);
+          if (d.seen !== null) d.seen = d.seen.length + m.data.length > MOST.picture ? null : d.seen + m.data;
+        } else if (m.t === "did" && me && me.due.has(m.n)) {
+          const d = me.due.get(m.n);
+          d({
+            text: typeof m.text === "string" ? m.text.slice(0, 12000) : "",
+            isError: m.err === 1,
+            // (a JPEG and nothing else, whatever the game calls it)
+            image: d.seen && /^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(d.seen) ? d.seen : "",
+          });
+        }
       },
       () => {
         clearTimeout(dumb);

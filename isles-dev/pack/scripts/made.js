@@ -339,6 +339,7 @@ const MADE = (() => {
       pal: [...h.pal, ...b.pal],
       ink: b.ink.map(idx),
       glow: [...(h.glow || []), ...(b.glow || []).map(v => v + nm)],
+      lined: [...(h.lined || []), ...(b.lined || []).map(v => v + nm)],
     });
     G = {
       D,

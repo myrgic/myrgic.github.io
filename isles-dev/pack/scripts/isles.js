@@ -2682,8 +2682,9 @@ const ISLES = (() => {
     PHOTO.held(s);
     GLASS.held(s);
     if (GLASS.on) GLASS.scene(s);
-    if (PHOTO.on) PHOTO.scene(s);
-    else if (!CARDTABLE.on && !CHESS.on && !REGATTA.on && !BOARD.on) MOMENTS.scene(s);
+    // (what the player holds up or has open leaves people out of their own picture, and of nobody else's)
+    if (PHOTO.on && !GAZE.on) PHOTO.scene(s);
+    else if (!GAZE.on && !CARDTABLE.on && !CHESS.on && !REGATTA.on && !BOARD.on) MOMENTS.scene(s);
     CARRY.scene(s, out);
     GRIP.scene(s, out);
     JAM.scene(s, out);
@@ -2708,7 +2709,7 @@ const ISLES = (() => {
     FERRY.scene(s, out);
     MORE.scene(s, out);
     BOATS.scene(s, out);
-    COUNTER.scene(s);
+    if (!GAZE.on) COUNTER.scene(s);
     LOST.scene(s, out);
     // no sea inside the nearest rowboats
     // (where grass may stand, on a machine that draws it blade by blade, and who treads on it)
@@ -2834,7 +2835,8 @@ const ISLES = (() => {
     WAKE.scene(s, out);
     STRIDE.scene(s, out);
     ABYSS.scene(s, out);
-    VIEW.scene(s, cam);
+    if (GAZE.on) GAZE.scene(s);
+    else VIEW.scene(s, cam);
     if (!SWIM.under && !INDOORS.inside) SWELL.scene(s, out);
     pour(s, out);
   };
@@ -2842,6 +2844,8 @@ const ISLES = (() => {
   let glims = [],
     glimT = 0;
   const EASED = L => {
+    // (for one picture out of somebody else's eyes nothing comes up or goes down)
+    if (GAZE.on) return L;
     const d = T - glimT,
       jump = d > 0.4 || d < 0 || !glims.length,
       out = [];
@@ -4565,7 +4569,7 @@ const ISLES = (() => {
         const current = ENVIRONMENT.here,
           status = el("p", "said", ""),
           sure = "Sure? A visit, an open door or an agent's line ends",
-          offered = ENVIRONMENT.entries.map(e => {
+          offered = ENVIRONMENT.offered().map(e => {
             const says = e.name + (e === current ? " · Open now" : e.available ? "" : " · Not hosted yet"),
               b = unheld(el("button", "", says));
             b.disabled = e === current || !e.available;
@@ -6532,6 +6536,7 @@ const ISLES = (() => {
       },
       vessel,
     });
+    GAZE.start({ api: A });
     SEAT.start({
       api: A,
       g,

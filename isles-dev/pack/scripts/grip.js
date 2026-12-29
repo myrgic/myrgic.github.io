@@ -278,6 +278,8 @@ const GRIP = (() => {
       const q = touch(b);
       q.hands = null;
       q.look = null;
+      // (whoever an agent thinks for looks where they look: seat.js)
+      if (b.held && b.gaze && b.act !== "sleep") q.look = b.gaze;
       if (b.act === "sleep" || b.held) continue;
       // whom he looks at: whoever he talks to or who talks to him, and me when I am near
       if (b !== m) {

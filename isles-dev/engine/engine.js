@@ -120,6 +120,427 @@
 })(globalThis);
 
 ;
+// Runtime profiling for a slow game, separate from startup. ?runtimeTrace=1 opens a local,
+// bounded numeric report. No packets, player names, keys, addresses or errors are recorded.
+// What the game does on purpose is kept apart from lag: pictures drawn half as often while nobody plays
+// (idleGap, framesIdle), and time in the background (hiddenMs), whose gap counts as no picture's.
+(function (g) {
+  if (g.__ISLES_RUNTIME_TRACE__ || !g.location || new URLSearchParams(g.location.search).get("runtimeTrace") !== "1")
+    return;
+  const WINDOW = 5000,
+    KEEP = 720,
+    MAX_PEERS = 4,
+    TREND_MS = 60000,
+    TREND_KEEP = 120,
+    PHASES = [
+      "frameGap",
+      "idleGap",
+      "frameBudget",
+      "frameWork",
+      "simulation",
+      "renderCpu",
+      "drawCpu",
+      "after",
+      "togetherTick",
+      "receive",
+      "receiveGap",
+      "agentPicture",
+      "reliableQueue",
+    ],
+    COUNTS = [
+      "frame",
+      "simStep",
+      "sent",
+      "received",
+      "fastCoalesced",
+      "sendFailed",
+      "framesLate",
+      "framesWithinBudget",
+      "framesIdle",
+      "drawSubmission",
+    ],
+    GAUGES = [
+      "sceneMons",
+      "scenePropBatches",
+      "sceneWorldBatches",
+      "qualityLevel",
+      "lightEased",
+      "dotSize",
+      "everySecondPicture",
+      "picturePixels",
+      "worldProps",
+      "worldHerd",
+      "landStandCount",
+      "modelCacheEntries",
+      "paletteCacheEntries",
+      "propMeshCacheEntries",
+      "cardCacheEntries",
+      "heapUsedBytesEstimate",
+      "heapTotalBytesEstimate",
+      "gpuMsSmoothed",
+      "reliablePending",
+      "fastPending",
+    ],
+    ROLES = { "": "solo", host: "host", visitor: "guest", mind: "mind" },
+    clock = () => g.performance.now(),
+    started = clock(),
+    rows = [],
+    trends = [],
+    prior = new WeakMap();
+  const empty = () => ({ phases: Object.create(null), counts: Object.create(null), gauges: Object.create(null) });
+  let active = true,
+    at = started,
+    bucket = empty(),
+    network,
+    resources,
+    busy = false,
+    rtc,
+    timer,
+    trendRows = [],
+    hiddenFrom = null,
+    hiddenMs = 0,
+    skip = true,
+    drawn = false,
+    starting = true,
+    muted = false,
+    heardAt = null;
+  const numeric = n => Number.isFinite(n) && n >= 0,
+    round = n => Math.round(n * 10) / 10;
+  const now = () => (active ? clock() : null);
+  const duration = (phase, ms) => {
+    if (!active || muted || !PHASES.includes(phase) || !numeric(ms)) return;
+    let b = bucket.phases[phase];
+    if (!b) b = bucket.phases[phase] = { count: 0, sum: 0, max: 0 };
+    b.count++;
+    b.sum += ms;
+    b.max = Math.max(b.max, ms);
+  };
+  const measure = (phase, start) => {
+    if (active && numeric(start)) duration(phase, clock() - start);
+  };
+  const count = (kind, n = 1) => {
+    if (active && !muted && COUNTS.includes(kind) && Number.isSafeInteger(n) && n >= 0)
+      bucket.counts[kind] = (bucket.counts[kind] || 0) + n;
+  };
+  const gauge = (kind, n) => {
+    if (!active || muted || !GAUGES.includes(kind) || !numeric(n)) return;
+    let a = bucket.gauges[kind];
+    if (!a) a = bucket.gauges[kind] = { samples: 0, last: 0, max: 0 };
+    a.samples++;
+    a.last = n;
+    a.max = Math.max(a.max, n);
+  };
+  // work that isn't the player's own pictures, as those an agent sees by: it counts as one thing, and nothing in it by itself
+  const apart = (phase, f) => {
+    if (!active || muted) return f();
+    const t = clock();
+    muted = true;
+    try {
+      return f();
+    } finally {
+      muted = false;
+      measure(phase, t);
+    }
+  };
+  // one picture: how long since the last, how long it may take, and whether it is drawn half as often on purpose
+  const picture = (gap, wants, idle) => {
+    if (!active) return;
+    drawn = true;
+    if (skip) {
+      skip = false;
+      return;
+    } // the first one, and the first after the background: that gap is no picture's
+    if (idle) {
+      duration("idleGap", gap);
+      count("framesIdle");
+      return;
+    }
+    duration("frameGap", gap);
+    duration("frameBudget", wants);
+    count(gap > wants * 1.45 ? "framesLate" : "framesWithinBudget");
+  };
+  // something came in: how long it was quiet before that
+  const heard = () => {
+    if (!active) return;
+    const t = clock();
+    count("received");
+    if (heardAt !== null) duration("receiveGap", t - heardAt);
+    heardAt = t;
+  };
+  const seen = () => {
+    const t = clock();
+    if (g.document?.hidden) {
+      if (hiddenFrom === null) hiddenFrom = t;
+      skip = true;
+    } else if (hiddenFrom !== null) {
+      hiddenMs += t - hiddenFrom;
+      hiddenFrom = null;
+    }
+  };
+  const sampleResources = () => {
+    try {
+      const own = resources?.();
+      for (const k of GAUGES) if (Object.hasOwn(own || {}, k)) gauge(k, own[k]);
+    } catch (_) {}
+    // Chromium exposes an approximate JS heap measurement; not process memory or GPU memory.
+    try {
+      const m = g.performance.memory;
+      if (m) {
+        gauge("heapUsedBytesEstimate", m.usedJSHeapSize);
+        gauge("heapTotalBytesEstimate", m.totalJSHeapSize);
+      }
+    } catch (_) {}
+  };
+  const rollTrend = row => {
+    trendRows.push(row);
+    const elapsed = trendRows.reduce((n, item) => n + item.windowMs, 0);
+    if (elapsed < TREND_MS && trendRows.length < 24) return;
+    const gauges = {},
+      counts = {},
+      maxPhaseMs = {},
+      sums = {},
+      meanPhaseMs = {},
+      roles = new Set();
+    let away = 0,
+      drift = 0,
+      peersMax = 0,
+      rttMaxMs = null;
+    for (const item of trendRows) {
+      roles.add(item.roleAtEnd);
+      away += item.hiddenMs;
+      drift = Math.max(drift, item.eventLoopDriftMs);
+      peersMax = Math.max(peersMax, item.peersAtEnd);
+      if (item.rtc && item.rtc.rttMaxMs !== null) rttMaxMs = Math.max(rttMaxMs || 0, item.rtc.rttMaxMs);
+      for (const k of COUNTS) counts[k] = (counts[k] || 0) + item.counts[k];
+      for (const k of PHASES)
+        if (item.phases[k]) {
+          const p = item.phases[k],
+            q = sums[k] || (sums[k] = [0, 0]);
+          q[0] += p.count;
+          q[1] += p.count * p.meanMs;
+          maxPhaseMs[k] = Math.max(maxPhaseMs[k] || 0, p.maxMs);
+        }
+      for (const k of GAUGES)
+        if (item.gauges[k]) {
+          const v = item.gauges[k],
+            old = gauges[k];
+          gauges[k] = { last: v.last, max: Math.max(old?.max || 0, v.max), samples: (old?.samples || 0) + v.samples };
+        }
+    }
+    for (const k of PHASES) if (sums[k]) meanPhaseMs[k] = round(sums[k][1] / sums[k][0]);
+    const shown = elapsed - away;
+    trends.push({
+      untilMs: row.untilMs,
+      windowMs: round(elapsed),
+      roles: [...roles],
+      starting: trendRows.some(item => item.starting),
+      hiddenMs: round(away),
+      eventLoopDriftMaxMs: drift,
+      peersMax,
+      rttMaxMs,
+      counts,
+      meanPhaseMs,
+      maxPhaseMs,
+      gauges,
+      // (while the page was to be seen: nothing is drawn in the background)
+      frameRate: shown >= 1000 ? round((counts.frame * 1000) / shown) : null,
+      lateFraction:
+        counts.framesLate + counts.framesWithinBudget
+          ? Math.round((1000 * counts.framesLate) / (counts.framesLate + counts.framesWithinBudget)) / 1000
+          : null,
+    });
+    if (trends.length > TREND_KEEP) trends.shift();
+    trendRows = [];
+  };
+  const state = () => {
+    try {
+      const s = network?.();
+      const peers = Array.isArray(s?.peers) ? [...new Set(s.peers)] : [];
+      return {
+        reliablePending: s?.reliablePending,
+        fastPending: s?.fastPending,
+        role: typeof s?.role === "string" && Object.hasOwn(ROLES, s.role) ? ROLES[s.role] : "solo",
+        peerCount: peers.length,
+        peers: peers.slice(0, MAX_PEERS),
+      };
+    } catch (_) {
+      return { role: "unknown", peerCount: 0, peers: [] };
+    }
+  };
+  const collect = async ({ role, peers, peerCount }) => {
+    if (!active || busy) return;
+    busy = true;
+    const began = clock();
+    const sample = {
+      roleAtSample: role,
+      sampledAtMs: round(began - started),
+      peerCountAtSample: peerCount,
+      sampledPeers: peers.length,
+      peersWithStats: 0,
+      channelsCompared: 0,
+      channelBytesSentDelta: 0,
+      channelBytesReceivedDelta: 0,
+      rttSamples: 0,
+      rttMeanMs: null,
+      rttMaxMs: null,
+    };
+    let rttSum = 0;
+    try {
+      await Promise.all(
+        peers.map(async peer => {
+          try {
+            if (!peer || typeof peer.getStats !== "function") return;
+            const reports = await peer.getStats();
+            if (!active) return;
+            const old = prior.get(peer) || new Map(),
+              next = new Map(),
+              pairs = new Set();
+            reports.forEach(s => {
+              if (s.type === "transport" && typeof s.selectedCandidatePairId === "string")
+                pairs.add(s.selectedCandidatePairId);
+              if (
+                s.type !== "data-channel" ||
+                typeof s.id !== "string" ||
+                !numeric(s.bytesSent) ||
+                !numeric(s.bytesReceived)
+              )
+                return;
+              const before = old.get(s.id);
+              if (before && s.bytesSent >= before[0] && s.bytesReceived >= before[1]) {
+                sample.channelsCompared++;
+                sample.channelBytesSentDelta += s.bytesSent - before[0];
+                sample.channelBytesReceivedDelta += s.bytesReceived - before[1];
+              }
+              // Only counters retained, keyed by opaque stats id inside a weakly-held connection.
+              next.set(s.id, [s.bytesSent, s.bytesReceived]);
+            });
+            prior.set(peer, next);
+            // Some browsers do not report a selected pair. Do not guess from arbitrary candidates.
+            for (const id of pairs) {
+              const r = reports.get(id);
+              if (r?.type !== "candidate-pair" || !numeric(r.currentRoundTripTime)) continue;
+              const ms = r.currentRoundTripTime * 1000;
+              sample.rttSamples++;
+              rttSum += ms;
+              sample.rttMaxMs = Math.max(sample.rttMaxMs || 0, ms);
+            }
+            sample.peersWithStats++;
+          } catch (_) {}
+        }),
+      );
+      if (!active) return;
+      if (sample.rttSamples) {
+        sample.rttMeanMs = round(rttSum / sample.rttSamples);
+        sample.rttMaxMs = round(sample.rttMaxMs);
+      }
+      // Native counters describe the interval between successive stats samples of that channel.
+      if (!sample.channelsCompared) sample.channelBytesSentDelta = sample.channelBytesReceivedDelta = null;
+      rtc = { ...sample, completedAtMs: round(clock() - started) };
+    } finally {
+      busy = false;
+    }
+  };
+  const flush = () => {
+    if (!active) return;
+    seen();
+    const t = clock(),
+      s = state(),
+      elapsed = t - at,
+      phases = {},
+      counts = {},
+      gauges = {};
+    if (hiddenFrom !== null) {
+      hiddenMs += t - hiddenFrom;
+      hiddenFrom = t;
+    }
+    if (!s.peerCount) heardAt = null;
+    sampleResources();
+    gauge("reliablePending", s.reliablePending);
+    gauge("fastPending", s.fastPending);
+    for (const k of GAUGES)
+      if (bucket.gauges[k]) {
+        const a = bucket.gauges[k];
+        gauges[k] = { samples: a.samples, last: round(a.last), max: round(a.max) };
+      }
+    for (const phase of PHASES) {
+      const b = bucket.phases[phase];
+      if (b) phases[phase] = { count: b.count, meanMs: round(b.sum / b.count), maxMs: round(b.max) };
+    }
+    for (const kind of COUNTS) counts[kind] = bucket.counts[kind] || 0;
+    const row = {
+      version: 2,
+      untilMs: round(t - started),
+      windowMs: round(elapsed),
+      eventLoopDriftMs: round(Math.max(0, elapsed - WINDOW)),
+      roleAtEnd: s.role,
+      peersAtEnd: s.peerCount,
+      hiddenAtEnd: !!g.document?.hidden,
+      hiddenMs: round(Math.min(elapsed, hiddenMs)),
+      starting,
+      phases,
+      counts,
+      gauges,
+      // Stats can finish later than a report; include a recent completed sample with its own times.
+      rtc: rtc && t - started - rtc.completedAtMs <= WINDOW * 2 ? { ...rtc } : null,
+    };
+    // Each sample is emitted at most once, so byte deltas are never counted twice.
+    rtc = undefined;
+    hiddenMs = 0;
+    if (drawn) starting = false;
+    bucket = empty();
+    at = t;
+    if (rows.length === KEEP) rows.shift();
+    rows.push(row);
+    rollTrend(row);
+    try {
+      g.console.info("[isles-runtime]", JSON.stringify(row));
+    } catch (_) {}
+    // A stalled browser getStats never starts a second batch. No call when there are no peers.
+    if (s.peers.length) void collect(s);
+    else rtc = undefined;
+  };
+  const stop = () => {
+    if (!active) return;
+    active = false;
+    network = resources = undefined;
+    trendRows = [];
+    g.clearInterval(timer);
+    g.removeEventListener("pagehide", leave);
+    g.document?.removeEventListener?.("visibilitychange", seen);
+  };
+  // a page that the browser keeps for the way back goes on when it is there again
+  const leave = e => {
+    if (!e?.persisted) stop();
+  };
+  g.__ISLES_RUNTIME_TRACE__ = Object.freeze({
+    get active() {
+      return active;
+    },
+    now,
+    duration,
+    measure,
+    count,
+    gauge,
+    picture,
+    apart,
+    heard,
+    network: getter => {
+      if (active && typeof getter === "function") network = getter;
+    },
+    resources: getter => {
+      if (active && typeof getter === "function") resources = getter;
+    },
+    snapshot: () => JSON.parse(JSON.stringify(rows)),
+    trendSnapshot: () => JSON.parse(JSON.stringify(trends)),
+    stop,
+  });
+  g.addEventListener("pagehide", leave);
+  g.document?.addEventListener?.("visibilitychange", seen);
+  seen();
+  timer = g.setInterval(flush, WINDOW);
+})(globalThis);
+
+;
 globalThis.__ISLES_BOOT_TRACE__?.begin("engine.evaluate");
 ;
 const HD_MONS={};const AREAS={};
@@ -2047,12 +2468,19 @@ const b3={
 class B3Mesh{
   // (its numbers lie in one block that is made twice as long when it is full: v is as much of it as is in use, to be read and changed, not added to)
   get v(){return this.V&&this.V.length===this.n?this.V:this.V=this.B.subarray(0,this.n)}
+  // (how many numbers there are to a corner, and to a triangle. In both kinds of mesh a triangle's kind is its number 9: B3Faces, below)
+  get wide(){return 11}
+  get step(){return 33}
+  get corners(){return this.n/this.step*3}
   constructor(){this.B=new Float32Array(3300);this.n=0;this.V=null;this.stands=[];this.things=[];this.ends=[];this.lands=[];this.seed=b3.rnd(7)}
-  thing(x,z,r){this.things.push([this.v.length/11,x,z,r<30?Math.max(.6,r):0])}
+  thing(x,z,r){this.things.push([this.corners,x,z,r<30?Math.max(.6,r):0])}
   // the middle and the reach of what each corner belongs to; pieces that stand in one another are one thing; reach 0: ground and walls
   middles(){const T=this.things.map(t=>t.slice()),n=this.v.length/11,o=new Float32Array(n*3),id=T.map((_,i)=>i),find=i=>{while(id[i]!==i)i=id[i]=id[id[i]];return i},C=new Map();T.forEach((t,i)=>{if(!t[3])return;const u=Math.floor(t[1]/12),v=Math.floor(t[2]/12);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const k of C.get((u+a)+","+(v+b))||[]){const q=T[k],d=Math.hypot(q[1]-t[1],q[2]-t[2]);if(d<.05||d<Math.max(q[3],t[3])*.8+.3&&Math.max(q[3],t[3])<9)id[find(i)]=find(k)}const k=u+","+v;if(!C.has(k))C.set(k,[]);C.get(k).push(i)});
     const G=new Map();T.forEach((t,i)=>{if(!t[3])return;const k=find(i);let g=G.get(k);if(!g)G.set(k,g=[1e9,1e9,-1e9,-1e9]);g[0]=Math.min(g[0],t[1]-t[3]);g[1]=Math.min(g[1],t[2]-t[3]);g[2]=Math.max(g[2],t[1]+t[3]);g[3]=Math.max(g[3],t[2]+t[3])});
     T.forEach((t,i)=>{if(!t[3])return;const g=G.get(find(i)),x=(g[0]+g[2])/2,z=(g[1]+g[3])/2,q=Math.min(30,Math.hypot(g[2]-g[0],g[3]-g[1])/2.4);for(let k=t[0];k<this.ends[i];k++){o[k*3]=x;o[k*3+1]=z;o[k*3+2]=q}});return o}
+  // what had grown somewhere makes room: every triangle no further than `far` from there for which `gone` says so, told where its middle is and its first corner. Its corners are drawn together, so that the pieces keep their numbers. Ground, water and lava stay, and the sky, which is of the same mesh
+  clear(x,z,far,gone){const v=this.v,w=this.wide,e=this.step;for(let k=0;k<v.length;k+=e){if(Math.abs(v[k]-x)>far||Math.abs(v[k+2]-z)>far)continue;const q=v[k+9];if(q===3||q===4||q===6||q===7)continue;
+    if(gone((v[k]+v[k+w]+v[k+2*w])/3,(v[k+2]+v[k+w+2]+v[k+2*w+2])/3,v[k],v[k+2]))for(let j=0;j<3;j++){v[k+j*w]=v[k+j*w+2]=0;v[k+j*w+1]=-40}}return this}
   // (every triangle there is goes through here, a good million of them before the first picture: so nothing is made on the way that isn't kept)
   tri(a,b,c,col,kind=0,num=0,n){if(kind===1.5||kind===1.25){num=kind===1.5?-9:-10;kind=1} /* (1.5: a lamp, that is lit when it gets dark; 1.25: a window) */
     const ax=a[0],ay=a[1],az=a[2];let nx=0,ny=0,nz=0;const each=n!==undefined&&n!==null&&typeof n[0]!=="number",dyed=typeof col[0]!=="number",told=typeof num!=="number";
@@ -2379,8 +2807,8 @@ vec3 lit=mix(uGnd,uSky,.8)*.55+uSunC*.52;c*=mix(vec3(1),lit/max(.001,max(lit.r,m
 if(uLook2.y>0.&&vFlat<.5){float e=1.-max(0.,dot(n,v)),side=clamp(dot(n,normalize(uSun+vec3(0.,.35,0.)))*.8+.35,0.,1.),back=.45+.55*max(0.,-dot(v,normalize(uSun)));c+=(uSunC*.75+uSky*.35)*smoothstep(.42,.74,e*(.55+.45*side)+.12*back)*(.55+.45*side)*back*uLook2.y*(.7+.3*sh)*(1.-smoothstep(.86,.97,n.y));} /* (an edge has light behind it; what lies flat has none) */
 
 /* (planks that have had the sea over them, or rain: dark, with the sky in them, and dry again one sooner than the next. uWet: by spray, which comes over the bow; by rain; half her length. packs/isles/aboard.js) */if(uWet.x+uWet.y>.01&&vFlat>-.5&&n.y>.5){float bd=floor(vL.x*.95),th=.10+.34*hash(vec2(bd,floor(vL.z*.07+hash(vec2(bd,3.))*4.)))+.46*noise(vL.xz*.30),w=max(uWet.y*1.1,uWet.x*mix(.30,1.15,smoothstep(-.4,.7,vL.z/uWet.z))),k=smoothstep(th-.08,th+.14,w)*smoothstep(.5,.85,n.y)*step(vL.y,24.);c*=1.-.40*k;c+=(uSky*.55+uSunC*.12)*k*(.07+.55*pow(1.-max(v.y,0.),3.));}
-float glow=step(texelFetch(uPal,ivec2(0,vMat),0).a,.7);if(glow>.5)c=(vFlat>.5?t0:mix(mix(t2,t1,smoothstep(-.5,.2,l)),t0,smoothstep(.6,1.04,l)))*(1.12+uLook2.z*.6*(1.-.75*uDay)); /* (a light of its own: no sun, no shade; a model's glow) */
-c=mix(c,c*uTint.rgb,uTint.a);c=mix(c,uFlash.rgb,uFlash.a);c=mix(c,uCutC,cut);if(!(dot(c,c)<1e4))c=t2;o=vec4(fogged(c,vP),max(max(uFlash.a*.55,cut),max(glow*.3,.012)));} /* (.012: somebody. The corners in the last pass are far fainter on them, and warm) */`;
+float pa=texelFetch(uPal,ivec2(0,vMat),0).a,glow=step(pa,.7);if(glow>.5)c=(vFlat>.5?t0:mix(mix(t2,t1,smoothstep(-.5,.2,l)),t0,smoothstep(.6,1.04,l)))*(1.12+uLook2.z*.6*(1.-.75*uDay)); /* (a light of its own: no sun, no shade; a model's glow) */
+c=mix(c,c*uTint.rgb,uTint.a);c=mix(c,uFlash.rgb,uFlash.a);c=mix(c,uCutC,cut);if(!(dot(c,c)<1e4))c=t2;float fa=max(uFlash.a*.55,cut);o=vec4(fogged(c,vP),max(fa<.03?0.:fa,max(glow*.3,pa>.7&&pa<.9?.02:.012)));} /* (.02: a lined colour, for B3_FS_SET, which makes it .012 again; so faint a flash is none, or it would be taken for one. .012: somebody. The corners in the last pass are far fainter on them, and warm) */`;
 // S.sprites: pictures that stand in the world, dot for dot, always turned to the camera: [{p: where the feet are, img: {w, h, low: how many dots of it hang below the feet, rgba}, k: how large a dot is, flash: [r, g, b, how much], see: also through what stands before it}]. They lean back as the camera looks down, and are as far off as somebody who stood there upright. A picture's alpha is 255, or 254 for what shines by itself
 const B3_VS_SPR=`#version 300 es
 layout(location=0)in vec4 aP;layout(location=1)in vec4 aQ;layout(location=2)in vec4 aF;uniform mat4 uVP;uniform vec3 uRt,uUp;uniform vec2 uPx;uniform float uDot;out vec2 vU;out vec3 vP;flat out vec4 vF;
@@ -2539,15 +2967,18 @@ void main(){if(uStage==0){vec4 a=vec4(0);float t=0.;for(int i=0;i<4;i++){vec2 q=
 if(uStage==1){vec4 z=textureLod(uT,vU,0.);float k0=z.a*2.-1.,t=1.,near=0.;vec3 a=z.rgb;for(int j=1;j<=5;j++){int n=j*8;float r=float(j)/5.;for(int i=0;i<n;i++){float w=(float(i)+.5*float(j&1))/float(n)*6.28319;vec4 q=textureLod(uT,vU+vec2(cos(w),sin(w))*r*uR/uPx,0.);float k=q.a*2.-1.,s=abs(k);if(k>k0)s=min(s,abs(k0)*1.6);float m=smoothstep(r-.17,r+.05,s)*(1.+4.*max(0.,lum(q.rgb)-.8));a+=q.rgb*m;t+=m;if(k<k0-.06&&k<0.)near+=m;}}
  o=vec4(a/t,max(abs(k0),smoothstep(.08,.6,near/t)));return;}
 vec4 a=textureLod(uT,vU,0.)*2.;float t=2.;for(int i=0;i<8;i++){float w=float(i)*.785398;vec4 q=textureLod(uT,vU+vec2(cos(w),sin(w))*max(1.,uR*.13)*(.55+.45*a.a*.5)/uPx,0.);a+=q;t+=1.;}o=a/t;}`;
+const LINED=.13; // (how wide the line round a lined colour is, in the measure of the world)
 const B3_FS_SET=`#version 300 es
-precision highp float;precision highp sampler2D;uniform sampler2D uT,uDepth;uniform float uDot,uInkK;uniform vec3 uInkD;uniform int uSS,uPass;out vec4 o;float D(float d){return 3600./(902.-(d*2.-1.)*898.);}
+precision highp float;precision highp sampler2D;uniform sampler2D uT,uDepth;uniform float uDot,uInkK,uLine;uniform vec3 uInkD;uniform int uSS,uPass;out vec4 o;float D(float d){return 3600./(902.-(d*2.-1.)*898.);}
 // Those who move are drawn finer than the dots (uSS) and each dot takes the mean of what it holds of them, as the ground's dots do: drawn at the size of the dots they are all jags and specks beside it
 vec4 cell(ivec2 p,out float z){ivec2 s=textureSize(uDepth,0);z=1.;vec4 c=vec4(0.);float n=0.;for(int j=0;j<uSS;j++)for(int i=0;i<uSS;i++){ivec2 q=p*uSS+ivec2(i,j);if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,s)))continue;float d=texelFetch(uDepth,q,0).r;if(d<.99999){c+=texelFetch(uT,q,0);n+=1.;z=min(z,d);}}return n*2.>=float(uSS*uSS)?c/n:n>0.?vec4(c.rgb/n,-n/float(uSS*uSS)):vec4(0.,0.,0.,-9.);}
+// A colour that is lined (D.lined; "lined" in a model of packs/isles/shape.js) has a dark line of its own round it wherever it ends on somebody: a beak on a pale face, and its mouth. Against the land and the sky there is only the outline that all have. How near this dot is to one: [how much of the line it has, the colour]. uLine: how many dots a line is wide at a distance of one, as D measures it, which is right for a near of 2 (hence /near where it is set); 0: nobody here has such a colour
+vec4 lined(ivec2 p,float d){float r=uLine/d,R=clamp(r,1.,9.),best=0.;vec3 b=vec3(0.);ivec2 s=textureSize(uDepth,0),m=p*uSS+uSS/2;for(int j=0;j<3;j++){float k=j==0?.45:j==1?.8:1.15;for(int i=0;i<12;i++){float w=(float(i)+.5*float(j&1))*.523599;ivec2 q=m+ivec2(round(vec2(cos(w),sin(w))*R*k*float(uSS)));if(any(lessThan(q,ivec2(0)))||any(greaterThanEqual(q,s)))continue;vec4 c=texelFetch(uT,q,0);if(abs(c.a-.02)>.004)continue;float z=D(texelFetch(uDepth,q,0).r);if(z>d+.3)continue;float h=j<2?1.:.45;if(h>best){best=h;b=c.rgb;}}if(best>.9)break;}return vec4(b,best*min(1.,r*1.4)*min(1.,uInkK*2.));}
 // First the bodies; where one part passes before another the one behind is a little darker along it. Then (uPass 1), laid over whatever is there, the outline: a dark shade of the body's own colour on the dots right beside it, one wide all the way round, the fainter the further off, or somebody small would be all line
 void main(){ivec2 p=ivec2(gl_FragCoord.xy/uDot);float z,k;vec4 c=cell(p,z);bool in0=c.a>=0.;ivec2 E[4]=ivec2[4](ivec2(1,0),ivec2(-1,0),ivec2(0,1),ivec2(0,-1));
 // (uPass 2: somebody who is behind something, by more than a step, is still there as a ghost: every other dot)
 if(uPass==2){if(!in0||((p.x+p.y)&1)==0)discard;gl_FragDepth=((902.-3600./max(2.1,D(z)-3.5))/898.+1.)*.5;o=vec4(mix(c.rgb,vec3(.72,.86,1.),.42),.62);return;}
-if(uPass==0){if(!in0)discard;gl_FragDepth=z;o=c;float m=1e9;for(int i=0;i<4;i++){ivec2 q=(p+E[i])*uSS+uSS/2,s=textureSize(uDepth,0);if(all(greaterThanEqual(q,ivec2(0)))&&all(lessThan(q,s)))m=min(m,D(texelFetch(uDepth,q,0).r));}float a=D(z);if(a-m>1.15)o.rgb*=mix(1.,mix(a-m>3.5?.34:.55,.85,smoothstep(60.,190.,a)),uInkK);return;}
+if(uPass==0){if(!in0)discard;gl_FragDepth=z;o=c;float m=1e9;for(int i=0;i<4;i++){ivec2 q=(p+E[i])*uSS+uSS/2,s=textureSize(uDepth,0);if(all(greaterThanEqual(q,ivec2(0)))&&all(lessThan(q,s)))m=min(m,D(texelFetch(uDepth,q,0).r));}float a=D(z);if(a-m>1.15)o.rgb*=mix(1.,mix(a-m>3.5?.34:.55,.85,smoothstep(60.,190.,a)),uInkK);if(uLine>0.){vec4 t=texelFetch(uT,p*uSS+uSS/2,0);bool own=abs(t.a-.02)<=.004||t.a==0.&&c.a>.014&&c.a<.025;if(!own){vec4 l=lined(p,a);o.rgb=mix(o.rgb,l.rgb*vec3(.10,.08,.11),l.a);}if(o.a>.011&&o.a<.021)o.a=.012;}return;}
 if(in0)discard;float d=1.;vec3 b=c.rgb;bool any1=false;for(int i=0;i<4;i++){vec4 e=cell(p+E[i],k);if(e.a>=0.&&k<d){d=k;b=e.rgb;any1=true;}}if(!any1){if(c.a<-1.)discard;gl_FragDepth=z;o=vec4(c.rgb,min(1.,-c.a*2.));return;} // (a whisker, thinner than a dot, is as faint as it is thin)
 gl_FragDepth=d;o=vec4(b*vec3(.26,.22,.30),uInkK*mix(1.,uInkD.z,smoothstep(uInkD.x,uInkD.y,D(d))));}`;
 const B3_FS_UI=`#version 300 es
@@ -2625,19 +3056,29 @@ function b3PersonMesh(R,mesh,tones,T){const V=[],I=[],rows=[],ids=new Map();let 
       const x=M.p[i*3]*sc,y0=M.p[i*3+1]*sv,z0=M.p[i*3+2]*sc,y=ct*y0-st*z0+P[2],z=st*y0+ct*z0,u=M.N[i*3],v0=M.N[i*3+1],w0=M.N[i*3+2],v=ct*v0-st*w0,w=st*v0+ct*w0,wx=ca*x-sa*z+P[1],wz=sa*x+ca*z+P[3]+(flat?.06:0);V.push(wx,y,wz,ca*u-sa*w,v,sa*u+ca*w,0,id,flat?1:0);hi=Math.max(hi,y);wd=Math.max(wd,Math.abs(wx));fr=Math.max(fr,wz);bk=Math.min(bk,wz)}
     for(const k of M.I)I.push(base+k)});
   const n=I.length;return{V:new Float32Array(V),I:new Uint32Array(I),nBase:n,nOpen:n,nShut:n,n,rows,hi,lo:0,wd,front:fr,back:bk}}
-for(const k of ["box","lathe","ball"]){const f=B3Mesh.prototype[k];B3Mesh.prototype[k]=function(...a){const i=this.things.length;f.apply(this,a);this.ends[i]=this.v.length/11;return this}} // (where each piece ends)
+// the same, for whoever only wants to know where one can stand and never draws it (b3Arena, faces): of each triangle its three corners and its kind, ten numbers and not 33
+class B3Faces extends B3Mesh{
+  get wide(){return 3}
+  get step(){return 10}
+  tri(a,b,c,col,kind=0){let v=this.B,o=this.n;if(o+10>v.length){v=new Float32Array(Math.ceil(v.length*(v.length>6e6?1.2:2)/10)*10);v.set(this.B);this.B=v;this.V=null}this.n=o+10;
+    v[o]=a[0];v[o+1]=a[1];v[o+2]=a[2];v[o+3]=b[0];v[o+4]=b[1];v[o+5]=b[2];v[o+6]=c[0];v[o+7]=c[1];v[o+8]=c[2];v[o+9]=kind===1.5||kind===1.25?1:kind;return this}
+}
+for(const k of ["box","lathe","ball"]){const f=B3Mesh.prototype[k];B3Mesh.prototype[k]=function(...a){const i=this.things.length;f.apply(this,a);this.ends[i]=this.corners;return this}} // (where each piece ends)
 // where whoever rides stands: m {name, pose, M} the mount as it is drawn, name and k (his size) the rider. He goes with its back as that sways, and is posed with ride:1 (monPose)
 function b3Ride(m,name,k){const D=B3_E.monModel(m.name).D,s=D.seat||[0,D.rig[0][3]*1.4,0],w=m.pose.L[0],p=[0,1,2].map(i=>w.m[i*3]*s[0]+w.m[i*3+1]*s[1]+w.m[i*3+2]*s[2]+w.o[i]),P=b3.at(m.M,p),leg=B3_E.monModel(name).D.rig.find(r=>r[5]==="leg")||[0,0,0,0,0],l=Math.hypot(m.M[0],m.M[1],m.M[2]),R=new Float32Array(16);
   for(let c=0;c<3;c++)for(let r=0;r<3;r++){let v=0;for(let i=0;i<3;i++)v+=m.M[i*4+r]/l*w.m[i*3+c];R[c*4+r]=v*k}const h=[0,leg[3]*.9,leg[4]];for(let r=0;r<3;r++)R[12+r]=P[r]-(R[4+r]*h[1]+R[8+r]*h[2]);R[15]=1;return R}
 // the renderer: B = b3Renderer(canvas) ------------------------------------------------------------------------------------------------------------------------
+// one that draws nothing and keeps nothing, for a host with no screen (area/area.js, UNSEEN): it takes what the other takes. gl is null, and nobody should ask it for a picture
+function b3Unseen(){const no=()=>{},thing=()=>({});return{unseen:true,gl:null,hdr:false,chip:"no picture",rich:0,card1:null,afar:n=>n,knobs:()=>({}),lay:()=>true,parts:L=>L.map(thing),mesh:thing,mon:()=>null,put:g=>g,tile:thing,carded:()=>true,
+  unlay:no,warm:no,more:no,clocked:no,drop:no,forget:no,ready:no,card:no,shift:no,dropParts:no,draw:no}}
 // how far from its middle a model of the overworld reaches (hdBuiltOpen's V: 16 bytes a corner, 1/32 of a pixel)
 function b3Foot(q){if(q.foot3!==undefined)return q.foot3;if(!q.V)return q.foot3=8;const D=[];for(let i=0;i<q.n;i+=3){const x=q.V.getInt16(i*16,true)/32,z=q.V.getInt16(i*16+4,true)/32;D.push(Math.hypot(x,z))}D.sort((a,b)=>a-b);return q.foot3=D[D.length*.93|0]||8}
 function b3Tall(q){if(q.tall3!==undefined)return q.tall3;if(!q.V)return q.tall3=16;let h=0;for(let i=0;i<q.n;i++)h=Math.max(h,q.V.getInt16(i*16+2,true)/32);return q.tall3=h}
-// Which triangles of a land could bear somebody, by the parts of it they lie in (area/area.js, footing), and how high anything reaches there: all of it plain numbers, so that a worker can hand it over. a: {v, sky, wide, tall, room, cam}
-function b3Bear(a){const CELL=1.5,WIDE=a.wide||112,v=a.v,n=v.length/11,N=Math.ceil(WIDE/3)+2,TW=2*N+1,tops=new Uint16Array(TW*TW),top={put:(k,j,y)=>{if(k<-N||j<-N||k>N||j>N)return;const i=(k+N)*TW+j+N,h=y*32|0;if(h>tops[i])tops[i]=h}};
+// Which triangles of a land could bear somebody, by the parts of it they lie in (area/area.js, footing), and how high anything reaches there: all of it plain numbers, so that a worker can hand it over. a: {v, sky, wide, tall, room, cam}, or faces (a B3Faces) and no v
+function b3Bear(a){const F=a.faces,CELL=1.5,WIDE=a.wide||112,v=F?F.v:a.v,w3=F?F.wide:11,step=F?F.step:33,N=Math.ceil(WIDE/3)+2,TW=2*N+1,tops=new Uint16Array(TW*TW),top={put:(k,j,y)=>{if(k<-N||j<-N||k>N||j>N)return;const i=(k+N)*TW+j+N,h=y*32|0;if(h>tops[i])tops[i]=h}};
   // Where one can stand is worked out part by part (PART cells across), the first time anybody asks about a place in it: all of it at once was a good second before the first picture. Till then only the faces are kept that could bear, by the parts they lie in
   let P=new Float32Array(9*65536),m=0;const parts=new Map();
-  for(let i=a.sky;i<n;i+=3){const A=i*11,B=A+11,C=B+11,kind=v[A+9];if(kind!==7&&!a.room&&!a.cam)for(const o of [A,B,C])if(v[o+1]>1&&v[o+1]<(a.wide?170:70))top.put(Math.round(v[o]/CELL/3),Math.round(v[o+2]/CELL/3),v[o+1]);if(a.wide&&kind===3)continue;if(kind===2||kind===7||kind===9||kind===10||kind===1)continue;
+  for(let A=(a.sky||0)/3*step;A<v.length;A+=step){const B=A+w3,C=B+w3,kind=v[A+9];if(kind!==7&&!a.room&&!a.cam)for(const o of [A,B,C])if(v[o+1]>1&&v[o+1]<(a.wide?170:70))top.put(Math.round(v[o]/CELL/3),Math.round(v[o+2]/CELL/3),v[o+1]);if(a.wide&&kind===3)continue;if(kind===2||kind===7||kind===9||kind===10||kind===1)continue;
     const ax=v[A],ay=v[A+1],az=v[A+2],bx=v[B]-ax,by=v[B+1]-ay,bz=v[B+2]-az,cx=v[C]-ax,cy=v[C+1]-ay,cz=v[C+2]-az;if(a.wide&&kind!==3&&Math.max(ay,ay+by,ay+cy)<-9||Math.min(ay,ay+by,ay+cy)>(a.wide?a.tall||26:14))continue;const ny=bz*cx-bx*cz,l=Math.sqrt((by*cz-bz*cy)**2+ny*ny+(bx*cy-by*cx)**2);if(l<1e-6||Math.abs(ny)/l<.55)continue;
     if((m+1)*9>P.length){const Q=new Float32Array(P.length*2);Q.set(P);P=Q}const o=m*9;P[o]=ax;P[o+1]=ay-(kind===4&&a.wide?1.6:0);P[o+2]=az; /* (lava on the isles runs over uneven ground, now and then a step above it, and whoever lives there walks in it) */P[o+3]=bx;P[o+4]=by;P[o+5]=bz;P[o+6]=cx;P[o+7]=cy;P[o+8]=cz;
     const x0=Math.max(-WIDE,Math.floor(Math.min(ax,ax+bx,ax+cx)/CELL)),x1=Math.min(WIDE,Math.ceil(Math.max(ax,ax+bx,ax+cx)/CELL)),z0=Math.max(-WIDE,Math.floor(Math.min(az,az+bz,az+cz)/CELL)),z1=Math.min(WIDE,Math.ceil(Math.max(az,az+bz,az+cz)/CELL)),w=kind===3||kind===4?-m-1:m;m++;
@@ -2769,7 +3210,7 @@ precision highp float;in vec2 vU;uniform sampler2D uT;out vec4 o;void main(){o=v
   // the effects' little pictures: a square drawn many times over
   const qv=gl.createVertexArray();gl.bindVertexArray(qv);buf(new Float32Array([-1,-1,1,-1,-1,1,1,1]));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);const MAXP=4096,ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferData(gl.ARRAY_BUFFER,MAXP*64,gl.DYNAMIC_DRAW);[1,2,3,4].forEach((l,i)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,64,i*16);gl.vertexAttribDivisor(l,1)});gl.bindVertexArray(null);
   const pt=new Float32Array(MAXP*16);
-  const pals=new Map(),palOf=(key,rows,glow)=>{let t=pals.get(key);if(!t){const px=new Uint8Array(4*40*4);rows.forEach((r,i)=>r.forEach((c,j)=>{px.set([c&255,c>>8&255,c>>16&255,glow&&glow.includes(i)?96:255],(i*4+j)*4)}));t=tex(4,40,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.NEAREST,px);if(pals.size>60){for(const q of pals.values())gl.deleteTexture(q);pals.clear()}pals.set(key,t)}return t};
+  const pals=new Map(),palOf=(key,rows,D)=>{let t=pals.get(key);if(!t){const px=new Uint8Array(4*40*4);rows.forEach((r,i)=>r.forEach((c,j)=>{px.set([c&255,c>>8&255,c>>16&255,D&&D.glow&&D.glow.includes(i)?96:D&&D.lined&&D.lined.includes(i)?204:255],(i*4+j)*4)}));t=tex(4,40,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.NEAREST,px);if(pals.size>60){for(const q of pals.values())gl.deleteTexture(q);pals.clear()}pals.set(key,t)}return t};
   // the models of the overworld: props [[role, x, y, z, size, yaw, {q: the model opened by hdBuiltOpen, art: {w, h, pix}, sway, foot}]] gathered by model and picture
   const pms=new Map(),parts=props=>{const G=new Map();for(const [role,x,y,z,s,yaw,it] of props){let g=G.get(it);if(!g)G.set(it,g=[]);g.push(x,y,z,s,yaw,b3Foot(it.q)*s)}const out=[];for(const [it,d] of G){let v=pms.get(it.q);if(!v){const a=buf(new Uint8Array(it.q.V.buffer,it.q.V.byteOffset,it.q.V.byteLength)),e=buf(it.q.I,gl.ELEMENT_ARRAY_BUFFER);let wide=0;for(let i=0;i<it.q.V.byteLength;i+=16)wide=Math.max(wide,Math.hypot(it.q.V.getInt16(i,true),it.q.V.getInt16(i+4,true))/32);v={a,e,n:it.q.I.length,wide};pms.set(it.q,v)}
       const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,v.a);[[0,3,gl.SHORT,false,0],[1,3,gl.BYTE,true,6],[2,1,gl.UNSIGNED_BYTE,true,9],[3,2,gl.SHORT,false,10],[4,1,gl.UNSIGNED_BYTE,false,14]].forEach(([l,n,t,nm,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,t,nm,16,o)});gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,v.e);const ib2=buf(new Float32Array(d));gl.enableVertexAttribArray(5);gl.vertexAttribPointer(5,4,gl.FLOAT,false,24,0);gl.vertexAttribDivisor(5,1);gl.enableVertexAttribArray(6);gl.vertexAttribPointer(6,2,gl.FLOAT,false,24,16);gl.vertexAttribDivisor(6,1);gl.bindVertexArray(null);
@@ -2833,7 +3274,7 @@ precision highp float;in vec2 vU;uniform sampler2D uT;out vec4 o;void main(){o=v
     if(glassy){GL0=mirrored(Math.max(1,W>>1),Math.max(1,H>>1));const F=new Float32Array([1,0,0,0,0,-1,0,0,0,0,1,0,0,2*sea,0,1]),VM=b3.mm(VP,F),under=[1,sea-.35],no=[0,0,0,0],e=S.cam.eye;gl.bindFramebuffer(gl.FRAMEBUFFER,GL0.f);gl.viewport(0,0,GL0.w,GL0.h);gl.clearColor(E.fogC[0],E.fogC[1],E.fogC[2],0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);bindT(3,sT);bindT(5,sTb);gl.useProgram(PR.world.p);set(PR.world,Object.assign({uVP:VM,uTile:0,uTileT:5,uTileM:[1,1,1]},com,{uHole:no,uUnder:under,uGlassK:no}));
       for(const w of S.world){if(w.air||outside(w,VM,PJ))continue;set(PR.world,{uM:w.M||I4});gl.bindVertexArray(w.m.v);spread(w.m,VM,w.sky||0,!!w.M,false,true)}
       gl.enable(gl.CULL_FACE);gl.frontFace(gl.CW);gl.cullFace(gl.BACK);gl.useProgram(PR.mon.p);set(PR.mon,Object.assign({},com,{uVP:VM,uPal:0,uPx:[GL0.w,GL0.h],uOut:0,uDot:1,uHole:no,uUnder:under,uMirror:0}));
-      for(const m of MS){if(m.ghost||m.off&&m.dusk===0)continue;const g=m.g,k=Math.hypot(m.M[4],m.M[5],m.M[6])||1,r=Math.max(g.hi||0,g.wd||0,g.front||0,6)*k+4,X=m.M[12],Y=m.M[13],Z=m.M[14],q=VM[3]*X+VM[7]*Y+VM[11]*Z+VM[15];if(Math.hypot(X-e[0],Z-e[2])>900||Y+r<sea||q<-r||Math.abs(VM[0]*X+VM[4]*Y+VM[8]*Z+VM[12])>q+r*(PJ[0]+1)||Math.abs(VM[1]*X+VM[5]*Y+VM[9]*Z+VM[13])>q+r*(PJ[5]+1))continue;set(PR.mon,{uSeen:m.dusk===undefined?1:m.dusk,uFlash:m.flash||[1,1,1,0],uTint:m.tint||[1,1,1,0],uInk:m.ink||[.1,.1,.12]});bindT(0,palOf(m.palKey,m.pal,m.g.D&&m.g.D.glow));drawMon(PR.mon,m,false,Math.max(1,m.few||0))}
+      for(const m of MS){if(m.ghost||m.off&&m.dusk===0)continue;const g=m.g,k=Math.hypot(m.M[4],m.M[5],m.M[6])||1,r=Math.max(g.hi||0,g.wd||0,g.front||0,6)*k+4,X=m.M[12],Y=m.M[13],Z=m.M[14],q=VM[3]*X+VM[7]*Y+VM[11]*Z+VM[15];if(Math.hypot(X-e[0],Z-e[2])>900||Y+r<sea||q<-r||Math.abs(VM[0]*X+VM[4]*Y+VM[8]*Z+VM[12])>q+r*(PJ[0]+1)||Math.abs(VM[1]*X+VM[5]*Y+VM[9]*Z+VM[13])>q+r*(PJ[5]+1))continue;set(PR.mon,{uSeen:m.dusk===undefined?1:m.dusk,uFlash:m.flash||[1,1,1,0],uTint:m.tint||[1,1,1,0],uInk:m.ink||[.1,.1,.12]});bindT(0,palOf(m.palKey,m.pal,m.g.D));drawMon(PR.mon,m,false,Math.max(1,m.few||0))}
       set(PR.mon,{uUnder:[0,0]});gl.disable(gl.CULL_FACE);gl.frontFace(gl.CCW);gl.useProgram(PR.world.p);set(PR.world,{uUnder:[0,0]})}
     gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,GL0?GL0.t:sTb);gl.activeTexture(gl.TEXTURE13);gl.bindTexture(gl.TEXTURE_2D,GL0?GL0.d:sTb);gl.activeTexture(gl.TEXTURE0);
     // 2. the scene
@@ -2842,17 +3283,17 @@ precision highp float;in vec2 vU;uniform sampler2D uT;out vec4 o;void main(){o=v
     if(keep&&S.world[0]&&!S.sea&&!S.room)lawn(S.world[0].m,S,VP,com);
     if(S.props&&S.props.length){gl.useProgram(PR.prop.p);set(PR.prop,Object.assign({uVP:VP,uArt:0,uNight:E.flow?E.flow.lit:E.night||0},com));for(const p of S.props){if(!p.mv)continue;bindT(0,p.t);set(PR.prop,{uSway:p.sway});gl.bindVertexArray(p.vao);gl.drawElementsInstanced(gl.TRIANGLES,p.n,gl.UNSIGNED_SHORT,0,p.mv)}}
     if(E.gloss){gl.depthFunc(gl.GREATER);gl.depthMask(false);gl.enable(gl.CULL_FACE);gl.frontFace(gl.CW);gl.cullFace(gl.BACK);gl.enable(gl.BLEND);gl.blendColor(0,0,0,E.gloss);gl.blendFuncSeparate(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA,gl.ZERO,gl.ONE);gl.useProgram(PR.mon.p);
-      for(const m of MS){if(m.ghost)continue;const M=new Float32Array(m.M);for(const i of [1,5,9,13])M[i]*=-1;set(PR.mon,Object.assign({uVP:VP,uPal:0,uPx:[W,H],uOut:0,uFlash:m.flash||[1,1,1,0],uTint:m.tint||[1,1,1,0],uInk:m.ink||[.1,.1,.12],uMirror:1,uDot:dot,uSeen:1},com,{uHole:[0,0,0,0]}));bindT(0,palOf(m.palKey,m.pal,m.g.D&&m.g.D.glow));drawMon(PR.mon,Object.assign({},m,{M}),false)}
+      for(const m of MS){if(m.ghost)continue;const M=new Float32Array(m.M);for(const i of [1,5,9,13])M[i]*=-1;set(PR.mon,Object.assign({uVP:VP,uPal:0,uPx:[W,H],uOut:0,uFlash:m.flash||[1,1,1,0],uTint:m.tint||[1,1,1,0],uInk:m.ink||[.1,.1,.12],uMirror:1,uDot:dot,uSeen:1},com,{uHole:[0,0,0,0]}));bindT(0,palOf(m.palKey,m.pal,m.g.D));drawMon(PR.mon,Object.assign({},m,{M}),false)}
       set(PR.mon,{uMirror:0});gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.depthFunc(gl.LEQUAL);gl.depthMask(true)}
     // (S.fine: they are set into the picture by dots even when a dot is no bigger than the screen's own)
     const dots=dot>1||!!S.fine,SS=2,lw=Math.round(W/dot)*(dots?SS:1),lh=Math.round(H/dot)*(dots?SS:1);if(dots){low(lw,lh);gl.bindFramebuffer(gl.FRAMEBUFFER,LO.f);gl.viewport(0,0,lw,lh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
-    bare=true;const paint=(m,few)=>{if(m.off)return;few=few===true?m.tall<220?3:2:m.few;gl.useProgram(PR.mon.p);if(PR.mon.fid!==fid){PR.mon.fid=fid;set(PR.mon,com)}set(PR.mon,{uVP:VP,uPal:0,uPx:[lw,lh],uOut:0,uDot:1,uSeen:(m.ghost||1)*(m.dusk===undefined?1:m.dusk),uFlash:m.flash||[1,1,1,0],uTint:m.tint||[1,1,1,0],uInk:m.ink||[.1,.1,.12],uHole:m.who!==undefined&&(m.soul||m.whole)?[0,0,0,0]:[hole[0]*lw/W,hole[1]*lh/H,hole[2]*lh/H,hole[3]],uHoleP:[com.uHoleP[0],dots?SS:1,0]});bindT(0,palOf(m.palKey,m.pal,m.g.D&&m.g.D.glow));
+    bare=true;const paint=(m,few)=>{if(m.off)return;few=few===true?m.tall<220?3:2:m.few;gl.useProgram(PR.mon.p);if(PR.mon.fid!==fid){PR.mon.fid=fid;set(PR.mon,com)}set(PR.mon,{uVP:VP,uPal:0,uPx:[lw,lh],uOut:0,uDot:1,uSeen:(m.ghost||1)*(m.dusk===undefined?1:m.dusk),uFlash:m.flash||[1,1,1,0],uTint:m.tint||[1,1,1,0],uInk:m.ink||[.1,.1,.12],uHole:m.who!==undefined&&(m.soul||m.whole)?[0,0,0,0]:[hole[0]*lw/W,hole[1]*lh/H,hole[2]*lh/H,hole[3]],uHoleP:[com.uHoleP[0],dots?SS:1,0]});bindT(0,palOf(m.palKey,m.pal,m.g.D));
       gl.enable(gl.CULL_FACE);gl.frontFace(gl.CCW);gl.cullFace(gl.BACK);drawMon(PR.mon,m,false,few);if(m.g.card||dots){gl.disable(gl.CULL_FACE);return} /* (a picture has its own outline; in dots it is laid when the dots are, B3_FS_SET) */gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(3,12);gl.cullFace(gl.FRONT);set(PR.mon,{uOut:1*(m.line||1)});drawMon(PR.mon,m,true);gl.disable(gl.POLYGON_OFFSET_FILL);gl.disable(gl.CULL_FACE)};for(const m of MS)paint(m);
     // solids of the effects that hide what is behind them
     const F=S.fx||{p:[],n:0,solids:[]};const solid=q=>{let m=solids[q.shape];if(!m)m=solids[q.shape]=mesh(b3Shape(q.shape));gl.useProgram(PR.solid.p);if(PR.solid.fid!==fid){PR.solid.fid=fid;set(PR.solid,com)}set(PR.solid,{uVP:VP,uM:q.M,uCol:q.c,uCol2:q.c2||q.c,uMode:q.mode||[0,0,1,0]});gl.bindVertexArray(m.v);gl.drawArrays(gl.TRIANGLES,0,m.n)};
     for(const q of F.solids)if(!q.mode||q.mode[0]<.5&&q.c[3]>.99)solid(q);
     if(S.sprites&&S.sprites.length)sprPx=[W,H],sprDot=dot,sprites(S.sprites,VP,V,com);
-    if(dots){gl.bindFramebuffer(gl.FRAMEBUFFER,T.m||T.f);gl.viewport(0,0,W,H);gl.bindVertexArray(vaoE);gl.useProgram(PR.set.p);bindT(0,LO.c);bindT(1,LO.d);const K=S.ink===undefined?.5:S.ink;set(PR.set,{uT:0,uDepth:1,uDot:dot,uSS:SS,uInkK:K,uInkD:S.sea?[22,75,0]:[60,190,.3],uPass:0});gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.colorMask(true,true,true,false);gl.depthMask(false);set(PR.set,{uPass:1});gl.drawArrays(gl.TRIANGLES,0,3);gl.colorMask(true,true,true,true);gl.depthMask(true);gl.disable(gl.BLEND);
+    if(dots){gl.bindFramebuffer(gl.FRAMEBUFFER,T.m||T.f);gl.viewport(0,0,W,H);gl.bindVertexArray(vaoE);gl.useProgram(PR.set.p);bindT(0,LO.c);bindT(1,LO.d);const K=S.ink===undefined?.5:S.ink;set(PR.set,{uT:0,uDepth:1,uDot:dot,uSS:SS,uInkK:K,uInkD:S.sea?[22,75,0]:[60,190,.3],uLine:MS.some(m=>!m.off&&m.g.D&&m.g.D.lined&&m.g.D.lined.length)?LINED*PJ[5]*H/near/dot:0,uPass:0});gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.colorMask(true,true,true,false);gl.depthMask(false);set(PR.set,{uPass:1});gl.drawArrays(gl.TRIANGLES,0,3);gl.colorMask(true,true,true,true);gl.depthMask(true);gl.disable(gl.BLEND);
       // whoever has a soul and is near shows through what hides them
       const souls=S.hole?MS.filter(m=>m.soul&&!m.off&&Math.hypot(m.M[12]-S.cam.eye[0],m.M[14]-S.cam.eye[2])<S.hole.far):[];if(souls.length){gl.bindFramebuffer(gl.FRAMEBUFFER,LO.f);gl.viewport(0,0,lw,lh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);bindT(1,sTb);souls.forEach(m=>paint(m,true));gl.bindFramebuffer(gl.FRAMEBUFFER,T.m||T.f);gl.viewport(0,0,W,H);gl.bindVertexArray(vaoE);gl.useProgram(PR.set.p);bindT(0,LO.c);bindT(1,LO.d);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.colorMask(true,true,true,false);gl.depthMask(false);gl.depthFunc(gl.GREATER);set(PR.set,{uPass:2});gl.drawArrays(gl.TRIANGLES,0,3);gl.depthFunc(gl.LEQUAL);gl.colorMask(true,true,true,true);gl.depthMask(true);gl.disable(gl.BLEND)}}
     if(T.m){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,T.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,T.f);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
@@ -2883,7 +3324,7 @@ precision highp float;in vec2 vU;uniform sampler2D uT;out vec4 o;void main(){o=v
     if(S.check){const er=gl.getError();if(er)S.glErr=er} /* (asking makes the page wait for the card: only for a script) */return{VP,V}}
   // every programme and every shape of the effects used once, on one point, so that none is made ready in the middle of a blow
   const warm=()=>{const sh=["ball","dome","tube","shaft","cone","funnel","ring","crystal","wave","rock","ballpoke","ballpoke2","bone"].map(shape=>({shape,M:b3.trs([0,0,-20],0,.01),c:[1,1,1,.5],c2:[1,1,1,1],mode:[1,0,1,0]})),env={sun:[0,1,0],sunC:[1,1,1],sky:[1,1,1],gnd:[1,1,1],fogC:[0,0,0],fog:[90,330,.9,0],gloss:.3},m=mesh(new Float32Array(33));draw({cam:{eye:[0,5,0],to:[0,5,-20],fov:.6},env,time:0,world:[{m,sky:0}],mons:[],fx:{p:new Float32Array(16).fill(.01),n:1,solids:sh.concat(sh.map(q=>Object.assign({},q,{mode:undefined,c:[1,1,1,1]})))}},64,48,4,2);drop(m)};
-  return{gl,lay,unlay,warm,more,knobs,clocked:v=>{if(!v)card=null;clock=v},get card1(){return card},get rich(){return MORE},chip:gl.getParameter((gl.getExtension("WEBGL_debug_renderer_info")||{}).UNMASKED_RENDERER_WEBGL||gl.RENDERER)+"",afar:n=>n*[1,1.5,2.6,5][Math.max(0,Math.min(3,kn("far")|0))],draw:timed(draw),mesh,drop,forget,mon,ready,card:(name,f,b)=>{if(!cards.has(name))cards.set(name,[f,b])},carded:name=>cards.has(name),put:put3,parts,shift,dropParts,tile,hdr}}
+  return{gl,lay,unlay,warm,more,knobs,profileCounts:()=>({modelCacheEntries:mons.size,paletteCacheEntries:pals.size,propMeshCacheEntries:pms.size,cardCacheEntries:cards.size}),clocked:v=>{if(!v)card=null;clock=v},get card1(){return card},get rich(){return MORE},chip:gl.getParameter((gl.getExtension("WEBGL_debug_renderer_info")||{}).UNMASKED_RENDERER_WEBGL||gl.RENDERER)+"",afar:n=>n*[1,1.5,2.6,5][Math.max(0,Math.min(3,kn("far")|0))],draw:timed(draw),mesh,drop,forget,mon,ready,card:(name,f,b)=>{if(!cards.has(name))cards.set(name,[f,b])},carded:name=>cards.has(name),put:put3,parts,shift,dropParts,tile,hdr}}
 // the effects' solids, one unit in size. Their colour channel holds a place along and round them (for what runs over them)
 function b3Shape(k){const M=new B3Mesh(),uv=(u,v)=>[u,v,0];
   const lat=(R,seg)=>{for(let j=0;j+1<R.length;j++)for(let i=0;i<seg;i++){const P=(a,b)=>{const t=b/seg*Math.PI*2;return[Math.cos(t)*R[a][0],R[a][1],-Math.sin(t)*R[a][0]]},q=[P(j,i),P(j,i+1),P(j+1,i+1),P(j+1,i)],dr=R[j+1][0]-R[j][0],dh=R[j+1][1]-R[j][1],N=b=>{const t=b/seg*Math.PI*2;return b3.norm([Math.cos(t)*dh,-dr,-Math.sin(t)*dh])},n=[N(i),N(i+1),N(i+1),N(i)],c=[uv(i/seg,j/(R.length-1)),uv((i+1)/seg,j/(R.length-1)),uv((i+1)/seg,(j+1)/(R.length-1)),uv(i/seg,(j+1)/(R.length-1))];M.tri(q[0],q[1],q[2],[c[0],c[1],c[2]],0,0,[n[0],n[1],n[2]]);M.tri(q[0],q[2],q[3],[c[0],c[2],c[3]],0,0,[n[0],n[2],n[3]])}};
@@ -3302,7 +3743,7 @@ const B3_ARENAS=(()=>{
       const l=(.95+r()*.85)*big,a=u+(r()-.5)*1.5,t=[Math.cos(a)*(.75+.25*w),-.42+h*.55+(r()-.5)*.4,-Math.sin(a)*(.75+.25*w)],e=b3.norm(b3.cross(t,d)),f=.34*l,L=b3.smooth(-.6,.9,h),col=mul(c,.60+.52*L+(r()-.5)*.16),tip=mul(c,.84+.46*L),q=[0,1,2].map(j=>p[j]+t[j]*l),m=[0,1,2].map(j=>p[j]+t[j]*l*.5+d[j]*f*.55),N=b3.norm([d[0],d[1]+.35,d[2]]);
       for(const g of [1,-1]){const s1=[0,1,2].map(j=>p[j]+t[j]*l*.42+e[j]*f*g-d[j]*f*.2);M.tri(p,s1,m,[col,col,tip],2,[.14,.2,.2],N);M.tri(m,s1,q,[tip,col,tip],2,[.2,.2,.3],N)}}};
   const pine=(M,x,z,s,c,o={})=>{if(put(M,"tree",x,o.y||0,z,.75+s*.4))return;const y=o.y||0;M.lathe(x,z,[[1.1*s,y-1],[.7*s,y+5*s]],6,o.bark||H(0x6b4a32));for(let i=0;i<5;i++){const h=3+i*3.1,w=6.0-i*1.05;M.lathe(x,z,[[w*s,y+h*s],[w*.55*s,y+(h+2.1)*s],[.12*s,y+(h+4.9)*s]],9,t=>mul(o.snow&&t>.45?mix(c,H(0xf0f7ff),.8):c,.72+i*.07+t*.16),{flat:true,jag:.08,turn:i,kind:2,num:.10,cap:false});M.lathe(x,z,[[.1,y+(h+.5)*s],[w*s,y+h*s]],9,mul(c,.5),{flat:true,turn:i,cap:false,kind:2,num:.10});if(o.leaves){const r=M.seed,n=Math.round(o.leaves*(1-i*.15));for(let k=0;k<n;k++){const a=(k+r()*.8)/n*TAU+i,R0=w*s*(.80+r()*.14),R1=w*s*(1.08+r()*.18),y0=y+(h+.75+r()*.5)*s,y1=y+(h-.55-r()*.55)*s,d=.30*s*(1+r()*.5),C=Math.cos(a),D=-Math.sin(a),cc=mul(c,.78+i*.06+r()*.22),P=[x+C*R0,y0,z+D*R0],Q=[x+C*R1,y1,z+D*R1],g=[x+C*(R0+R1)/2,(y0+y1)/2+.12*s,z+D*(R0+R1)/2];for(const e of [1,-1])M.tri(P,Q,[g[0]-D*d*e,g[1]-.1*s,g[2]+C*d*e],[mul(cc,.8),mul(cc,1.18),cc],2,[.1,.2,.14],b3.norm([C*.7,.75,D*.7]))}}}};
-  const palm=(M,x,z,s,o={})=>{const r=M.seed,l=o.lean||[(r()-.5)*.5,(r()-.5)*.5],y=o.y||0,P=[];for(let i=0;i<7;i++)P.push([(1.05-i*.07)*s*(i%2?1:.86),y-1+i*2.6*s]);M.lathe(x,z,P,7,t=>mul(H(0xa8815a),.8+t*.3),{lean:l,flat:true});const own=M.things.length-1;const tx=x+l[0]*15.6*s,tz=z+l[1]*15.6*s,ty=y-1+15.6*s;for(let i=0;i<9;i++){const a=i/9*TAU+r()*.3,c=mix(H(0x3f9a4a),H(0x79c65a),r());let p=[tx,ty,tz];for(let j=0;j<4;j++){const q=[tx+Math.cos(a)*(j+1)*2.6*s,ty+(1.4*Math.sin((j+1)*.8)-(j*j)*.62)*s,tz-Math.sin(a)*(j+1)*2.6*s],w=(j<3?1.25:.1)*s,w0=(j?1.25:.4)*s,n=[Math.sin(a),0,Math.cos(a)],A=(b,k,d)=>[b[0]+n[0]*k,b[1]-d,b[2]+n[2]*k];M.quad(p,q,A(q,w,.7*s),A(p,w0,.5*s),mul(c,1.05),2,[.1+j*.14,.24+j*.14,.24+j*.14,.1+j*.14]);M.quad(p,A(p,-w0,.5*s),A(q,-w,.7*s),q,mul(c,.78),2,[.1+j*.14,.1+j*.14,.24+j*.14,.24+j*.14]);p=q}}M.ends[own]=M.v.length/11;/* (its leaves go when it does) */for(let i=0;i<3;i++)M.ball(tx+Math.cos(i*2.1)*1.1*s,ty-1*s,tz+Math.sin(i*2.1)*1.1*s,.85*s,.95*s,.85*s,H(0x8a5a34),{seg:7,rows:4})};
+  const palm=(M,x,z,s,o={})=>{const r=M.seed,l=o.lean||[(r()-.5)*.5,(r()-.5)*.5],y=o.y||0,P=[];for(let i=0;i<7;i++)P.push([(1.05-i*.07)*s*(i%2?1:.86),y-1+i*2.6*s]);M.lathe(x,z,P,7,t=>mul(H(0xa8815a),.8+t*.3),{lean:l,flat:true});const own=M.things.length-1;const tx=x+l[0]*15.6*s,tz=z+l[1]*15.6*s,ty=y-1+15.6*s;for(let i=0;i<9;i++){const a=i/9*TAU+r()*.3,c=mix(H(0x3f9a4a),H(0x79c65a),r());let p=[tx,ty,tz];for(let j=0;j<4;j++){const q=[tx+Math.cos(a)*(j+1)*2.6*s,ty+(1.4*Math.sin((j+1)*.8)-(j*j)*.62)*s,tz-Math.sin(a)*(j+1)*2.6*s],w=(j<3?1.25:.1)*s,w0=(j?1.25:.4)*s,n=[Math.sin(a),0,Math.cos(a)],A=(b,k,d)=>[b[0]+n[0]*k,b[1]-d,b[2]+n[2]*k];M.quad(p,q,A(q,w,.7*s),A(p,w0,.5*s),mul(c,1.05),2,[.1+j*.14,.24+j*.14,.24+j*.14,.1+j*.14]);M.quad(p,A(p,-w0,.5*s),A(q,-w,.7*s),q,mul(c,.78),2,[.1+j*.14,.1+j*.14,.24+j*.14,.24+j*.14]);p=q}}M.ends[own]=M.corners;/* (its leaves go when it does) */for(let i=0;i<3;i++)M.ball(tx+Math.cos(i*2.1)*1.1*s,ty-1*s,tz+Math.sin(i*2.1)*1.1*s,.85*s,.95*s,.85*s,H(0x8a5a34),{seg:7,rows:4})};
   const bush=(M,x,z,s,c,o={})=>{if(!o.pot&&put(M,"shrub",x,o.y||0,z,.5+s*.3))return;for(const [u,v,q] of [[0,0,2.6],[2.2,.8,1.9],[-2.1,.5,2.0],[.3,-1.7,1.9]])M.ball(x+u*s,(o.y||0)+q*.5*s,z+v*s,q*s,q*.86*s,q*s,k=>mul(c,.62+k*.55),{seg:8,rows:5,jag:.1,flat:true,kind:2,num:.12});if(o.leaves)sprigs(M,[[0,0,2.6],[2.2,.8,1.9],[-2.1,.5,2.0],[.3,-1.7,1.9]].map(([u,v,q])=>[x+u*s,(o.y||0)+q*.5*s,z+v*s,q*s,.86]),o.leaves,c,s);if(o.dots){const r=M.seed;for(let i=0;i<9;i++){const a=r()*TAU,b=r()*1.2;M.ball(x+Math.cos(a)*Math.cos(b)*2.8*s,(o.y||0)+(1.2+Math.sin(b)*2.1)*s,z+Math.sin(a)*Math.cos(b)*2.8*s,.42*s,.42*s,.42*s,o.dots,{seg:5,rows:3,kind:2,num:.12})}}};
   const flower=(M,x,z,c,y=0)=>{if(M.kit&&M.kit.flower&&M.kit.flower.length)return;const h=1.5+M.seed()*.9;M.quad([x-.1,y,z],[x+.1,y,z],[x+.1,y+h,z],[x-.1,y+h,z],H(0x4f9a3f),2,[0,0,.4,.4],[0,1,0]);for(let i=0;i<5;i++){const a=i/5*TAU;M.quad([x,y+h,z],[x+Math.cos(a-.4)*.55,y+h+.12,z+Math.sin(a-.4)*.55],[x+Math.cos(a)*.95,y+h+.02,z+Math.sin(a)*.95],[x+Math.cos(a+.4)*.55,y+h+.12,z+Math.sin(a+.4)*.55],c,2,.4,[0,1,0])}M.ball(x,y+h+.1,z,.28,.2,.28,H(0xffd94a),{seg:5,rows:3,kind:2,num:.4})};
   const column=(M,x,z,r,h,c,o={})=>{const y=o.y||0;M.box(x,y,z,r*2.9,1.4,r*2.9,mul(c,.9),o.kind||0);M.lathe(x,z,[[r*1.25,y+1.4],[r*1.05,y+2.6],[r,y+3.4],[r*.9,y+h-3],[r*1.1,y+h-2]],o.seg||12,(t,i)=>mul(c,(Math.round(i*(o.seg||12))%2?.92:1.04)*(.86+.14*t)),{kind:o.kind||0,flat:!!o.flat});M.box(x,y+h-2,z,r*3,2,r*3,o.cap||mul(c,1.05),o.kind||0)};
@@ -3351,7 +3792,7 @@ const B3_ARENAS=(()=>{
     for(const z of [-24,24]){for(let i=0;i<26;i++){const a=.35+i/26*(TAU-.45),b=.35+(i+1)/26*(TAU-.45),p=(q,r,y)=>[Math.cos(q)*r,y,z-Math.sin(q)*r];M.tri([0,0,z],p(a,12.4,.05),p(b,12.4,.05),i%2?H(0x58ac58):H(0x4d9f50));M.quad(p(a,12.4,.05),p(a,13.5,.95),p(b,13.5,.95),p(b,12.4,.05),H(0x7cc86a));M.quad(p(a,13.5,.95),p(a,12.6,-1.4),p(b,12.6,-1.4),p(b,13.5,.95),H(0x3a7f44))}}
     ring(26,16,58,(x,z,r)=>{const s=2+r()*2.2,a0=r()*6;for(let i=0;i<9;i++){const a=a0+i/10*TAU,b=a0+(i+1)/10*TAU;M.tri([x,-1.1,z],[x+Math.cos(a)*s,-1.05,z-Math.sin(a)*s],[x+Math.cos(b)*s,-1.05,z-Math.sin(b)*s],i%2?H(0x5cb35e):H(0x4fa454))}if(r()<.4)for(let j=0;j<2;j++)for(let i=0;i<7;i++){const a=i/7*TAU+j*.4,l=1.7-j*.5;M.quad([x,-.9,z],[x+Math.cos(a-.25)*l*.7,-.4+j*.5,z-Math.sin(a-.25)*l*.7],[x+Math.cos(a)*l,.4+j*.7,z-Math.sin(a)*l],[x+Math.cos(a+.25)*l*.7,-.4+j*.5,z-Math.sin(a+.25)*l*.7],j?H(0xfff0f6):H(0xf7a3c4))}},{seed:8,gap:(x,z)=>Math.hypot(x,Math.abs(z)-24)<17});ring(80,56,74,(x,z,r)=>{M.tuft(x,z,6+r()*5,5,H(0x5d9c4c),{y:Math.max(-1.4,h(x,z)),w:.6,tip:H(0xa8cf6a)});if(r()<.4)M.lathe(x,z,[[.4,5+r()*2],[.45,8.4],[.1,8.8]],6,H(0x7a4e2e),{kind:2,num:.6})},{seed:18});woods(M,220,17,H(0x4f9a52),t.fogC,{seed:4});litter(M,100,70,100,[H(0x9ad46a),H(0x5fa648)],h);{const x=-10,z=-78;for(let i=0;i<13;i++){const q=i/12,y=5+Math.sin(q*Math.PI)*5;M.box(x-24+i*4,y,z,4.4,.9,7,H(i%2?0xb8472f:0xc8583c));for(const s of [-3,3])if(i%2)M.box(x-24+i*4,y+.9,z+s,.7,3.2,.7,H(0xc8583c))}for(const s of [-3,3])for(let i=0;i<12;i++){const f=q=>8.6+Math.sin(q*Math.PI)*5;const a=i/12,b=(i+1)/12;M.quad([x-24+a*48,f(a),z+s],[x-24+b*48,f(b),z+s],[x-24+b*48,f(b)+.7,z+s],[x-24+a*48,f(a)+.7,z+s],H(0xd86848))}}ring(24,84,160,(x,z,r)=>leafy(M,x,z,.9+r()*.8,H(0x5aa84a),{y:h(x,z)}),{seed:6});
     return{env:env(t,{wat:H(0x257a8c),wat2:H(0x57b9a8)}),amb:"dragonfly"}};
-  A.underwater=(M)=>{const f=H(0x1d6a94),t={fogC:f,low:H(0x2b84ac),mid:H(0x3fa3c4),top:H(0x9fe4ee),cloud:f,cloud2:f,sun:[-.2,1,.2]};sky(M,t,{clouds:0});const h=(x,z)=>hill(1.1)(x,z)+Math.sin(x*.4)*.12;M.ground(0,230,30,64,h,(x,z)=>mix(H(0xd8cf9c),H(0x8fae9a),b3.smooth(30,110,Math.hypot(x,z))),{num:1});ring(90,34,110,(x,z,r)=>{const y=h(x,z),n=5+(r()*5|0),c=mix(H(0x2f8a5a),H(0x6fae4a),r()),a=r()*3;let p=[x,y,z];M.thing(x,z,2.4);for(let j=1;j<=n;j++){const q=[x+Math.sin(j*.9+a)*1.2,y+j*3.6,z+Math.cos(j*.8+a)*1.2],w=j<n?1.1:.1;M.quad([p[0]-Math.cos(a)*1.1,p[1],p[2]-Math.sin(a)*1.1],[p[0]+Math.cos(a)*1.1,p[1],p[2]+Math.sin(a)*1.1],[q[0]+Math.cos(a)*w,q[1],q[2]+Math.sin(a)*w],[q[0]-Math.cos(a)*w,q[1],q[2]-Math.sin(a)*w],mul(c,.7+j/n*.5),2,[(j-1)/n*1.4,(j-1)/n*1.4,j/n*1.4,j/n*1.4]);p=q}M.ends[M.things.length-1]=M.v.length/11},{seed:4});
+  A.underwater=(M)=>{const f=H(0x1d6a94),t={fogC:f,low:H(0x2b84ac),mid:H(0x3fa3c4),top:H(0x9fe4ee),cloud:f,cloud2:f,sun:[-.2,1,.2]};sky(M,t,{clouds:0});const h=(x,z)=>hill(1.1)(x,z)+Math.sin(x*.4)*.12;M.ground(0,230,30,64,h,(x,z)=>mix(H(0xd8cf9c),H(0x8fae9a),b3.smooth(30,110,Math.hypot(x,z))),{num:1});ring(90,34,110,(x,z,r)=>{const y=h(x,z),n=5+(r()*5|0),c=mix(H(0x2f8a5a),H(0x6fae4a),r()),a=r()*3;let p=[x,y,z];M.thing(x,z,2.4);for(let j=1;j<=n;j++){const q=[x+Math.sin(j*.9+a)*1.2,y+j*3.6,z+Math.cos(j*.8+a)*1.2],w=j<n?1.1:.1;M.quad([p[0]-Math.cos(a)*1.1,p[1],p[2]-Math.sin(a)*1.1],[p[0]+Math.cos(a)*1.1,p[1],p[2]+Math.sin(a)*1.1],[q[0]+Math.cos(a)*w,q[1],q[2]+Math.sin(a)*w],[q[0]-Math.cos(a)*w,q[1],q[2]-Math.sin(a)*w],mul(c,.7+j/n*.5),2,[(j-1)/n*1.4,(j-1)/n*1.4,j/n*1.4,j/n*1.4]);p=q}M.ends[M.things.length-1]=M.corners},{seed:4});
     litter(M,140,8,80,[H(0xf4ecc0),H(0xb8a878),H(0xf0a8a0)],h);{const x=48,z=-46;for(let i=0;i<7;i++){M.lathe(x+i*4-12,z,[[.6,-1],[.5,7+Math.sin(i*.9)*3]],5,H(0x6a5a48),{lean:[0,.25]});M.lathe(x+i*4-12,z+9,[[.6,-1],[.5,6+Math.sin(i*.9)*3]],5,H(0x6a5a48),{lean:[0,-.25]})}M.box(x,-.6,z+4.5,30,2.4,9,H(0x5a4a3a),0,0,.05);M.lathe(x+4,z+4,[[.7,0],[.5,20]],6,H(0x6a5a48),{lean:[.3,.1]})}for(const [x,z] of [[-40,-34],[-46,20],[34,40]]){column(M,x,z,2.4,16+x*.02,H(0x9ab0a8),{flat:true});}M.box(-43,16,-34,12,2.6,6,H(0x9ab0a8));ring(34,30,80,(x,z,r)=>{const y=h(x,z),c=[H(0xf0728a),H(0xf6a04c),H(0xb07ae0),H(0xf2d05a)][r()*4|0],k=r();if(k<.5)for(let i=0;i<6;i++){const a=i/6*TAU;M.lathe(x+Math.cos(a)*.7,z-Math.sin(a)*.7,[[.65,y-.5],[.5,y+2.6],[.75,y+4+r()*2]],6,q=>mul(c,.7+q*.45),{lean:[Math.cos(a)*.5,-Math.sin(a)*.5]})}else M.ball(x,y+1.2,z,2.6,2.1,2.6,q=>mul(c,.62+q*.5),{seg:10,rows:6,jag:.08,flat:true})},{seed:15});ring(20,46,130,(x,z,r)=>M.rock(x,z,4+r()*8,5+r()*13,H(0x5f8494),{y:h(x,z)}),{seed:11});
     return{env:{sun:[-.2,.95,.25],sunC:[.62,.86,.86],sky:[.42,.66,.78],gnd:[.20,.36,.44],fogC:f,fog:[45,190,.98,0],wind:.7},amb:"bubble",beams:[[-34,70,-30,9,.34],[-6,70,-48,12,.3],[30,70,-26,8,.32],[52,70,8,10,.28],[-50,70,24,9,.28]]}};
   A.mountain=(M,t)=>{sky(M,t,{clouds:10,seed:21,y:-30});ridge(M,350,120,H(0x7d8794),t.fogC,{seed:3,sharp:.55,y:-50,k:.5,cap:H(0xf4f8ff)});ridge(M,270,72,H(0x8b7a66),t.fogC,{seed:8,sharp:.4,y:-46,k:.3});const h=(x,z)=>{const d=Math.hypot(x,z)+Math.sin(x*.1)*4+Math.sin(z*.13)*4,b=z<-20&&Math.abs(x)<150?1:0;return -46*b3.smooth(72,104,d)*(1-b*b3.smooth(40,80,-z))+b*b3.smooth(50,64,-z+Math.sin(x*.09)*5)*13+b*b3.smooth(84,98,-z)*16};M.ground(0,230,40,72,h,(x,z)=>mix(gcol(M,H(0xb59a78)),mul(gcol(M,H(0xb59a78)),.76),b3.smooth(4,18,Math.abs(h(x,z)))),{num:2});litter(M,150,8,64,[H(0xd8c09a),H(0x7a6650),H(0x9a8468)],h);{const n=9;for(let i=0;i<n;i++){const x=26+i/n*8,M0=[Math.sin(i*1.7)*.4,0,0];}const w=9,z=-57,x0=34;for(let i=0;i<8;i++){const a=x0+i/8*w,b=x0+(i+1)/8*w;M.quad([a,-.6,z+6],[b,-.6,z+6],[b,13.6,z-1.2],[a,13.6,z-1.2],H(0x9ad4f0),9,1,[0,.2,1])}M.ground(0,8,4,20,()=>.22,H(0x5ab0d8),{kind:3,num:1.4,x:x0+w/2,z:z+10})}{let p=null;for(let i=0;i<=10;i++){const x=-74+i*6,z=-52+Math.sin(i)*2,y=h(x,z);M.box(x,y-1,z,.8,4.6,.8,H(0x8a6a48));if(p){M.quad([p[0],p[1]+2.6,p[2]],[x,y+2.6,z],[x,y+3,z],[p[0],p[1]+3,p[2]],H(0xd8c090))}p=[x,y,z]}}{const L=[];for(let i=0;i<13;i++){const x=-96+i*16;if(x>28&&x<48)continue;L.push([x,-54+Math.sin(x*.09)*-5,0])}cliff(M,L,1,1,-.6);cliff(M,L.map(([x,z])=>[x,z-32,0]),1,1,12)}ring(46,46,96,(x,z,r)=>M.rock(x,z,1.6+r()*4.4,2+r()*5,mix(H(0xa48c70),H(0x8b8076),r()),{y:h(x,z)}),{seed:12});ring(13,52,74,(x,z,r)=>pine(M,x,z,.7+r()*.5,H(0x4a8054),{y:h(x,z)}),{seed:31});ring(50,16,60,(x,z,r)=>M.tuft(x,z,1.4+r(),4,H(0x9aa35a),{y:h(x,z)}),{seed:6,gap:(x,z)=>Math.hypot(x,Math.abs(z)-24)<12});for(const q of [[-46,-6,2,3],[50,10,2,3],[-34,50,3,2]])plot(M,h,"grass",...q);return{env:env(t,{fog:[110,380,.94,0]}),amb:"none"}};
@@ -3377,7 +3818,7 @@ const B3_ARENAS=(()=>{
   A.gym_electric=(M)=>{const y=[1.35,1.15,.35],c=[.35,1.2,1.4];hall(M,{floor:H(0x4a5068),wall:H(0x363c54),trim:H(0xf0c838),roof:H(0x262a3c),line:y,face:1,lights:[.5,1.3,1.5],sign:"bolt",signC:{a:H(0x8a6a10),b:[1.4,1.15,.25]},band:[[0,3,H(0x22263a)],[12,12.8,y,1],[30,30.8,c,1]]});for(let i=0;i<8;i++){const a=(i+.5)/8*TAU,x=Math.cos(a)*62,z=-Math.sin(a)*62;M.lathe(x,z,[[4.4,0],[4.4,3],[2,4],[1.7,18]],10,H(0x6a7288),{kind:5});for(let j=0;j<4;j++)M.lathe(x,z,[[1.8,6+j*3],[3.4,6.8+j*3],[1.8,7.6+j*3]],12,H(0xc8843a),{kind:5,cap:false});M.ball(x,21.5,z,3.6,3.6,3.6,H(0xd8deee),{seg:12,rows:8,kind:5});M.lathe(x,z,[[4.5,1.2],[4.5,1.9]],10,i%2?y:c,{kind:1,cap:false})}for(let i=0;i<8;i++){const a=i/8*TAU+.2;let p=null;for(let j=0;j<6;j++){const r=54-j*6,q=[Math.cos(a+(j%2)*.09)*r*(j<4?1:1.02),.14,-Math.sin(a+(j%2)*.09)*r];if(p){const d=b3.norm(b3.sub(q,p)),n=[-d[2]*.35,0,d[0]*.35];if(Math.hypot(q[0],q[2])>31)M.quad(b3.sub(p,n),b3.add(p,n),b3.add(q,n),b3.sub(q,n),i%2?y:c,1,0,[0,1,0])}p=q}}return{env:indoor({gloss:.4,sunC:[.74,.78,.92],sky:[.44,.48,.64],gnd:[.30,.30,.38],fogC:H(0x14172a)}),lamps:[{p:[-50,20,-40],r:34,c:[.9,.8,.2]},{p:[50,20,-40],r:34,c:[.2,.7,.9]},{p:[-50,20,40],r:34,c:[.2,.7,.9]},{p:[50,20,40],r:34,c:[.9,.8,.2]}],amb:"spark",cam:56}};
   A.gym_fire=(M)=>{for(const q of [-1,1])put(M,"statue",q*33,0,-24,1,q*-.5);cavern(M,H(0xa06a50),0,{noc:1,floor:(x,z)=>{const d=Math.hypot(x,z);return d<44?0:-8*b3.smooth(44,49,d)+b3.smooth(68,82,d)*15},gc:H(0xb98a6a),st:14});lava(M);field(M,H(0xf0d0a8),{ball:false});emblem(M,SIGN.flame,{a:H(0x7a2418),b:H(0xf0702a),c:H(0xffd860)});litter(M,90,14,42,[H(0xe0b890),H(0x7a4a38)],()=>0);for(let i=0;i<6;i++){const a=(i+.5)/6*TAU;torch(M,Math.cos(a)*40,-Math.sin(a)*40,7,H(0x6a3a30))}for(const [x,z] of [[-60,-34],[60,-34]]){M.lathe(x,z,[[11,-3],[11,1.6],[9,1.6],[9,.4]],12,H(0xb8a898),{flat:true,cap:false});M.ground(0,9,3,20,()=>.9,H(0x9ae0e0),{kind:3,num:1,x,z})}return{env:{sun:[-.35,.8,.4],sunC:[.95,.70,.50],sky:[.52,.42,.42],gnd:[.56,.28,.16],fogC:H(0x3a1c18),fog:[70,200,.8,0],wind:0,wat:H(0x5fb8b8),wat2:H(0xb8f0e8)},lamps:[{p:[-56,2,0],r:36,c:[1,.42,.14]},{p:[56,2,0],r:36,c:[1,.42,.14]},{p:[0,2,-58],r:36,c:[1,.42,.14]}],amb:"steam",beams:[[0,58,-46,11,.16]],cam:60}};
   A.gym_normal=(M)=>{hall(M,{floor:H(0xd8a868),num:4,wall:H(0xf2ead6),trim:H(0x7a4e2e),roof:H(0x9a7048),line:H(0xfff8e8),lights:[1.5,1.3,.9],sign:"star",signC:{a:H(0x7a4e2e),b:H(0xf8ecc8)},band:[[0,6,H(0x8a5a36)],[6,7,H(0x5e3c22)],[26,27.4,H(0x8a5a36)]]});for(let i=0;i<16;i++){const a=(i+.5)/16*TAU,x=Math.cos(a)*78,z=-Math.sin(a)*78;M.box(x,8,z,14,17,.6,H(0xfff6dc),1,0,a+Math.PI/2);for(const u of [-4.6,0,4.6])M.box(x-Math.sin(a)*u,8,z-Math.cos(a)*u,.5,17,1.4,H(0x7a4e2e),0,0,a+Math.PI/2);M.box(x,16,z,14,.5,1.4,H(0x7a4e2e),0,0,a+Math.PI/2)}for(let i=0;i<8;i++){const a=i/8*TAU;M.box(Math.cos(a)*68,0,-Math.sin(a)*68,3,44,3,H(0x7a4e2e))}for(const q of [-1,1]){M.lathe(q*56,-46,[[2,0],[2.6,5],[1.4,8]],9,H(0x4a78a8),{kind:5});bush(M,q*56,-46,1.2,H(0xf0a0b8),{y:8,pot:1})}return{env:indoor({gloss:.28,sunC:[.96,.86,.70]}),amb:"petal",beams:[[-60,38,-34,9,.22,34],[60,38,-34,9,.22,-34],[-62,38,20,9,.18,34],[62,38,20,9,.18,-34]],cam:66}};
-  A.gym_flying=(M,t)=>{sky(M,t,{clouds:16,y:-60,seed:8});ridge(M,330,54,H(0x4d8a5e),t.fogC,{y:-80,k:.5});M.lathe(0,0,[[52,-3],[54,-1.4],[52,0]],24,(q,i)=>mul(H(0xa87848),Math.round(i*24)%2?.86:1),{cap:false});M.ground(0,52,12,48,()=>0,(x,z)=>Math.hypot(x,z)>48?H(0x8a5f38):H(0xd0a068),{num:4});field(M,H(0xf6eedc),{ball:false});emblem(M,SIGN.wing,{a:H(0x5a7ab0),b:H(0xe8f4ff)},{px:1.6});woods(M,240,30,H(0x4f9a52),t.fogC,{y:-60,k:.4});M.lathe(0,0,[[9,-80],[8,-10],[20,-3]],10,H(0x7a5636),{jag:.05,cap:false});for(let i=0;i<24;i++){const a=i/24*TAU,x=Math.cos(a)*50.5,z=-Math.sin(a)*50.5;M.box(x,0,z,1,5,1,H(0x9a6a3c));const b=a+TAU/48;M.box(Math.cos(b)*50.5,3.6,-Math.sin(b)*50.5,13.4,.7,.5,H(0xc89258),0,0,b+Math.PI/2)}ring(16,74,150,(x,z,r)=>{M.lathe(x,z,[[2.2,-80],[1.7,-14+r()*12]],7,H(0x6e4e32));for(let i=0;i<4;i++)M.ball(x+(r()-.5)*14,-10+r()*12,z+(r()-.5)*14,11+r()*4,8,11+r()*4,q=>mul(H(0x5aad4c),.64+q*.55),{seg:9,rows:6,jag:.1,flat:true,kind:2,num:.3})},{seed:4});for(const g of [0,.13,.25,.37,.5]){const a=g*TAU,x=Math.cos(a)*46,z=-Math.sin(a)*46;M.lathe(x,z,[[.5,0],[.4,16]],6,H(0xe8dcc0));M.thing(x+2,z,3);M.quad([x,15.5,z],[x,10.5,z],[x+9,11.5,z],[x+9,14.5,z],[H(0x6fb8f0),H(0x6fb8f0),H(0xffffff),H(0xffffff)],8,.9);M.ends[M.things.length-1]=M.v.length/11}return{env:env(t,{wind:1.8,fog:[120,400,.9,0]}),amb:"wind"}};
+  A.gym_flying=(M,t)=>{sky(M,t,{clouds:16,y:-60,seed:8});ridge(M,330,54,H(0x4d8a5e),t.fogC,{y:-80,k:.5});M.lathe(0,0,[[52,-3],[54,-1.4],[52,0]],24,(q,i)=>mul(H(0xa87848),Math.round(i*24)%2?.86:1),{cap:false});M.ground(0,52,12,48,()=>0,(x,z)=>Math.hypot(x,z)>48?H(0x8a5f38):H(0xd0a068),{num:4});field(M,H(0xf6eedc),{ball:false});emblem(M,SIGN.wing,{a:H(0x5a7ab0),b:H(0xe8f4ff)},{px:1.6});woods(M,240,30,H(0x4f9a52),t.fogC,{y:-60,k:.4});M.lathe(0,0,[[9,-80],[8,-10],[20,-3]],10,H(0x7a5636),{jag:.05,cap:false});for(let i=0;i<24;i++){const a=i/24*TAU,x=Math.cos(a)*50.5,z=-Math.sin(a)*50.5;M.box(x,0,z,1,5,1,H(0x9a6a3c));const b=a+TAU/48;M.box(Math.cos(b)*50.5,3.6,-Math.sin(b)*50.5,13.4,.7,.5,H(0xc89258),0,0,b+Math.PI/2)}ring(16,74,150,(x,z,r)=>{M.lathe(x,z,[[2.2,-80],[1.7,-14+r()*12]],7,H(0x6e4e32));for(let i=0;i<4;i++)M.ball(x+(r()-.5)*14,-10+r()*12,z+(r()-.5)*14,11+r()*4,8,11+r()*4,q=>mul(H(0x5aad4c),.64+q*.55),{seg:9,rows:6,jag:.1,flat:true,kind:2,num:.3})},{seed:4});for(const g of [0,.13,.25,.37,.5]){const a=g*TAU,x=Math.cos(a)*46,z=-Math.sin(a)*46;M.lathe(x,z,[[.5,0],[.4,16]],6,H(0xe8dcc0));M.thing(x+2,z,3);M.quad([x,15.5,z],[x,10.5,z],[x+9,11.5,z],[x+9,14.5,z],[H(0x6fb8f0),H(0x6fb8f0),H(0xffffff),H(0xffffff)],8,.9);M.ends[M.things.length-1]=M.corners}return{env:env(t,{wind:1.8,fog:[120,400,.9,0]}),amb:"wind"}};
   A.gym_psychic=(M)=>{const t={sun:[-.3,.8,.4],top:H(0x0a0626),mid:H(0x2a1662),low:H(0x6a2f9c),fogC:H(0x3a1c70),cloud:H(0x7a4ac0),cloud2:H(0x3a1c70),stars:true};sky(M,t,{clouds:5,y:-30});const r=b3.rnd(5);M.ground(0,50,12,48,()=>0,(x,z)=>{const d=Math.hypot(x,z);return d>46?H(0xf0c8ff):(Math.floor(d/6)%2?H(0x6f58b8):H(0x8068c8))},{num:3});M.lathe(0,0,[[8,-26],[34,-9],[50,-2],[50,0]],20,q=>mix(H(0x2a1a58),H(0x8a70d0),q),{flat:true,cap:false});field(M,[1.2,.8,1.4],{kind:1,ball:false});emblem(M,SIGN.eye,{a:[1.0,.6,1.3],b:H(0x3a2278),c:H(0xe8b0ff),d:H(0x1a0a40)},{kind:0});for(let j=0;j<3;j++)for(let i=0;i<60;i++){const a=i/60*TAU,b=(i+.7)/60*TAU,R=62+j*9,p=(t,q)=>[Math.cos(t)*q,-6-j*4+Math.sin(t*2+j)*7,-Math.sin(t)*q];M.quad(p(a,R),p(a,R+.8),p(b,R+.8),p(b,R),[[1.1,.6,1.3],[.6,.8,1.4],[1.3,.6,1]][j],1)}for(let i=0;i<16;i++){const a=r()*TAU,d=66+r()*70,y=-14+r()*40;crystal(M,Math.cos(a)*d,-Math.sin(a)*d,1+r()*1.6,[H(0xd08cff),H(0x7cb0ff),H(0xff9ad8)][i%3],{y,kind:1,n:3})}for(let i=0;i<9;i++){const a=i/9*TAU,x=Math.cos(a)*74,z=-Math.sin(a)*74,y=6+Math.sin(i*2.2)*9;M.ball(x,y,z,5,5,5,q=>mul([H(0xe0a04a),H(0x6ac0d8),H(0xc86a8a)][i%3],.5+q*.7),{seg:14,rows:9});if(i%3===0)for(let j=0;j<20;j++){const p=(k,s)=>[x+Math.cos(k)*s,y+Math.cos(k)*s*.25,z+Math.sin(k)*s];M.quad(p(j/20*TAU,7),p(j/20*TAU,9),p((j+1)/20*TAU,9),p((j+1)/20*TAU,7),H(0xf0dcb0),1)}}return{env:{sun:t.sun,sunC:[.88,.80,1],sky:[.52,.44,.76],gnd:[.34,.24,.52],fogC:t.fogC,fog:[120,400,.5,0],wind:0,gloss:.5},amb:"star"}};
   A.gym_water=(M)=>{hall(M,{floor:(x,z)=>Math.hypot(x,z)>46?H(0x5a8ab0):H(0xcfe6f4),num:3,wall:H(0x7fb4dc),trim:H(0x3f7fb8),roof:H(0x4f86b8),sky:[.9,1.15,1.3],line:H(0x4f9ad0),sign:"drop",signC:{a:H(0x2f6fb0),b:H(0x7fc8f0),c:H(0xffffff)},band:[[0,4,H(0x3f7fb8)],[34,36,H(0xf0faff)]]});for(let i=0;i<48;i++){const a=i/48*TAU,b=(i+1)/48*TAU,p=(q,r)=>[Math.cos(q)*r,.3,-Math.sin(q)*r];M.quad(p(a,53),p(a,72),p(b,72),p(b,53),H(0x4fa8d8),3,1.3,[0,1,0])}for(let i=0;i<10;i++){const a=(i+.5)/10*TAU,x=Math.cos(a)*74,z=-Math.sin(a)*74;column(M,x,z,2.2,44,H(0xe8f6ff),{kind:5});const q=(k,y)=>[Math.cos(a+.31+k)*78.6,y,-Math.sin(a+.31+k)*78.6];M.quad(q(.11,0),q(-.11,0),q(-.09,40),q(.09,40),[H(0xe4faff),H(0xe4faff),H(0x9ad8f4),H(0x9ad8f4)],1)}for(let i=0;i<5;i++){const a=(i+.5)/5*TAU+.31,n1=[-Math.cos(a),0,Math.sin(a)],P=(k,y)=>[Math.cos(a+k)*75,y,-Math.sin(a+k)*75];M.quad(P(.10,0),P(-.10,0),P(-.10,34),P(.10,34),H(0x9ad4f0),9,1,n1)}for(const [x,z] of [[-44,-40],[44,-40],[-44,40],[44,40]])crystal(M,x,z,1.5,H(0xa8e8ff),{});return{env:indoor({gloss:.6,sunC:[.84,.94,1],sky:[.54,.68,.82],gnd:[.32,.44,.54],fogC:H(0x7fb4dc),wat:H(0x2f86c4),wat2:H(0x7fd4ee)}),amb:"snow",cam:66}};
   A.hideout_magma=(M)=>{hall(M,{statues:false,R:74,floor:H(0x6e5a5e),wall:H(0x7a4640),trim:H(0xd8483a),roof:H(0x4a3034),line:H(0xe86a4a),face:1,lights:[1.4,.7,.4],sign:"peak",signC:{a:H(0x3a1a1a),b:H(0xd8483a),c:[1.4,.8,.3]},band:[[0,4,H(0x43282c)],[4,5,H(0xd8483a)],[24,24.8,[1.3,.5,.2],1]]});for(let i=0;i<8;i++){const a=(i+.5)/8*TAU,x=Math.cos(a)*64,z=-Math.sin(a)*64;if(i%2){M.lathe(x,z,[[6,0],[6,20],[4.6,23]],12,H(0x86555a),{kind:5});M.lathe(x,z,[[6.1,7],[6.1,13]],12,[1.3,.55,.18],{kind:1,cap:false});M.lathe(x,z,[[1.4,22],[1.4,46]],7,H(0x5a4448))}else{M.box(x,0,z,13,11,6,H(0x59464e),0,0,a+Math.PI/2);M.box(x*.955,5,z*.955,9,4,.6,[1.2,.6,.25],1,0,a+Math.PI/2)}}return{env:indoor({gloss:.3,sunC:[.92,.68,.58],sky:[.50,.38,.40],gnd:[.40,.22,.18],fogC:H(0x261216)}),lamps:[{p:[-58,10,-24],r:34,c:[1,.4,.15]},{p:[58,10,24],r:34,c:[1,.4,.15]}],amb:"ember",cam:58}};
@@ -3398,9 +3839,10 @@ const b3Tidy=(props,stands,foot)=>{const out=[],seg=(x,z)=>Math.hypot(x,Math.max
     if(near(x,z,q=>{const same=q.p[0]===role;if(wall&&same)return false;return Math.hypot(q.p[1]-x,q.p[3]-z)<(q.r+o.r)*(same?B3_MIX[role]||.95:q.p[0]==="crag"||wall?.62:.96)}))continue;
     const k=Math.floor(x/C)+","+Math.floor(z/C);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(o);out.push(o)}
   return out.sort((a,b)=>a.i-b.i).map(o=>o.p)};
-const b3Arena=(name,{tod="day",seed=7,kit=null}={})=>{/* (one that somebody has made already, beside the page: for once) */const made=B3_ARENAS.A[name]&&B3_ARENAS.A[name].made;if(made){B3_ARENAS.A[name].made=null;made.name=name;return made}const M=new B3Mesh(),about=(B3_ARENAS.A[name]||0).about||0;if(about)M.B=new Float32Array(about); /* (how many numbers it comes to, for one that is very large: or its room would be doubled again and again, the old beside the new) */M.kit=kit;M.props=[];M.seed=b3.rnd(seed*131+7);const f=B3_ARENAS.A[name]||B3_ARENAS.A.plain,r=f(M,B3_ARENAS.TOD[tod]||B3_ARENAS.TOD.day);const V=M.v,O=M.middles(),n=V.length,lands=M.lands;let sky=0,front=true;for(let i=9,was=true;i<n;i+=33){const s7=V[i]===7;if(s7){sky++;if(!was)front=false}was=s7&&was}
-  /* (the builder is let go of here: what it built in is hundreds of megabytes for a large land, and "land" below would keep it for good. Where the sky lies in front already, which it does in all the large ones, nothing is copied either) */M.B=new Float32Array(33);M.V=null;M.n=0;
-  const v=front?V:new Float32Array(n),mid=front?O:new Float32Array(n/11*3);if(front){mid.fill(0,0,sky*9); /* (the sky belongs to nothing) */if(r.pool)for(let i=sky*33;i<n;i+=33){const f=i/11*3;if(V[i+9]!==3&&!mid[f+2])for(let c=0;c<3;c++)if(V[i+c*11+4]>.4)mid[f+c*3]=r.pool(V[i+c*11],V[i+c*11+2],V[i+c*11+1])}}else for(let i=0,p=0,q=sky*33;i<n;i+=33){const s7=V[i+9]===7,to=s7?p:q;for(let j=0;j<33;j++)v[to+j]=V[i+j];if(s7)p+=33;else{const t=to/11*3,f=i/11*3;for(let j=0;j<9;j++)mid[t+j]=O[f+j];if(r.pool&&V[i+9]!==3&&!mid[t+2])for(let c=0;c<3;c++)if(V[i+c*11+4]>.4)mid[t+c*3]=r.pool(V[i+c*11],V[i+c*11+2],V[i+c*11+1]);q+=33}} /* (the sky first) */return{name,stands:M.stands,land:(x,z)=>{let y=-1e9;for(const [cx,cz,a,b,h] of lands){const d=Math.hypot(x-cx,z-cz);if(d>=a&&d<=b)y=Math.max(y,h(x,z))}return y},sky:sky*3,v,mid,env:Object.assign({open:!(r.cam||r.env.wind===0)},r.env),lamps:r.lamps||[],amb:r.amb,cam:r.cam||0,room:r.room||(r.cam?Math.min(r.cam,62):0),beams:r.beams||[],props:b3Tidy(M.props,M.stands,b3Foot),ground:kit&&kit.ground&&/^(grass|plain|longgrass|sand|desert|ash|mountain|cave)$/.test(name)?kit.ground:null}};
+// faces: for whoever never draws it. No v and no mid, but `faces`, which b3Bear can read: the same places to stand on, for a third of the numbers
+const b3Arena=(name,{tod="day",seed=7,kit=null,faces=false}={})=>{/* (one that somebody has made already, beside the page: for once) */const made=!faces&&B3_ARENAS.A[name]&&B3_ARENAS.A[name].made;if(made){B3_ARENAS.A[name].made=null;made.name=name;return made}const M=faces?new B3Faces():new B3Mesh(),about=(B3_ARENAS.A[name]||0).about||0;if(about)M.B=new Float32Array(faces?Math.ceil(about/33)*10:about); /* (how many numbers it comes to, for one that is very large: or its room would be doubled again and again, the old beside the new) */M.kit=kit;M.props=[];M.seed=b3.rnd(seed*131+7);const f=B3_ARENAS.A[name]||B3_ARENAS.A.plain,r=f(M,B3_ARENAS.TOD[tod]||B3_ARENAS.TOD.day);const V=faces?[]:M.v,O=faces?null:M.middles(),n=V.length,lands=M.lands;let sky=0,front=true;for(let i=9,was=true;i<n;i+=33){const s7=V[i]===7;if(s7){sky++;if(!was)front=false}was=s7&&was}
+  /* (the builder is let go of here: what it built in is hundreds of megabytes for a large land, and "land" below would keep it for good. Where the sky lies in front already, which it does in all the large ones, nothing is copied either) */const own=faces?Object.assign(new B3Faces(),{B:M.B,n:M.n}):null;M.B=new Float32Array(33);M.V=null;M.n=0;
+  const v=faces?null:front?V:new Float32Array(n),mid=faces?null:front?O:new Float32Array(n/11*3);if(faces);else if(front){mid.fill(0,0,sky*9); /* (the sky belongs to nothing) */if(r.pool)for(let i=sky*33;i<n;i+=33){const f=i/11*3;if(V[i+9]!==3&&!mid[f+2])for(let c=0;c<3;c++)if(V[i+c*11+4]>.4)mid[f+c*3]=r.pool(V[i+c*11],V[i+c*11+2],V[i+c*11+1])}}else for(let i=0,p=0,q=sky*33;i<n;i+=33){const s7=V[i+9]===7,to=s7?p:q;for(let j=0;j<33;j++)v[to+j]=V[i+j];if(s7)p+=33;else{const t=to/11*3,f=i/11*3;for(let j=0;j<9;j++)mid[t+j]=O[f+j];if(r.pool&&V[i+9]!==3&&!mid[t+2])for(let c=0;c<3;c++)if(V[i+c*11+4]>.4)mid[t+c*3]=r.pool(V[i+c*11],V[i+c*11+2],V[i+c*11+1]);q+=33}} /* (the sky first) */return{name,stands:M.stands,land:(x,z)=>{let y=-1e9;for(const [cx,cz,a,b,h] of lands){const d=Math.hypot(x-cx,z-cz);if(d>=a&&d<=b)y=Math.max(y,h(x,z))}return y},sky:sky*3,v,mid,...(own?{faces:own}:null),env:Object.assign({open:!(r.cam||r.env.wind===0)},r.env),lamps:r.lamps||[],amb:r.amb,cam:r.cam||0,room:r.room||(r.cam?Math.min(r.cam,62):0),beams:r.beams||[],props:b3Tidy(M.props,M.stands,b3Foot),ground:kit&&kit.ground&&/^(grass|plain|longgrass|sand|desert|ash|mountain|cave)$/.test(name)?kit.ground:null}};
 // which arena: env is the game's gBattleEnvironment, scene its map's battle scene (MAP_BATTLE_SCENE_*), and what else tells one place from another
 const b3ArenaFor=q=>{const E=["grass","longgrass","sand","underwater","water","pond","mountain","cave","building","plain"][q.env]||"plain",m=q.map||"";
   if(q.legend)return q.legend;if(q.link||q.scene===8)return"stadium";if(q.champion)return"champion";
@@ -4433,8 +4875,8 @@ const ENGINE={version:"0.2.0",start(){(form => {
 const $=i=>document.getElementById(i),TAU=Math.PI*2,cv=$("c"),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),turn=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI,nice=s=>s.replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
 // a pack's script puts its game in GAME, where this page is the ground of one (packs/README.md). What the game has no word on is as it is without one
 const G=typeof GAME==="undefined"?null:GAME;if(G){const usual={land(){},soft:()=>false,ink:()=>.5,keen:()=>false,drive:()=>false,key:()=>false,scene(){},tick(){},after(){}};for(const k in usual)if(!(k in G))G[k]=usual[k]}
-const bootTrace=globalThis.__ISLES_BOOT_TRACE__;bootTrace?.begin("area.models.merge");Object.assign(HD_MONS,HD_ANIMALS);for(const n in HD_ANIMALS){MON_FACE[n]=HD_ANIMALS[n].face;MON_STANCE[n]=HD_ANIMALS[n].stance}bootTrace?.end("area.models.merge",Object.keys(HD_ANIMALS).length);
-bootTrace?.watchWebGL(cv);bootTrace?.begin("area.webgl");const PHONE=typeof HANDS!=="undefined"?HANDS.phone:matchMedia("(pointer:coarse)").matches,R=b3Renderer(cv,{shadow:PHONE?1024:2048,keep:!PHONE});bootTrace?.end("area.webgl");if(!R){bootTrace?.finish("webgl.unavailable");$("sorry").hidden=false;return}
+const bootTrace=globalThis.__ISLES_BOOT_TRACE__,runtimeTrace=globalThis.__ISLES_RUNTIME_TRACE__;bootTrace?.begin("area.models.merge");Object.assign(HD_MONS,HD_ANIMALS);for(const n in HD_ANIMALS){MON_FACE[n]=HD_ANIMALS[n].face;MON_STANCE[n]=HD_ANIMALS[n].stance}bootTrace?.end("area.models.merge",Object.keys(HD_ANIMALS).length);
+bootTrace?.watchWebGL(cv);bootTrace?.begin("area.webgl");const PHONE=typeof HANDS!=="undefined"?HANDS.phone:matchMedia("(pointer:coarse)").matches,UNSEEN=globalThis.ISLES_UNSEEN===true,R=UNSEEN?b3Unseen():b3Renderer(cv,{shadow:PHONE?1024:2048,keep:!PHONE}); /* (UNSEEN: a host with no screen, tools/isles-host/host.js, says so before any of this. The same rules on the same land, and no picture is made) */bootTrace?.end("area.webgl");if(!R){bootTrace?.finish("webgl.unavailable");$("sorry").hidden=false;return}
 // the browser may take the picture away: a graphics card that starts anew, or too many pages that draw. Nothing that is drawn after that is seen, and all that was laid on the card is gone, so it doesn't come back by itself. A game can say what to do (G.lost)
 cv.addEventListener("webglcontextlost",()=>{if(G&&G.lost)G.lost();else{$("sorry").textContent="The browser has stopped drawing this page. Load it again.";$("sorry").hidden=false}});
 // how high each stands: ten units are a metre (a person: about 17). The largest are kept a little under their real height, or there would be no room for anybody else; who is not here gets 11
@@ -4456,7 +4898,7 @@ let shelf=null;
 const enter=(arena,tod,hold)=>{if(hold&&st.land&&!st.made)shelf={arena:st.arena,tod:todOf(st.arena,st.tod),land:st.land,foot:st.foot,edge:st.edge};
   const back=shelf&&shelf.arena===arena&&shelf.tod===todOf(arena,tod)?shelf:null;if(!hold)shelf=null;st.arena=arena;st.tod=tod;st.vis=0;
   if(back){st.land=back.land;st.foot=back.foot;st.edge=back.edge;st.made=null;for(const b of [st.me,...st.herd])settleIn(b);return}
-  bootTrace?.begin("area.land.geometry");st.land=b3Arena(arena,{tod:todOf(arena,tod)});if(G)G.land(st.land);bootTrace?.end("area.land.geometry",st.land.v.length/11);bootTrace?.begin("area.land.footing");st.foot=footing(st.land);bootTrace?.end("area.land.footing");st.made=Object.assign({},st.land,{env:Object.assign({},st.land.env)});st.land.v=st.land.mid=st.land.cut=st.land.bear=null;if(G)G.land(st.land);st.edge=st.land.edge?st.land.edge:st.land.room?st.land.room-7:st.land.cam?st.land.cam:150;for(const b of [st.me,...st.herd])settleIn(b)};
+  bootTrace?.begin("area.land.geometry");st.land=b3Arena(arena,{tod:todOf(arena,tod),faces:UNSEEN});if(G)G.land(st.land);bootTrace?.end("area.land.geometry",UNSEEN?st.land.faces.corners:st.land.v.length/11);bootTrace?.begin("area.land.footing");st.foot=footing(st.land);bootTrace?.end("area.land.footing");st.made=UNSEEN?null:Object.assign({},st.land,{env:Object.assign({},st.land.env)});st.land.faces=st.land.v=st.land.mid=st.land.cut=st.land.bear=null;if(G)G.land(st.land);st.edge=st.land.edge?st.land.edge:st.land.room?st.land.room-7:st.land.cam?st.land.cam:150;for(const b of [st.me,...st.herd])settleIn(b)};
 // what there is to stand on, read off the arena's own triangles: for each cell of 1.5 units the heights of what faces up in it, and of any water or lava. So a pad, a deck or a lily leaf carries like the ground does, in every arena there is or will be
 // (how high anything reaches, by squares of three cells: one number to a square and no table, for every corner of the land asks)
 const crowns=(wide,L)=>{const n=Math.ceil(wide/3)+2,w=2*n+1;return{get:(k,j)=>k<-n||j<-n||k>n||j>n?0:L[(k+n)*w+j+n]/32}};
@@ -4594,20 +5036,21 @@ let shown=null;const goOver=(own,p,w)=>{const by=own?G.who&&G.who()||"own":"walk
 // (whether something may be in the picture, by where the lens was the last time: with much to spare to the sides, and always if it is near. What surely is not is posed for every fourth picture only: half of all there is lies behind one's back, and posing is the dearest thing the page does)
 let lens=null;const maybe=(x,y,z)=>{if(!lens||still)return true;const e=lens.eye,t=lens.to,u=x-e[0],v=y-e[1],w=z-e[2],d=u*u+v*v+w*w;if(d<2500)return true;const a=t[0]-e[0],b=t[1]-e[1],c=t[2]-e[2],q=u*a+v*b+w*c;return q>0&&q*q>.05*d*(a*a+b*b+c*c)};
 // (whoever is a good way off stands or walks in his last pose for three pictures, and whoever is lost in the haze is left out)
-let turns=0;const bodies=(b,e)=>{turns++;const L=[];const all=[b,...st.herd];for(let i=0;i<all.length;i++){const q=all[i],d=q===b||still?0:Math.hypot(q.x-e[0],q.z-e[2]);if(d>afar(820))continue;if(d>40&&!q.deck&&q.seen&&(d>170&&(turns+i)%3||(turns+i)%4&&!maybe(q.x,q.y,q.z))){L.push(...q.seen);continue}const m=bodyOf(q);q.seen=q.rider?[m,riderOf(q,m)]:[m];if(q!==b)for(const o of q.seen)o.far=afar(820);L.push(...q.seen)}return L};
+let turns=0;const bodies=(b,e,anew)=>{ /* (anew: for somebody else's eyes. Nobody is taken from an older picture, and nothing is kept for the next) */turns++;const L=[];const all=[b,...st.herd];for(let i=0;i<all.length;i++){const q=all[i],d=q===b||still?0:Math.hypot(q.x-e[0],q.z-e[2]);if(d>afar(820))continue;if(!anew&&d>40&&!q.deck&&q.seen&&(d>170&&(turns+i)%3||(turns+i)%4&&!maybe(q.x,q.y,q.z))){L.push(...q.seen);continue}const m=bodyOf(q),seen=q.rider?[m,riderOf(q,m)]:[m];if(!anew)q.seen=seen;if(q!==b)for(const o of seen)o.far=afar(820);L.push(...seen)}return L};
 // how far off something is still drawn: `n` on a small machine, and further the more there is of it. Whoever has `far` set goes with the distance, dot by dot, and is gone there (src/b3dgl.js)
 const afar=n=>R.afar(n);
-const frame=(w,h)=>{
+const traceScene=s=>{runtimeTrace.count("drawSubmission");runtimeTrace.gauge("sceneMons",s.mons?.length);runtimeTrace.gauge("scenePropBatches",s.props?.length);runtimeTrace.gauge("sceneWorldBatches",s.world?.length)};
+const frame=(w,h,by)=>{if(UNSEEN)return null; /* (by: a camera of somebody else's, for one picture of theirs: packs/isles/gaze.js) */
   // (a game may have something else to show than the ground it is on: all there is to draw, as R.draw wants it)
-  const X=G&&G.stage&&G.stage(T,w,h);if(X){const d=large(h);X.time=T;X.fine=true;X.ink=G.ink();X.check=still;R.draw(X,w*d,h*d,smooth(),d,1);return X}
+  const X=!by&&G&&G.stage&&G.stage(T,w,h);if(X){const d=large(h);X.time=T;X.fine=true;X.ink=G.ink();X.check=still;if(runtimeTrace?.active)traceScene(X);const drawAt=runtimeTrace?.now();R.draw(X,w*d,h*d,smooth(),d,1);runtimeTrace?.measure("drawCpu",drawAt);return X}
   // (or to hold the camera itself: {eye, to, fov, focus})
-  if(bootTrace?.active)bootTrace.begin("area.frame.director");const own=G&&G.eye&&G.eye(T),pose=goOver(own,own||camera(),w),b=st.me,F=[0,1].map(i=>({slot:i,name:b.name,m:1,on:false,hp:1,max:1,pal:{rows:b.K.pal,ink:b.K.ink},palKey:b.name})),s=D.step({frame:300+T*60,key:"area",arena:st.arena,tod:todOf(st.arena,st.tod),double:false,menu:false,sweep:false,fighters:F,pose,made:st.made,keep:shelf&&shelf.arena},R);st.made=null;if(bootTrace?.active){bootTrace.end("area.frame.director");bootTrace.begin("area.frame.scene")}if(still)Object.assign(s.cam,pose); // (the director's camera glides to where it is wanted: a still wants it there)
-  s.mons=bodies(b,pose.eye);if(G)G.scene(s,T,pose);lens=s.cam;s.at=[st.free?st.free.eye[0]:b.x,0,st.free?st.free.eye[2]:b.z];if(own&&own.at)s.at=own.at;if(st.parts)s.props=(s.props||[]).concat(st.parts);Object.assign(s.cam,{focus:Math.hypot(...b3.sub(pose.eye,pose.to))},own,pose); // (as it is: the director's own springs are for battles)
+  if(bootTrace?.active)bootTrace.begin("area.frame.director");const own=by||G&&G.eye&&G.eye(T),pose=by||goOver(own,own||camera(),w),b=st.me,F=[0,1].map(i=>({slot:i,name:b.name,m:1,on:false,hp:1,max:1,pal:{rows:b.K.pal,ink:b.K.ink},palKey:b.name})),s=D.step({frame:300+T*60,key:"area",arena:st.arena,tod:todOf(st.arena,st.tod),double:false,menu:false,sweep:false,fighters:F,pose,made:st.made,keep:shelf&&shelf.arena},R);st.made=null;if(bootTrace?.active){bootTrace.end("area.frame.director");bootTrace.begin("area.frame.scene")}if(still)Object.assign(s.cam,pose); // (the director's camera glides to where it is wanted: a still wants it there)
+  s.mons=bodies(b,pose.eye,!!by);if(G)G.scene(s,T,pose);lens=s.cam;s.at=[st.free?st.free.eye[0]:b.x,0,st.free?st.free.eye[2]:b.z];if(own&&own.at)s.at=own.at;if(st.parts)s.props=(s.props||[]).concat(st.parts);Object.assign(s.cam,{focus:Math.hypot(...b3.sub(pose.eye,pose.to))},own,pose); // (as it is: the director's own springs are for battles)
   // what stands between the camera and the one it follows is left out
   // nothing is left out for being in the way: a window opens in it, dot by dot, and whoever is behind something shows through as a ghost (S.hole, src/b3dgl.js)
   s.hidden=()=>false;s.visKey=[st.arena,todOf(st.arena,st.tod),st.props.length].join();if(!st.free&&(!own||own.see)){const q=b.deck?[b.deck[12],b.deck[13],b.deck[14]]:[b.x,b.y+b.up,b.z];s.hole={p:[q[0],q[1]+b.size*.56,q[2]],r:b.size*.8+1.5,y:q[1],far:260,keep:b.size*.42,knee:b.size*.3}}
   if(st.eyes3){s.fine=true;s.ink=G?G.ink():.5;st.eyes3(s);return s} /* (a headset draws it for each eye: packs/isles/headset.js) */
-  if(bootTrace?.active){bootTrace.end("area.frame.scene");bootTrace.mark("area.props.count",st.props.length);bootTrace.mark("area.herd.count",st.herd.length);bootTrace.begin("area.frame.draw")}const d=large(h);s.fine=true;s.ink=G?G.ink():.5;s.check=still;R.draw(s,w*d,h*d,smooth(),d,1);if(bootTrace?.active)bootTrace.end("area.frame.draw");return s};
+  if(bootTrace?.active){bootTrace.end("area.frame.scene");bootTrace.mark("area.props.count",st.props.length);bootTrace.mark("area.herd.count",st.herd.length);bootTrace.begin("area.frame.draw")}const d=large(h);s.fine=true;s.ink=G?G.ink():.5;s.check=still;if(runtimeTrace?.active)traceScene(s);const drawAt=runtimeTrace?.now();R.draw(s,w*d,h*d,smooth(),d,1);runtimeTrace?.measure("drawCpu",drawAt);if(bootTrace?.active)bootTrace.end("area.frame.draw");return s};
 // Every dot is a square of whole pixels of the screen, as near as that comes to the height asked for: stretched to fit, some would be wider than others
 const size0=()=>{const q=devicePixelRatio||1,n=Math.max(1,Math.round(innerHeight*q/+$("dots").value)),lw=Math.max(80,Math.ceil(innerWidth*q/n/2)*2),lh=Math.max(48,Math.ceil(innerHeight*q/n));if(cv.width!==lw||cv.height!==lh){cv.width=lw;cv.height=lh}const a=lw*n/q+"px",b=lh*n/q+"px";if(cv.style.width!==a||cv.style.height!==b){cv.style.width=a;cv.style.height=b}return[lw,lh]};
 // (asked of the page only when something may have changed: the asking makes it lay itself out)
@@ -4723,10 +5166,10 @@ const DOT=dot;const loop=now=>{requestAnimationFrame(loop);if(still||st.eyes3)re
   padded(dt);
   // a machine that can't keep up: first the light is made simpler (G.ease), then the picture is worked out coarser. Never fewer dots. One hiccup is no reason: more than a third of the pictures of some seconds have to be late
   // And if it is no quicker for that, it isn't the picture that is slow (a phone that saves its battery shows thirty a second whatever is done): then all of it comes back, and stays
-  const wants=PHONE&&(half||seen<1/105)?seen*2:seen*Math.ceil(MOST/seen-.1);if(!done&&!document.body.classList.contains("idle")&&!document.querySelector("dialog[open]")&&raw<.25&&T>4)late+=((raw>wants*1.45?1:0)-late)*.012;
+  const wants=PHONE&&(half||seen<1/105)?seen*2:seen*Math.ceil(MOST/seen-.1);if(runtimeTrace?.active){runtimeTrace.picture(raw*1000,wants*1000,document.body.classList.contains("idle")||PHONE&&!!document.querySelector("dialog[open]"));runtimeTrace.gauge("qualityLevel",R.rich);runtimeTrace.gauge("lightEased",ease);runtimeTrace.gauge("dotSize",dot);runtimeTrace.gauge("everySecondPicture",half?1:0);runtimeTrace.gauge("picturePixels",cv.width*cv.height)}if(!done&&!document.body.classList.contains("idle")&&!document.querySelector("dialog[open]")&&raw<.25&&T>4)late+=((raw>wants*1.45?1:0)-late)*.012;
   if(fixed<0&&T>5){if(T<rest)late=0;else if(R.rich&&late>.16){most=R.rich-1;rich(most);rest=T+2.5;tries++}else if(late<.012&&!ease&&!done&&dot===DOT&&!half&&work<wants*.3&&!document.body.classList.contains("idle"))calm+=raw;else if(late>.05)calm=0;if(calm>5&&R.rich<most){rich(R.rich+1);rest=T+1}else if(calm>90&&most<TOP&&tries<3){most++;calm=0}}
   if(late>.36){late=0;const start=before||(before=pace);if(PHONE&&seen<1/80&&seen>=1/105&&!half){half=true;before=0}else if(ease<2&&G&&G.ease)G.ease(++ease);else if(dot>1&&pace>.02)dot=PHONE?1:Math.max(1,Math.min(dot,used)-1);else{done=true;if(pace>start*.88){ease=0;dot=DOT;if(G&&G.ease)G.ease(0)}}}
-  if(bootTrace?.active)bootTrace.begin("area.first.frame");move(times?part:dt);for(let i=1;i<times;i++){T+=part;move(part)}frame(...size());if(G)G.after();if(bootTrace?.active){bootTrace.end("area.first.frame");bootTrace.finish("first.frame.returned")}work+=((performance.now()-now0)/1000-work)*.05};
+  if(bootTrace?.active)bootTrace.begin("area.first.frame");const moveAt=runtimeTrace?.now();move(times?part:dt);for(let i=1;i<times;i++){T+=part;move(part)}runtimeTrace?.measure("simulation",moveAt);runtimeTrace?.count("simStep",times);const renderAt=runtimeTrace?.now();frame(...size());runtimeTrace?.measure("renderCpu",renderAt);const afterAt=runtimeTrace?.now();if(G)G.after();runtimeTrace?.measure("after",afterAt);if(bootTrace?.active){bootTrace.end("area.first.frame");bootTrace.finish("first.frame.returned")}work+=((performance.now()-now0)/1000-work)*.05;runtimeTrace?.measure("frameWork",now0);runtimeTrace?.count("frame")};
 // ---- keeping it: {arena, tod, me, herd: [[name, x, z, size]], props: [[name, x, z, size, yaw]]}
 const r1=v=>Math.round(v*100)/100,toFile=()=>({name:st.name,arena:st.arena,tod:st.tod,me:[st.me.name,r1(st.me.x),r1(st.me.z),st.me.size],...(st.me.rider?{rider:[st.me.rider.name,st.me.rider.size]}:{}),herd:st.herd.map(b=>[b.name,r1(b.x),r1(b.z),b.size]),props:st.props.map(p=>[p.name,r1(p.x),r1(p.z),r1(p.size),r1(p.yaw)])});
 const open=A=>{if(!A||!B3_ARENAS.A[A.arena])throw new Error("not an area: no arena called "+(A&&A.arena));const miss=[];st.name=A.name||"area";st.props=[];for(const p of A.props||[])if(!place(...p))miss.push(p[0]);const m=A.me&&being(...A.me);if(m)st.me=m;else if(A.me)miss.push(A.me[0]);if(A.rider&&st.me.K.seat){const q=being(A.rider[0],0,0,A.rider[1]);if(q)st.me.rider={name:q.name,size:q.size,K:q.K};else miss.push(A.rider[0])}st.herd=[];for(const h of A.herd||[]){const b=being(...h);if(b)st.herd.push(b);else miss.push(h[0])}enter(A.arena,B3_ARENAS.TOD[A.tod]?A.tod:"day");replant();show();if(miss.length)say("Left out, no such model (or it needs a ROM): "+[...new Set(miss)].join(", "))};
@@ -4796,8 +5239,9 @@ window.AREA={detail,padName:k=>PADS[gp.kind].is[k]||k,beat:()=>({rich:R.rich,car
   // one still: seconds: how long all have been walking about before it
   still:(w,h,{yaw,pitch,zoom,seconds=0,free}={})=>{still=true;if(yaw!==undefined)st.yaw=yaw;if(pitch!==undefined)st.pitch=pitch;if(zoom!==undefined)st.zoom=zoom;st.free=free?{eye:free}:null;for(let i=0;i<seconds*30;i++){T+=1/30;for(const b of st.herd)wander(b,1/30);go(st.me,0,0,false,1/30);leaping(st.me,1/30)}cv.width=w;cv.height=h;dot=3;D.step;const s=frame(w,h);return{url:cv.toDataURL("image/png"),gl:s.glErr||0,things:st.props.length}}};
 // (a game may have something to read first, out of the browser's database: it says so with before, a promise. It begins either way)
+if(runtimeTrace)runtimeTrace.resources(()=>({worldProps:st.props.length,worldHerd:st.herd.length,landStandCount:st.land?.stands?.length,...R.profileCounts?.(),gpuMsSmoothed:Number.isFinite(R.card1)?R.card1*1000:undefined}));
 const begin=()=>{bootTrace?.begin("area.game.start");if(G)G.start({turnBy:(x,y)=>look(x,y),shows,stick,top:(x,z,from)=>{let y=ground(x,z,from);for(const q of WORLD.near(x,z,1))if(q[4]!==undefined&&q[2]>1.6&&q[4]<=from+4&&Math.hypot(x-q[0],z-q[1])<q[2]*.9)y=Math.max(y,q[4]);for(const q of WORLD.boxes(x,z,1))if(q.top!==undefined&&q.flat&&q.top<=from+4&&Math.abs(q.c*(x-q.x)-q.s*(z-q.z))<q.w&&Math.abs(q.s*(x-q.x)+q.c*(z-q.z))<q.d)y=Math.max(y,q.top);return y},detail,knobs,cap,clocked:R.clocked,beat:()=>({card:R.card1,work,pace}),pads,across,padName:k=>PADS[gp.kind].is[k]||k,speed,tread,sceneryOf,st,R,cv,b3,being,kindOf,forget:n=>{COL.delete(n);R.forget(n)},go,settle,leaping,leap,strike,flight,ROOF,over,riderOf,place,replant,high,blocked,wall,settleIn,enter,show,alive,bodyOf,camera,size,frame,monPose,turn,clamp,keys,touch:()=>touched,now:()=>T,
-  sim:(s,dx=0,dz=0,run=false)=>{for(let i=0;i<s*30;i++){T+=1/30;jumps=!!st.hop;if(!G.drive(dx,dz,run,1/30)){settle(st.me,1/30);go(st.me,dx,dz,run,1/30);leaping(st.me,1/30)}G.tick(1/30,dx||dz)}},step:dt=>{T+=dt;padded(dt);move(dt)},afar,maybe,again:()=>{if(!still)frame(...size())},still:(w,h)=>{still=true;cv.width=w;cv.height=h;dot=3;const s=frame(w,h);G.after();return s},live:v=>{still=!v}});else try{open(AREAS[location.hash.slice(1)]||AREAS.meadow||{arena:"grass",tod:"day"})}catch(x){say(String(x.message||x));enter("grass","day");show()}
+  sim:(s,dx=0,dz=0,run=false)=>{for(let i=0;i<s*30;i++){T+=1/30;jumps=!!st.hop;if(!G.drive(dx,dz,run,1/30)){settle(st.me,1/30);go(st.me,dx,dz,run,1/30);leaping(st.me,1/30)}G.tick(1/30,dx||dz)}},step:dt=>{T+=dt;padded(dt);move(dt)},afar,maybe,glance:by=>{lens=null;return frame(...size(),by)},mine:()=>{frame(...size())},again:()=>{if(!still)frame(...size())},still:(w,h)=>{still=true;cv.width=w;cv.height=h;dot=3;const s=frame(w,h);G.after();return s},live:v=>{still=!v}});else try{open(AREAS[location.hash.slice(1)]||AREAS.meadow||{arena:"grass",tod:"day"})}catch(x){say(String(x.message||x));enter("grass","day");show()}
 bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof HANDS!=="undefined")HANDS.start();else if(PHONE)document.body.classList.add("touch");bootTrace?.end("area.input.start");requestAnimationFrame(loop);bootTrace?.mark("area.frame.scheduled")};bootTrace?.begin("area.game.before");const first=G&&G.before&&G.before();if(first)first.then(()=>{bootTrace?.end("area.game.before");begin()},()=>{bootTrace?.mark("area.game.before.rejected");bootTrace?.end("area.game.before");begin()});else{bootTrace?.end("area.game.before");begin()}})();
 
 })()}};ENGINE.suits=(range, version) => {

@@ -15,7 +15,8 @@ const HARNESS = (() => {
     SOON = 2000,
     LATE = 120000,
     QUIET = 8000,
-    IDLE = 180000;
+    IDLE = 180000,
+    PIECE = 16000;
   const unfolded = {};
   let H = null,
     lastMe = null,
@@ -92,7 +93,11 @@ const HARNESS = (() => {
         r = { text: "That went wrong in the game.", isError: true };
       }
       x.busy--;
-      if (w.readyState === 1) w.send(JSON.stringify({ t: "did", n: m.n, text: r.text, err: r.isError ? 1 : 0 }));
+      if (w.readyState !== 1) return;
+      // (a picture goes first, in pieces: the other end takes no long message, and an old one passes them over)
+      for (let i = 0; r.image && i < r.image.data.length; i += PIECE)
+        w.send(JSON.stringify({ t: "seen", n: m.n, data: r.image.data.slice(i, i + PIECE) }));
+      w.send(JSON.stringify({ t: "did", n: m.n, text: r.text, err: r.isError ? 1 : 0 }));
     }
   };
   // the code, once somebody waits with it at the other end; or it says why not

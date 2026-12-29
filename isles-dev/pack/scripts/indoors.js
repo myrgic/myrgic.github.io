@@ -174,20 +174,8 @@ const INDOORS = (() => {
   // with the land: the ground is cleared, and what stands in the houses is said (furnish)
   const build = (M, I) => {
     for (const h of HOUSES(I)) {
-      // whatever had grown where the house stands goes (its corners are drawn together: the pieces keep their numbers)
-      // (there are millions of them, and next to none of them is anywhere near it)
-      const V = M.v,
-        far = h.ow + h.od + 40;
-      for (let k = 0; k < V.length; k += 33) {
-        if (Math.abs(V[k] - h.cx) > far || Math.abs(V[k + 2] - h.cz) > far) continue;
-        // (nor the sky over it: that is of the same mesh, and had holes right above every house)
-        if ((V[k + 9] > 2.5 && V[k + 9] < 4.5) || V[k + 9] === 7) continue;
-        const x = (V[k] + V[k + 11] + V[k + 22]) / 3,
-          z = (V[k + 2] + V[k + 13] + V[k + 24]) / 3;
-        if (V[k + 9] > 5.5 && V[k + 9] < 6.5) continue;
-        if (within(h, x, z, 1) || parked(h, x, z, 1.4))
-          for (let j = 0; j < 3; j++) for (let a = 0; a < 3; a++) V[k + j * 11 + a] = a === 1 ? -40 : 0;
-      }
+      // whatever had grown where the house stands goes. (`clear` leaves the sky over it alone: that is of the same mesh, and had holes right above every house)
+      M.clear(h.cx, h.cz, h.ow + h.od + 40, (x, z) => within(h, x, z, 1) || parked(h, x, z, 1.4));
       M.stands = M.stands.filter(q => !within(h, q[0], q[1], 1) && !parked(h, q[0], q[1], 1.4));
       furnish(h);
       M.stands.push(...h.solids);
@@ -199,7 +187,7 @@ const INDOORS = (() => {
   };
   // what stands about, with the houses furnished as they are here: for land that was made where nobody knew how (stream.js)
   const standing = (I, stands) => {
-    const M = { v: [], stands };
+    const M = { clear() {}, stands };
     build(M, I);
     return M.stands;
   };

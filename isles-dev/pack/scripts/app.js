@@ -255,7 +255,7 @@ const APP = (() => {
           b = el(
             "button",
             "go",
-            (ENVIRONMENT.here || {}).id === "shared-dev" ? "Install the dev build" : "Install Myrgic Isles",
+            ENVIRONMENT.here && ENVIRONMENT.here.id !== "release" ? "Install the dev build" : "Install Myrgic Isles",
           );
         b.onclick = async () => {
           const o = offer;

@@ -408,12 +408,16 @@ const SHAPES = (() => {
           v = q.colours[k];
         if (!NAME.test(k)) R.bad(at, "a name is a letter, and up to 19 more letters, digits, spaces, _ and -");
         else if (plain(v)) {
-          R.only(v, at, ["c", "glow", "flat"]);
+          R.only(v, at, ["c", "glow", "flat", "lined"]);
           inks.push([
             k,
             tidy(
               { c: R.ink(v.c, at + ".c") },
-              { glow: R.yes(v.glow, at + ".glow"), flat: R.yes(v.flat, at + ".flat") },
+              {
+                glow: R.yes(v.glow, at + ".glow"),
+                flat: R.yes(v.flat, at + ".flat"),
+                lined: R.yes(v.lined, at + ".lined"),
+              },
             ),
           ]);
         } else inks.push([k, R.ink(v, at)]);
@@ -1129,6 +1133,7 @@ const SHAPES = (() => {
     const pal = [],
       mats = [],
       glow = [],
+      lined = [], // (the game draws a line round these: B3_FS_SET, src/b3dgl.js)
       inks = new Map(),
       hue = (name, L) => {
         inks.set(name, mats.length);
@@ -1138,6 +1143,7 @@ const SHAPES = (() => {
       const v = q.colours[k],
         c = typeof v === "string" ? v : v.c;
       if (v.glow) glow.push(mats.length);
+      else if (v.lined) lined.push(mats.length);
       hue(k, v.flat || v.glow ? [c, c, c, c] : tones(c));
     }
     // (these can't be the names of anybody's colours)
@@ -1508,6 +1514,7 @@ const SHAPES = (() => {
         looks: Object.fromEntries(Object.entries(looks).filter(([, L]) => L.length)),
         face,
         glow,
+        lined,
       };
     if (D.t > MOST.tris)
       return bad(
@@ -1697,6 +1704,7 @@ THE MODEL
   (on four legs it walks, runs and swims, but has no poses: it can't sit, wave or lie down)
   walk     two: ${GAITS.two.join(", ")}; four: ${GAITS.four.join(", ")}
   colours  up to ${MOST.colours} by name: {"fur": "#c8743c"}. Light and shade are made from it, and it looks duller in the game than it is written, so choose it brighter. {"c": "#ffe08a", "glow": true} shines, {"c": "#1a1420", "flat": true} has no shade
+           {"c": "#ffa98c", "lined": true}: the game draws a dark line where it ends on another colour of the character, for a beak on a pale face, or a mouth where two colours meet. Line one of the two: between two lined colours there is no line, and what glows has none. Don't model outlines out of thin black shapes
            (white and black go beige and brown in the shade: use flat for ink, eyes and teeth)
   outline  "#rrggbb", may be left out
   parts    the first is the body; 1 to ${MOST.parts}
