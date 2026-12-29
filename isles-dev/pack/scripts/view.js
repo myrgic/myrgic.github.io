@@ -106,8 +106,23 @@ const VIEW = (() => {
       tall = A.cv.height > A.cv.width ? 1.14 : 1;
     return { eye: e, to: sub(e, [Math.sin(q.yaw) * Math.cos(p) * 40, Math.sin(p) * 40, Math.cos(q.yaw) * Math.cos(p) * 40]), fov: (WIDE[H.S.sight] || WIDE[""]) * tall, focus: 200 }; // prettier-ignore
   };
+  // what is in the middle of what I see, and can be done something with: said beside the dot
+  const aim = () => {
+    const p = A.st.pitch,
+      a = A.st.yaw;
+    return on && !worn && H.holds() ? H.aimed(head().at, [-Math.sin(a) * Math.cos(p), -Math.sin(p), -Math.cos(a) * Math.cos(p)]) : null; // prettier-ignore
+  };
+  const point = dt => {
+    if ((aimT -= dt) > 0 || !dot) return;
+    aimT = 0.08;
+    const q = aim(),
+      t = q ? q[0] : "";
+    if (t !== dot.dataset.t) ((dot.dataset.t = t), dot.classList.toggle("on", !!t));
+  };
+  let aimT = 0;
   const tick = dt => {
     T += dt;
+    point(dt);
     const st = A.st,
       m = st.me;
     if (T - pushT > 0.9) push = 1;
@@ -254,6 +269,7 @@ const VIEW = (() => {
     eye,
     scene,
     set,
+    aim,
     // a headset is put on, or taken off
     worn: v => ((worn = v), v || (lies = null)),
     lay: v => (lies = v),

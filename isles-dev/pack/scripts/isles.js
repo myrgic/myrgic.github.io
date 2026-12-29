@@ -2438,7 +2438,12 @@ const ISLES = (() => {
       if (CHESS.near) CHESS.offer(chess);
       if (chess.act && !byRook) acts.push(chess.act);
       if (free && SLED.offer({})) acts.push(SLED.offer({}));
-      if (g.dig && dist(g.dig, m) < 9) acts.push(["Dig here", () => GRIP.dig([g.dig.x, 0, g.dig.z], dig)]);
+      if (g.dig && dist(g.dig, m) < 9)
+        acts.push(
+          Object.assign(["Dig here", () => GRIP.dig([g.dig.x, 0, g.dig.z], dig)], {
+            on: { x: g.dig.x, y: land(g.dig.x, g.dig.z), z: g.dig.z, size: 6 },
+          }),
+        );
       if (free && AWAY.at()) acts.push([AWAY.at()[0], () => through()]);
       if (talk && (facing || MOMENTS.with(f))) acts.push(talk);
       if (w) acts.push(about(WYRM.b, w));
@@ -2466,7 +2471,7 @@ const ISLES = (() => {
         }
         if (N.seat()) {
           const p = N.seat();
-          aboard = ["Get in with " + p.who, () => join(p)];
+          aboard = about(p.ship, ["Get in with " + p.who, () => join(p)]);
           acts.push(aboard);
         }
         if (byMe(m))
@@ -2671,13 +2676,15 @@ const ISLES = (() => {
   let going = 0;
   let now = {},
     all = []; // (what the buttons offer, those behind More too)
+  let every = []; // all there is to do just now
   const buttons = () => {
     const o = offers(),
       rest = (!PHOTO.on && !AWAY.on && !g.line && o.rest) || [],
       // (on foot, with nothing going on: one button, and the others fold out of it. folds.js)
       one = !!o.rest && !PHOTO.on && !AWAY.on && !g.line && !(g.aboard && !rest.length) && !INDOORS.inside,
-      every = [o.act, o.fish, o.deck, ...rest].filter(Boolean);
-    all = every.filter(q => q.on);
+      every1 = [o.act, o.fish, o.deck, ...rest].filter(Boolean);
+    const every0 = (every = every1);
+    all = every0.filter(q => q.on);
     now = Object.assign({}, o);
     FOLDS.set(every, one);
     if (one) {
@@ -2750,7 +2757,8 @@ const ISLES = (() => {
   let chatty = 0;
   const press = k => {
     quiet = 0;
-    takeUp(now[k]);
+    // (through one's own eyes: what one looks at comes before what happens to be nearest)
+    takeUp((k === "act" && VIEW.on && VIEW.aim()) || now[k]);
   };
   const takeUp = q => {
     if (q) {
@@ -2773,6 +2781,40 @@ const ISLES = (() => {
   const elsewhere = () =>
     PHOTO.on || GLASS.on || CARDTABLE.on || CHESS.on || BUGS.on || REGATTA.on || BOARD.on || ARRIVAL.on;
   // which of those a mouse is over: whoever it is about, as wide on the screen as they are, and the nearest to the middle of them
+  // where whatever is offered is, in rounds: [x, y, z, how wide]
+  const rounds = b => {
+    const s = SHIPS[b.kind],
+      // (a boat is long: three rounds in a row)
+      L = s
+        ? [-0.6, 0, 0.6].map(i => [
+            b.x + Math.sin(b.yaw) * s.long * i,
+            3,
+            b.z + Math.cos(b.yaw) * s.long * i,
+            Math.max(s.wide, s.long * 0.4),
+          ])
+        : b.deck
+          ? [[b.deck[12], b.deck[13] + b.size / 2, b.deck[14], b.size * 0.6]]
+          : [[b.x, b.y + (b.up || 0) + b.size / 2, b.z, b.size * 0.6]];
+    return L;
+  };
+  // what a line out of somebody's eyes or hand meets: the offer it goes nearest to, and none that it goes past
+  const aimed = (eye, dir) => {
+    if ($("book").open || AWAY.on || elsewhere()) return null;
+    const V = A.b3;
+    let best = null,
+      least = 1;
+    for (const q of [...all, ...FRIENDS.about()])
+      // (somebody who stands there is met from his feet to the top of his head)
+      for (const [x, y, z, w] of SHIPS[q.on.kind]
+        ? rounds(q.on)
+        : rounds(q.on).flatMap(([x, y, z, w]) => [-0.62, 0, 0.62].map(k => [x, y + k * w, z, w * 0.62]))) {
+        const d = V.sub([x, y, z], eye),
+          far = V.len ? V.len(d) : Math.hypot(...d),
+          c = Math.acos(Math.max(-1, Math.min(1, V.dot(d, dir) / (far || 1)))) / Math.max(0.06, Math.atan2(w, far));
+        if (c < least) ((least = c), (best = q));
+      }
+    return best;
+  };
   const pointed = (e, only) => {
     const E = last;
     if (!E || $("book").open || (AWAY.on && AWAY.here?.pointer)) return null;
@@ -2785,19 +2827,7 @@ const ISLES = (() => {
     let best = null,
       least = 1;
     for (const q of only || [...all, ...FRIENDS.about()]) {
-      const b = q.on,
-        s = SHIPS[b.kind],
-        // (a boat is long: three rounds in a row)
-        L = s
-          ? [-0.6, 0, 0.6].map(i => [
-              b.x + Math.sin(b.yaw) * s.long * i,
-              3,
-              b.z + Math.cos(b.yaw) * s.long * i,
-              Math.max(s.wide, s.long * 0.4),
-            ])
-          : b.deck
-            ? [[b.deck[12], b.deck[13] + b.size / 2, b.deck[14], b.size * 0.6]]
-            : [[b.x, b.y + (b.up || 0) + b.size / 2, b.z, b.size * 0.6]];
+      const L = rounds(q.on);
       for (const [x, y, z, w] of L) {
         const d = V.sub([x, y, z], E.eye),
           far = V.dot(d, f);
@@ -7372,7 +7402,13 @@ const ISLES = (() => {
       fine: v => AREA.detail(v ? 0 : S.detail || ""),
       // what is being said, by the game and by whoever is there
       heard: () => [...["toast", "words"].map($).filter(e => e && !e.hidden && e.checkVisibility && e.checkVisibility({ opacityProperty: true })).map(e => e.innerText.replace(/\s+/g, " ").trim()), ...g.says.slice(-2).map(s => s.el.textContent)].filter(Boolean), // prettier-ignore
-      offers: () => [["act", "Trigger"], ["fish", "B"], ["deck", "X"]].filter(([k]) => now[k]).map(([k, b]) => b + ": " + now[k][0]), // prettier-ignore
+      aimed,
+      takeUp,
+      press,
+      show,
+      book: () => ($("book").open ? $("book") : null),
+      shut: () => $("book").close(),
+      offers: () => every.map(q => [q[0], () => takeUp(q)]), // prettier-ignore
     });
     VIEW.start({
       api: A,
@@ -7380,6 +7416,7 @@ const ISLES = (() => {
       keep,
       say: t => toast(t, null, "View"),
       act: () => press("act"),
+      aimed,
       busy: () => $("book").open || choosing() || UI.titled,
       // (is it for the player to see from where he likes just now?)
       can: () => !(UI.titled || ARRIVAL.on || TOUR.on || WYRM.up || SWIM.on || elsewhere() || STUDIO.on || COUNTER.on || BOATS.on || SURF.on || SLED.on || FERRY.on), // prettier-ignore

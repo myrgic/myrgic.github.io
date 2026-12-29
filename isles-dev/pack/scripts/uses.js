@@ -512,7 +512,8 @@ const USES = (() => {
       return true;
     }
     const p = near();
-    if (p) o.act = [USE[p.name][0], () => USE[p.name][1](p)];
+    // (on: where it is, for whoever looks or points at it)
+    if (p) o.act = Object.assign([USE[p.name][0], () => USE[p.name][1](p)], { on: { x: p.x, y: A.high(p.x, p.z), z: p.z, size: 9 * (p.size || 1) } }); // prettier-ignore
     return false;
   };
   // (true: the feet stay where they are)
