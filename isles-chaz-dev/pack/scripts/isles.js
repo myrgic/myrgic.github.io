@@ -6801,6 +6801,7 @@ const ISLES = (() => {
       sits: SEAT.sits,
       held: SEAT.bodies,
       hint: SEAT.hint,
+      nudge: SEAT.nudge,
     });
     BUGS.start({
       api: A,

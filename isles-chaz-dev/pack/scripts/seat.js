@@ -769,6 +769,13 @@ const SEAT = (() => {
         event({ kind: "ask", from: H.N.myName, own: true, text });
         wake("you are asked something");
       },
+      // a word from the game itself, about somebody else an agent thinks for
+      nudge: text => {
+        // (among what was said, for that is what ends a wait)
+        note(X.spoken, text);
+        event({ kind: "ask", from: "", own: false, text });
+        wake("you are asked something");
+      },
       greeted: p => {
         note(X.happened, H.cap(whose(p)) + " came up to you and said hello.");
         event({ kind: "hello", from: p.name, own: !!p.own, text: "" });
@@ -802,6 +809,8 @@ const SEAT = (() => {
     bodies: () => [...seats.keys()].filter(id => SEAT.sits(id)).map(id => seats.get(id).X.b),
     // whoever plays wants something of it
     hint: (id, text) => seats.has(id) && seats.get(id).hint(text),
+    // something it should know about has come up, from nobody who plays
+    nudge: (id, text) => seats.has(id) && seats.get(id).nudge(text),
     // a moment of a body somebody thinks for: it goes on with what it was told, and has no ideas of its own
     live: (b, dt) => {
       if (H.walk(b, dt)) return;
