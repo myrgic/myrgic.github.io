@@ -24,15 +24,12 @@ const HOUSEHOLD = (() => {
   const gather = (looks = new Set()) => {
     const taken = new Set([...looks].filter(n => !SEAT.get(n)));
     for (const o of g.crew.slice())
-      if (taken.has(o.name) || (looks.size && o !== g.crew[0])) {
+      if (!o.held && !o.seatPassenger && (taken.has(o.name) || (looks.size && o !== g.crew[0]))) {
         hush(o);
         g.crew.splice(g.crew.indexOf(o), 1);
         g.banter = null;
-        for (const q of g.crew) {
-          q.talk = null;
-          q.berth = 0;
-        }
-      } // (a real friend needs the seat more)
+        for (const q of g.crew) q.talk = null;
+      } // (a real friend needs the seat more. Whoever an agent has brought aboard stays)
     for (const b of A.st.herd.slice()) if (!b.guest && taken.has(b.name)) drop(b);
     for (const n of Object.keys(W.names))
       if (
@@ -52,6 +49,19 @@ const HOUSEHOLD = (() => {
         b.job = "walk";
         A.st.herd.push(b);
       }
+  };
+  // a friend wants to get in and every seat is taken: the last of my own company is at home again, but nobody an agent thinks for just now. Says whether anybody went
+  const room = looks => {
+    const o = g.crew.filter(o => !o.held).pop();
+    if (!o) return false;
+    hush(o);
+    g.crew.splice(g.crew.indexOf(o), 1);
+    o.seatPassenger = false;
+    g.banter = null;
+    for (const q of g.crew) q.talk = null;
+    // (below deck the herd is the cabin's: they are at home again once I come up)
+    if (!AWAY.on) gather(looks);
+    return true;
   };
   // going to see a friend: my own things and company are put by, and what is out there is laid down here; and home again
   const lay = L => {
@@ -105,6 +115,7 @@ const HOUSEHOLD = (() => {
     hush,
     drop,
     gather,
+    room,
     lay,
     leaveHome,
     comeHome,

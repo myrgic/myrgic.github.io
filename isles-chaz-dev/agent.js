@@ -58,6 +58,8 @@ const code = {
     "fish",
     "join music",
     "leave music",
+    "board",
+    "leave boat",
   ];
 // (for programs that ask before anything is changed: these only tell)
 const TELLS = ["look", "see", "wait", "listen"];
@@ -108,7 +110,9 @@ const TOOLS = [
   ),
   tool(
     "do",
-    "One of: " + DOES.join(", ") + ". Fishing is done from a landing stage. Look says when you can join a nearby jam.",
+    "One of: " +
+      DOES.join(", ") +
+      ". Fishing is done from a landing stage. Look says when you can join a nearby jam, or board the host’s boat. Leave boat only at a shore.",
     { what: { type: "string", enum: DOES, description: "one of them" } },
     ["what"],
   ),

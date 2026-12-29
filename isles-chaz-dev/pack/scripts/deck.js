@@ -161,7 +161,7 @@ const DECK = (() => {
       if (!P) b.spot = null;
       return false;
     }
-    if (!b.roam || b.roam.o !== o) {
+    if (!b.roam || !b.spot || b.roam.o !== o) {
       b.roam = { o, t: rnd(26, 6), to: null };
       b.spot = [seat[0], seat[1], seat[4], seat[2]];
     }

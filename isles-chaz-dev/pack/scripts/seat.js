@@ -12,7 +12,7 @@ const SEAT = (() => {
     ALSO = { cards: "do", critters: "do" }, // (who may do things may do these as well)
     PLAYS = ["look", "sit", "bet", "hit", "stand", "double", "split", "up"],
     MOODS = ["wave", "cheer", "dance", "laugh", "flex", "sit", "think", "sleep"],
-    ACTIONS = [...MOODS, "jump", "fish", "join music", "leave music"],
+    ACTIONS = [...MOODS, "jump", "fish", "join music", "leave music", "board", "leave boat"],
     LONGEST = 120,
     // what opens something: a link of the relay, a visit, a constellation, or any run of letters as long as a key. Whoever was talked into telling one can't do it by speaking
     KEYS = /isles-relay|#visit=|#constellation=|[a-z2-9]{24,}/i,
@@ -75,7 +75,7 @@ const SEAT = (() => {
       "do",
       "One of: " +
         ACTIONS.join(", ") +
-        ". Fishing is done from a landing stage. Look says when you can join a nearby jam.",
+        ". Fishing is done from a landing stage. Look says when you can join a nearby jam, or board the host’s boat. Leave boat only at a shore.",
       {
         what: { type: "string", enum: ACTIONS, description: "one of them" },
       },
@@ -127,6 +127,7 @@ const SEAT = (() => {
   const aboard = b => H.g.crew.includes(b);
   const take = b => {
     b.held = true;
+    if (aboard(b)) b.seatPassenger = true;
     if (b.talk && !aboard(b)) {
       const c = b.talk;
       c.a.talk = c.b.talk = null;
@@ -185,12 +186,16 @@ const SEAT = (() => {
             : "standing";
   const end = i => ({ x: i.x + i.dx * (i.end - 6), z: i.z + i.dz * (i.end - 6), isle: i }),
     ground = p => H.isles.at(p.x, p.z, 1.7),
-    places = b => ({
-      home: { x: H.homeOf(b).x + 12, z: H.homeOf(b).z + 12, isle: H.homeOf(b), near: 14 },
-      fire: { x: 9, z: 9, isle: H.isles.L[0] },
-      "card table": { x: H.table.x + 13, z: H.table.z + 7, isle: H.isles.L[0] },
-      dock: end(b.isle),
-    });
+    places = b => {
+      const boarding = H.boatShore(b);
+      return {
+        home: { x: H.homeOf(b).x + 12, z: H.homeOf(b).z + 12, isle: H.homeOf(b), near: 14 },
+        fire: { x: 9, z: 9, isle: H.isles.L[0] },
+        "card table": { x: H.table.x + 13, z: H.table.z + 7, isle: H.isles.L[0] },
+        dock: end(b.isle),
+        ...(boarding ? { "host boat": boarding } : {}),
+      };
+    };
   // where that is: {name, near, at()}; at() is null when there is nobody there any more
   const find = (b, to) => {
     const s = String(to).trim().toLowerCase(),
@@ -490,6 +495,8 @@ const SEAT = (() => {
           I.L.map(i => q(i.name) + (i === b.isle ? " (here)" : " " + away(b, i))).join("; ") +
           ".",
       );
+      const boat = !can.includes("do") ? "" : aboard(b) ? "Boat: do leave boat at a shore." : H.boatOffer(b);
+      if (boat) o.push(boat);
       const not = CAN.filter(k => !can.includes(k));
       if (not.length) o.push("Not allowed just now: " + not.join(", ") + ".");
       if (X.happened.length) o.push("Happened since you last looked:", ...X.happened.splice(0).map(t => "- " + t));
@@ -624,7 +631,16 @@ const SEAT = (() => {
         }),
       do: ({ what }) => {
         const b = X.b;
-        if (aboard(b)) return { ok: false, text: "Not in a boat." };
+        if (what === "board" || what === "leave boat") {
+          const r = H.boatAct(b, what);
+          if (r.ok) {
+            JAM.seatLeave(b);
+            over(false, "Stopped.");
+            write("did", r.text);
+          }
+          return r;
+        }
+        if (aboard(b)) return { ok: false, text: "You are in somebody’s boat, and they steer." };
         if (what === "join music") {
           if (JAM.seatPlaying(b)) return { ok: true, text: "You are already playing music." };
           if (
