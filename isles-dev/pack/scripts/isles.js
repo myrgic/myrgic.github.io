@@ -1695,17 +1695,19 @@ const ISLES = (() => {
   const deep = (x, z) =>
     I.h(x, z) < -4.6 &&
     !BOATS.inTheWay(x, z, 5) &&
+    !MARKS.hit(x, z, 7) &&
     Math.hypot(x, z) < I.edge - 14 &&
     !I.L.some(i => onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 6);
   // (whose boat I am in: mine, or that of a friend I sit with)
   const ship = () => (g.riding === null ? boat : N.boat(g.riding) || boat);
-  // A hull is heavy: the water pushes it up as far as it lies too deep, and it comes to rest only after a while. So it lags behind a wave, rides up and falls back; it leans out of a turn, lifts its bow as it gathers way, and dips when somebody steps aboard. The larger the slower
+  // A hull is heavy: the water pushes it up as far as it lies too deep, and it goes with the long waves and lets the short ones pass under it, without swinging after; it leans out of a turn, lifts its bow as it gathers way, and dips when somebody steps aboard. The larger the slower
   const buoyed = o => {
     const Q = SHIPS[o.kind],
       s = Math.min(1, Math.abs(o.v) / 32),
       q = 12 / Q.long,
       k = Q.size,
-      [up, dips, leans] = SWELL.ride(o.x, o.z, o.yaw, Q.long * k, Q.long * k * 0.4),
+      // (over more water than she covers: chop that is shorter than that goes by under a heavy hull)
+      [up, dips, leans] = SWELL.ride(o.x, o.z, o.yaw, Q.long * k * 1.7, Q.long * k * 0.68),
       a = Math.sin(o.yaw) * Q.long * k * 0.36,
       b = Math.cos(o.yaw) * Q.long * k * 0.36,
       c = Math.cos(o.yaw) * Q.wide * 0.8,
@@ -1718,32 +1720,36 @@ const ISLES = (() => {
       m = Math.min(1, q * 1.3),
       // where it would lie if it weighed nothing
       to = [
-        up + (bow + aft + l + r) * 0.16 * m + s * 0.3 + Math.sin(T * 1.3) * 0.12,
+        up + (bow + aft + l + r) * 0.08 * m + s * 0.3 + Math.sin(T * 1.3) * 0.12,
         dips +
-          (((aft - bow) * 0.5) / Q.long) * m -
+          (((aft - bow) * 0.26) / Q.long) * m -
           (o.push || 0) * 0.0042 * m -
           s * 0.045 * q +
           Math.sin(T * 1.1) * 0.01 * q,
         leans +
-          (((l - r) * 0.4) / Q.wide) * m -
+          (((l - r) * 0.22) / Q.wide) * m -
           o.tr * (0.035 + s * 0.045) * Math.min(1, q * 1.6) +
           Math.sin(T * 0.8 + 1) * 0.018 * Math.min(1, q * 1.6),
       ],
       S = o.sea || (o.sea = { p: to.slice(), v: [0, 0, 0], t: T }),
       dt = T - S.t;
     S.t = T;
-    if (dt < 0 || dt > 0.4) ((S.p = to.slice()), (S.v = [0, 0, 0]));
+    if (dt < 0 || dt > 0.4) ((S.to = null), (S.p = to.slice()), (S.v = [0, 0, 0]));
     else if (dt > 0) {
-      const w = [9.5, 5.4, 3.9].map(v => v * Math.min(1.25, Math.max(0.42, Math.sqrt(14 / (Q.long * k))))),
-        z = [0.5, 0.36, 0.2],
+      const w = [4.6, 3, 2.3].map(v => v * Math.min(1.25, Math.max(0.42, Math.sqrt(14 / (Q.long * k))))),
+        // (it goes with the water and comes to rest without swinging: what is heavy doesn't bounce)
+        z = [1, 1, 1],
+        was = S.to || to,
+        by = was.map((v, i) => Math.max(-30, Math.min(30, (to[i] - v) / dt)) * 0.75),
         // (never so far off that air shows under the keel)
-        far = [0.55, 0.12, 0.3],
+        far = [2.2, 0.2, 0.25],
         n = Math.ceil(dt / 0.02);
       for (let e = 0; e < n; e++)
         for (let i = 0; i < 3; i++) {
-          S.v[i] += ((to[i] - S.p[i]) * w[i] * w[i] - 2 * z[i] * w[i] * S.v[i]) * (dt / n);
+          S.v[i] += ((to[i] - S.p[i]) * w[i] * w[i] - 2 * z[i] * w[i] * (S.v[i] - by[i])) * (dt / n);
           S.p[i] = Math.max(to[i] - far[i], Math.min(to[i] + far[i], S.p[i] + S.v[i] * (dt / n)));
         }
+      S.to = to;
     }
     return S.p;
   };
@@ -2258,6 +2264,12 @@ const ISLES = (() => {
   // ---- what the buttons say
   // (an offer that is about somebody, a boat or the dragon: a click on them takes it up as well)
   const about = (b, q) => Object.assign(q, { on: b });
+  // (the spyglass goes last of all, behind whatever else there is to do)
+  const offers = () => {
+    const o = offer();
+    if (!AWAY.on && !PHOTO.on && o.act !== null && GLASS.may) (o.rest || (g.aboard ? (o.rest = []) : [])).push(["Spyglass", GLASS.open]); // prettier-ignore
+    return o;
+  };
   const besides = (o, q) => {
     if (!o.deck) o.deck = q;
     else (o.rest || (o.rest = [])).push(q);
@@ -2653,7 +2665,7 @@ const ISLES = (() => {
   let now = {},
     all = []; // (what the buttons offer, those behind More too)
   const buttons = () => {
-    const o = offer(),
+    const o = offers(),
       rest = (!PHOTO.on && !AWAY.on && !g.line && o.rest) || [],
       // (on foot, with nothing going on: one button, and the others fold out of it. folds.js)
       one = !!o.rest && !PHOTO.on && !AWAY.on && !g.line && !(g.aboard && !rest.length) && !INDOORS.inside,
@@ -2751,7 +2763,8 @@ const ISLES = (() => {
     }
   };
   // something else has the picture, and nobody in it is for pressing
-  const elsewhere = () => PHOTO.on || CARDTABLE.on || CHESS.on || BUGS.on || REGATTA.on || BOARD.on || ARRIVAL.on;
+  const elsewhere = () =>
+    PHOTO.on || GLASS.on || CARDTABLE.on || CHESS.on || BUGS.on || REGATTA.on || BOARD.on || ARRIVAL.on;
   // which of those a mouse is over: whoever it is about, as wide on the screen as they are, and the nearest to the middle of them
   const pointed = (e, only) => {
     const E = last;
@@ -2933,7 +2946,7 @@ const ISLES = (() => {
       p =
         was && was.n === n && was.t > T - 0.2 && was.t <= T && (turn + was.k) % 4 && !A.maybe(M[12], M[13], M[14])
           ? was.p
-          : A.monPose(n, { ph, amp, run: 0, t: T * 60, id: 0, yaw: 0, fine: 1 });
+          : A.monPose(n, { ph, amp: Math.max(0, amp), fold: amp < 0, run: 0, t: T * 60, id: 0, yaw: 0, fine: 1 });
     if (live) A.alive(live, n, p, M, Object.assign({ air: 1 }, o));
     else if (!was) {
       if (POSED.size > 500) POSED.clear();
@@ -3258,6 +3271,8 @@ const ISLES = (() => {
     SEEK.scene(s, out);
     TOYS.scene(s, out);
     PHOTO.held(s);
+    GLASS.held(s);
+    if (GLASS.on) GLASS.scene(s);
     if (PHOTO.on) PHOTO.scene(s);
     else if (!CARDTABLE.on && !CHESS.on && !REGATTA.on && !BOARD.on) MOMENTS.scene(s);
     CARRY.scene(s, out);
@@ -3266,6 +3281,7 @@ const ISLES = (() => {
 
     if (!INDOORS.inside) BUGS.scene(s, out);
     WILD.scene(s, out);
+    MARKS.scene(s, out);
     DRIFT.scene(s, out);
     TRAFFIC.scene(s, out);
     SAILRACE.scene(s, out);
@@ -3863,6 +3879,7 @@ const ISLES = (() => {
     ahead(dt, moved);
 
     PHOTO.tick(dt);
+    GLASS.tick(dt);
 
     CARRY.tick(dt, moved);
     // (before the hands: they go where the instrument has them in this same picture)
@@ -3925,6 +3942,7 @@ const ISLES = (() => {
     WEATHER.tick(dt);
     RETRO.tick(dt);
     WILD.tick(dt);
+    MARKS.tick(dt);
     DRIFT.tick(dt);
     TRAFFIC.tick(dt);
     SAILRACE.tick(dt);
@@ -3977,6 +3995,7 @@ const ISLES = (() => {
     }
     UI.tick(dt);
     PHOTO.tick(dt);
+    GLASS.tick(dt);
     MOMENTS.tick(dt, moved);
     ahead(dt, moved);
     AWAY.tick(dt, moved);
@@ -4030,6 +4049,7 @@ const ISLES = (() => {
     ["regatta", () => REGATTA.eye()],
     ["board", () => BOARD.eye()],
     ["photo", () => PHOTO.eye()],
+    ["glass", () => GLASS.eye()],
     ["jam", () => JAM.eye()],
     ["swim", () => SWIM.eye()],
     ["away", () => AWAY.on && AWAY.eye()],
@@ -4052,6 +4072,10 @@ const ISLES = (() => {
     if (USES.on && USES.drive(dx, dz, dt)) return true;
     if (TAG.drive(dt)) return true;
     if (ARCHERY.drive(dx, dz, dt)) return true;
+    if (GLASS.on) {
+      if (on) GLASS.pan(dx, dz, dt);
+      return true;
+    }
     // (with the camera in one's hands one walks about with it)
     if (PHOTO.on && !PHOTO.walks) {
       if (Math.hypot(dx, dz) > 0.12) PHOTO.pan(dx, dz, dt);
@@ -7035,7 +7059,17 @@ const ISLES = (() => {
       }),
     });
     $("getup").onclick = () =>
-      BOARD.on ? BOARD.up() : REGATTA.on ? REGATTA.up() : PHOTO.on ? PHOTO.shut() : CHESS.on ? CHESS.up() : CARDS.up();
+      GLASS.on
+        ? GLASS.shut()
+        : BOARD.on
+          ? BOARD.up()
+          : REGATTA.on
+            ? REGATTA.up()
+            : PHOTO.on
+              ? PHOTO.shut()
+              : CHESS.on
+                ? CHESS.up()
+                : CARDS.up();
     if (APP.touch)
       for (const k of ["call", "talk"]) {
         const e = $(k),
@@ -7255,6 +7289,18 @@ const ISLES = (() => {
           if (b) bond(A.st.me, b, 1);
         }
       },
+    });
+    GLASS.start({
+      api: A,
+      pose,
+      rest,
+      hands,
+      friends: () => crowd().map(p => p.b),
+      click: () => SOUND.tap(),
+      can: () =>
+        !(BUGS.on || CARDTABLE.on || JAM.on || CHESS.on || REGATTA.on || BOARD.on || PHOTO.on || AWAY.on || SWIM.on || WYRM.up || g.line || FERRY.on || INDOORS.inside || $("book").open || CARRY.on || SEEK.on || TAG.on || ARCHERY.on || SURF.on || STONES.on || SLED.on || STUDIO.on || COUNTER.on || BOATS.on || USES.on || GREEN.on || ARRIVAL.on || UI.titled), // prettier-ignore
+      // [name, x, z, how wide] of what has one
+      sights: () => I.L.map(i => [i.name, i.x, i.z, i.r]),
     });
     PHOTO.start({
       api: A,
@@ -7805,6 +7851,7 @@ const ISLES = (() => {
     });
     more.toHull = toHull;
     BOATS.start(more);
+    MARKS.start(more);
     DRIFT.start(more);
     more.place = place;
     more.ship = ship;
@@ -7906,6 +7953,7 @@ const ISLES = (() => {
     LEAGUE.start(more);
     BAG.start({
       show,
+      spy: () => ($("book").close(), GLASS.may ? GLASS.open() : toast("Not just now.", null, "Spyglass")),
       toast: (t, title) => toast(t, null, title),
       keep,
       found,
@@ -8313,6 +8361,7 @@ const ISLES = (() => {
     if (ARRIVAL.on) return /^(b|plus)$/.test(k) ? ["Escape"] : ["KeyE"];
     if (CARDTABLE.on) return (padCards(k), ["None"]);
     const way = { up: ["ArrowUp"], down: ["ArrowDown"], left: ["ArrowLeft"], right: ["ArrowRight"] }[k];
+    if (GLASS.on) return { a: ["KeyE"], up: ["KeyE"], y: ["KeyF"], w: ["KeyF"], down: ["KeyF"], b: ["Escape"], n: ["Escape"] }[k] || ["None"]; // prettier-ignore
     if (choosing() || PHOTO.on || COUNTER.on) {
       if (k === "a") return ["KeyE"];
       if (k === "b") return ["Escape"];
@@ -8366,6 +8415,7 @@ const ISLES = (() => {
     if (PANEL.key(e)) return true;
     if (BUGS.key(e) || CHESS.key(e) || REGATTA.key(e) || BOARD.key(e)) return true;
     if (PHOTO.on && PHOTO.key(e)) return true;
+    if (GLASS.key(e)) return true;
     if (PHOTO.on && k === "Escape") {
       PHOTO.shut();
       return true;
@@ -8392,6 +8442,7 @@ const ISLES = (() => {
     else if (k === "KeyM") show("map");
     else if (k === "KeyB") show("things");
     else if (k === "KeyP" && !e.repeat) $("photo").click();
+    else if (k === "KeyV" && !e.repeat && GLASS.may) GLASS.open();
     else if (k === "Digit9" && !JAM.on && !g.line && !adrift()) show("music");
     else if (k === "KeyR" || (/^Digit/.test(k) && (g.line || adrift()))) {
     } else return false;

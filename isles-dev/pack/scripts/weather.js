@@ -90,21 +90,24 @@ const WEATHER = (() => {
       const y = (v[0] * 0.3 + v[1] * 0.59 + v[2] * 0.11) * k;
       return v.map((c, i) => c + (y * t[i % 3] - c) * g);
     };
+    // (of the sky each height by itself: right over the water there is a gap, pale, and what comes stands dark before it)
+    const dome = v =>
+      [0.42, 0.8, 0.58, 0.4, 0.3].flatMap((k, i) => slate(v.slice(i * 3, i * 3 + 3), k, [0.86, 1.02, 1.06]));
     const F = E.flow;
     return Object.assign({}, E, {
-      sunC: slate(E.sunC, 0.16, [0.8, 1, 1.25]),
-      sky: slate(E.sky, 0.55, [0.78, 0.98, 1.25]),
+      sunC: slate(E.sunC, 0.3, [0.88, 1, 1.08]),
+      sky: slate(E.sky, 0.78, [0.84, 1, 1.1]),
       gnd: slate(E.gnd, 0.6, [0.85, 1, 1.15]),
-      fogC: slate(E.fogC, 0.36, [0.82, 1, 1.18]),
-      fog: [E.fog[0] * (1 - 0.6 * g), E.fog[1] * (1 - 0.38 * g), E.fog[2] + (1 - E.fog[2]) * g, E.fog[3]],
-      wat: E.wat && slate(E.wat, 0.6, [0.7, 1, 1.15]),
-      wat2: E.wat2 && slate(E.wat2, 0.55, [0.75, 1, 1.1]),
+      fogC: slate(E.fogC, 0.6, [0.86, 1.02, 1.05]),
+      fog: [E.fog[0] * (1 - 0.6 * g), E.fog[1] * (1 - 0.38 * g), E.fog[2] + (1 - E.fog[2]) * g, E.fog[3] + 0.2 * g],
+      wat: E.wat && slate(E.wat, 0.85, [0.62, 1.05, 1.02]),
+      wat2: E.wat2 && slate(E.wat2, 0.72, [0.7, 1.06, 0.98]),
       day: (E.day === undefined ? 1 : E.day) * (1 - 0.45 * g),
       flow:
         F &&
         Object.assign({}, F, {
-          dome: slate(Array.from(F.dome), 0.34, [0.82, 1, 1.22]),
-          clouds: slate(Array.from(F.clouds), 0.5, [0.85, 1, 1.2]),
+          dome: dome(Array.from(F.dome)),
+          clouds: slate(Array.from(F.clouds), 0.46, [0.88, 1, 1.08]),
           lit: Math.max(F.lit, g * 0.85), // (lamps and windows come on in the dark of it)
           stars: F.stars * (1 - g),
           shine: Array.from(F.shine).map(v => v * (1 - g)),
@@ -189,7 +192,7 @@ const WEATHER = (() => {
   // how far the storm throws the rain aside. A drop keeps to the way it began: were it to follow each gust, all of it would sway in the air
   const pour = (out, n, g, e, cx, cz) => {
     const R = 62,
-      slant = 1 + g * (2.2 + 1.6 * gust());
+      slant = 1 + g * (3 + 2 * gust());
     WAY[1] = -5.2;
     for (let i = 0; i < n && i < DROPS.length; i++) {
       const d = DROPS[i],
@@ -214,7 +217,7 @@ const WEATHER = (() => {
         P[1] = d.y + (1 - f) * 58;
         P[2] = d.z;
         WAY[0] = d.lean;
-        out.dot(P, 0.11 * (1 + 0.2 * g), BLUE, (0.55 - 0.17 * g) * rim(d.x, d.z, cx, cz, R), FALLS);
+        out.dot(P, 0.11 * (1 + 0.35 * g), BLUE, (0.55 - 0.05 * g) * rim(d.x, d.z, cx, cz, R), FALLS);
       }
       if (i % 3 === 0 && f < 0.3 && d.px === d.px) {
         P[0] = d.px;

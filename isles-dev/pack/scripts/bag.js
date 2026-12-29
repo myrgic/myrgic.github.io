@@ -972,6 +972,18 @@ const BAG = (() => {
           el("b", "", n + (n === 1 ? " shell" : " shells")),
           ". They lie on every beach, and are played for at the card table.",
         ),
+        el("h3", "", "In your pocket"),
+        el(
+          "div",
+          "grid",
+          press(
+            "it",
+            () => H.spy(),
+            el("span", "pic", UI.drawing("Spyglass")),
+            el("b", "", "Spyglass"),
+            el("small", "", "Look a long way off. V"),
+          ),
+        ),
         el("h3", "", "To put out: " + things.length),
         el("p", "dim", no || "Pick one, carry it where you like, and put it down."),
         el(

@@ -45,6 +45,7 @@ const TRAFFIC = (() => {
   const clear = (x, z, r) =>
     H.isles.h(x, z) < -7 &&
     !BOATS.inTheWay(x, z, r) &&
+    !MARKS.any(x, z, r) &&
     H.isles.L.every(i => Math.hypot(i.x - x, i.z - z) > i.r * 0.9 + r);
   const next = q => {
     const L = H.isles.L.filter(i => !i.old && i !== q.isle && !list.some(o => o !== q && o.isle === i));
@@ -107,6 +108,7 @@ const TRAFFIC = (() => {
         z += (v / e) * w * 0.8 + (u / e) * s * w * 1.3;
       };
       for (const i of H.isles.L) if (i !== q.isle || l > i.r + 260) round(i.x, i.z, i.r * 1.15 + Q.long, 1.5);
+      for (const p of MARKS.list) if (Math.hypot(p.x - o.x, p.z - o.z) < 500) round(p.x, p.z, 75 + Q.long, 1.3);
       const home = H.isles.L[0];
       round(home.x + 470, home.z - 60, 210 + Q.long, 1.5);
       for (const p of list) if (p !== q) round(p.o.x, p.o.z, Q.long + H.ships[p.o.kind].long, 1);

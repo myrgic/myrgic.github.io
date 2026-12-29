@@ -2438,7 +2438,7 @@ const B3_ISLES = (() => {
             wat: t.stars ? H(0x0f3466) : t.day === 0.35 ? H(0x2a5a94) : H(0x1f7fb0),
             wat2: t.stars ? H(0x245a92) : t.day === 0.35 ? H(0x5a86b8) : H(0x4cbccc),
             // (as far as one can see: b3dgl.js draws no further than `far`)
-            fog: [420, 3300, 0.96, 0],
+            fog: [260, 2700, 0.97, 0],
             far: 3400,
           }),
         ),

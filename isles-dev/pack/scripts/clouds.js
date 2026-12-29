@@ -108,6 +108,27 @@ const CLOUDS = (() => {
         clamp(0.5 * cloud + 0.62 * ring),
       ]);
     }
+    // (torn dark rags, low under the rest and three times as fast)
+    if (gloom > 0.1)
+      for (let i = 0; i < (HANDS.phone ? 3 : 6); i++) {
+        const R = 620,
+          t = now() * (19 + 7 * hash(i + 3)),
+          u = (((hash(i + 11) * 2 * R + t * 0.92 - eye[0]) % (2 * R)) + 2 * R) % (2 * R),
+          v = (((hash(i + 23) * 2 * R + t * 0.39 - eye[2]) % (2 * R)) + 2 * R) % (2 * R),
+          e = Math.min(1, (R - Math.max(Math.abs(u - R), Math.abs(v - R))) / 170),
+          w = (90 + 70 * hash(i + 31)) * (0.3 + 0.7 * e) * gloom;
+        if (e > 0.05 && Math.hypot(u - R, v - R) > 130)
+          out.push([
+            eye[0] + u - R,
+            128 + 34 * hash(i + 41),
+            eye[2] + v - R,
+            w,
+            w * 0.34,
+            0.4 + hash(i) * 0.5,
+            i & 3,
+            0.8,
+          ]);
+      }
     if (whole > 0.02) {
       const g = 0.4 + 0.6 * whole;
       out.push([here.x, 196, here.z, WIDE * g, 285 * g, 0.4 + 0.25 * Math.sin(now() * 0.01), 4, 0.96 * whole]);

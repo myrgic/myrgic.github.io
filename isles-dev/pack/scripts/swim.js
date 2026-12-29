@@ -205,6 +205,47 @@ const SWIM = (() => {
       M.rock(x, z, s, s * (0.7 + r() * 0.6), mix(hx(0x8c98a0), hx(0x6c8478), r()), { y: g - 0.3 });
     });
     put(lush * 8, weed);
+    // Woods of kelp, taller than anybody, some nearly up to the light: a stalk, and leaves to both sides that shine where they are thin
+    const kelp = (x, z, g) => {
+      const top = Math.min(I.SEA - 3 - r() * 7, g + 34),
+        tall = top - g;
+      if (tall < 9 || MARKS.deep(x, z, g + 1)) return;
+      const n = Math.round(tall / 2.6),
+        c = mix(hx(0x3f6c34), hx(0xa89a3c), r() * 0.8),
+        way = r() * TAU,
+        bent = 2.5 + r() * 3,
+        s = q => 0.3 + 1.25 * q,
+        at = q => [x + Math.sin(way) * bent * q * q + Math.sin(q * 6 + way) * 0.5, g - 0.4 + q * tall, z + Math.cos(way) * bent * q * q]; // prettier-ignore
+      for (let k = 0; k < n; k++) {
+        const q = k / n,
+          u = (k + 1) / n,
+          a = at(q),
+          b = at(u),
+          e = mul(c, 0.85 + 0.75 * q);
+        M.quad([a[0] - 0.26, a[1], a[2]], [a[0] + 0.26, a[1], a[2]], [b[0] + 0.24, b[1], b[2]], [b[0] - 0.24, b[1], b[2]], mul(e, 0.7), 2, [s(q), s(q), s(u), s(u)], [0, 0.6, 0.8]); // prettier-ignore
+        if (k < 1) continue;
+        const t = way + k * 2.2 + r() * 0.6,
+          l = (5 + r() * 3.6) * (1.1 - 0.5 * q),
+          [w, v] = [Math.sin(t), Math.cos(t)],
+          m = [a[0] + w * l * 0.48, a[1] + 1.6 + l * 0.12, a[2] + v * l * 0.48],
+          h = [a[0] + w * l, a[1] + 0.4, a[2] + v * l],
+          p = 0.42 + l * 0.085,
+          tip = mix(e, hx(0xf0e478), 0.45);
+        M.tri(a, [m[0] + v * p, m[1], m[2] - w * p], [m[0] - v * p, m[1] - 0.2, m[2] + w * p], [e, tip, tip], 2, s(q), [0, 0.8, 0.6]); // prettier-ignore
+        M.tri([m[0] + v * p, m[1], m[2] - w * p], h, [m[0] - v * p, m[1] - 0.2, m[2] + w * p], [tip, mul(tip, 1.1), tip], 2, [s(q), s(q) + 0.2, s(q)], [0, 0.8, 0.6]); // prettier-ignore
+      }
+    };
+    const wood = sm(0.5, 0.72, 0.5 + 0.5 * Math.sin(x0 * 0.0137 + 1.7) * Math.cos(z0 * 0.0161 + 0.6) + 0.22 * (hash(a, b, 9) - 0.5)); // prettier-ignore
+    put(wood * (HANDS.phone ? 9 : 17), (x, z, g) => (g < -15 && g > -50 ? kelp(x, z, g) : 0));
+    // and rock that stands up out of the bottom, worn as what stands above
+    if (hash(a, b, 12) < 0.3)
+      put(1, (x, z, g) => {
+        if (g > -17 || g < -52) return;
+        const h = Math.min(I.SEA - 6 - g, 9 + r() * 24),
+          w = 3.5 + r() * 5 + h * 0.12,
+          t = r() * TAU;
+        MARKS.stone(M, [0, 0.4, 0.75, 1].map(u => [x + Math.sin(t) * u * u * h * 0.22, g - 4 + (h + 4) * u, z + Math.cos(t) * u * u * h * 0.22]), u => w * (1.25 - 0.95 * u ** 1.3), { seg: 9, rows: 11, seed: 1 + ((r() * 40) | 0), thick: 0.6 + r() * 0.4, turn: r() * 3 }); // prettier-ignore
+      });
     put((1.1 - lush) * 10 * reef, coral);
     put(6 + lush * 14, (x, z, g) =>
       M.tuft(x, z, 1.6 + r() * 2.2, 5, hx(0x3f8a5c), { y: g - 0.2, tip: hx(0xa8d88c), spread: 1.6 }),
@@ -600,7 +641,7 @@ const SWIM = (() => {
   // what is in the way of somebody at that depth
   const shut = (x, z, y) => {
     if (Math.hypot(x, z) > I.edge - 10) return true;
-    if (H.hulls(x, z, y)) return true;
+    if (H.hulls(x, z, y) || MARKS.hit(x, z, 1.5) || (y < -14 && MARKS.deep(x, z, y))) return true;
     return y > I.SEA - 5 && H.stage(x, z) && !H.stage(on.x, on.z);
   };
   // how deep somebody stands: nearly to the waist
@@ -1051,6 +1092,23 @@ const SWIM = (() => {
           w = s.sea.way,
           l = 26 / w[1];
         o.line([x, I.SEA - 0.5, z], [x - w[0] * l, I.SEA - 26, z - w[2] * l], 2 + 3 * hash(u, v, 7), [0.5, 1, 0.94], 0.1 * lit * (0.55 + 0.45 * Math.sin(T * 0.6 + k * 2)), 1); // prettier-ignore
+      }
+    // strings of bubbles, from cracks in the bottom: always in the same places, now more and now fewer
+    for (let u = -2; u <= 2; u++)
+      for (let v = -2; v <= 2; v++) {
+        const a = Math.floor(on.x / 44) + u,
+          b = Math.floor(on.z / 44) + v;
+        if (hash(a, b, 31) > 0.34) continue;
+        const x = (a + hash(a, b, 32)) * 44,
+          z = (b + hash(a, b, 33)) * 44,
+          g = bed(x, z);
+        if (g > -12 || g < -60) continue;
+        const n = 5 + Math.round(4 * Math.max(0, Math.sin(T * 0.4 + a + b * 2)));
+        for (let k = 0; k < n; k++) {
+          const f = (T * (0.13 + 0.02 * (k % 3)) + k / n) % 1,
+            y = g + 0.6 + f * (I.SEA - 1.5 - g);
+          o.dot([x + Math.sin(T * 2.4 + k * 2) * 0.5 * (0.3 + f), y, z + Math.cos(T * 2.1 + k * 3) * 0.5 * (0.3 + f)], 0.16 + 0.34 * f + 0.1 * (k % 3), [0.86, 1, 1], 0.7 * Math.min(1, (1 - f) * 8), { s: 13 }); // prettier-ignore
+        }
       }
     for (let k = 0; k < 90; k++) {
       const w = v => (((hash(k, v) * 90 + T * (0.35 + 0.7 * hash(k, v + 7))) % 90) + 90) % 90,

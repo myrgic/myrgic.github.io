@@ -268,6 +268,18 @@ const SOUND = (() => {
     for (let k = 0; k < 9; k++) puff(rnd(4200, 2200), 2, 0.035, 0.07 * v, "bandpass", null, 0.45 + rnd(1.1));
   };
   // far off a long low roll, near by a crack before it
+  // a wave against a rock: the weight of it, and then what it throws up coming down again. v: how near and how large, 0 to 1.5
+  const slap = v => {
+    puff(rnd(170, 110), 0.7, 0.9, 0.2 * v, "lowpass", 60);
+    puff(rnd(900, 600), 0.6, 0.5, 0.07 * v, "bandpass", 380, 0.03);
+    puff(rnd(3400, 2500), 0.7, 1.3, 0.035 * v, "bandpass", 1500, 0.28);
+  };
+  // the timbers of a wreck, as she works in the swell: longer and lower than those of a boat that is whole
+  const groan = v => {
+    const h = rnd(92, 58);
+    note(h, 1.5, 0.075 * v, { type: "sawtooth", bend: rnd(1.5, 0.7), soft: 0.5, to: N.beam || (N.beam = filter(C, "bandpass", 420, 3, N.air)) }); // prettier-ignore
+    if (Math.random() < 0.5) puff(rnd(700, 380), 6, 0.16, 0.05 * v, "bandpass", undefined, rnd(1.2, 0.5));
+  };
   const thunder = v => {
     if (v > 0.75) puff(1900, 0.6, 0.22, 0.26 * v, "bandpass");
     for (let k = 0; k < 5; k++)
@@ -639,8 +651,11 @@ const SOUND = (() => {
         for (let k = 0; k < 3; k++) note(rnd(4300, 4100), 0.045, v, { at: k * 0.062, type: "triangle" });
       }
     } else if (WEATHER.wet < 0.3 && (gullT -= dt) < 0) {
-      gullT = rnd(24, 7);
-      const v = rnd(0.055, 0.02),
+      // (the nearer they are and the more of them, the louder and the more often)
+      let some = 0;
+      for (const b of WILD.birds()) some += Math.max(0, 1 - Math.hypot(b[0] - m.x, b[2] - m.z) / 210);
+      gullT = rnd(24, 7) / (1 + some * 0.7);
+      const v = rnd(0.055, 0.02) * Math.min(1.25, 0.2 + some * 0.4),
         h = rnd(1250, 980);
       for (let k = 0, n = 2 + ((Math.random() * 3) | 0); k < n; k++)
         note(h * (1 - k * 0.04), 0.26, v * (1 - k * 0.14), {
@@ -769,6 +784,8 @@ const SOUND = (() => {
     whistle: safe(whistle),
     chime: safe(chime),
     thud: safe(thud),
+    slap: safe(slap, "air"),
+    groan: safe(groan, "air"),
     card: safe(card),
     shuffle: safe(shuffle),
     tap: safe(tap),
