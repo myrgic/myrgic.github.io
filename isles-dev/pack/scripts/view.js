@@ -16,6 +16,8 @@ const VIEW = (() => {
     A = null,
     T = 0,
     how = "", // what is wished for
+    worn = false, // is it a headset that looks
+    lies = null, // {by: how far the body is moved to be under the head, thumbs: {1, -1}: which way the thumb of each hand points} (headset.js)
     near = 0, // how far over the shoulder it is already
     on = false, // are these my own eyes just now
     was = null, // [pitch] of before
@@ -48,7 +50,7 @@ const VIEW = (() => {
     if (document.pointerLockElement === A.cv) document.exitPointerLock();
   };
   const grab = () => {
-    if (!on || H.busy() || !matchMedia("(pointer:fine)").matches || !A.cv.requestPointerLock) return;
+    if (!on || worn || H.busy() || !matchMedia("(pointer:fine)").matches || !A.cv.requestPointerLock) return;
     const p = A.cv.requestPointerLock();
     if (p && p.catch) p.catch(() => {});
   };
@@ -80,7 +82,7 @@ const VIEW = (() => {
     };
   };
   const eye = () => {
-    const may = how === "eyes" && H.can();
+    const may = (worn || how === "eyes") && H.can();
     if (may !== on) {
       on = may;
       const st = A.st;
@@ -110,7 +112,7 @@ const VIEW = (() => {
       m = st.me;
     if (T - pushT > 0.9) push = 1;
     // (at the wheel of a ship there is no room behind one's shoulder for her sails, and none in a house)
-    const want = how === "shoulder" && !H.helm() && !H.indoors() ? 1 : 0;
+    const want = how === "shoulder" && !worn && !H.helm() && !H.indoors() ? 1 : 0;
     near += (want - near) * (1 - Math.exp(-dt * 5));
     if (Math.abs(want - near) < 0.002) near = want;
     st.near = near > 0 ? near : 0;
@@ -151,6 +153,46 @@ const VIEW = (() => {
       }
       return r;
     };
+  // A forearm turns about itself as the hand that holds the controller does: thumb up is how it hangs. What is further out goes along
+  const wrists = (me, rig) => {
+    const L = (me.pose = Object.assign({}, me.pose, { L: me.pose.L.slice() })).L,
+      M = me.M,
+      { norm, dot, cross, mul } = b3;
+    for (const [n, side] of [
+      ["arml", 1],
+      ["armr", -1],
+    ]) {
+      // prettier-ignore
+      const e = rig.findIndex(r => r[0] === n + "elbow"),
+        a = rig.findIndex(r => r[0] === n),
+        t = lies.thumbs[side];
+      if (e < 0 || a < 0 || !t) continue;
+      const own = v => norm([0, 1, 2].map(q => M[q * 4] * v[0] + M[q * 4 + 1] * v[1] + M[q * 4 + 2] * v[2])),
+        at = (P, r) => [0, 1, 2].map(q => P.m[q * 3] * r[2] + P.m[q * 3 + 1] * r[3] + P.m[q * 3 + 2] * r[4] + P.o[q]),
+        p = at(L[e], rig[e]),
+        // (the forearm goes on the way the upper arm was built)
+        d0 = norm([2, 3, 4].map(q => rig[e][q] - rig[a][q])),
+        d = norm([0, 1, 2].map(q => L[e].m[q * 3] * d0[0] + L[e].m[q * 3 + 1] * d0[1] + L[e].m[q * 3 + 2] * d0[2])),
+        off = v => sub(v, mul(d, dot(v, d))),
+        up = off(Math.abs(d[1]) > 0.85 ? [0, 0, 1] : [0, 1, 0]),
+        th = off(own(t));
+      if (Math.hypot(...up) < 0.1 || Math.hypot(...th) < 0.2) continue;
+      const u = norm(up),
+        h = norm(th),
+        w = clamp(Math.atan2(dot(cross(u, h), d), dot(u, h)), -1.9, 1.9),
+        [c, s, k] = [Math.cos(w), Math.sin(w), 1 - Math.cos(w)],
+        [x, y, z] = d,
+        R = [c + x * x * k, x * y * k - z * s, x * z * k + y * s, y * x * k + z * s, c + y * y * k, y * z * k - x * s, z * x * k - y * s, z * y * k + x * s, c + z * z * k]; // prettier-ignore
+      L.forEach((P, j) => {
+        let q = j;
+        for (let g = 0; q >= 0 && q !== e && g < 6; g++) q = rig[q][1];
+        if (q !== e) return;
+        const m = Array.from({ length: 9 }, (_, i) => [0, 1, 2].reduce((v, g) => v + R[((i / 3) | 0) * 3 + g] * P.m[g * 3 + (i % 3)], 0)), // prettier-ignore
+          o = sub(P.o, p);
+        L[j] = Object.assign({}, P, { m, o: [0, 1, 2].map(i => p[i] + R[i * 3] * o[0] + R[i * 3 + 1] * o[1] + R[i * 3 + 2] * o[2]) }); // prettier-ignore
+      });
+    }
+  };
   const NONE = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   const scene = (s, cam) => {
     if (!on || !H.holds()) return;
@@ -159,7 +201,7 @@ const VIEW = (() => {
     s.lens = null;
     // (on its way in, or out: he is whole till the camera is all but there)
     const q0 = head().at,
-      there = !cam || Math.hypot(cam.eye[0] - q0[0], cam.eye[1] - q0[1], cam.eye[2] - q0[2]) < size(m) * 0.55;
+      there = worn || !cam || Math.hypot(cam.eye[0] - q0[0], cam.eye[1] - q0[1], cam.eye[2] - q0[2]) < size(m) * 0.55;
     if (there) {
       s.cut = null;
       s.mons = s.mons.filter(q => q.who !== "hat" + m.id);
@@ -171,6 +213,10 @@ const VIEW = (() => {
     // the body as it stands under the head, whichever way its feet are going
     const by = m.deck || m.act ? 0 : turned(body - m.yaw);
     if (Math.abs(by) > 0.01) me.M = b3.mm(b3.mm(b3.trs([me.M[12], me.M[13], me.M[14]], by), b3.trs([-me.M[12], -me.M[13], -me.M[14]])), me.M); // prettier-ignore
+    if (worn && lies) {
+      me.M = b3.mm(b3.trs(lies.by), me.M);
+      if (rig) wrists(me, rig);
+    }
     if (i < 0 || !rig) return;
     const r = rig[i],
       M = me.M,
@@ -208,6 +254,13 @@ const VIEW = (() => {
     eye,
     scene,
     set,
+    // a headset is put on, or taken off
+    worn: v => ((worn = v), v || (lies = null)),
+    lay: v => (lies = v),
+    // which way the body stands, and how far it is turned round from where the feet go
+    get body() {
+      return body;
+    },
     next,
     head,
     NAMES,

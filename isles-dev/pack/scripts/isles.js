@@ -5149,6 +5149,18 @@ const ISLES = (() => {
               },
             ),
           ),
+          // (only where there is a headset. It wants the player's own press, and the book out of the way)
+          ...(HEADSET.there
+            ? [
+                (() => {
+                  const b = el("button", "", "Put on the headset");
+                  b.type = "button";
+                  b.id = "visor";
+                  b.onclick = () => ($("book").close(), HEADSET.toggle());
+                  return b;
+                })(),
+              ]
+            : []),
           el(
             "p",
             "dim",
@@ -7350,6 +7362,17 @@ const ISLES = (() => {
         !(BUGS.on || CARDTABLE.on || JAM.on || CHESS.on || REGATTA.on || BOARD.on || PHOTO.on || AWAY.on || SWIM.on || WYRM.up || g.line || FERRY.on || INDOORS.inside || $("book").open || CARRY.on || SEEK.on || TAG.on || ARCHERY.on || SURF.on || STONES.on || SLED.on || STUDIO.on || COUNTER.on || BOATS.on || USES.on || GREEN.on || ARRIVAL.on || UI.titled), // prettier-ignore
       // [name, x, z, how wide] of what has one
       sights: () => I.L.map(i => [i.name, i.x, i.z, i.r]),
+    });
+    HEADSET.start({
+      api: A,
+      holds: () => eyeOf === "view",
+      busy: () => !!g.line || CARRY.on || (g.aboard && !DECK.at),
+      say: t => toast(t, null, "Headset"),
+      // (a headset has twice the picture to draw, and no time for it)
+      fine: v => AREA.detail(v ? 0 : S.detail || ""),
+      // what is being said, by the game and by whoever is there
+      heard: () => [...["toast", "words"].map($).filter(e => e && !e.hidden && e.checkVisibility && e.checkVisibility({ opacityProperty: true })).map(e => e.innerText.replace(/\s+/g, " ").trim()), ...g.says.slice(-2).map(s => s.el.textContent)].filter(Boolean), // prettier-ignore
+      offers: () => [["act", "Trigger"], ["fish", "B"], ["deck", "X"]].filter(([k]) => now[k]).map(([k, b]) => b + ": " + now[k][0]), // prettier-ignore
     });
     VIEW.start({
       api: A,

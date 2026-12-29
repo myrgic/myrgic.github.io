@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "d578c0c"
+  "commit": "3ddd16f"
  },
  "files": [
   {
@@ -246,13 +246,6 @@
    "mediaType": "image/webp",
    "bytes": 51658,
    "sha256": "f4f94bb6140dc59c0a0d3bbc9e59defd65573b7b735e44e26b0177671675f07b",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-same-penguins/same-penguins.webp",
-   "mediaType": "image/webp",
-   "bytes": 88062,
-   "sha256": "ec0d97a5894cacb12feb92819cd7cb20782e3c0e16f9dad20c44da522bcf0e03",
    "annotations": {}
   },
   {
@@ -543,6 +536,20 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-29-a-first-look-in-vr/a-first-look-in-vr-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 56034,
+   "sha256": "f6c131e23af948d7e6d582d1850d8ceeb3d273ed85abe31465818d9fdbdb08ff",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-29-a-first-look-in-vr/a-first-look-in-vr.webp",
+   "mediaType": "image/webp",
+   "bytes": 35150,
+   "sha256": "b679e05626f7154183aeca5b4006a65af39e8247dd1f5792d5a9e38eae3782b4",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-29-a-new-sea-and-sky/a-new-sea-and-sky-2.webp",
    "mediaType": "image/webp",
    "bytes": 63408,
@@ -728,7 +735,7 @@
    "bytes": 15079,
    "sha256": "c084459f3d366aa18980dd6819247558b44d1158d19fd008b45d659f36dc217b",
    "annotations": {
-    "order": 194
+    "order": 195
    }
   },
   {
@@ -737,7 +744,7 @@
    "bytes": 3344,
    "sha256": "449c2836471d64c8a40d1ad7ddd58cebe05867f7c4a9372f3432b130c01c5e64",
    "annotations": {
-    "order": 198
+    "order": 199
    }
   },
   {
@@ -800,7 +807,7 @@
    "bytes": 22265,
    "sha256": "364f0e485d6836ea777a8a700e630203238c83b1b412a8095720a25ddbb08ed6",
    "annotations": {
-    "order": 193
+    "order": 194
    }
   },
   {
@@ -1052,7 +1059,7 @@
    "bytes": 19179,
    "sha256": "d96dad985a4b42e6028f3bfd4fc6c2465699ffbfeb85678636f1cff6c75a3fa3",
    "annotations": {
-    "order": 191
+    "order": 192
    }
   },
   {
@@ -1079,7 +1086,7 @@
    "bytes": 6356,
    "sha256": "bbafda74bfa86f2c1b4c2d0da33de941655ebb5b3f823c4baa162cb40eeb1e1b",
    "annotations": {
-    "order": 197
+    "order": 198
    }
   },
   {
@@ -1097,7 +1104,7 @@
    "bytes": 24054,
    "sha256": "43cff5ee5cae400808893571f4e0d22ad9766568ec529ca782ab607f0d73b8fb",
    "annotations": {
-    "order": 192
+    "order": 193
    }
   },
   {
@@ -1229,8 +1236,8 @@
   {
    "path": "scripts/grip.js",
    "mediaType": "text/javascript",
-   "bytes": 19352,
-   "sha256": "00caf031102c520d60a2f79c2864ef79d1c783ab6d873b8afe5acfb00d5ce130",
+   "bytes": 19365,
+   "sha256": "7312b5427f7e9490a18619824a1322493d0afd19b186364e985da687576917d3",
    "annotations": {
     "order": 180
    }
@@ -1241,7 +1248,7 @@
    "bytes": 9969,
    "sha256": "b28a89cc23b4b481d8a930cc2fae6176110d4b6a19e8648f94b8f817d84bf7f9",
    "annotations": {
-    "order": 188
+    "order": 189
    }
   },
   {
@@ -1277,7 +1284,16 @@
    "bytes": 21111,
    "sha256": "1f6a94a27871ce1f13d0e2610a14a2e9958afde214dea108344ee97dc679cbe0",
    "annotations": {
-    "order": 190
+    "order": 191
+   }
+  },
+  {
+   "path": "scripts/headset.js",
+   "mediaType": "text/javascript",
+   "bytes": 12367,
+   "sha256": "e025ad065bb75726463ec17bbffdfb65bffdf1b1675ba1793e1d9d106eb94191",
+   "annotations": {
+    "order": 185
    }
   },
   {
@@ -1310,10 +1326,10 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 311154,
-   "sha256": "e6d8d1ebdbba1a6ead33c9646199f3559611868098748af7709cd6884a4063a2",
+   "bytes": 312441,
+   "sha256": "ac95e6145829218ba063f9213f0b600e6e308a5d03bd51447cdaa027c72e8ebd",
    "annotations": {
-    "order": 199
+    "order": 200
    }
   },
   {
@@ -1529,7 +1545,7 @@
    "bytes": 11960,
    "sha256": "5e5c58690673c6e5f036886651a3ff6dc0182527403c544fafebfa8b6aabbfd8",
    "annotations": {
-    "order": 187
+    "order": 188
    }
   },
   {
@@ -1547,7 +1563,7 @@
    "bytes": 14376,
    "sha256": "1f8d6cd18042f9a4b04184311992402b81bfd02e765ebd3fdb063a0e2f2f8b47",
    "annotations": {
-    "order": 185
+    "order": 186
    }
   },
   {
@@ -1574,7 +1590,7 @@
    "bytes": 6192,
    "sha256": "4240e22fd7784b55c4f9754538601213b80c09a3417712f3246032c1eab1cc1d",
    "annotations": {
-    "order": 195
+    "order": 196
    }
   },
   {
@@ -1691,7 +1707,7 @@
    "bytes": 9096,
    "sha256": "779b277a776b4f6dba0efa3e4d568b361568e783797ffd906b668746e57ce916",
    "annotations": {
-    "order": 196
+    "order": 197
    }
   },
   {
@@ -1817,7 +1833,7 @@
    "bytes": 30736,
    "sha256": "9e347dae6bdfd66afed8fd19d9f8b508333444ef8747f39b8b68b50ff43643ca",
    "annotations": {
-    "order": 189
+    "order": 190
    }
   },
   {
@@ -2006,7 +2022,7 @@
    "bytes": 47399,
    "sha256": "f0d9cd2e8c116f5a33393ad56c263343ed6a0dcd7bd29a0c0aa6a25be7d974f3",
    "annotations": {
-    "order": 186
+    "order": 187
    }
   },
   {
@@ -2129,8 +2145,8 @@
   {
    "path": "scripts/view.js",
    "mediaType": "text/javascript",
-   "bytes": 10649,
-   "sha256": "35950f769cb9999251e313401992f38be6d51fa838d5e94cf70d02a9d5ca6d1e",
+   "bytes": 13431,
+   "sha256": "24378c008c1e0f2ee0a8eabbbc010e3fc927ecf1eaac9da8f238c3efd94c950e",
    "annotations": {
     "order": 184
    }
@@ -2227,8 +2243,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 111156,
-   "sha256": "dcd9ba987b9c398a5af8d9331a5dc37b99941eb00be96ac2adc94e93c9c5eae5",
+   "bytes": 111783,
+   "sha256": "1c914069309b8e0719fe6963007874613af16ad2b385c0f0302973f9e392cd1f",
    "annotations": {}
   },
   {
@@ -2283,8 +2299,8 @@
   {
    "path": "text/roadmap.json",
    "mediaType": "application/json",
-   "bytes": 13462,
-   "sha256": "53239c6db20332ee9fda5d130210ee7e3676dc3b5cea2a4dce3f0a3cdcfd3a68",
+   "bytes": 13649,
+   "sha256": "7f3be7f16a2b5296db86cf066738a48a817bdfadb4de99449edd9be99a1a3435",
    "annotations": {}
   },
   {
