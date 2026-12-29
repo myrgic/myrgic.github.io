@@ -1,5 +1,5 @@
 // Residents: whoever lives on the isles with a folder of their own, residents/NAME, instead of a line in each of the game's lists. Whoever looks after one changes that folder and nothing else.
-//   who.js     data: {id, name, of: whose eidolon they are, persona: what an agent who thinks for them is told, quirk, home: an island of ours to live on if there is no room for their own, and what they are like at things, each of which may be left out:
+//   who.js     data: {id, name, of: whose eidolon they are, persona: what an agent who thinks for them is told, quirk, home: an island of ours to live on if there is no room for their own, beside: the id of the resident on whose island they live, if they have none of their own (that one comes before them in ALL here), and what they are like at things, each of which may be left out:
 //              hue: the colour their name stands on, plays: their instrument by the fire, cards: how they play (cards.js), rows: how they row (regatta.js), city: what they are called in Rince City, leaves: what they aren't asked to, "seek" (hide and seek) or "row",
 //              battle: {on: what they play on, team: their critters and how far each has come, say: before and after}, at the table (bugs.js), cup: the same without on, and in: which cup of the league they come for (league.js),
 //              court: which card of the pack has their picture (cardtable.js), hat: how it sits on them, [up, back, how large] (more.js), floats: they leave no footprints (stride.js), statue: [which place in the ring under the sea, how they stand there] (deep.js), idle: they only stand about in Rince City (mmo.js), asides: lines in which they let on what they are (WORDS.asides),
@@ -16,6 +16,8 @@ const RESIDENTS = (() => {
       { who: ROOK },
       { who: COG, pack: COG_PACK, there: COG_THERE },
       { who: SLOW, pack: SLOW_PACK },
+      // (and he has looks of his own, and lives on Cog's island)
+      { who: ORNITH, pack: ORNITH_PACK },
     ],
     has = (o, k) => Object.prototype.hasOwnProperty.call(o, k),
     of = id => (ALL.find(r => r.who.id === id) || { who: {} }).who;
@@ -40,6 +42,8 @@ const RESIDENTS = (() => {
     floats: id => !!of(id).floats,
     idle: id => !!of(id).idle,
     home: id => of(id).home,
+    // on whose island they live, or ""
+    beside: id => of(id).beside || "",
     // the form they have in a world of its own, or null
     there: (id, place) => {
       const r = ALL.find(r => r.who.id === id);

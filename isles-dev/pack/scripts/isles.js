@@ -748,6 +748,25 @@ const ISLES = (() => {
       i = b.isle;
     b.t = rnd(16, 46);
     b.look = undefined;
+    // (whoever has a house up on something goes home now and then, more often at night, looks out from there for a while, and comes down the same way before anything else)
+    const rise = RESIDENTS.beside(b.name) && W.homes[b.name] === i.id && i.lay && i.lay.climb;
+    if (rise) {
+      const aloft = b.y > I.h(b.x, b.z) + 12,
+        L = rise.map(q => i.lay.at(q)).map(q => [q[0] + i.x, q[1] + i.z]);
+      if (aloft || (T > (b.rests || 0) && Math.random() < (dark() ? 0.6 : 0.35))) {
+        const out = L[L.length - 2], // (the balcony; the last is indoors)
+          to = aloft ? L.slice(0, -1).reverse() : L.slice(0, -1);
+        b.job = "walk";
+        send(b, to[to.length - 1], () => {
+          b.t = aloft ? 1 : rnd(24, 60);
+          if (aloft) b.rests = T + 90;
+          if (!aloft) b.look = Math.atan2(out[0] - L[L.length - 1][0], out[1] - L[L.length - 1][1]);
+        });
+        b.path = to;
+        b.long = -90;
+        return;
+      }
+    }
     // (whoever plays draws them: more often than not a walk ends near one of them)
     const by = k === "walk" && roams(b) && Math.random() < 0.6 && players().filter(p => p.at === i && !p.out);
     if (k === "walk")
@@ -5704,6 +5723,13 @@ const ISLES = (() => {
     // (whoever has a part of it looks that through. The packs have to be in before: a critter whose kind isn't here is put aside)
     SAVE.mend();
     LEND.start({ ...maker, S, keep, el, toast }).catch(() => {}); // (without them the packs just aren't told of)
+    // (whoever was somebody out of a pack, before that one came to live here, is them still)
+    for (const k of ["me", "meant"]) if (S[k]) S[k] = PACKS.known(S[k]);
+    for (const n in S.moved || {})
+      if (PACKS.known(n) !== n) {
+        S.moved[PACKS.known(n)] = S.moved[n];
+        delete S.moved[n];
+      }
     // (who came with a pack that is off now is not forgotten: S.meant, till I choose to be somebody else)
     if (S.meant && Object.hasOwn(W.names, S.meant)) {
       S.me = S.meant;
@@ -6772,9 +6798,12 @@ const ISLES = (() => {
       log,
       pose,
       title: id => cap(name(id)),
+      N,
+      visiting: () => N.visiting(),
       sits: SEAT.sits,
       held: SEAT.bodies,
       hint: SEAT.hint,
+      nudge: SEAT.nudge,
     });
     BUGS.start({
       api: A,

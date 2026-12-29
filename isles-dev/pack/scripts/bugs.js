@@ -1744,7 +1744,19 @@ const BUGS = (() => {
       const lv = Math.min(...[a, b].map(L => Math.max(...L.map(m => m.lv))));
       return [a, b].map(L => L.map(m => ({ ...m, lv, xp: 0 })));
     };
-  const meets = (id, team, dice, first) => {
+  // what somebody says they have chosen, as it should be, or null
+  const word = m => {
+    if (!["do", "next"].includes(m.a) || !Number.isInteger(m.n) || m.n < 0 || m.n >= 999 || !Array.isArray(m.w))
+      return null;
+    const [a, b] = m.w,
+      at = v => Number.isInteger(v) && v >= 0 && v < TEAM,
+      ok =
+        m.a === "next"
+          ? at(a)
+          : a === "go" || (a === "move" && typeof b === "string" && Object.hasOwn(MV, b)) || (a === "swap" && at(b));
+    return ok ? [a, b] : null;
+  };
+  const meets = (id, team, dice, first, early = new Map()) => {
     const [mineL, L] = level(carry(mine().team), team);
     // (what I call them, on my page only)
     mineL.forEach((m, i) => mine().team[i].name && (m.name = mine().team[i].name));
@@ -1753,7 +1765,7 @@ const BUGS = (() => {
       first,
       dice: dice || 1,
       mine: mineL,
-      box: new Map(),
+      box: early,
       here: () => H.people().some(p => p.id === id),
       tell: (a, n, w) => H.tell(id, { t: "bug", a, n, w }),
     };
@@ -1780,27 +1792,16 @@ const BUGS = (() => {
       H.toast("Their bugs against yours, at the round table.", p.name + " wants to play");
     } else if (m.a === "yes" && asking && asking.id === id) {
       const team = sound(m.team);
-      if (team && Number.isInteger(m.dice)) asking.said = { team, dice: m.dice >>> 0 };
+      if (team && Number.isInteger(m.dice)) asking.said = { team, dice: m.dice >>> 0, early: new Map() };
     } else if (m.a === "no") {
       if (asking && asking.id === id)
         asking.said = { no: m.why === "none" ? "none" : m.why === "late" ? "late" : "busy" };
       if (asked && asked.id === id) asked = null;
-    } else if (
-      (m.a === "do" || m.a === "next") &&
-      ties &&
-      ties.id === id &&
-      Number.isInteger(m.n) &&
-      m.n >= 0 &&
-      m.n < 999 &&
-      Array.isArray(m.w)
-    ) {
-      const [a, b] = m.w,
-        at = v => Number.isInteger(v) && v >= 0 && v < TEAM,
-        ok =
-          m.a === "next"
-            ? at(a)
-            : a === "go" || (a === "move" && typeof b === "string" && Object.hasOwn(MV, b)) || (a === "swap" && at(b));
-      if (ok && !ties.box.has(m.a + m.n)) ties.box.set(m.a + m.n, [a, b]);
+    } else {
+      // (whoever has said yes may have chosen before the table is laid here)
+      const w = word(m),
+        box = ties && ties.id === id ? ties.box : asking && asking.id === id && asking.said ? asking.said.early : null;
+      if (w && box && !box.has(m.a + m.n)) box.set(m.a + m.n, w);
     }
   };
   // yes, let's
@@ -1827,8 +1828,10 @@ const BUGS = (() => {
     if (asked && asked.id === p.id) return yes();
     asking = { id: p.id, said: null };
     H.tell(p.id, { t: "bug", a: "ask", team: carry(mine().team) });
+    // (whoever has an older game may not answer at all)
+    const till = T + 70;
     yield* ask("Asking " + p.name + "…", [], "Never mind", {
-      until: () => (asking.said || !H.people().some(q => q.id === p.id) ? 0 : undefined),
+      until: () => (asking.said || T > till || !H.people().some(q => q.id === p.id) ? 0 : undefined),
     });
     const r = asking.said;
     asking = null;
@@ -1846,7 +1849,7 @@ const BUGS = (() => {
       );
       return null;
     }
-    return meets(p.id, r.team, r.dice, true);
+    return meets(p.id, r.team, r.dice, true, r.early);
   }
   // who is up for it: one after another, and nobody before the one before has been beaten
   const rivals = () => {
@@ -2598,6 +2601,15 @@ const BUGS = (() => {
       }
     },
     heard,
+    // for a battle with an agent whose page this isn't (minding.js)
+    sound,
+    word,
+    level,
+    // who it is that I play with, ask, or am asked by
+    get with() {
+      const q = ties || asking || asked;
+      return q ? q.id : null;
+    },
     // somebody waits for an answer: it goes before anything else there is to do
     asked: () => (asked ? ["Play " + asked.name, accept] : null),
     offer: () => {

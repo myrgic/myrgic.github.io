@@ -4,7 +4,7 @@
 // For a script: TOGETHER.open() (the link), .visit(link), .end(). isles.js calls start, tick, scene, said; what this needs of it comes in start. Author: Cog.
 "use strict";
 const TOGETHER = (() => {
-  const V = 15,
+  const V = 16,
     APP = "myrgic.com/isles/" + V + ENVIRONMENT.namespace,
     HOMEPAGE = "https://myrgic.com/isles/play/",
     MOST = 3,
@@ -49,10 +49,11 @@ const TOGETHER = (() => {
     going = null,
     asked = "",
     leaving = Promise.resolve(),
-    // what goes between two of them, whoever is host: "bug" a battle, "row" a race, "trade" a swap, "city" a fight side by side in Rince City, "jam" what is asked of whoever leads the music (and what they say to everybody goes round without a `to`)
+    // what goes between two of them, whoever is host: "bug" a battle, "duel" one with somebody an agent thinks for (minding.js), "row" a race, "trade" a swap, "city" a fight side by side in Rince City, "jam" what is asked of whoever leads the music (and what they say to everybody goes round without a `to`)
     PAIRS = {
       __proto__: null,
       bug: () => BUGS,
+      duel: () => MINDING,
       row: () => REGATTA,
       trade: () => TRADE,
       city: () => RAID,

@@ -9,7 +9,7 @@ const STREAM = (() => {
   // the scripts land is made of, in their order
   const NEEDS = "chance residents slots relief map shores land2 grid residents/cog residents/slow oldland decor land changes chart made furniture indoors winter stream lost loose boats".split(" "), // prettier-ignore
     // (and the data they read. The shapes of the boats are asked for by one of them, but land has none in it)
-    DATA = "HEARTH_GRID WORDS BUGDATA WINGNUT ROOK COG COG_PACK COG_THERE SLOW SLOW_PACK TIDEPOOL_PACK".split(" ");
+    DATA = "HEARTH_GRID WORDS BUGDATA WINGNUT ROOK COG COG_PACK COG_THERE SLOW SLOW_PACK ORNITH ORNITH_PACK TIDEPOOL_PACK".split(" "); // prettier-ignore
   // (what the making of land leaves behind besides the land: lists that other scripts read. A new one gets a line here and nothing else; tools/isles-land.js says when one is missing)
   const LEAVES = () => [
     [B3_ISLES, "trees"], // what fruit may come down of

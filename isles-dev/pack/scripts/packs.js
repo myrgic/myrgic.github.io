@@ -550,6 +550,12 @@ const PACKS = (() => {
     return Promise.race([all, new Promise(ok => setTimeout(ok, 8000))]);
   };
 
+  // who somebody out of a pack is now, if that pack is a resident's by now and it is them: before, they went by an id made from the pack's. Anybody else stays as they are
+  const known = id => {
+    const p = RESIDENTS.packs().find(p => id === "c_" + short(p.id + ":" + RESIDENTS.whose(p.id)));
+    return p ? RESIDENTS.whose(p.id) : id;
+  };
+
   // where the islands lie that come with these packs, by their ids: for a save that is put right before anything is loaded (isles.js)
   // ours: it came with the game, with a resident (one of those that is loaded as well comes out of what is loaded)
   const places = ids => {
@@ -625,6 +631,8 @@ const PACKS = (() => {
     for (const { pack: p } of all)
       for (const { lives, ...c } of p.characters)
         if (c.id === RESIDENTS.whose(p.id)) MADE.reside(Object.assign({}, c, { isle: at(ownOf(p), lives) }));
+    // (and who lives on the island of another resident goes where that one lives, whichever pack it comes from)
+    for (const id of Object.keys(RESIDENTS.each("beside"))) W.homes[id] = W.homes[RESIDENTS.beside(id)];
     for (const { pack: p } of all) PIECES.put(p);
     for (const { pack: p, ours: ship } of all) {
       const own = ownOf(p);
@@ -965,6 +973,7 @@ ${JSON.stringify(EXAMPLE)}`;
     check,
     add,
     before,
+    known,
     turn,
     remove,
     load,
