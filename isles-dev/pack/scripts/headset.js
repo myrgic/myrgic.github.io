@@ -231,7 +231,9 @@ const HEADSET = (() => {
     PAGES.forEach(([t, p], i) => row(8 + i * 85, y + 6, 84, 46, t, () => H.show(p), false));
     g.fillStyle = "#a9c4d4";
     g.font = "500 14px sans-serif";
-    g.fillText(Math.round(1 / pace) + " pictures a second, " + Math.round(FINE[fine][0] * 100) + "%", 18, tall1 - 14);
+    // (how fast it is and how finely drawn: for us, in a dev build, and not for whoever plays)
+    if (/dev/i.test((document.getElementById("version") || {}).textContent))
+      g.fillText(Math.round(1 / pace) + " pictures a second, " + Math.round(FINE[fine][0] * 100) + "%", 18, tall1 - 14);
     wrist.v++;
   };
   // a page of the book, in front of whoever opened it: it stays there till it is shut
@@ -247,7 +249,9 @@ const HEADSET = (() => {
       if (book.on !== root || !book.c) {
         const t = pose.transform.matrix,
           a = Math.atan2(t[8], t[10]);
-        book.c = [e[0] - Math.sin(a) * 1.25, e[1] - 0.12, e[2] - Math.cos(a) * 1.25];
+        // (a card of somebody's lies lower than a page, or it would hide whoever it is that speaks)
+        const low = root.tagName === "DIALOG" ? 0.12 : 0.5;
+        book.c = [e[0] - Math.sin(a) * 1.25, e[1] - low, e[2] - Math.cos(a) * 1.25];
         Object.assign(book, faces(book.c, e), { on: root, t: 0 });
       }
       if (!book.cv) book.cv = document.createElement("canvas");
@@ -272,7 +276,7 @@ const HEADSET = (() => {
         a = Math.atan2(t[8], t[10]),
         c = q ? [q.x, q.y + 0.09 + h / 2, q.z] : [e[0] - Math.sin(a) * 0.6, e[1] - 0.35, e[2] - Math.cos(a) * 0.6];
       // (it is only there while the hand is held up to be read)
-      if (!q || c[1] > e[1] - 0.52) panes.push(Object.assign(wrist, faces(c, e), { c, w, h }));
+      if (!q || q.y > e[1] - 0.44) panes.push(Object.assign(wrist, faces(c, e), { c, w, h }));
     }
     dots = {};
     let over = -1;

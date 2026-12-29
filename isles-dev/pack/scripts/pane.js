@@ -29,8 +29,14 @@ const PANE = (() => {
       y = Math.max(a[1], b[1]);
     return [x, y, Math.min(a[2], b[2]), Math.min(a[3], b[3])];
   };
+  // (a card has its name on a plate over its edge, and the like: so a little more than itself, but for the book)
+  const frame = root => {
+    const r = root.getBoundingClientRect(),
+      m = root.tagName === "DIALOG" ? 0 : 26;
+    return { left: r.left - m, top: r.top - m, right: r.right + m, bottom: r.bottom + m, width: r.width + 2 * m, height: r.height + 2 * m }; // prettier-ignore
+  };
   const paint = (root, cv, k = 1.5, mark = null) => {
-    const R = root.getBoundingClientRect(),
+    const R = frame(root),
       w = Math.max(1, Math.round(R.width * k)),
       h = Math.max(1, Math.round(R.height * k));
     if (cv.width !== w || cv.height !== h) ((cv.width = w), (cv.height = h));
@@ -139,7 +145,7 @@ const PANE = (() => {
     return cv;
   };
   const spot = (root, x, y) => {
-    const r = root.getBoundingClientRect(),
+    const r = frame(root),
       p = [r.left + x * r.width, r.top + y * r.height],
       e = document.elementFromPoint(...p);
     return [e && root.contains(e) ? e : null, ...p];

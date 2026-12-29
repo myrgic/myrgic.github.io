@@ -2677,12 +2677,25 @@ const ISLES = (() => {
   let now = {},
     all = []; // (what the buttons offer, those behind More too)
   let every = []; // all there is to do just now
+  // where that is which doesn't say so itself, for whoever looks or points at it
+  const placed = q => {
+    const t = q[0],
+      put = (x, z, size, y = A.high(x, z)) => (q.on = { x, y, z, size });
+    if (AWAY.on || g.aboard || INDOORS.inside || adrift()) return;
+    if (/^(Sit down for cards|Bug battle)/.test(t)) put(TABLE.x, TABLE.z, 11);
+    else if (/^(Make music|Cook something)/.test(t) && dist(A.st.me, { x: 0, z: 0 }) < 24) put(0, 0, 10);
+    else if (/^Read the board/.test(t)) {
+      const p = BOARD.where();
+      put(p[0], p[2], 16);
+    }
+  };
   const buttons = () => {
     const o = offers(),
       rest = (!PHOTO.on && !AWAY.on && !g.line && o.rest) || [],
       // (on foot, with nothing going on: one button, and the others fold out of it. folds.js)
       one = !!o.rest && !PHOTO.on && !AWAY.on && !g.line && !(g.aboard && !rest.length) && !INDOORS.inside,
       every1 = [o.act, o.fish, o.deck, ...rest].filter(Boolean);
+    for (const q of every1) if (!q.on) placed(q);
     const every0 = (every = every1);
     all = every0.filter(q => q.on);
     now = Object.assign({}, o);
@@ -7406,8 +7419,9 @@ const ISLES = (() => {
       takeUp,
       press,
       show,
-      book: () => ($("book").open ? $("book") : null),
-      shut: () => $("book").close(),
+      // (the page that is open, or whatever else has the say: the shop, a boat that is done up)
+      book: () => ($("book").open ? $("book") : [$("counter"), $("refit")].find(e => e && !e.hidden && e.offsetParent !== null) || [$("counter"), $("refit")].find(e => e && !e.hidden && e.getClientRects().length) || null), // prettier-ignore
+      shut: () => ($("book").open ? $("book").close() : dispatchEvent(new KeyboardEvent("keydown", { code: "Escape", cancelable: true }))), // prettier-ignore
       offers: () => every.map(q => [q[0], () => takeUp(q)]), // prettier-ignore
     });
     VIEW.start({
