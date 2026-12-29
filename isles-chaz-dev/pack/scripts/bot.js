@@ -81,7 +81,7 @@ const BOT = (() => {
       name: t.name,
       description:
         t.name === "do"
-          ? 'Do one of the things look says you can do, in those words ("Talk to Rince", "Fish", "Pull!", "Row out", "Go ashore", wave, sit, jump). With who: wave, cheer, dance, laugh, flex, sit, think, sleep, jump or fish.'
+          ? 'Do one of the things look says you can do, in those words ("Talk to Rince", "Fish", "Pull!", "Row out", "Go ashore", wave, sit, jump). With who: wave, cheer, dance, laugh, flex, sit, think, sleep, jump, fish, join music or leave music.'
           : t.name === "go"
             ? 'Go to somebody or somewhere: a name, a place or an island from look, or "x,z" (x goes east, z south). On foot, or steering when you have a boat. To another island: go to boat, do what it offers, go to the island, and do "Go ashore". With another body, the ferry is taken by itself.'
             : t.name === "cards"
@@ -495,7 +495,12 @@ const BOT = (() => {
         const { who, ...rest } = args;
         if (!e) return no("Nobody here is called that. There are:\n" + others());
         if (!e.mine) return no(e.name + " isn't the player's yet: eidolon, claim.");
-        const r = await mind(e.id).call(name, rest);
+        if (name === "listen" && !minds.has(e.id))
+          return no("Take this resident's seat before arming its directed listener.");
+        const seat = mind(e.id),
+          r = await seat.call(name, rest);
+        if (name === "listen" && (!allowed() || !minds.has(e.id) || SEAT.get(e.id) !== seat))
+          return no("This listening scope has ended. Take the seat and arm it again.");
         return { ...r, isError: !!r.isError };
       } finally {
         busy--;
@@ -525,7 +530,7 @@ const BOT = (() => {
               description: t.description,
               inputSchema: t.inputSchema,
               annotations: {
-                readOnlyHint: ["look", "see", "wait"].includes(t.name),
+                readOnlyHint: ["look", "see", "wait", "listen"].includes(t.name),
                 // (what others say and call themselves is in it)
                 untrustedContentHint: !["draw"].includes(t.name),
                 consequentialHint: t.name === "eidolon",

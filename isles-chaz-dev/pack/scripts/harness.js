@@ -62,6 +62,8 @@ const HARNESS = (() => {
     return x.seat;
   };
   const answer = async (x, name, args) => {
+    // A read-only listener must not wake somebody who has been allowed to rest.
+    if (name === "listen" && !x.seat) return { text: "Join before arming the directed listener.", isError: true };
     let seat;
     try {
       seat = awake(x);
@@ -71,7 +73,8 @@ const HARNESS = (() => {
     const r = await seat.call(name === "join" ? "look" : name, args);
     if (name === "join" && !r.isError)
       r.text = seat.about() + "\n\nYou may: " + seat.tools.map(t => t.name).join(", ") + ".\n\n" + r.text;
-    if (document.hidden && !BOT.seldom)
+    // A listen receipt is JSON; other observations still carry the page warning.
+    if (name !== "listen" && document.hidden && !BOT.seldom)
       r.text +=
         "\n\n(The player has something else in front of the game just now, and the isles stand still until they look again.)";
     return r;
@@ -86,6 +89,7 @@ const HARNESS = (() => {
       H.changed(x.id);
     } else if (m.t === "call" && Number.isInteger(m.n) && typeof m.name === "string") {
       let r;
+      const listeningSeat = m.name === "listen" ? x.seat : null;
       x.busy++;
       try {
         r = await answer(x, m.name, m.args);
@@ -93,6 +97,12 @@ const HARNESS = (() => {
         r = { text: "That went wrong in the game.", isError: true };
       }
       x.busy--;
+      // No late directed receipt after the line is detached or revoked.
+      if (m.name === "listen") {
+        if ((X !== x && up.get(x.id) !== x) || (x.k && (x.w !== w || !holds(x)))) return;
+        if (listeningSeat && x.seat !== listeningSeat)
+          r = { text: "This listening scope has ended. Join and arm it again.", isError: true };
+      }
       if (w.readyState !== 1) return;
       // (a picture goes first, in pieces: the other end takes no long message, and an old one passes them over)
       for (let i = 0; r.image && i < r.image.data.length; i += PIECE)
