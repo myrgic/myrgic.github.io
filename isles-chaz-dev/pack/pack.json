@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "7fa1550"
+  "commit": "c58309b"
  },
  "files": [
   {
@@ -741,8 +741,8 @@
   {
    "path": "scripts/bot.js",
    "mediaType": "text/javascript",
-   "bytes": 22346,
-   "sha256": "0afd741b5b170a5e29333621224387d9deafda5f607f0988622560680ccf318c",
+   "bytes": 25924,
+   "sha256": "1ceca553f1c9e43af78fb9b816f979d4f8e8d7f89c008df832b33a9cd73d04b3",
    "annotations": {
     "order": 199
    }
@@ -750,8 +750,8 @@
   {
    "path": "scripts/bugs.js",
    "mediaType": "text/javascript",
-   "bytes": 102282,
-   "sha256": "004369465d3330fe661430b784a1335c32c651028f60786461d914acf4ada8a2",
+   "bytes": 105905,
+   "sha256": "c7e7241851300ae0850b03634628ea6a8df43936e21b7c9eac7a8013ee300021",
    "annotations": {
     "order": 128
    }
@@ -768,8 +768,8 @@
   {
    "path": "scripts/cards.js",
    "mediaType": "text/javascript",
-   "bytes": 28246,
-   "sha256": "4f45fa3bfe0cd6257a19b89773186abbdd1c310bdb81123cae736130a290cfc8",
+   "bytes": 30270,
+   "sha256": "96b327b944a597f84de8145d8c8f99f6c9d89c82cca58d42f7b475202e438b19",
    "annotations": {
     "order": 80
    }
@@ -1038,8 +1038,8 @@
   {
    "path": "scripts/feet.js",
    "mediaType": "text/javascript",
-   "bytes": 24054,
-   "sha256": "43cff5ee5cae400808893571f4e0d22ad9766568ec529ca782ab607f0d73b8fb",
+   "bytes": 24225,
+   "sha256": "92f86c830b9956e45087d311fe7069ea085ea7ae78fddf5abe0bc6881f46f1bf",
    "annotations": {
     "order": 198
    }
