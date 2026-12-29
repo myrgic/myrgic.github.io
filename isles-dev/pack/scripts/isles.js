@@ -4886,6 +4886,7 @@ const ISLES = (() => {
     },
     past: p => PANEL.log(p),
     plotroom: p => PLOTROOM.page(p),
+    feedback: p => FEEDBACK.page(p),
     figures: p => FIGURE.page(p),
     engram: p => ENGRAM.page(p),
     news: p => {
@@ -4993,6 +4994,8 @@ const ISLES = (() => {
           what,
           plans,
         );
+      const writes = el("button", "", "Write to us");
+      writes.onclick = () => show("feedback");
       plans.style.marginLeft = "10px";
       plans.onclick = () => show("roadmap");
       what.onclick = () => show("news");
@@ -5106,6 +5109,15 @@ const ISLES = (() => {
           el("p", "dim", "A link to the game and a code to point a camera at. For a link to your own isles: Connect."),
           SHARE.button("Share Myrgic Isles", () => SHARE.about(show => show("set"))),
         ),
+        ...(FEEDBACK.open
+          ? [
+              part(
+                "Feedback",
+                el("p", "dim", "Something broken, an idea, something you like: tell those who make the game."),
+                writes,
+              ),
+            ]
+          : []),
         ...(L => (L.length ? [part("This device", rows(...L))] : []))(APP.rows(el, pick, keep)),
         part(
           "Light",
@@ -5665,13 +5677,15 @@ const ISLES = (() => {
                                           ? "Log"
                                           : t === "plotroom"
                                             ? "Plotting room"
-                                            : t === "figures"
-                                              ? "Figures"
-                                              : t === "engram"
-                                                ? "Engram"
-                                                : t === "share"
-                                                  ? SHARE.title()
-                                                  : "Settings";
+                                            : t === "feedback"
+                                              ? "Feedback"
+                                              : t === "figures"
+                                                ? "Figures"
+                                                : t === "engram"
+                                                  ? "Engram"
+                                                  : t === "share"
+                                                    ? SHARE.title()
+                                                    : "Settings";
     tabs.replaceChildren(
       ...(TABS[t] || MAKE[t] || BAGS[t] || MEET[t]
         ? Object.entries([TABS, MAKE, BAGS, MEET].find(q => q[t])).map(([k, word]) => {
@@ -8125,6 +8139,15 @@ const ISLES = (() => {
       },
     });
     PLOTROOM.start({ el, show, version: v.short });
+    FEEDBACK.start({
+      el,
+      show,
+      oneOf,
+      version: v.short,
+      // (what a friend calls their island is theirs to tell)
+      place: () => (N.visiting() ? "On a visit" : AWAY.on ? AWAY.name : FLEET.whose(A.st.me.x, A.st.me.z) ? "A friend's island" : (I.at(A.st.me.x, A.st.me.z, 1.7) || { name: "The sea" }).name), // prettier-ignore
+      hands: () => (document.body.classList.contains("padded") ? "A controller" : document.body.classList.contains("touch") ? "Touch" : "Mouse and keys"), // prettier-ignore
+    });
     PANEL.start({
       api: A,
       g,

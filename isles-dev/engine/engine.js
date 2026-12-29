@@ -3861,7 +3861,7 @@ function b3Rig() {
 ;
 // How whoever plays gets about on foot: with momentum, along what he runs into and not stuck to it, up a step, off an edge, over a gap, onto things, and by his hands up what is too high to jump. area/area.js drives it, and tells it what there is to stand on.
 //   b3Move(b, w, dt)   b: {x, y, z, up (how far off the ground), uv (how fast up), r, yaw, want}; what it keeps for itself is in b.mv
-//   w: {dx, dz: the way he wants, up to 1 long; speed; jump: whether the button is down; ground(x, z, from): how high it bears there for one who stands at `from`, or -99; near(x, z, r): round things [x, z, r, foot, top]; boxes(x, z, r): [{x, z, c, s, w, d, foot, top}]; lid(x, z, y): whether rock is there; shut(x, z): whether a wall of the house he is in is there; sea(x, z): open water; gravity...}
+//   w: {dx, dz: the way he wants, up to 1 long; speed; jump: whether the button is down; ground(x, z, from): how high it bears there for one who stands at `from`, or -99; near(x, z, r): round things [x, z, r, foot, top]; boxes(x, z, r): [{x, z, c, s, w, d, foot, top}]; lid(x, z, y): whether rock is there; shut(x, z): whether a wall of the house he is in is there, or the underside of a landing stage; walled(x, z): the wall alone; sea(x, z): open water; gravity...}
 // The numbers are in MOVE. Units: a person is about 16 high. Author: wingnut.
 "use strict";
 const MOVE = {
@@ -4224,6 +4224,8 @@ const b3Move = (b, w, dt) => {
       for (const q of w.boxes(x, z, r)) if (q.top !== undefined && q.flat && Math.abs(q.c * (x - q.x) - q.s * (z - q.z)) < q.w && Math.abs(q.s * (x - q.x) + q.c * (z - q.z)) < q.d) e = Math.max(e, q.top); // prettier-ignore
       const tall = e - feet;
       if (e < -90 || tall < 1.4 || tall > most || w.lid(x, z, e)) continue;
+      // (and out of a house nobody climbs through its wall, onto a rock that stands behind it)
+      if (w.walled && [1, 2, 3].some(k => w.walled(b.x + (a * d * k) / 3, b.z + (c * d * k) / 3))) continue;
       // (there has to be room to stand)
       const o = w.ground(x + a * 1.6, z + c * 1.6, e);
       if (o > -90 && Math.abs(o - e) > 4) continue;
@@ -4410,7 +4412,8 @@ let tapped=0,jumps=false;
 const WORLD={ground,edge:0,lid:(x,z,y)=>!!(G.lid&&G.lid({y},x,z,y)),sea:(x,z)=>!!(G.open&&G.open(x,z)),raw:(x,z)=>G.raw?G.raw(x,z):-99,near:(x,z,r)=>standing(x,z,r).filter(q=>q[2]>=.9).map(topped),
   boxes:(x,z,r)=>{const L=[];for(const p of st.props){if(p.r<1.4||p.soft&&!p.low)continue;const o=p.reach||(p.reach=reachOf(p)),u=x-p.x,v=z-p.z,f=o+r+1;if(u>f||u<-f||v>f||v<-f)continue;if(G.hollow&&p.fixed){const q=G.hollow(p,st.me,x,z);if(q===false||q&&within(p))continue}L.push(boxOf(p))}return L},
   // (whoever is in a house is kept in it by its walls. As a box it would push him out through the nearest)
-  shut:(x,z)=>{if(G.under&&G.under(x,z))return true;if(!G.hollow)return false;for(const p of st.props){if(!p.fixed||p.r<1.4)continue;const f=(p.reach||(p.reach=reachOf(p)))+st.me.r+1;if(Math.abs(x-p.x)<f&&Math.abs(z-p.z)<f&&within(p)&&G.hollow(p,st.me,x,z))return true}return false}};
+  shut:(x,z)=>!!(G.under&&G.under(x,z))||WORLD.walled(x,z),
+  walled:(x,z)=>{if(!G.hollow)return false;for(const p of st.props){if(!p.fixed||p.r<1.4)continue;const f=(p.reach||(p.reach=reachOf(p)))+st.me.r+1;if(Math.abs(x-p.x)<f&&Math.abs(z-p.z)<f&&within(p)&&G.hollow(p,st.me,x,z))return true}return false}};
 const within=p=>!!G.within&&G.within(p,st.me);
 // (whoever sits or lies stays where they are: the bench is no wall to be pushed out of)
 const SEATED=/^(bench|sit|sleep)$/;
