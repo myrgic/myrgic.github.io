@@ -107,6 +107,12 @@ const GREENHORN = (() => {
     lid = null, // the house whose roof is off, and how far
     k = 0;
   const WAY = "Take the raft to " + NAME;
+  // (what somebody learnt here, and who they are here, goes along when they get another id)
+  SAVE.part(
+    "greenhorn",
+    q => q,
+    q => q.who,
+  );
   const mine = () => H.S.greenhorn || (H.S.greenhorn = {});
 
   // ---- the picture

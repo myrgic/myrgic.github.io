@@ -208,8 +208,7 @@ const TRAFFIC = (() => {
   const hail = q => {
     q.said = T;
     if (over) TOGETHER.send({ t: "boats", n: q.n }); // (she goes easy for them as well)
-    const b = q.crew[0],
-      S = H.S.firsts;
+    const b = q.crew[0];
     SOUND.clink();
     // what they have seen: the nearest there is that nobody has had
     const L = (over ? [] : DRIFT.list).filter(p => DRIFT.left(p).length).sort((a, c) => dist(a, q.o) - dist(c, q.o)),
@@ -224,8 +223,7 @@ const TRAFFIC = (() => {
       H.say(b, H.fresh(["Gulls! Going round and round, " + way(i, p) + " of " + i.name + ". We didn't stop. We had soup on.", "Something's floating " + way(i, p) + " of " + i.name + ". Wasn't us. Might have been us."])); // prettier-ignore
     } else H.say(b, H.fresh(SAYS));
     for (const c of q.crew) A.strike(c, "wave");
-    if (!S["hailed" + q.n]) {
-      S["hailed" + q.n] = 1;
+    if (SAVE.first("hailed" + q.n)) {
       H.log(
         "Passed " +
           (q.name[0] === "T" ? q.name[0].toLowerCase() + q.name.slice(1) : "the " + q.name) +

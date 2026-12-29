@@ -85,6 +85,8 @@ const BUGS = (() => {
     };
 
   // ---- the numbers
+  // (every one of them has an id once a save was looked through, and one whose kind isn't here is put aside and kept)
+  SAVE.part("bugs", q => q && CRITTERS.heal(q));
   const mine = () => H.S.bugs || (H.S.bugs = CRITTERS.heal()),
     // (what one of them is, and what it could have learnt by when, is critters.js; what the numbers are, duel.js)
     { next, can, make } = CRITTERS,

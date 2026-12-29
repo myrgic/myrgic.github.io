@@ -222,8 +222,7 @@ const USES = (() => {
     X = { p, how: "swing", t: 0, best: 0 };
     hang(p).v = 0.55;
     SOUND.whoosh();
-    if (!H.S.firsts.swing) {
-      H.S.firsts.swing = 1;
+    if (SAVE.first("swing")) {
       H.toast("Push as it starts back down, and it goes higher. Then jump.", "The swing");
     }
   };

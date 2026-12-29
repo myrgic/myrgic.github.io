@@ -19,7 +19,7 @@ const B3_ISLES = (() => {
   ];
   // a place on an island, from its middle: [toward the water, across]
   const placeOn = (i, [u, v]) => [i.x + i.dx * u + i.dz * v, i.z + i.dz * u - i.dx * v];
-  // (they have been made wider twice, and lie farther apart since. How they lay before, for what somebody had put out on them: isles.js, widen. [x, z, how wide], and what stood there: [then], [now])
+  // (they have been made wider twice, and lie farther apart since. How they lay before, for what somebody had put out on them: oldsaves.js, widen. [x, z, how wide], and what stood there: [then], [now])
   const APART2 = 1.5,
     WIDE = 1.9,
     OUT = 1.35,

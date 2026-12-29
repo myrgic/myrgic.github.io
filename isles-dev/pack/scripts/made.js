@@ -610,8 +610,8 @@ const MADE = (() => {
     for (const b of [H.S.boat, ...(H.S.fleet || [])]) along(b, 0, 60);
     // (the edges of a room of one's own that is drawn on the ground there: rooms.js, which looks again when the list is another)
     if (Array.isArray(H.S.rooms) && H.S.rooms.some(t => t && (t.at || t.pts))) {
-      H.S.rooms = H.S.rooms.map(t => JSON.parse(JSON.stringify(t)));
-      for (const t of H.S.rooms) {
+      const rooms = H.S.rooms.map(t => JSON.parse(JSON.stringify(t)));
+      for (const t of rooms) {
         if (!t) continue;
         const L = Array.isArray(t.pts) ? t.pts : [t.at],
           p = Array.isArray(L[0]) && [...L[0]];
@@ -620,6 +620,7 @@ const MADE = (() => {
         along(p, 0);
         for (const q of L) if (Array.isArray(q)) (q[0] += p[0] - x), (q[1] += p[1] - z); // prettier-ignore
       }
+      H.rooms(rooms);
     }
     H.S.lay = Object.fromEntries([...L, ...still].map(({ i, x, z }) => [i.id, [x, z, i.r]]));
     // (they are laid last, and stand first: what a player raises is what comes at the end)

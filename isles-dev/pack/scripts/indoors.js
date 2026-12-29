@@ -1178,8 +1178,7 @@ const INDOORS = (() => {
     A.st.indoor = (A.st.indoor || 0) + ((inside ? 1 : 0) - (A.st.indoor || 0)) * (1 - Math.exp(-dt * 4));
     for (const p of A.st.props)
       if (p.fixed && LIST.some(h => h.x === p.x && h.z === p.z)) p.open = !!at && at.x === p.x && at.z === p.z;
-    if (inside && !H.S.firsts["in_" + at.key]) {
-      H.S.firsts["in_" + at.key] = 1;
+    if (inside && SAVE.first("in_" + at.key)) {
       H.log(
         {
           home: "Went in and shut the door. It was still open.",

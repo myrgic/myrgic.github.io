@@ -791,7 +791,7 @@ const LURK = (() => {
     if ((seen += dt) < 1) return;
     seen = 0;
     // once a second: could it be now?
-    if (AWAY.on || INDOORS.inside || TOUR.on || due || omen || !H.S.firsts.sail || H.busy()) return;
+    if (AWAY.on || INDOORS.inside || TOUR.on || due || omen || !SAVE.had("sail") || H.busy()) return;
     const since = Date.now() - mine(),
       far = open(m.x, m.z),
       known = LOST.done ? 1.8 : 1,

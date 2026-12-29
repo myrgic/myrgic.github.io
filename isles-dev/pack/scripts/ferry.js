@@ -298,7 +298,7 @@ const FERRY = (() => {
     cam = null;
     m.act = "bench";
     m.actK = 1;
-    H.S.firsts.ferry = (H.S.firsts.ferry || 0) + 1;
+    SAVE.count("ferry");
     H.log("Over to " + to.name + " with Captain Bill.");
     H.say(bill, H.fresh(["Hold on to something. Not that.", "All aboard the Briny Dash! That's you. That's all.", "She'll do forty knots. Thirty of them on purpose.", "Peep! Lines! …He's a chick, he can't do lines."])); // prettier-ignore
     SOUND.fire();
@@ -514,7 +514,7 @@ const FERRY = (() => {
       if (l < 38 && !bill.hi && !H.g.aboard) {
         bill.hi = 1;
         A.strike(bill, "wave");
-        H.say(bill, H.S.firsts.ferry ? H.fresh(["Where to?", "Back again! Peep, wake up.", "Lovely day for going somewhere quickly."]) : "Ahoy! Captain Bill. Any island you like, there before your hat lands. No charge, I'd only spend it on fish."); // prettier-ignore
+        H.say(bill, SAVE.had("ferry") ? H.fresh(["Where to?", "Back again! Peep, wake up.", "Lovely day for going somewhere quickly."]) : "Ahoy! Captain Bill. Any island you like, there before your hat lands. No charge, I'd only spend it on fish."); // prettier-ignore
       } else if (l > 70) bill.hi = 0;
     }
   };

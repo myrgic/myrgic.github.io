@@ -573,7 +573,7 @@ const JAM = (() => {
     if (p < 0) return;
     trick(J, c);
     send({ a: "flair", id: J.id, p: c.flair.from, s: c.flair.secs });
-    if (!H.S.firsts.flair) H.S.firsts.flair = 1;
+    SAVE.first("flair");
   };
   // it begins with the next beat, and takes two or three
   const trick = (J, c) => {

@@ -394,7 +394,7 @@ const LOCALS = (() => {
     const w = H.words.things.find(t => (t.buy || t.green) && !H.S.have[t.id]),
       who = nameOf(k);
     if (h % 2 === 0 && w) {
-      H.S.have[w.id] = 1;
+      SAVE.give(w.id);
       H.toast(w.name + ". It's under Create, to put out where you like.", who + " gave you something");
     } else {
       H.earn(20 * h, b);

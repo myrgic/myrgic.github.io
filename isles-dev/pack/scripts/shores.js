@@ -197,10 +197,10 @@ const SHORES = (() => {
       y: (u, v, s, q) => {
         const r = hypot(u, v),
           mud = s > 0 ? 0.2 + 1.7 * sm(0, 9, s) + 0.7 * sm(10, 26, s) : max(-1.9, 0.22 * s),
-          // (past the last trees it is sea; and a boat finds water enough before the stage)
+          // (past the last trees it is sea, as deep as anywhere: a little less, and it stood over the sea floor as a shelf; and a boat finds water enough before the stage)
           deep = max(sm(232, 262, r + 10 * noise(u / 30, v / 30)), sm(38, 26, abs(v)) * sm(104, 122, u));
         const y = r < 100 ? q.flat + (mud - q.flat) * sm(78, 96, r) : mud;
-        return y + (min(y, -10) - y) * (s > 6 ? 0 : deep);
+        return y + (min(y, -11) - y) * (s > 6 ? 0 : deep);
       },
       berth: 70,
       ways: [],

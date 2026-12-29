@@ -327,7 +327,11 @@ const SWIM = (() => {
           bed(x, z) > (k < 70 ? -21 : -14) ||
           // (nor where the sea floor falls away: nobody dives that deep)
           bed(x, z) < 8 - LOWEST ||
-          sites.some(s => Math.hypot(s.x - x, s.z - z) < 40)
+          sites.some(s => Math.hypot(s.x - x, s.z - z) < 40) ||
+          // (nor at the foot of a wall: who swims over it is held up by what is on top)
+          [0, 1, 2, 3, 4, 5, 6, 7].some(
+            q => bed(x + 4 * Math.sin(q * 0.785), z + 4 * Math.cos(q * 0.785)) > bed(x, z) + 6,
+          )
         )
           continue;
         sites.push({ id: i.id, isle: i, x, z, y: bed(x, z), yaw: hash(now % 9973, n, k, 3) * TAU });
@@ -529,7 +533,7 @@ const SWIM = (() => {
     m.look = undefined;
     lift = 0;
     if (!fall) splash(x, z, 0.6);
-    if (T - told > 1200 || !H.S.firsts.swum) {
+    if (T - told > 1200 || !SAVE.had("swum")) {
       told = T;
       H.toast(
         (document.body.classList.contains("touch")
@@ -541,8 +545,7 @@ const SWIM = (() => {
         "In you go",
       );
     }
-    if (!H.S.firsts.swum) {
-      H.S.firsts.swum = 1;
+    if (SAVE.first("swum")) {
       H.log("Went for a swim.");
     }
     seat(0);

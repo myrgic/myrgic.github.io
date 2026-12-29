@@ -117,8 +117,7 @@ const DRIFT = (() => {
       if (d > 260) continue;
       if (!q.seen && left(q).length) {
         q.seen = true;
-        if (!H.S.firsts.drift) {
-          H.S.firsts.drift = 1;
+        if (SAVE.first("drift")) {
           H.toast("Gulls don't go round over nothing. Come alongside and it's yours.", "Something in the water");
         }
       }

@@ -236,8 +236,7 @@ const WINTER = (() => {
     if (arm > 0) return;
     arm = 0.6;
     wind(A.st.me, mark(A.st.me));
-    if (!H.S.firsts.snowball) {
-      H.S.firsts.snowball = 1;
+    if (SAVE.first("snowball")) {
       H.log("Threw the first snowball.");
     }
   };

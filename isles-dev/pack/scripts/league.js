@@ -321,10 +321,8 @@ const LEAGUE = (() => {
     if (first) {
       H.wish(name);
       H.log("Won the " + name + "!");
-      const M = MORE.mine();
-      if (thing.startsWith("h_")) {
-        if (!M.hats.includes(thing)) M.hats.push(thing);
-      } else H.S.have[thing] = 1;
+      if (thing.startsWith("h_")) MORE.hat(thing);
+      else SAVE.give(thing);
       const t = (H.words.hats.find(h => h.id === thing) || H.words.things.find(t => t.id === thing)).name;
       H.toast(
         H.cap(H.a(t)) + " and " + pay + " shells. The cup stands in your bag, under League.",
