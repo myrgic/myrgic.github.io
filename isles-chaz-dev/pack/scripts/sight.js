@@ -2,25 +2,23 @@
 //   SIGHT.view(b, {yaw, tilt, who})   what is seen: {things: [{name, what, d, off, up, hid, by, near}], water}. who: [{name, b, doing}], whoever may be about, under the names they may be called by here. off and up: degrees from where one looks, to the right and up; hid: how much of it is hidden, 0 to 1, and by what
 //   SIGHT.tell(b, {yaw, tilt, who})   the same in words, sharp where one looks and vague towards the edge
 //   SIGHT.aim(b, {at, turn, tilt}, from, find)   where somebody looks who is told to; SIGHT.said(b, g, who) which way that is, and what is seen
+// From where, which way and how wide: the eye of the body, eye.js. How far off something is, is told from where the body stands, as look does.
 // What it leaves out: leaves (one sees through a crown); and trees, stalls and lamps that belong to the land are only ever in the way, for nobody has given them a name yet. Author: Chaz's side.
 "use strict";
 const SIGHT = (() => {
   const RAD = Math.PI / 180,
-    // (as wide and as high as the picture of gaze.js)
-    SIDE = 40,
-    HIGH = 32,
+    // (as wide and as high as the picture: one eye for both, eye.js)
+    SIDE = EYE.SIDE / RAD,
+    HIGH = EYE.HIGH / RAD,
     // (sharp as far as this from the middle of the eye, and from there to EDGE by name alone)
     SHARP = 9,
     EDGE = 26,
     FAR = 260,
+    CLOSE = 8,
     LEAST = 0.5; // degrees: what is smaller than that isn't made out
   const st = () => ISLES.api.st,
     turned = a => Math.atan2(Math.sin(a), Math.cos(a)),
     named = id => (WORDS.things.find(t => t.id === id) || {}).name;
-  const eyeOf = b => {
-    const f = b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + (b.up || 0), b.z];
-    return [f[0], f[1] + (b.size || 13) * 0.84, f[2]];
-  };
   // all that there is to be named within FAR, each as a post: {name, x, z, y: its foot, h, r, what}
   const about = (b, who) => {
     const A = ISLES.api,
@@ -146,12 +144,18 @@ const SIGHT = (() => {
     return null;
   };
   const view = (b, { yaw = b.yaw, tilt = 0, who = [] } = {}) => {
-    const e = eyeOf(b),
-      all = about(b, who),
-      stands = st().land.stands.filter(s => s[2] >= 1.2 && Math.hypot(s[0] - e[0], s[1] - e[2]) < FAR),
+    const eye = EYE.of(b, yaw),
+      [fx, , fz] = EYE.feet(b);
+    // (nobody sees through a wall by leaning at it)
+    if (INDOORS.HOUSES(B3_ISLES).some(h => inside(h, eye[0], eye[2]) !== inside(h, fx, fz)))
+      [eye[0], eye[2]] = [fx, fz];
+    const all = about(b, who),
+      stands = st().land.stands.filter(s => s[2] >= 1.2 && Math.hypot(s[0] - eye[0], s[1] - eye[2]) < FAR),
       things = [];
     for (const o of all) {
-      const d = Math.hypot(o.x - e[0], o.z - e[2]);
+      // (what is right beside one is where it is from the feet: an eye that leans would be past it)
+      const e = Math.hypot(o.x - fx, o.z - fz) < CLOSE ? [fx, eye[1], fz] : eye,
+        d = Math.hypot(o.x - e[0], o.z - e[2]);
       if (d < 0.5 || d > FAR || (o.house && inside(o.house, e[0], e[2]))) continue;
       // (to the right of where one looks is less yaw: 0 is south, and it grows to the east)
       const off = turned(yaw - Math.atan2(o.x - e[0], o.z - e[2])) / RAD,
@@ -173,21 +177,22 @@ const SIGHT = (() => {
         hid = by.filter(Boolean).length / by.length;
       if (hid === 1) continue;
       const before = by.find(Boolean);
-      things.push({ name: o.name, what: o.what, form: o.form, doing: o.doing, d, off, up, wide, high, hid, by: before ? before.name : "", at: Math.hypot(Math.max(0, Math.abs(off) - wide), Math.max(0, Math.abs(up) - high)) }); // prettier-ignore
+      things.push({ name: o.name, what: o.what, form: o.form, doing: o.doing, d: Math.hypot(o.x - fx, o.z - fz), off, up, wide, high, hid, by: before ? before.name : "", at: Math.hypot(Math.max(0, Math.abs(off) - wide), Math.max(0, Math.abs(up) - high)) }); // prettier-ignore
     }
     // where the water begins, of what can be seen of it: over a rise one sees only what is further out than the rise hides
     let water = null;
-    const deep = B3_ISLES.SEA - e[1];
+    const deep = B3_ISLES.SEA - eye[1];
     for (let a = -36; a <= 36; a += 12) {
       const w = yaw - a * RAD;
       let most = -9;
-      for (let d = 4; d <= FAR && !(water && d >= water.d); d += 4) {
-        const x = e[0] + Math.sin(w) * d,
-          z = e[2] + Math.cos(w) * d,
+      for (let d = 4; d <= FAR && !(water && d >= water.from); d += 4) {
+        const x = eye[0] + Math.sin(w) * d,
+          z = eye[2] + Math.cos(w) * d,
           y = B3_ISLES.h(x, z);
-        if (y >= B3_ISLES.SEA) most = Math.max(most, (y - e[1]) / d);
+        if (y >= B3_ISLES.SEA) most = Math.max(most, (y - eye[1]) / d);
         else if (deep / d > most && Math.abs(Math.atan2(deep, d) - tilt) < HIGH * RAD) {
-          if (!between(e, [x, B3_ISLES.SEA, z], all, null, stands)) water = { d, off: a };
+          if (!between(eye, [x, B3_ISLES.SEA, z], all, null, stands))
+            water = { from: d, d: Math.round(Math.hypot(x - fx, z - fz)), off: a };
           break;
         }
       }
@@ -241,12 +246,17 @@ const SIGHT = (() => {
         // (a name may only say where: then it is whoever is there, so that one looks up at them if they are high up)
         const o = p.size ? { b: p } : who.find(o => o.b !== b && Math.hypot(o.b.x - p.x, o.b.z - p.z) < 0.5);
         if (o) p = o.b;
-        const e = eyeOf(b),
+        const eye = EYE.from(b),
+          f0 = EYE.feet(b),
           high = p.size ? (p.deck ? p.deck[13] : p.y + (p.up || 0)) + p.size * 0.6 : A.high(p.x, p.z) + 5,
-          d = Math.hypot(p.x - e[0], p.z - e[2]);
+          d = Math.hypot(p.x - f0[0], p.z - f0[2]);
         if (d < 0.5) return { no: "You are right there. Look some way instead." };
-        yaw = Math.atan2(p.x - e[0], p.z - e[2]);
-        up = Math.atan2(high - e[1], d);
+        // (the eye goes round the neck with the way it looks, and so lies on the line from there to what it looks at)
+        const [u, v] = [eye(0), eye(Math.PI)],
+          neck = d < CLOSE ? [f0[0], f0[2]] : [(u[0] + v[0]) / 2, (u[2] + v[2]) / 2];
+        yaw = Math.atan2(p.x - neck[0], p.z - neck[1]);
+        const e = eye(yaw);
+        up = Math.atan2(high - e[1], Math.max(0.5, Math.hypot(p.x - e[0], p.z - e[2])));
       }
     }
     const num = (v, most) => Math.max(-most, Math.min(most, Number(v) || 0)) * RAD;

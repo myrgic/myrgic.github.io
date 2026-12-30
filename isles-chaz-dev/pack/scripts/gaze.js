@@ -1,11 +1,11 @@
 // What somebody an agent thinks for sees with their own eyes: a small picture from where their head is, whichever way it is turned. It is the first person of view.js for a body that isn't the player's, and the head is apart from the body here as well: it turns by itself, the body comes round only when it has to, and everybody can see where somebody is looking.
 // The picture is made between two of the player's own, as large as those are and in the same colours, and theirs is put back before the browser shows anything. So it costs them two pictures, and the shadows laid anew if whoever looks is far off; three times that when somebody in it is met for the first time. No more often than PAUSE. Nothing of the page is in it, only the isles: no names, no menus, nothing anybody has written.
+// From where, which way and how wide: the eye of the body, eye.js, as for the words (sight.js).
 // Not while the player wears a headset (it would stutter), is away from the isles, or has the whole picture for something else.
 // seat.js calls look (for the tool `see`) and turn; isles.js start and scene, and asks `on`; area/area.js draws it (glance). Author: Cog.
 "use strict";
 const GAZE = (() => {
-  const WIDE = 1.12, // how much one sees from top to bottom
-    SHAPE = 4 / 3,
+  const { WIDE, SHAPE, way, joint } = EYE,
     LARGEST = 640,
     MOST = 60000, // letters of base64: what goes through the relay with room to spare (MOST.picture in agent.js)
     PAUSE = 2500,
@@ -15,35 +15,13 @@ const GAZE = (() => {
     who = null, // whose eyes, while their picture is made
     stand = null, // who stands in for the player over there
     last = -1e9;
-  // the way somebody faces, as the isles have it: 0 is south, and it grows towards the east
-  const way = (yaw, tilt) => [Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(yaw) * Math.cos(tilt)];
-  // the joint of the head as the body is posed: [which part, where on the isles, how large it is drawn], or null
-  const joint = (b, m) => {
-    const rig = HD_MONS[b.name] && HD_MONS[b.name].rig,
-      i = rig ? rig.findIndex(r => /^(p\d+)?head$/.test(r[0])) : -1;
-    if (i < 0 || !m.pose || !m.pose.L[i]) return null;
-    const r = rig[i],
-      { m: p, o } = m.pose.L[i],
-      c = [0, 1, 2].map(j => p[j * 3] * r[2] + p[j * 3 + 1] * r[3] + p[j * 3 + 2] * r[4] + o[j]);
-    return { rig, i, c, at: A.b3.at(m.M, c), k: Math.hypot(m.M[4], m.M[5], m.M[6]), high: r[3] };
-  };
-  const head = (b, yaw) => {
-    const f = b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + (b.up || 0), b.z],
-      s = b.size || 16,
-      j = joint(b, A.bodyOf(b)),
-      // (the eyes are higher than the joint, as in view.js, and a little before the neck)
-      at = j
-        ? [j.at[0], j.at[1] + Math.max(s * 0.12, s * 0.84 - j.high * j.k), j.at[2]]
-        : [f[0], f[1] + s * 0.84, f[2]];
-    return [at[0] + Math.sin(yaw) * s * 0.13, at[1], at[2] + Math.cos(yaw) * s * 0.13];
-  };
   // one picture into a canvas of its own; true if somebody in it wasn't made yet
   const paint = (b, yaw, tilt, c) => {
     const st = A.st,
       { cv, b3 } = A,
       me = st.me,
       herd = st.herd,
-      eye = head(b, yaw),
+      eye = EYE.of(b, yaw),
       to = b3.add(eye, b3.mul(way(yaw, tilt), 40)),
       far = Math.hypot(me.x - b.x, me.z - b.z) > FAR;
     let s;
@@ -115,7 +93,7 @@ const GAZE = (() => {
       return !!who;
     },
     way,
-    head,
+    head: EYE.of,
     look,
     // the last word on the scene while it is somebody's own eyes that see it: they have no head for themselves, but a shadow and an image in the water with one
     scene: s => {
