@@ -4122,6 +4122,7 @@ const ISLES = (() => {
         );
     },
     eidolon: (p, id) => EIDOLONS.page(p, id),
+    letin: p => LETIN.page(p),
     album: p => PAGES.album(p),
     log: p => PAGES.log(p),
     together: p => N.page(p),
@@ -5024,19 +5025,21 @@ const ISLES = (() => {
                                         ? "Neighbours"
                                         : t === "eidolon"
                                           ? "Eidolons"
-                                          : t === "past"
-                                            ? "Log"
-                                            : t === "plotroom"
-                                              ? "Plotting room"
-                                              : t === "feedback"
-                                                ? "Feedback"
-                                                : t === "figures"
-                                                  ? "Figures"
-                                                  : t === "engram"
-                                                    ? "Engram"
-                                                    : t === "share"
-                                                      ? SHARE.title()
-                                                      : "Settings";
+                                          : t === "letin"
+                                            ? "Let an agent in"
+                                            : t === "past"
+                                              ? "Log"
+                                              : t === "plotroom"
+                                                ? "Plotting room"
+                                                : t === "feedback"
+                                                  ? "Feedback"
+                                                  : t === "figures"
+                                                    ? "Figures"
+                                                    : t === "engram"
+                                                      ? "Engram"
+                                                      : t === "share"
+                                                        ? SHARE.title()
+                                                        : "Settings";
     tabs.replaceChildren(
       ...(TABS[t] || MAKE[t] || BAGS[t] || MEET[t]
         ? Object.entries([TABS, MAKE, BAGS, MEET].find(q => q[t])).map(([k, word]) => {
@@ -6984,6 +6987,30 @@ const ISLES = (() => {
       show,
       keep,
       settling,
+      toast: (t, title) => toast(t, null, title),
+      get S() {
+        return S;
+      },
+    });
+    AJAR.start({
+      api: A,
+      keep,
+      settling,
+      visiting: N.visiting,
+      guests: () => N.on() && !N.visiting(),
+      door: () => !!N.door,
+      away: () => AWAY.on,
+      phone: HANDS.phone,
+    });
+    LETIN.start({
+      el,
+      cap,
+      name,
+      show,
+      words: W,
+      face: inTurn,
+      visiting: N.visiting,
+      phone: HANDS.phone,
       toast: (t, title) => toast(t, null, title),
       get S() {
         return S;

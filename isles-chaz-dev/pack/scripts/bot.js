@@ -268,7 +268,9 @@ const BOT = (() => {
       (q ||
         FEET.get().look() +
           (UI.titled || ARRIVAL.on ? "\nThe title or the arrival is still on. Call start to be on the ground." : "") +
-          (document.hidden && !few ? "\nAnother page lies in front of the game, and the isles stand still." : ""))
+          (document.hidden && !few && !AJAR.going
+            ? "\nAnother page lies in front of the game, and the isles stand still."
+            : ""))
     );
   };
   const no = text => ({ text, isError: true }),
@@ -476,7 +478,7 @@ const BOT = (() => {
         e.name +
           "'s link: " +
           at +
-          "\nIt works like a key, for this one body, while this page is open and in front. Give it to nobody but whom the player means." +
+          "\nIt works like a key, for this one body, while this page is open. Give it to nobody but whom the player means." +
           (e.me ? "\nThe player is " + e.name + " just now, so nobody else can be: start with another character." : ""),
       );
     },

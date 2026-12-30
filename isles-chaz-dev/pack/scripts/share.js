@@ -38,7 +38,7 @@ const SHARE = (() => {
     visit: {
       title: "Have friends over",
       says: "My door is open on Myrgic Isles. Come over:",
-      about: "Whoever opens it lands on your isles while your door is open. Keep this page in front.",
+      about: "Whoever opens it lands on your isles while your door is open. Leave this page open.",
       scan: "Point a phone's camera at it",
     },
     game: {
@@ -483,6 +483,8 @@ const SHARE = (() => {
     closeKey,
     checkKey,
     HASH: /^#(visit=|figure=|look=|shared$|invite$|friend$)/,
+    menu,
+    copy,
     start: h => {
       H = h;
       addEventListener("hashchange", called);
