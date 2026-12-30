@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "68917e2"
+  "commit": "f0d079b"
  },
  "files": [
   {
