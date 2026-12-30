@@ -82,6 +82,7 @@ const B3_ISLES = (() => {
     { CAMP } = PLAN.pine,
     { ARCH } = PLAN.lantern,
     { POLES, GARDEN, LINE } = PLAN.hearth;
+  /** @type {Isle[]} */
   const L = [
     {
       id: "hearth",

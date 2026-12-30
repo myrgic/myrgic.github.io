@@ -1156,7 +1156,6 @@ const SWIM = (() => {
       return s ? ["Open the chest", () => unlock(s)] : null;
     },
     lift: v => (lift = v),
-    bed,
     waist,
     climb: () => haul(),
     edge: () => !!on && !!on.edge,

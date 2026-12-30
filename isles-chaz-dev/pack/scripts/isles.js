@@ -24,7 +24,7 @@ const ISLES = (() => {
     kept = true;
   // ---- what is kept
   const KEY = SLOTS.at(SLOTS.KEY),
-    fresh = () => ({
+    fresh = /** @returns {Save} */ () => ({
       v: 1,
       me: "vroku",
       clock: "real",
@@ -53,6 +53,7 @@ const ISLES = (() => {
       wide: 9,
     });
   // (a save from before islands were moved or grew: oldsaves.js, where the next step for that belongs as well)
+  /** @type {Save} */
   let S = fresh();
   SAVE.start(() => S);
   const load = () => {

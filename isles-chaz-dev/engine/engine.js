@@ -2024,7 +2024,6 @@ const MON_FACE={
   registeel:[[0,[["e",[-1,1.6,0.52,0.52],"C"],["e",[1,1.6,0.52,0.52],"C"],["e",[-2,0,0.52,0.52],"C"],["e",[0,0,0.52,0.52],"C"],["e",[2,0,0.52,0.52],"C"],["e",[-1,-1.6,0.52,0.52],"C"],["e",[1,-1.6,0.52,0.52],"C"]]]],
   regirock:[[0,[["e",[-2,1.6,0.5,0.5],"C"],["e",[2,1.6,0.5,0.5],"C"],["e",[-2,0,0.5,0.5],"C"],["e",[0,0,0.5,0.5],"C"],["e",[2,0,0.5,0.5],"C"],["e",[-2,-1.6,0.5,0.5],"C"],["e",[2,-1.6,0.5,0.5],"C"]]]],
   lairon:[["67",FC_GLARE(1.15,"D","C","C",.3)]],
-  vigoroth:[["01",[["e",[0,0,1.35,1.3],"G"],["e",[-.05,-.05,.85,.8],"C"],["e",[-.3,-.05,.3,.36],"E"],["l",[.3,-1.3,.25,1.3,1.15],"E"]]]],
  spoink:[["12",[["e",[0,-.75,.72,.95],"D"],["h",[.2,-.45,.26,.3],"E"]]],["34",[["e",[0,0,1.05,.72],"C"]]]],
  seedot:[["01",[["e",[0,.7,1.7,1.75],"D"],["e",[-.1,.75,.72,.8],"C"],["p",[-1.9,.85,1.9,1.2,1.8,1.95,-1.8,1.95],"C"],["l",[.34,-1.9,.8,1.9,1.2],"D"]]]],
  gardevoir:[["01",[["e",[0,-.1,1,1.15],"C"],["e",[-.1,-.1,.72,.95],"D"],["e",[-.1,-.1,.36,.55],"E"],["e",[.15,.3,.24,.25],"C"],["l",[.28,-1.1,.75,0,1.1,1.25,.75],"E"]]]],
@@ -3524,7 +3523,7 @@ function b3Alive(st,name,pose,M,dt,q={}){const I=softOf(name),{sub,add,mul,len,m
   const e=sub(st.z,root),press=q.press||0,lim=(v,m)=>m*Math.tanh(v/m),hold=1-.85*(q.grip||0),sq=hold*GIVE*lim(e[1]/(I.hip*k)*1.9*soft,.22*Math.min(1.4,Math.max(.4,soft)))+.004*Math.sin(st.t*2.1)*soft*slow-press*.16*GIVE*1.5,lean=hold*GIVE*(1-(q.air||0)),em=mv(Mi,[e[0],0,e[2]]),lx=lim(em[0]/I.hi*2.2*soft,.2)*lean,lz=lim(em[2]/I.hi*2.2*soft,.26)*lean;
   // the parts, from the body out: each hangs where its elder now is
   const old=W.map(w=>({m:w.m,o:w.o})),B=pose.B=new Float32Array(W.length*8),moved=[],bent=[];
-  for(let i=0;i<W.length;i++){const of=I.rig[i][1],piv=I.rig[i].slice(2,5);if(of>=0&&moved[of]){const E=old[of],Q=W[of],iv=inv(E.m);let rm=mm(iv,old[i].m),ro=mv(iv,sub(old[i].o,E.o));const b=bent[of];if(b){const S=I.L[of],pj=add(mv(rm,piv),ro),R=rot(mul(b,Math.min(1.1,len(sub(pj,S.piv))/S.len)));to=add(S.piv,mul(mv(R,sub(pj,S.piv)),1+(B[of*8+7]-1)*Math.min(1.1,len(sub(pj,S.piv))/S.len)));rm=mm(R,rm);ro=sub(to,mv(rm,piv))}const w={m:mm(Q.m,rm),o:at(Q,ro)};
+  for(let i=0;i<W.length;i++){const of=I.rig[i][1],piv=I.rig[i].slice(2,5);if(of>=0&&moved[of]){const E=old[of],Q=W[of],iv=inv(E.m);let rm=mm(iv,old[i].m),ro=mv(iv,sub(old[i].o,E.o));const b=bent[of];if(b){const S=I.L[of],pj=add(mv(rm,piv),ro),R=rot(mul(b,Math.min(1.1,len(sub(pj,S.piv))/S.len))),to=add(S.piv,mul(mv(R,sub(pj,S.piv)),1+(B[of*8+7]-1)*Math.min(1.1,len(sub(pj,S.piv))/S.len)));rm=mm(R,rm);ro=sub(to,mv(rm,piv))}const w={m:mm(Q.m,rm),o:at(Q,ro)};
       if(I.rig[i][5]==="prop"){const d=sub(at(w,piv),at(old[i],piv));W[i].o=[old[i].o[0]+d[0],old[i].o[1],old[i].o[2]+d[2]]}else{W[i].m=w.m;W[i].o=w.o}moved[i]=true}
     const P=I.L[i];if(!P)continue;const S=P.S,w=W[i],p=at(out,at(w,P.piv)),t0=at(out,at(w,P.tip)),l=len(sub(t0,p));if(!(l>1e-4))continue;let t=t0;if(S.hang){const d=sub(t0,p);t=add(p,mul(add(mul(d,1-S.hang*.92),[0,-l*S.hang*.92,0]),1));t=add(p,mul(sub(t,p),l/(len(sub(t,p))||1)))}
     let s=st.j[i];if(!s)s=st.j[i]={x:t.slice(),v:[0,0,0],t,l};const tv=n?mul(sub(t,s.t),1/dt):[0,0,0],om=Math.PI*2*S.f*slow*Math.min(1.6,Math.max(.8,Math.sqrt(H*.35/l))),drag=S.drag*om;
