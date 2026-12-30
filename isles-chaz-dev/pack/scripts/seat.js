@@ -517,33 +517,11 @@ const SEAT = (() => {
       gaze = g => {
         X.gaze = g;
         if (X.b && !g) X.b.gaze = null;
-      },
-      compass = yaw => WAYS[Math.round(((Math.PI - yaw) / (Math.PI / 4) + 16) % 8) % 8];
-    const see = async ({ at, turn = 0, tilt = 0 }) => {
+      };
+    const see = async a => {
       const b = X.b,
-        rad = Math.PI / 180;
-      let { yaw, tilt: up } = looks();
-      if (at !== undefined) {
-        const s = String(at).trim().toLowerCase(),
-          w = SENSES.heading(s);
-        if (w >= 0) [yaw, up] = [Math.PI - (w * Math.PI) / 4, 0];
-        else if (s === "ahead") [yaw, up] = [b.yaw, 0];
-        else {
-          const f = find(b, at),
-            p = f && f.at();
-          if (!p)
-            return { ok: false, text: "Nobody and nowhere here is called that. Use a name from look, x,z, or a way such as north-east." }; // prettier-ignore
-          const e = GAZE.head(b, b.yaw),
-            high = p.size ? (p.deck ? p.deck[13] : p.y + (p.up || 0)) + p.size * 0.6 : A.high(p.x, p.z) + 5,
-            d = Math.hypot(p.x - e[0], p.z - e[2]);
-          if (d < 0.5) return { ok: false, text: "You are right there. Look some way instead." };
-          yaw = Math.atan2(p.x - e[0], p.z - e[2]);
-          up = Math.atan2(high - e[1], d);
-        }
-      }
-      yaw -= Math.max(-180, Math.min(180, turn)) * rad;
-      up = Math.max(-80 * rad, Math.min(80 * rad, up + Math.max(-80, Math.min(80, tilt)) * rad));
-      const g = { yaw: A.turn(yaw), tilt: up };
+        g = SIGHT.aim(b, a, looks(), at => find(b, at));
+      if (g.no) return { ok: false, text: g.no };
       gaze(g);
       // (further round than a neck goes, the body comes along, if it is free to)
       if (!aboard(b) && !b.path && !b.act && !b.deck && Math.abs(A.turn(g.yaw - b.yaw)) > 1) b.look = g.yaw;
@@ -551,40 +529,15 @@ const SEAT = (() => {
       await new Promise(ok => setTimeout(ok, 450));
       const here = () => X.b === b && !X.shut && bodyOf(id) === b,
         r = here() ? await GAZE.look(b, g.yaw, g.tilt, here) : { no: "gone" };
-      if (r.no) return { ok: false, text: r.no === "gone" ? gone() : r.no };
-      const e = GAZE.head(b, g.yaw),
-        // (in the picture: so far to the side and up, for each step ahead)
-        seen = o => {
-          const v = [o.x - e[0], (o.deck ? o.deck[13] : o.y + (o.up || 0)) + o.size / 2 - e[1], o.z - e[2]],
-            f = GAZE.way(g.yaw, up),
-            z = A.b3.dot(v, f),
-            x = A.b3.dot(v, [-Math.cos(g.yaw), 0, Math.sin(g.yaw)]),
-            y = A.b3.dot(v, GAZE.way(g.yaw, up + Math.PI / 2));
-          return { x: x / z, in: z > 0 && Math.abs(x) < z * 0.83 + 2 && Math.abs(y) < z * 0.63 + o.size / 2 };
-        },
-        L = [...players().map(p => ({ name: whose(p), b: p.b })), ...others(b).map(o => ({ name: q(o.name), b: o.b }))]
-          .map(o => ({ ...o, d: far(o.b, b), at: seen(o.b) }))
-          .filter(o => o.d < 160 && o.at.in)
-          .sort((o, p) => o.d - p.d)
-          .slice(0, 8),
-        deg = Math.round(up / rad);
-      write("did", "Looks " + compass(g.yaw));
-      return {
-        ok: true,
-        image: r.image,
-        text:
-          "You look " +
-          compass(g.yaw) +
-          (Math.abs(deg) < 4 ? "" : ", " + Math.abs(deg) + " degrees " + (deg > 0 ? "up" : "down")) +
-          ". " +
-          (L.length
-            ? "That way, from left to right (something may stand before them): " +
-              L.sort((o, p) => o.at.x - p.at.x)
-                .map(o => o.name + " " + (o.d < 3 ? "right here" : Math.round(o.d) + " away"))
-                .join("; ") +
-              "."
-            : "None of those whom look names is that way."),
-      };
+      if (r.no === "gone") return { ok: false, text: gone() };
+      if (r.no && b.act === "sleep" && !b.stop) return { ok: false, text: r.no };
+      write("did", "Looks " + SIGHT.compass(g.yaw));
+      const who = [
+        ...players().map(p => ({ name: whose(p), b: p.b, doing: doing(p.b) })),
+        ...others(b).map(o => ({ name: q(o.name), b: o.b, doing: doing(o.b) })),
+      ];
+      // (the words are the same view as the picture, and are there without one as well)
+      return { ok: true, image: r.image, text: SIGHT.said(b, g, who) + (r.no ? " (In words alone: " + r.no.replace(/ look tells you what is about\.$/, "") + ")" : "") }; // prettier-ignore
     };
     const DO = {
       look,

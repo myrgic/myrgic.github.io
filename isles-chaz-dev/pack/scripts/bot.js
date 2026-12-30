@@ -19,7 +19,7 @@ const BOT = (() => {
     WHO = str(
       "leave it out or name the current character ID to use the player's own body. Or somebody of the player's who lives here, such as cog: then it is that body, as far as the player allows",
     ),
-    OWN = ["look", "wait", "go", "do", "say", "stop", "cards", "critters", "land"], // (the words a seat has too, that the player's body knows)
+    OWN = ["look", "see", "wait", "go", "do", "say", "stop", "cards", "critters", "land"], // (the words a seat has too, that the player's body knows)
     BY_NAME = ["start", "isles", "eidolon", "draw"];
   let H = null,
     A = null,
@@ -92,9 +92,11 @@ const BOT = (() => {
                   " Own body: look, catch (nearest), play, accept, then choose the numbered current prompt."
                 : t.name === "land"
                   ? t.description + " Own body: look only; drawing requires a separately permitted resident."
-                  : OWN.includes(t.name)
-                    ? t.description
-                    : "Only with who. " + t.description,
+                  : t.name === "see"
+                    ? t.description + " Own body: in words, without the picture."
+                    : OWN.includes(t.name)
+                      ? t.description
+                      : "Only with who. " + t.description,
       inputSchema: {
         ...t.inputSchema,
         properties: {
@@ -259,6 +261,11 @@ const BOT = (() => {
     wait: async a => yes(look("Waited: " + (await FEET.get().wait(within(a.seconds, 20))) + ".")),
     go: async a =>
       told2(await FEET.get().go({ to: a.to, run: !!a.run, follow: !!a.follow, wait: within(a.seconds, 30) })),
+    see: async a => {
+      const q = over(),
+        r = q ? { ok: false, text: q } : FEET.get().see({ at: a.at, turn: a.turn, tilt: a.tilt });
+      return { text: r.text, isError: !r.ok };
+    },
     do: async a => {
       const r = FEET.get().act(a.what);
       await wait(400);

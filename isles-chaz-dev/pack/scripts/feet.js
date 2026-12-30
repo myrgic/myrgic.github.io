@@ -229,7 +229,8 @@ const FEET = (() => {
     };
 
     // ---- on the way: {at() where to, near, follow, name, way, ...}
-    let trip = null;
+    let trip = null,
+      gazed = null;
     const over = (ok, text) => {
       const t = trip;
       trip = null;
@@ -521,6 +522,23 @@ const FEET = (() => {
       },
       over,
       look,
+      // what is to be seen from the player's own eyes, in words; the head stays where it was turned until the next step
+      see: a => {
+        const m = me();
+        if (m.act === "sleep" && !m.stop) return { ok: false, text: "Your eyes are shut: you are asleep." };
+        if (AWAY.on)
+          return { ok: false, text: "There are only the isles to look at like this. look tells you what is about." };
+        if (gazed && far(gazed, m) > 1) gazed = null;
+        const who = [
+          ...players().map(p => ({ name: "player " + q(p.name), b: p.b, doing: doing(p.b) })),
+          ...others().map(o => ({ name: q(o.name), b: o.b, doing: doing(o.b) })),
+        ];
+        const f = SIGHT.aim(m, { ...a, who }, gazed || { yaw: m.yaw, tilt: 0 }, find);
+        if (f.no) return { ok: false, text: f.no };
+        gazed = { ...f, x: m.x, z: m.z };
+        if (afoot() && !m.act && !trip) m.look = f.yaw;
+        return { ok: true, text: SIGHT.said(m, f, who) };
+      },
       // resolves when somebody speaks, something bites, or the time is up
       wait: s =>
         new Promise(ok => {
