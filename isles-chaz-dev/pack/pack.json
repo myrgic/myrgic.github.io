@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "2d226a1"
+  "commit": "84d59d8"
  },
  "files": [
   {
@@ -1239,6 +1239,15 @@
    }
   },
   {
+   "path": "scripts/fishing.js",
+   "mediaType": "text/javascript",
+   "bytes": 15728,
+   "sha256": "75ff4f6f849fa5d8b045448bc1e36e475b1df5238d5c31412b182d33d9755025",
+   "annotations": {
+    "order": 237
+   }
+  },
+  {
    "path": "scripts/fleet.js",
    "mediaType": "text/javascript",
    "bytes": 20787,
@@ -1484,10 +1493,10 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 289728,
-   "sha256": "f1c6ba6602775a6903827f2bf3bda1de8e011ed38bc0027dc97614bc31513258",
+   "bytes": 276667,
+   "sha256": "98a2e0a68d0123743a4f53f34bbfbaa0c240c4996eb22ef41e7da359e6622ac2",
    "annotations": {
-    "order": 237
+    "order": 238
    }
   },
   {
@@ -1691,8 +1700,8 @@
   {
    "path": "scripts/market.js",
    "mediaType": "text/javascript",
-   "bytes": 23882,
-   "sha256": "4868432bf59635e232799c76d600c729ac63f89b483eefc01a5a428cb6c4396d",
+   "bytes": 23884,
+   "sha256": "61edae0a61d53aedff34834be93d1a9d9ed047bfaf6e0cd683fae06becf77b64",
    "annotations": {
     "order": 138
    }

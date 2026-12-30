@@ -98,7 +98,7 @@ const MARKET = (() => {
       (f.w < 2 ? 90 : f.w <= 3 ? 34 : f.w < 8 ? 16 : f.w < 13 ? 9 : f.w < 18 ? 5 : 3) *
         (0.7 + (0.7 * (cm - f.cm[0])) / Math.max(1, f.cm[1] - f.cm[0])),
     );
-  // (isles.js, landed: I got one out)
+  // (fishing.js, landed: I got one out)
   const caught = (f, cm) => {
     if (f.id === "f_bottle") return;
     const q = mine().creel[f.id] || (mine().creel[f.id] = { n: 0, v: 0 });
