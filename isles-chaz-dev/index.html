@@ -973,7 +973,7 @@ const MOVING = (() => {
   };
   return {
     start: async () => {
-      const dev = /^\/(isles-dev|isles-chaz-dev)(?:\/|\/index\.html)?$/.exec(location.pathname);
+      const dev = /^\/(isles-dev|isles-chaz-dev|isles-next)(?:\/|\/index\.html)?$/.exec(location.pathname);
       if (dev) {
         if (self.ISLES_ENV_STORAGE !== dev[1] + ":")
           throw new Error("Dev saves are not set apart; this build will not start");

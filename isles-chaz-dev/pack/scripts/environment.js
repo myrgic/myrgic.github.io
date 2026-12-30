@@ -29,6 +29,16 @@ const ENVIRONMENT = (() => {
         available: true,
         quiet: true,
       }),
+      // The release that comes next, before it goes live. Quiet as well.
+      Object.freeze({
+        id: "next",
+        name: "Next release",
+        path: "/isles-next/",
+        protocolNamespace: "/next",
+        storageNamespace: "isles-next:",
+        available: true,
+        quiet: true,
+      }),
     ]),
     pathAt = p => p.replace(/\/index\.html$/, "/").replace(/\/$/, "") + "/",
     known = u => {
