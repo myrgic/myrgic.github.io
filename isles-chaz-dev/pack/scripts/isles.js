@@ -3059,6 +3059,7 @@ const ISLES = (() => {
     HELM.tick();
     MOOD.tick(dt);
     REEL.tick(dt); // (before the places away: it goes when one goes there)
+    MINIMAP.tick(dt);
     if (AWAY.on) {
       JAM.hush();
       return under(dt, moved);
@@ -3611,6 +3612,14 @@ const ISLES = (() => {
       );
       if (S.weather !== 0) L.push("The storm is where the cloud is, and goes round.");
       p.append(el("p", "dim", "You are the red dot. " + L.join(" ")));
+      if (MINIMAP.there) {
+        const small = el("button", "", MINIMAP.on ? "Hide the small map" : "Show the small map");
+        small.onclick = () => {
+          MINIMAP.set(!MINIMAP.on);
+          small.textContent = MINIMAP.on ? "Hide the small map" : "Show the small map";
+        };
+        p.append(el("div", "row", small));
+      }
       ferry(p);
     },
     errands: p => {
@@ -4180,6 +4189,7 @@ const ISLES = (() => {
         part(
           "Picture",
           rows(
+            MINIMAP.there ? pick("Small map", [["1", "On"], ["0", "Off"]], MINIMAP.on ? "1" : "0", v => MINIMAP.set(v === "1")) : [], // prettier-ignore
             pick(
               "Drawn",
               [
@@ -4524,6 +4534,7 @@ const ISLES = (() => {
           ["X", "More: what else there is to do here"],
           ["G", "Call the dragon, once she knows you"],
           ["J  M", "Journal, map"],
+          ["L", "The small map, on or off"],
           ["I", "Bag"],
           ["B", "Put things out"],
           ["P", "The camera"],
@@ -7275,6 +7286,38 @@ const ISLES = (() => {
       aboard: () => !!g.aboard,
       busy: () => $("book").open || elsewhere() || !!g.line,
     });
+    MINIMAP.start({
+      api: A,
+      get S() {
+        return S;
+      },
+      keep,
+      open: () => show("map"),
+      // (indoors, away from the isles and in a game with a picture of its own there is no land about me to show)
+      may: () =>
+        !(
+          UI.titled ||
+          elsewhere() ||
+          AWAY.on ||
+          INDOORS.inside ||
+          HEADSET.on ||
+          STUDIO.on ||
+          COUNTER.on ||
+          BOATS.on ||
+          JAM.on ||
+          LOST.showing
+        ),
+      ship: () => (g.aboard ? ship() : null),
+      flies: () => WYRM.up,
+      get boat() {
+        return boat;
+      },
+      boats: () => (N.visiting() ? [boat] : [...fleet, boat]),
+      dragon: () => (SAVE.had("dragon") && !WYRM.up ? WYRM.b : null),
+      // (whoever has hidden is not given away)
+      folk: () => (SEEK.on ? [] : A.st.herd.filter(b => !b.inn && !b.deck)),
+      friends: () => crowd().map(p => p.b),
+    });
     RETRO.start({
       api: A,
       get S() {
@@ -7659,7 +7702,8 @@ const ISLES = (() => {
     } else if (k === "KeyJ") show("fish");
     else if (k === "KeyI") show("team");
     else if (k === "KeyM") show("map");
-    else if (k === "KeyB") show("things");
+    else if (MINIMAP.key(e)) {
+    } else if (k === "KeyB") show("things");
     else if (k === "KeyP" && !e.repeat) $("photo").click();
     else if (k === "KeyV" && !e.repeat && GLASS.may) GLASS.open();
     else if (k === "KeyQ" && VIEW.key(e)) {

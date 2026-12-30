@@ -8,6 +8,15 @@ const SEACHART = (() => {
     HOME = I.L[0],
     cap = s => s.replace(/^./, c => c.toUpperCase()),
     dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+  // the little pictures on it, which the small map has as well (minimap.js)
+  const SAIL = {
+      rowboat: "M-9 3Q0 11 9 3Z",
+      sloop: "M-13 5Q0 15 13 5ZM0 3V-17L11 1Z",
+      skiff: "M-10 4Q0 12 10 4ZM0 3V-13L8 1Z",
+      brigantine: "M-17 5Q0 17 17 5ZM-5 3V-18L-14 1ZM2 3V-22L14 1Z",
+      galleon: "M-21 5Q0 19 21 5ZM-10 3V-17L-19 1ZM-1 3V-25L-11 1ZM4 3V-20L17 1Z",
+    },
+    DRAGON = "M-15 -4Q-7 -13 0 -3Q7 -13 15 -4Q7 -3 0 9Q-7 -3 -15 -4Z";
   let H = null;
   // where everything is: the isles as they lie, my boats, the dragon, and me. For whoever is raising an island: which are there, which is the new one, and what to do when the sea is touched
   // isles: those to be drawn; mine: the one that is being placed; touch: what a tap does, with where it was; free: the numbers on the chart that can be had, which are written on the water; spot: where each of those lies
@@ -114,13 +123,6 @@ const SEACHART = (() => {
           n("title", {}, t),
         ),
       );
-    const SAIL = {
-      rowboat: "M-9 3Q0 11 9 3Z",
-      sloop: "M-13 5Q0 15 13 5ZM0 3V-17L11 1Z",
-      skiff: "M-10 4Q0 12 10 4ZM0 3V-13L8 1Z",
-      brigantine: "M-17 5Q0 17 17 5ZM-5 3V-18L-14 1ZM2 3V-22L14 1Z",
-      galleon: "M-21 5Q0 19 21 5ZM-10 3V-17L-19 1ZM-1 3V-25L-11 1ZM4 3V-20L17 1Z",
-    };
     // (the storm, where it is just now: not on the map somebody raises an island by)
     if (!touch && H.S.weather !== 0)
       mark(
@@ -145,8 +147,7 @@ const SEACHART = (() => {
         lie.push(q);
         mark(q, SAIL[o.kind], "#5a3ea0", cap(BOATS.called(o.kind)));
       }
-    if (SAVE.had("dragon") && !WYRM.up)
-      mark(WYRM.b, "M-15 -4Q-7 -13 0 -3Q7 -13 15 -4Q7 -3 0 9Q-7 -3 -15 -4Z", "#7c3cc4", "The dragon");
+    if (SAVE.had("dragon") && !WYRM.up) mark(WYRM.b, DRAGON, "#7c3cc4", "The dragon");
     if (!mine && !touch)
       for (const q of SWIM.left())
         mark(
@@ -163,5 +164,5 @@ const SEACHART = (() => {
     );
     return v;
   };
-  return { start: q => void (H = q), draw };
+  return { start: q => void (H = q), draw, SAIL, DRAGON };
 })();
