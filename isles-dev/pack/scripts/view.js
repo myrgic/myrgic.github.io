@@ -119,7 +119,8 @@ const VIEW = (() => {
       t = q ? q[0] : "";
     if (t !== dot.dataset.t) ((dot.dataset.t = t), dot.classList.toggle("on", !!t));
   };
-  let aimT = 0;
+  let aimT = 0,
+    round = 0;
   const tick = dt => {
     T += dt;
     point(dt);
@@ -139,11 +140,15 @@ const VIEW = (() => {
       if (!ship || ship[0] !== o) {
         // (whoever has just come aboard looks ahead)
         ship = [o, o.yaw];
-        if (!H.walks()) st.yaw = o.yaw + Math.PI;
+        if (!H.walks() && !(worn && o.gentle)) {
+          round += turned(o.yaw + Math.PI - st.yaw);
+          st.yaw = o.yaw + Math.PI;
+        }
       }
       // (deck.js brings the eyes four fifths of the way already)
       const by = turned(o.yaw - ship[1]);
-      st.yaw += by * (H.walks() ? 0.2 : 1);
+      st.yaw += by * (H.walks() && !worn ? 0.2 : 1);
+      round += by;
       body += by;
       ship[1] = o.yaw;
     } else ship = null;
@@ -250,6 +255,7 @@ const VIEW = (() => {
     const q0 = head().at,
       there = worn || !cam || Math.hypot(cam.eye[0] - q0[0], cam.eye[1] - q0[1], cam.eye[2] - q0[2]) < size(m) * 0.55;
     if (there) {
+      s.all = s.mons;
       s.cut = null;
       s.mons = s.mons.filter(q => q.who !== "hat" + m.id);
     }
@@ -305,6 +311,16 @@ const VIEW = (() => {
     // a headset is put on, or taken off
     worn: v => ((worn = v), v || (lies = null)),
     lay: v => (lies = v),
+    // whoever has a headset on is turned round once, to look at what now begins: a is where to
+    face: a => {
+      if (worn) round += turned(a + Math.PI - A.st.yaw);
+    },
+    // how far whatever carries me has turned since that was last asked. In a headset only that may turn the world: a game that holds the camera still would hold one's head
+    carried: () => {
+      const v = round;
+      round = 0;
+      return v;
+    },
     // how far before, beside and above the feet the head is
     get rel() {
       return rel;

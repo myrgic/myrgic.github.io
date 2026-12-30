@@ -148,13 +148,21 @@ const HEADSET = (() => {
     A.stick.y = sz;
     A.stick.hard = run;
   };
+  let palms = {},
+    gapNow = 0.02,
+    carrying = null; // {side, room, yaw}: the mirror in a hand
+  const rayOf = (f, side) => {
+    const p = rays[side] && f.getPose(rays[side], ref);
+    return p ? way([-p.transform.matrix[8], -p.transform.matrix[9], -p.transform.matrix[10]]) : null;
+  };
   // The body hangs from the head: its neck is under it wherever one steps or leans in the room, and further back the more one looks down, as one's own neck bends. Else one would look into one's own collar.
   // Each hand goes to where the hand is that holds the controller; shoulder and elbow follow (src/b3dbody.js) and the rest of him keeps still. A hand is where mine is as far as the arm goes, and further out it points there
   const reach = f => {
     const m = A.st.me,
       seen = VIEW.on && H.holds();
     tells = null;
-    if (!seen || over) return VIEW.lay(null);
+    const now1 = {};
+    if (!seen || over) return ((palms = {}), VIEW.lay(null));
     const b = base(),
       t0 = pose.transform.matrix,
       n = m.size || 16,
@@ -167,7 +175,7 @@ const HEADSET = (() => {
       thumbs = {},
       ends = {},
       told = [turned(A.st.yaw + Math.PI - m.yaw), A.st.pitch],
-      free = !(m.act || H.busy()),
+      free = !JAM.on,
       feet = m.deck ? [m.deck[12], m.deck[13], m.deck[14]] : [m.x, m.y + (m.up || 0), m.z];
     for (const side in hands) {
       const p = free && f.getPose(hands[side], ref);
@@ -179,6 +187,14 @@ const HEADSET = (() => {
       thumbs[s] = way([-k[8], -k[9], -k[10]]);
       ends[s] = to;
       {
+        // (how fast it goes, in metres a second of the room: a ship that turns under one doesn't count)
+        const q = palms[side],
+          r = [t.x, t.y, t.z],
+          v = q && q.room && gapNow > 0 ? way(V.mul(V.sub(r, q.room), 1 / gapNow)) : [0, 0, 0],
+          g1 = pads[side];
+        now1[side] = { at: to, room: r, d: rayOf(f, side) || thumbs[s], grip: !!(g1 && g1.buttons[1] && g1.buttons[1].pressed), v: q ? V.mix(q.v, v, 0.5) : v, yaw: Math.atan2(k[8], k[10]) }; // prettier-ignore
+      }
+      {
         // (from the feet, turned as the body is, in heights of him)
         const [x, z, c, q] = [to[0] - feet[0] - by[0], to[2] - feet[2] - by[2], Math.cos(m.yaw), Math.sin(m.yaw)];
         told[s > 0 ? 2 : 3] = [(c * x - q * z) / n, (to[1] - feet[1]) / n, (q * x + c * z) / n];
@@ -189,8 +205,10 @@ const HEADSET = (() => {
         g = m.deck ? 0 : m.yaw - a,
         o = [feet[0] + Math.cos(g) * u + Math.sin(g) * w, to[1], feet[2] - Math.sin(g) * u + Math.cos(g) * w];
       o.bow = 0;
+      o.mine = true;
       GRIP.hold(m, s, o, 0.25, 1, true);
     }
+    palms = now1;
     VIEW.lay({ by, thumbs, to: ends });
     tells = told;
   };
@@ -225,7 +243,7 @@ const HEADSET = (() => {
       return { r, u: V.cross(n, r) };
     };
   // the menu on the left hand: what is being said, what can be done here, and the pages of the book
-  const PAGES = [["Map", "map"], ["Bag", "things"], ["Journal", "fish"], ["Who I am", "team"], ["Settings", "set"]]; // prettier-ignore
+  const PAGES = [["Map", "map"], ["Bag", "things"], ["Journal", "fish"], ["Who I am", "team"], ["Settings", "set"], ["Mirror", ""]]; // prettier-ignore
   const wrist = { cv: null, v: 0, t: "", rows: [], over: -1 };
   const fold = t => (t.length > 150 ? t.slice(0, 148) + "…" : t).match(/.{1,34}(\s|$)|\S{34}/g) || [];
   const list = () => {
@@ -266,8 +284,8 @@ const HEADSET = (() => {
     };
     g.font = "700 22px sans-serif";
     for (const [t, f] of can) (row(10, y, W - 20, ROW, t, f, true), (y += ROW));
-    g.font = "700 17px sans-serif";
-    PAGES.forEach(([t, p], i) => row(8 + i * 85, y + 6, 84, 46, t, () => H.show(p), false));
+    g.font = "700 14px sans-serif";
+    PAGES.forEach(([t, p], i) => row(6 + i * 72, y + 6, 71, 46, t, () => (p ? H.show(p) : glass1()), false));
     g.fillStyle = "#a9c4d4";
     g.font = "500 14px sans-serif";
     // (if it says 100% and looks bad, it is the way to the headset that is too narrow, and not us)
@@ -277,6 +295,10 @@ const HEADSET = (() => {
       tall1 - 14,
     );
     wrist.v++;
+  };
+  const glass1 = () => {
+    const t = pose.transform.matrix;
+    MIRROR.toggle(A.R.gl, [t[12], t[13], t[14]], Math.atan2(t[8], t[10]), -up1());
   };
   // a page of the book, in front of whoever opened it: it stays there till it is shut
   const book = { cv: null, v: 0, t: 0, c: null, on: null, mark: null };
@@ -319,7 +341,7 @@ const HEADSET = (() => {
         a = Math.atan2(t[8], t[10]),
         c = q ? [q.x, q.y + 0.09 + h / 2, q.z] : [e[0] - Math.sin(a) * 0.6, e[1] - 0.35, e[2] - Math.cos(a) * 0.6];
       // (it is only there while the hand is held up to be read)
-      if (!q || q.y > e[1] - 0.44) panes.push(Object.assign(wrist, faces(c, e), { c, w, h }));
+      if (!q || (q.y > e[1] - 0.44 && !CLASP.busy)) panes.push(Object.assign(wrist, faces(c, e), { c, w, h }));
     }
     dots = {};
     let row = -1;
@@ -376,6 +398,9 @@ const HEADSET = (() => {
   const grab = side => {
     const l = dots[side] && dots[side].l;
     if (!l || H.book() || !VIEW.on) return;
+    const h = palms[side];
+    if (h && MIRROR.near(h.room)) return (buzz(side, 0.7, 30), (carrying = { side, room: h.room, yaw: h.yaw })); // prettier-ignore
+    if (CLASP.takes(side)) return;
     const q = H.reached(place([l.o[0], l.o[1] + up1(), l.o[2]], base()));
     if (q) (buzz(side, 0.7, 30), H.takeUp(q));
   };
@@ -398,6 +423,11 @@ const HEADSET = (() => {
   });
   LINE.getContext("2d").fillStyle = "#fff";
   LINE.getContext("2d").fillRect(0, 0, 4, 4);
+  // a square of the room, w metres by h, as it lies on the isles
+  const flatAt = (b, c, r, u, w, h) => {
+    const [x, y, z, o] = [way(V.mul(r, w * unit)), way(V.mul(u, h * unit)), way(V.cross(r, u)), place([c[0], c[1] + up1(), c[2]], b)]; // prettier-ignore
+    return new Float32Array([...x, 0, ...y, 0, ...z, 0, ...o, 1]);
+  };
   const hung = b => {
     const at = p => place([p[0], p[1] + up1(), p[2]], b),
       flat = (c, r, u, w, h) => {
@@ -455,7 +485,15 @@ const HEADSET = (() => {
   const draw = (s, staged) => {
     if (!S || !pose) return;
     // (a battle is on a table before whoever fights it, and they stand over it: as if the room were `over`)
-    const mine = [rig, unit, mid];
+    // (what carries me turns me with it: a ship, the speedboat, the dragon. Nothing else does, or a game that holds its camera still would hold my head)
+    rig += VIEW.carried();
+    {
+      const t = pose.transform.matrix;
+      A.st.yaw = last = rig + Math.atan2(t[8], t[10]);
+      A.st.pitch = Math.asin(clamp(t[9], -1, 1));
+    }
+    const mine = [rig, unit, mid],
+      eyes1 = [];
     if (staged && over) [rig, unit, mid] = [over.rig, over.unit, over.mid];
     const b = staged && over ? over.b() : base(s.cam),
       far = (s.env && s.env.far) || 900,
@@ -467,7 +505,8 @@ const HEADSET = (() => {
       s.post = Object.assign({}, s.post, { bloom: 0, dof: 0, vig: 0, speed: 0 });
       if (s.look) s.look = Object.assign({}, s.look, { glow: 0, film: 0, edge: 0 });
     }
-    s.panes = hung(b);
+    const own = hung(b),
+      go = (s, q) => A.R.draw(s, Math.round(q.width * sharp()), Math.round(q.height * sharp()), 2, 1, 1);
     pose.views.forEach((v, i) => {
       const t = v.transform.matrix,
         [r, u, k] = [0, 4, 8].map(q => way([t[q], t[q + 1], t[q + 2]])),
@@ -488,8 +527,11 @@ const HEADSET = (() => {
         again: i > 0,
         into: { f: layer.framebuffer, at: [q.x, q.y, q.width, q.height] },
       };
-      A.R.draw(s, Math.round(q.width * sharp()), Math.round(q.height * sharp()), 2, 1, 1);
+      eyes1.push(e);
+      s.panes = staged ? own : [...MIRROR.pane(i, (c, r, u, w, h) => flatAt(b, c, r, u, w, h)), ...own];
+      go(s, q);
     });
+    if (!staged && MIRROR.on) MIRROR.draw(s, eyes1, { place: p => place([p[0], p[1] + up1(), p[2]], b), way, unit, whole: s.all || s.mons }, s => go(s, layer.getViewport(pose.views[0]))); // prettier-ignore
     [rig, unit, mid] = mine;
   };
   // so high are the eyes of whoever wears it: a metre is as long as makes that my character's height
@@ -574,8 +616,15 @@ const HEADSET = (() => {
     }
     keepUp(gap);
     table(t);
-    // (what turned me since the last picture, a ship or a camera, turns the room)
-    rig += turned(A.st.yaw - last);
+    gapNow = Math.max(0.004, gap);
+    if (carrying) {
+      const h = palms[carrying.side];
+      if (!h || !h.grip) carrying = null;
+      else {
+        MIRROR.move(V.sub(h.room, carrying.room), turned(h.yaw - carrying.yaw));
+        Object.assign(carrying, { room: h.room, yaw: h.yaw });
+      }
+    }
     input(Math.min(0.05, gap));
     A.st.yaw = last = rig + Math.atan2(t[8], t[10]);
     A.st.pitch = Math.asin(Math.max(-1, Math.min(1, t[9])));
@@ -583,6 +632,7 @@ const HEADSET = (() => {
     if (!over) walks(t, Math.min(0.05, gap));
     near(f, gap);
     reach(f);
+    CLASP.tick(Math.min(0.05, gap));
     A.shows(Math.min(0.05, gap));
   };
   const off = () => {
@@ -593,7 +643,9 @@ const HEADSET = (() => {
     A.stick.x = A.stick.y = 0;
     A.st.pitch = 0.1;
     VIEW.worn(false);
-    over = tells = null;
+    over = tells = carrying = null;
+    palms = {};
+    MIRROR.off();
     A.st.me.sees = null;
   };
   const on = async () => {
@@ -639,6 +691,13 @@ const HEADSET = (() => {
       return there;
     },
     toggle: on,
+    // a hand on the isles: {at, d: which way it points, grip: is it a fist, v: metres a second}
+    hand: side => palms[side] || null,
+    buzz,
+    get unit() {
+      return unit;
+    },
+    mirror: () => glass1(),
     // (what was said about one's height has changed)
     measure: () => S && ((sized = false), (still = 0)),
     // ---- for friends: [how far the head is turned from the body, how far it is bent down, the left hand, the right one], each hand from the feet in heights of the body; and what came of somebody else's, held to what a body can do

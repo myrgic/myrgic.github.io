@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "7acc10c"
+  "commit": "0fbbd49"
  },
  "files": [
   {
@@ -158,6 +158,62 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-27-isles-0-12-1/company-at-sea.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 154310,
+   "sha256": "d8eab0a7f5f04a19585ea4b946b9e5def8e0f4dfead05e46bb36520ad19fc983",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/company-at-sea.webp",
+   "mediaType": "image/webp",
+   "bytes": 8992,
+   "sha256": "8630e96ab3bc8e1f36c32554eb6550d33dc840f3b498cfbf0abd03c085ea79da",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/hearth-isle-built-anew.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 294829,
+   "sha256": "de59240846c972c982015187b54831e150b19b9bbdc5398274b45656654554ba",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/hearth-isle-built-anew.webp",
+   "mediaType": "image/webp",
+   "bytes": 11174,
+   "sha256": "76914062200cc52c8d32765156818a4f46c537ac68b4ef60df764ee0014c9b24",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/nine-islands-none-like-another.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 622523,
+   "sha256": "0e30d1ea2b93be71a01ac46feac6c0652f83102717be704d03701fdb5cdb0c40",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/nine-islands-none-like-another.webp",
+   "mediaType": "image/webp",
+   "bytes": 8670,
+   "sha256": "891172f70e1edfea0c7c3302b22a5c2aa5cba259bea55a690d8c61852eebe386",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/the-lost-isles-have-grown.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 238568,
+   "sha256": "e54ff648cefafad4d5287c5e6d4927786c6ac4b4c034ac4f8d078fc334856d5d",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-isles-0-12-1/the-lost-isles-have-grown.webp",
+   "mediaType": "image/webp",
+   "bytes": 9030,
+   "sha256": "2880a74b86618c5dacd6963b7058f53259264d4c30286086cb51aa31f246cd6f",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-28-a-little-island-while-you-wait/a-little-island-while-you-wait.webp",
    "mediaType": "image/webp",
    "bytes": 51302,
@@ -270,20 +326,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-28-slow-and-cog-have-built/slow-and-cog-have-built.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 686369,
-   "sha256": "71c4e61acdd2e08012efab93ccfbb3d4730041f62c72155ce091a7e2dbef9899",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-slow-and-cog-have-built/slow-and-cog-have-built.webp",
-   "mediaType": "image/webp",
-   "bytes": 22508,
-   "sha256": "1df101831b37461796e4810448add18ee247fd188889507815fb0027cefe77cc",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-28-swimming-a-camera-and-one-video/swimming-a-camera-and-one-video.mp4",
    "mediaType": "video/mp4",
    "bytes": 429327,
@@ -323,6 +365,20 @@
    "mediaType": "image/webp",
    "bytes": 63666,
    "sha256": "4ad53ea79566e9e0b02d3627c1719103bb940f91fa252202cb4d1dfa1846fd0c",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-watch-your-battles-again/watch-your-battles-again.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 445208,
+   "sha256": "74c0254bc55446e213438d06a6e2f015b3e1a90ff96ad041a4d434fdd6df3d5f",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-watch-your-battles-again/watch-your-battles-again.webp",
+   "mediaType": "image/webp",
+   "bytes": 18322,
+   "sha256": "abf1d7e59b20c0827ab10c99d2df68124ef9e6784f7a6a667b8982e8edf678b9",
    "annotations": {}
   },
   {
@@ -550,6 +606,34 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-30-real-hands-in-vr-and-a-mirror/real-hands-in-vr-and-a-mirror-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 70060,
+   "sha256": "48cc4e0d7d21c4674ad026b99716fd103bcc8a9e0b5b1f5d06727956114a081f",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-real-hands-in-vr-and-a-mirror/real-hands-in-vr-and-a-mirror-3.webp",
+   "mediaType": "image/webp",
+   "bytes": 54634,
+   "sha256": "0b732e5be57e104b384b7ca627857dd96e7d25b2cd2c5ef6ccd279ee2ee2b76f",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-real-hands-in-vr-and-a-mirror/real-hands-in-vr-and-a-mirror-4.webp",
+   "mediaType": "image/webp",
+   "bytes": 31764,
+   "sha256": "56de82be7d31857040dd9fe5c745a1764a3cf197f84cc18e19c4b21221e0e0bf",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-real-hands-in-vr-and-a-mirror/real-hands-in-vr-and-a-mirror.webp",
+   "mediaType": "image/webp",
+   "bytes": 50302,
+   "sha256": "9bd2838e9b7fc1074fc34822aaaf9e5955fbc1c84fede1343359c6ec5035d619",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-30-sit-round-the-fire/sit-round-the-fire.webp",
    "mediaType": "image/webp",
    "bytes": 28688,
@@ -630,8 +714,8 @@
   {
    "path": "scripts/archery.js",
    "mediaType": "text/javascript",
-   "bytes": 18210,
-   "sha256": "5a0cd2dd7f5c53d70e521e62df1ec4633afe10545f0589ffa668ba35b11b3790",
+   "bytes": 19124,
+   "sha256": "d41ebb3a02661d9a63246dbaf849eb5d5e75164850a3e86d94dcebecd060eeeb",
    "annotations": {
     "order": 144
    }
@@ -651,7 +735,7 @@
    "bytes": 15079,
    "sha256": "c084459f3d366aa18980dd6819247558b44d1158d19fd008b45d659f36dc217b",
    "annotations": {
-    "order": 207
+    "order": 209
    }
   },
   {
@@ -660,7 +744,7 @@
    "bytes": 3344,
    "sha256": "449c2836471d64c8a40d1ad7ddd58cebe05867f7c4a9372f3432b130c01c5e64",
    "annotations": {
-    "order": 211
+    "order": 213
    }
   },
   {
@@ -723,7 +807,7 @@
    "bytes": 26945,
    "sha256": "8bd49634ed6dca58b4765a4df575caba615b73211d3d9daeb06d3a62fa0f0033",
    "annotations": {
-    "order": 206
+    "order": 208
    }
   },
   {
@@ -841,6 +925,15 @@
    "sha256": "18267b2d6d66d3cc3c483f3359a87930a4292b41db659eebe8614dd3d6518072",
    "annotations": {
     "order": 169
+   }
+  },
+  {
+   "path": "scripts/clasp.js",
+   "mediaType": "text/javascript",
+   "bytes": 6974,
+   "sha256": "d0fb8b41040d65c11bf0f46367f1818039eee2e4ca9c976560a48526504366d5",
+   "annotations": {
+    "order": 191
    }
   },
   {
@@ -975,7 +1068,7 @@
    "bytes": 19338,
    "sha256": "79b78406ba8589306adcd2c7ecc8c3ab5461a8f351f56976f42a0499d716ea75",
    "annotations": {
-    "order": 203
+    "order": 205
    }
   },
   {
@@ -984,7 +1077,7 @@
    "bytes": 9654,
    "sha256": "854daf2ffaa3ddf4588917cef1920504f8f5c0f182c0f62dc2743e96c691cf2b",
    "annotations": {
-    "order": 194
+    "order": 196
    }
   },
   {
@@ -1011,7 +1104,7 @@
    "bytes": 6383,
    "sha256": "9d3bb464ec6d63d839f65d72e354307d59d0fa649bb0d1307a864ffc3c94cde9",
    "annotations": {
-    "order": 210
+    "order": 212
    }
   },
   {
@@ -1020,7 +1113,7 @@
    "bytes": 2664,
    "sha256": "b3b736fa9c62a85214774874067cb21ba65662b4054c13fc8df1aa3c87967ca5",
    "annotations": {
-    "order": 196
+    "order": 198
    }
   },
   {
@@ -1038,7 +1131,7 @@
    "bytes": 27727,
    "sha256": "6cf6f93ef90585bc9bc1d93628dce74c249695b3319525ea0ab9849c5647ed5c",
    "annotations": {
-    "order": 204
+    "order": 206
    }
   },
   {
@@ -1137,7 +1230,7 @@
    "bytes": 6204,
    "sha256": "2e5fa44f79addc984d82c818e75ee1ddc71afaa6ef25d1043833309bd7cb26f6",
    "annotations": {
-    "order": 200
+    "order": 202
    }
   },
   {
@@ -1188,8 +1281,8 @@
   {
    "path": "scripts/grip.js",
    "mediaType": "text/javascript",
-   "bytes": 19557,
-   "sha256": "3bef629d02f126e74b8dfecc64b20e492c7a84ba1b5cd8cb69e91955c8fa4da5",
+   "bytes": 19755,
+   "sha256": "6871a257d298937ac4e0172bd6da6514ebef219ac71df0d3e2ff59dcd1d85c14",
    "annotations": {
     "order": 185
    }
@@ -1200,7 +1293,7 @@
    "bytes": 9969,
    "sha256": "b28a89cc23b4b481d8a930cc2fae6176110d4b6a19e8648f94b8f817d84bf7f9",
    "annotations": {
-    "order": 199
+    "order": 201
    }
   },
   {
@@ -1236,16 +1329,16 @@
    "bytes": 22142,
    "sha256": "c28ddf10ee8b427844ae2cf984fc507563ea4aa9dda6388a36023ffb0d3cfe33",
    "annotations": {
-    "order": 202
+    "order": 204
    }
   },
   {
    "path": "scripts/headset.js",
    "mediaType": "text/javascript",
-   "bytes": 30517,
-   "sha256": "1102e60443828fae39353c854d23717dc7a558c794386a35c9623edec1d10eea",
+   "bytes": 33325,
+   "sha256": "486834305ab5f301cc2d599c9e462e964fd63753b824becb97fcdc29da83f1e5",
    "annotations": {
-    "order": 191
+    "order": 193
    }
   },
   {
@@ -1254,7 +1347,7 @@
    "bytes": 3184,
    "sha256": "2690e40a2afff9df09dab4c85e8ad9dc1d7d9a7022666428dd42dd88395e4bba",
    "annotations": {
-    "order": 205
+    "order": 207
    }
   },
   {
@@ -1272,7 +1365,7 @@
    "bytes": 4388,
    "sha256": "429c5a39cc7d2383e0aa2da8247380cd27bd1b6ccc28a51e62f34a25d08f9b6e",
    "annotations": {
-    "order": 219
+    "order": 221
    }
   },
   {
@@ -1281,7 +1374,7 @@
    "bytes": 3905,
    "sha256": "ed32c1242cef3fd5fb8f85f88adb9010d7fcc74ff87183deddd19ea83474f5be",
    "annotations": {
-    "order": 213
+    "order": 215
    }
   },
   {
@@ -1305,10 +1398,10 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 281984,
-   "sha256": "7fe9a53d381d0628ea197638242298bb92251d4353c67ab6c517e5c3d671ca38",
+   "bytes": 282660,
+   "sha256": "856ece22ee90718abaa8f2f1613ea5c611ce7045aa32cdddc9c56f1b4785c61e",
    "annotations": {
-    "order": 220
+    "order": 222
    }
   },
   {
@@ -1524,7 +1617,7 @@
    "bytes": 2474,
    "sha256": "e4c243da74a2b37452e44233253270b039baf2f2f13bed0c6fa5873fca2cb004",
    "annotations": {
-    "order": 216
+    "order": 218
    }
   },
   {
@@ -1542,7 +1635,16 @@
    "bytes": 32965,
    "sha256": "bfca3a99e5bb86414fab107ba39e436ecb2b05e4edc03bda44c6d4c6cbbd489c",
    "annotations": {
-    "order": 198
+    "order": 200
+   }
+  },
+  {
+   "path": "scripts/mirror.js",
+   "mediaType": "text/javascript",
+   "bytes": 4818,
+   "sha256": "e53f76ac981706035fc7b4bda624558b9c925516d6c4c5e4b35b6bead4a29913",
+   "annotations": {
+    "order": 192
    }
   },
   {
@@ -1560,7 +1662,7 @@
    "bytes": 14376,
    "sha256": "1f8d6cd18042f9a4b04184311992402b81bfd02e765ebd3fdb063a0e2f2f8b47",
    "annotations": {
-    "order": 192
+    "order": 194
    }
   },
   {
@@ -1587,7 +1689,7 @@
    "bytes": 6192,
    "sha256": "4240e22fd7784b55c4f9754538601213b80c09a3417712f3246032c1eab1cc1d",
    "annotations": {
-    "order": 208
+    "order": 210
    }
   },
   {
@@ -1605,7 +1707,7 @@
    "bytes": 20830,
    "sha256": "ba2feebc4e3213691cdfc02d4ed804f1d2c516661a181c83ddd5e30f6931bbf1",
    "annotations": {
-    "order": 212
+    "order": 214
    }
   },
   {
@@ -1623,7 +1725,7 @@
    "bytes": 7030,
    "sha256": "0346b8d2e8042ff83237d733ef44bac4cf92c6a2a8e11a0070d2c22f103304eb",
    "annotations": {
-    "order": 215
+    "order": 217
    }
   },
   {
@@ -1731,7 +1833,7 @@
    "bytes": 9096,
    "sha256": "779b277a776b4f6dba0efa3e4d568b361568e783797ffd906b668746e57ce916",
    "annotations": {
-    "order": 209
+    "order": 211
    }
   },
   {
@@ -1848,7 +1950,7 @@
    "bytes": 7310,
    "sha256": "7fd6a8d30c1d42c56e0d3f2853bab9521798fca9e56a7e7f0b8c7f850633f43e",
    "annotations": {
-    "order": 214
+    "order": 216
    }
   },
   {
@@ -1857,7 +1959,7 @@
    "bytes": 43810,
    "sha256": "d1b5f43a7c39434f522425efc4eea54e56683afdb6d60bc28c7f6293f9bfd90d",
    "annotations": {
-    "order": 201
+    "order": 203
    }
   },
   {
@@ -1875,7 +1977,7 @@
    "bytes": 6416,
    "sha256": "d2113830b11da5db6a4f6c6d28214f5b870ae2a2add52c4cc803627c1afc9f33",
    "annotations": {
-    "order": 195
+    "order": 197
    }
   },
   {
@@ -1929,7 +2031,7 @@
    "bytes": 15929,
    "sha256": "2d55989de3a0573e89710a37cd88f6dfd04ec546f1131d99aea403dae153e2ea",
    "annotations": {
-    "order": 197
+    "order": 199
    }
   },
   {
@@ -1974,7 +2076,7 @@
    "bytes": 3671,
    "sha256": "7630a705ab49d17674603a25c37e148a4c04c03875f205ece5d35eb49fac3961",
    "annotations": {
-    "order": 217
+    "order": 219
    }
   },
   {
@@ -2073,7 +2175,7 @@
    "bytes": 47616,
    "sha256": "19d224cb8a75b96845185e0f44c72898090c12d28e246c1d36540d23f120223d",
    "annotations": {
-    "order": 193
+    "order": 195
    }
   },
   {
@@ -2196,8 +2298,8 @@
   {
    "path": "scripts/view.js",
    "mediaType": "text/javascript",
-   "bytes": 15973,
-   "sha256": "bd4bcf2f7a9651002f8144778062c3c745fcd296ab4b8c300291e239f89870ac",
+   "bytes": 16570,
+   "sha256": "8a873884c5d0eb907fdc9b0ab192dd38d2eb2a55dca4e01002d8cd5a88652fbf",
    "annotations": {
     "order": 189
    }
@@ -2208,7 +2310,7 @@
    "bytes": 4639,
    "sha256": "773dc417a9dbdd74b196a56dfd628ac1c2b1cca6c390658ca4b1b30c3809b5c8",
    "annotations": {
-    "order": 218
+    "order": 220
    }
   },
   {
@@ -2317,8 +2419,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 112001,
-   "sha256": "5829cbffd30fbd0ee548a8e865f774746a48015e877c1ae2c4753bf46ef30255",
+   "bytes": 115027,
+   "sha256": "a8f5f83c59fb33875dbcf7abf9012c673f79fa27015b6a33efb0846e966b9e51",
    "annotations": {}
   },
   {

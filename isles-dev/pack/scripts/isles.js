@@ -1281,7 +1281,10 @@ const ISLES = (() => {
       [x, z, r, , y] = b.spot
         ? [b.spot[0], b.spot[1], b.spot[3], "", b.spot[2]]
         : k < 0
-          ? H.helm
+          ? // (with a headset on one sits looking ahead: nobody can look over their own back for long)
+            HEADSET.on && b === A.st.me && o.kind === "rowboat"
+            ? [H.helm[0], H.helm[1], 0, H.helm[3], H.helm[4]]
+            : H.helm
           : H.seats[k] || H.seats[0];
     place(b, x, z, line ? 1.45 : r, o, y);
     b.yaw = o.yaw + (line ? 1.45 : r);
@@ -1678,6 +1681,7 @@ const ISLES = (() => {
     A.go(m, 0, 0, false, dt);
     w();
   };
+  const WHEEL = { sloop: -18.7, brigantine: -25.3, galleon: -33.6 };
   // whoever has the helm, at the oars or the wheel
   const steers = m => {
     m.act = boat.kind === "rowboat" && boat.v > 4 ? "row" : SHIPS[boat.kind].helm[3];
@@ -1685,8 +1689,7 @@ const ISLES = (() => {
     m.stop = false;
     if (boat.kind === "rowboat") m.ways = { reach: 0, glad: 0, low: 0, look: 0, lean: 0, clock: T };
     if (boat.kind === "rowboat") GRIP.oars(m, hull(boat), (T * 2.6) % TAU, Math.min(1, Math.abs(boat.v) / 8));
-    else if (SHIPS[boat.kind].room)
-      GRIP.wheel(m, hull(boat), [0, 22.5, { sloop: -18.7, brigantine: -25.3, galleon: -33.6 }[boat.kind]], boat.tr);
+    else if (SHIPS[boat.kind].room) GRIP.wheel(m, hull(boat), [0, 22.5, WHEEL[boat.kind]], boat.tr);
   };
   const drift = (dt, about) => {
     const m = A.st.me;
@@ -3653,7 +3656,10 @@ const ISLES = (() => {
       if (on && g.line) stow();
       // (nobody at the wheel: she drifts to a stop)
       const about = !!DECK.at;
-      const [hx, hz, fast] = HELM.steer(!about && on) || (about ? [0, 0] : [...VIEW.wheel(dx, dz, boat.yaw), run]);
+      const [hx, hz, fast] =
+        HELM.steer(!about && on) ||
+        (!about && CLASP.steer()) ||
+        (about ? [0, 0] : [...VIEW.wheel(dx, dz, boat.yaw), run]);
       if (!about && on) steered = T;
       sail(hx, hz, fast, dt);
       drift(dt, about && DECK.drive(dx, dz, run, dt));
@@ -6495,6 +6501,16 @@ const ISLES = (() => {
       // [name, x, z, how wide] of what has one
       sights: () => I.L.map(i => [i.name, i.x, i.z, i.r]),
     });
+    CLASP.start({
+      api: A,
+      // the boat I am steering, and where her wheel is
+      helm: () =>
+        g.aboard && !DECK.at && g.riding === null
+          ? { boat, hull: hull(boat), wheel: SHIPS[boat.kind].room ? [0, 22.5, WHEEL[boat.kind]] : null }
+          : null,
+      line: () => g.line,
+      strike: fishing,
+    });
     HEADSET.start({
       api: A,
       holds: () => eyeOf === "view",
@@ -6538,7 +6554,7 @@ const ISLES = (() => {
       helm: () => (g.aboard && !DECK.at) || g.riding !== null,
       walks: () => !!DECK.at,
       indoors: () => !!INDOORS.inside,
-      carrier: () => (g.aboard || g.riding !== null ? ship() : HEADSET.on ? (FERRY.on && FERRY.hull) || (WYRM.up && WYRM.b) || null : null), // prettier-ignore
+      carrier: () => (g.aboard || g.riding !== null ? ship() : HEADSET.on ? (FERRY.on && FERRY.hull) || (WYRM.up && WYRM.b) || ((SLED.on || SURF.on) && A.st.me) || null : null), // prettier-ignore
     });
     PHOTO.start({
       api: A,
