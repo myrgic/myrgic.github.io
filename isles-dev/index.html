@@ -41,7 +41,9 @@
     });
   };
   const put = (name, value) => {
-    Object.defineProperty(window, name, { value, configurable: false, writable: false });
+    // (a page that is only measured puts a drawer of its own there, that is gone when it closes: area/benchmark.js)
+    const measured = new URLSearchParams(location.search).has("benchmark") && name.endsWith("Storage");
+    Object.defineProperty(window, name, { value, configurable: measured, writable: false });
     if (window[name] !== value) throw new Error(name + " can't be set apart");
   };
   try {
