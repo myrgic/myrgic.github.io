@@ -162,7 +162,8 @@ const BOT = (() => {
     LOG.write("agent", on ? "An agent plays on this page now." : "The agent on this page plays no more.");
     if (!on) {
       mine(false);
-      if (FEET.made) FEET.made.stop();
+      // (only where it was going: what the player does by hand meanwhile is theirs)
+      if (FEET.made) FEET.made.halt();
       for (const id of [...minds]) EIDOLONS.rest(id);
     }
     show();

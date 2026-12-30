@@ -174,16 +174,7 @@ const SEAT = (() => {
           " " +
           WAYS[Math.round(((Math.atan2(o.x - b.x, b.z - o.z) + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 4)) % 8];
   };
-  const doing = b =>
-    b.fishing
-      ? "fishing"
-      : b.deck
-        ? "in a boat"
-        : b.act && !b.stop
-          ? { sleep: "asleep", sit: "sitting", wave: "waving", cheer: "cheering", think: "thinking" }[b.act] || b.act
-          : b.amp > 0.4
-            ? "walking"
-            : "standing";
+  const doing = b => MOOD.doing(b);
   const end = i => ({ x: i.x + i.dx * (i.end - 6), z: i.z + i.dz * (i.end - 6), isle: i }),
     ground = p => H.isles.at(p.x, p.z, 1.7),
     places = b => {
@@ -237,6 +228,7 @@ const SEAT = (() => {
     const X = {
         b: null,
         trip: null,
+        hailed: -9,
         waits: [],
         spoken: [],
         heard: [],
@@ -433,6 +425,21 @@ const SEAT = (() => {
           d.pending = done;
         });
       };
+    // somebody as they are called here, or "" for one who can't be seen from here
+    const called = o => {
+        const p = players().find(p => p.b === o),
+          e = !p && others(X.b).find(e => e.b === o);
+        return p ? whose(p) : e ? q(e.name) : "";
+      },
+      deaf = MOOD.ear(
+        () => X.b,
+        (o, again) => {
+          // (who came up and said hello waved with that)
+          if (clock - X.hailed < 4 || !called(o)) return;
+          note(X.happened, H.cap(called(o)) + " waves at you.");
+          if (!again && (o.held || players().some(p => p.b === o))) wake("somebody waved");
+        },
+      );
     const listen = () => {
       for (const s of H.g.says) {
         if (X.known.has(s)) continue;
@@ -713,6 +720,12 @@ const SEAT = (() => {
           still(b);
           if (what !== "sit" || !EIGENFORM.sit(b)) H.pose(b, what);
           b.t = 3.5;
+          if (what === "wave") {
+            const o = MOOD.wave(b),
+              w = o && called(o);
+            write("did", "Waves" + (w ? " at " + w : ""));
+            return { ok: true, text: w ? "You wave at " + w + "." : "You wave. Nobody is near." };
+          }
         }
         write("did", { fish: "Goes fishing", jump: "Jumps" }[what] || H.cap(doing({ act: what })));
         return {
@@ -901,6 +914,7 @@ const SEAT = (() => {
         seats.delete(id);
         event({ kind: "shut" });
         ears.clear();
+        deaf();
         H.changed(id);
       },
     };
@@ -991,6 +1005,7 @@ const SEAT = (() => {
         wake("you are asked something");
       },
       greeted: p => {
+        X.hailed = clock;
         note(X.happened, H.cap(whose(p)) + " came up to you and said hello.");
         event({ kind: "hello", from: p.name, own: !!p.own, text: "" });
         wake("somebody said hello");
@@ -1030,7 +1045,7 @@ const SEAT = (() => {
       if (JAM.seatPlaying(b)) return JAM.live(b, dt);
       if (H.walk(b, dt)) return;
       H.idle(b, dt);
-      if ((b.act === "wave" || b.act === "cheer") && !b.stop && (b.t -= dt) < 0) H.rest(b);
+      if (MOOD.SOON.includes(b.act) && !b.stop && (b.t -= dt) < 0) H.rest(b);
     },
     tick: dt => {
       clock += dt;

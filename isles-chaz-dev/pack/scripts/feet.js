@@ -66,6 +66,15 @@ const FEET = (() => {
       note(happened, text);
       if (bites) wake("a bite");
     };
+    MOOD.ear(
+      () => (AWAY.on ? null : me()),
+      (b, again) => {
+        const w = speaker(b);
+        if (!w) return;
+        note(happened, (w.player ? "Player " : "") + q(w.name) + " waves at you.");
+        if ((w.player || b.held || b.sign) && !again) wake("somebody waved");
+      },
+    );
     const listen = () => {
       for (const s of g.says) {
         if (known.has(s) || !s.b || !s.b.name) continue;
@@ -348,9 +357,15 @@ const FEET = (() => {
 
     // a moment has gone by, whoever keeps the time
     let clock = 0,
-      ear = 0;
+      ear = 0,
+      mood = null; // {act, t: how long it still lasts}
     const tick = dt => {
       clock += dt;
+      // (a wave is over by itself, as it is for everybody else who is moved by words)
+      if (mood && ((mood.t -= dt) < 0 || me().act !== mood.act)) {
+        if (me().act === mood.act) me().stop = true;
+        mood = null;
+      }
       if ((ear -= dt) > 0) return;
       ear = 0.1;
       listen();
@@ -425,17 +440,9 @@ const FEET = (() => {
           // (and what is folded up behind the first of them: folds.js)
           .concat(FOLDS.behind());
     const afoot = () => !g.aboard && !WYRM.up && !g.line;
-    const MOODS = ["wave", "cheer", "sit", "think", "sleep"];
-    const doing = b =>
-      b.fishing
-        ? "fishing"
-        : b.deck
-          ? "in a boat"
-          : b.act && !b.stop
-            ? { sleep: "asleep", sit: "sitting", wave: "waving", cheer: "cheering", think: "thinking" }[b.act] || b.act
-            : b.amp > 0.4
-              ? "walking"
-              : "standing";
+    const MOODS = MOOD.ALL,
+      doing = MOOD.doing,
+      hooked = () => /^(bite|tussle|reel)$/.test(g.line.phase);
     const look = () => {
       const m = me(),
         o = [],
@@ -621,13 +628,23 @@ const FEET = (() => {
           },
         };
       },
-      stop: () => over(false, "Stopped."),
+      // no further on the way, and nothing else
+      halt: () => over(false, "Stopped."),
+      stop: () => {
+        over(false, "Stopped.");
+        // (also from sitting and dancing, off whatever one is at, and the rod is put away unless something is on it)
+        const m = me();
+        // (whoever has jumped off a swing comes down first)
+        if (USES.on) USES.state.how !== "air" && USES.up();
+        else if ([...MOODS, "bench", "table"].includes(m.act)) m.stop = true;
+        if (g.line && !hooked()) ISLES.fishing();
+      },
       act: what => {
         let s = String(what).trim().toLowerCase();
         const m = me();
         if (s === "stop") {
-          over(false, "Stopped.");
-          return { ok: true, text: "You stand still." };
+          made.stop();
+          return { ok: true, text: g.line ? ROD.now(g.line) : "You stand still." };
         }
         if (s === "jump") {
           if (!afoot()) return { ok: false, text: "Not here." };
@@ -639,7 +656,16 @@ const FEET = (() => {
           over(false, "Stopped.");
           // (who sits already gets up again)
           if (s === "sit" && !(m.act === "sit" && !m.stop) && EIGENFORM.sit(m)) return { ok: true, text: "Done." };
-          return A.strike(m, s) ? { ok: true, text: "Done." } : { ok: false, text: "This body can't." };
+          // (once more, and it lasts longer: only sitting, thinking and the like end with that)
+          if (MOOD.SOON.includes(s) && m.act === s) m.act = "";
+          if (!A.strike(m, s)) return { ok: false, text: "This body can't." };
+          if (MOOD.SOON.includes(s)) mood = { act: s, t: 3.5 };
+          const o = s === "wave" && MOOD.wave(m),
+            w = o && speaker(o);
+          return {
+            ok: true,
+            text: s !== "wave" ? "Done." : w ? "You wave at " + q(w.name) + "." : "You wave. Nobody is near.",
+          };
         }
         // (the button says a little late what the line does, and a press too many would put the rod away with a fish on it)
         if (/^(pull|reel in)!?$/.test(s)) {
@@ -650,8 +676,9 @@ const FEET = (() => {
           else return { ok: false, text: ROD.now(L) + " There is nothing to pull just now." };
           return { ok: true, text: p === "bite" ? "You pull in time: it is on the line." : "It comes nearer." };
         }
-        if (s === "stop fishing" && g.line) {
-          if (/^(bite|tussle)$/.test(g.line.phase)) return { ok: false, text: ROD.now(g.line) };
+        if (s === "stop fishing") {
+          if (!g.line) return { ok: false, text: "Your line isn't in the water." };
+          if (hooked()) return { ok: false, text: ROD.now(g.line) };
           ISLES.fishing();
           return { ok: true, text: "You put the rod away." };
         }

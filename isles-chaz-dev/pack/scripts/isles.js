@@ -3437,6 +3437,7 @@ const ISLES = (() => {
     if (UI.titled) portray(dt);
     BOT.tick(dt);
     HELM.tick();
+    MOOD.tick(dt);
     REEL.tick(dt); // (before the places away: it goes when one goes there)
     if (AWAY.on) {
       JAM.hush();
