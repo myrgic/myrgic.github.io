@@ -1,7 +1,7 @@
 // The commands for whoever plays by asking and not with their hands: an agent that has this page open, or a bot. They are the same words an eidolon's link has (seat.js), and a few more for beginning. Two ways to them, and both end in `call`:
 //   IslesBot.call(name, args)   plain JavaScript in the page: a promise of {text, isError}, and of an image with `see`. IslesBot.tools says what there is, IslesBot.help() the same in words
 //   WebMCP                      the same tools given to the browser (document.modelContext), for an agent the browser itself brings. Few browsers have it yet
-// Without `who` they move the player's own body, by feet.js. With `who` they think for somebody of the player's, by that one's seat, and only as far as is ticked there.
+// Without `who`, or with the current character ID, they use the player's own body. With another `who` they think for somebody of the player's, by that one's seat, and only as far as is ticked there.
 // Who may: whoever can run a script in this page, and the agent the player's browser brings; nobody else. Nothing that comes from a friend, a pack, a link or a chat may be handed to `call`. The player sees a sign for as long as somebody plays like this, "Stop" on it shuts all of it, the links it has asked for as well, until they allow it again under Connect, Agents; friends see "(agent)" after the name while it moves the player's own body. Nothing here deletes anything.
 //   BOT.start(h), .tick(dt), .steer(busy), .badge(name), .acting, .part(pick)     isles.js, area.js, together.js
 // With #bot in the address, or "draw": "seldom", the picture is made only now and then and the isles go on in between: for a computer without a graphics card, where a page that draws all the time answers no click. Author: Cog.
@@ -17,9 +17,9 @@ const BOT = (() => {
     wait = ms => new Promise(ok => setTimeout(ok, ms)),
     $ = i => document.getElementById(i),
     WHO = str(
-      "leave it out to move the player's own body. Or somebody of the player's who lives here, such as cog: then it is that body, as far as the player allows",
+      "leave it out or name the current character ID to use the player's own body. Or somebody of the player's who lives here, such as cog: then it is that body, as far as the player allows",
     ),
-    OWN = ["look", "wait", "go", "do", "say", "stop"], // (the words a seat has too, that the player's body knows)
+    OWN = ["look", "wait", "go", "do", "say", "stop", "cards", "critters", "land"], // (the words a seat has too, that the player's body knows)
     BY_NAME = ["start", "isles", "eidolon", "draw"];
   let H = null,
     A = null,
@@ -81,18 +81,28 @@ const BOT = (() => {
       name: t.name,
       description:
         t.name === "do"
-          ? 'Do one of the things look says you can do, in those words ("Talk to Rince", "Fish", "Pull!", "Row out", "Go ashore", wave, sit, jump). With who: wave, cheer, dance, laugh, flex, sit, think, sleep, jump or fish.'
+          ? 'Do one of the things look says you can do, in those words ("Talk to Rince", "Fish", "Pull!", "Row out", "Go ashore", wave, sit, jump). With who: wave, cheer, dance, laugh, flex, sit, think, sleep, jump, fish, join music, leave music, board or leave boat.'
           : t.name === "go"
-            ? 'Go to somebody or somewhere: a name, a place or an island from look, or "x,z" (x goes east, z south). On foot, or steering when you have a boat. To another island: go to boat, do what it offers, go to the island, and do "Go ashore". With who, the ferry is taken by itself.'
-            : OWN.includes(t.name)
-              ? t.description
-              : "Only with who. " + t.description,
+            ? 'Go to somebody or somewhere: a name, a place or an island from look, or "x,z" (x goes east, z south). On foot, or steering when you have a boat. To another island: go to boat, do what it offers, go to the island, and do "Go ashore". With another body, the ferry is taken by itself.'
+            : t.name === "cards"
+              ? t.description +
+                " Own body: actions are submitted to the real player chair; call look again for the result."
+              : t.name === "critters"
+                ? t.description +
+                  " Own body: look, catch (nearest), play, accept, then choose the numbered current prompt."
+                : t.name === "land"
+                  ? t.description + " Own body: look only; drawing requires a separately permitted resident."
+                  : OWN.includes(t.name)
+                    ? t.description
+                    : "Only with who. " + t.description,
       inputSchema: {
         ...t.inputSchema,
         properties: {
           ...t.inputSchema.properties,
           ...(t.name === "do" ? { what: str("one of them") } : {}),
-          who: WHO,
+          who: OWN.includes(t.name)
+            ? WHO
+            : str("the id of somebody of the player's, as look or eidolon list names them"),
         },
         required: [...t.inputSchema.required, ...(OWN.includes(t.name) ? [] : ["who"])],
       },
@@ -258,6 +268,45 @@ const BOT = (() => {
       FEET.get().stop();
       return yes("You stand still.");
     },
+    cards: a => {
+      if (a.what === "sit") {
+        if (CARDTABLE.on) return no("You are already at the card table.");
+        const r = FEET.get().act("Sit down for cards");
+        return r.ok
+          ? { ...yes("Sit requested. Call cards look for the table state."), status: "submitted" }
+          : no(r.text);
+      }
+      const r = CARDS.playerBot(a.what, a.shells);
+      return { text: r.text, isError: !r.ok, status: r.status };
+    },
+    critters: a => {
+      const what = a.what.trim().toLowerCase();
+      if (["catch", "play", "accept"].includes(what)) {
+        if (BUGS.on || BUGS.busy) return no("A critter interaction is already underway. Call critters look.");
+        const offer = what === "catch" ? BUGS.offer() : what === "accept" ? BUGS.asked() : ["Bug battle"];
+        if (!offer) return no("There is no such nearby interaction just now. Call critters look.");
+        const r = FEET.get().act(offer[0]);
+        return r.ok
+          ? { ...yes("Interaction requested. Call critters look for its outcome."), status: "submitted" }
+          : no(r.text);
+      }
+      const r = BUGS.playerBot(what);
+      return { text: r.text, isError: !r.ok, status: r.status };
+    },
+    land: async a => {
+      if (a.what !== "look")
+        return no(
+          "The player's own land tool is read-only. Changing land requires a permitted resident seat or the player's land editor.",
+        );
+      const g = ISLES.g,
+        b = H.api.st.me;
+      if (!g.isle || g.aboard || TOGETHER.visiting() || AWAY.on || INDOORS.inside || SWIM.on)
+        return no("Stand on dry land in your own isles to inspect its map.");
+      const r = await GROUNDWORK.act("@player-read", "", { x: b.x, z: b.z, isle: g.isle }, a, () => false);
+      return r.ok
+        ? yes(r.text.replace(/\nTo draw with:[^\n]*/, "\nOwn body: map read only."))
+        : no("Map unavailable: " + r.text);
+    },
     say: async a => {
       const t = TOGETHER.clean(a.text, 1000);
       if (!t) return no("Say what?");
@@ -282,7 +331,10 @@ const BOT = (() => {
     const s = String(who || "")
       .trim()
       .toLowerCase();
-    return EIDOLONS.list().find(e => e.id === s || e.name.toLowerCase() === s);
+    const L = EIDOLONS.list(),
+      exact = L.find(e => e.id.toLowerCase() === s);
+    const named = L.filter(e => e.name.toLowerCase() === s);
+    return exact || (named.length === 1 ? named[0] : undefined);
   };
   const others = () =>
     EIDOLONS.list()
@@ -406,8 +458,10 @@ const BOT = (() => {
       if (!H) return no("The isles are still being set out. Try again in a moment.");
       if (!allowed()) return no(OFF);
       if (!args || typeof args !== "object" || Array.isArray(args)) return no("The arguments have to be an object.");
+      if ("who" in args && !Object.hasOwn(args, "who")) return no("The body selector must be an own argument.");
       const { properties: P, required } = t.inputSchema;
-      for (const k of required) if (args[k] === undefined) return no(name + " needs " + k + ".");
+      for (const k of required)
+        if (!Object.hasOwn(args, k) || args[k] === undefined) return no(name + " needs " + k + ".");
       for (const k of Object.keys(args)) {
         if (!Object.hasOwn(P, k)) return no(k + " is nothing " + name + " knows.");
         if (typeof args[k] !== P[k].type || Number.isNaN(args[k])) return no(k + " has to be a " + P[k].type + ".");
@@ -419,17 +473,34 @@ const BOT = (() => {
       busy++;
       try {
         act(true);
-        if (args.who === undefined && ["start", "go", "do", "say"].includes(name)) mine(true);
-        if (BY_NAME.includes(name)) return await own[name](args);
-        if (args.who === undefined) {
+        if (BY_NAME.includes(name)) {
+          if (name === "start") mine(true);
+          return await own[name](args);
+        }
+        const e = args.who === undefined ? null : which(args.who),
+          current = String(H.S.me || "").toLowerCase(),
+          ownBody =
+            args.who === undefined || (current && args.who.trim().toLowerCase() === current) || (e && e.id === H.S.me);
+        if (ownBody) {
+          if (!OWN.includes(name) || typeof me[name] !== "function")
+            return no("That tool is for another resident seat, not the player's body.");
+          if (
+            ["go", "do", "say"].includes(name) ||
+            (["cards", "critters"].includes(name) && args.what.trim().toLowerCase() !== "look")
+          )
+            mine(true);
           if (H.settling() && name !== "look") return no(over());
           return await me[name](args);
         }
-        const e = which(args.who),
-          { who, ...rest } = args;
+        const { who, ...rest } = args;
         if (!e) return no("Nobody here is called that. There are:\n" + others());
         if (!e.mine) return no(e.name + " isn't the player's yet: eidolon, claim.");
-        const r = await mind(e.id).call(name, rest);
+        if (name === "listen" && !minds.has(e.id))
+          return no("Take this resident's seat before arming its directed listener.");
+        const seat = mind(e.id),
+          r = await seat.call(name, rest);
+        if (name === "listen" && (!allowed() || !minds.has(e.id) || SEAT.get(e.id) !== seat))
+          return no("This listening scope has ended. Take the seat and arm it again.");
         return { ...r, isError: !!r.isError };
       } finally {
         busy--;
@@ -459,14 +530,17 @@ const BOT = (() => {
               description: t.description,
               inputSchema: t.inputSchema,
               annotations: {
-                readOnlyHint: ["look", "see", "wait"].includes(t.name),
+                readOnlyHint: ["look", "see", "wait", "listen"].includes(t.name),
                 // (what others say and call themselves is in it)
                 untrustedContentHint: !["draw"].includes(t.name),
                 consequentialHint: t.name === "eidolon",
               },
               execute: async a => {
                 const r = await call(t.name, a || {});
-                return r.isError ? { error: r.text } : { text: r.text };
+                return {
+                  ...(r.isError ? { error: r.text } : { text: r.text }),
+                  ...(r.status ? { status: r.status } : {}),
+                };
               },
             },
             { signal: lent.signal },

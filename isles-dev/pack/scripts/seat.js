@@ -5,13 +5,14 @@
 // SEAT.open({id, persona, may}) gives {id, name, persona, about(), tools, call(name, args), log, on(f), close()}. id: who, of those who live here. may: which of go, do, say (a list, or a function that gives one); looking, seeing, waiting and stopping are always allowed. isles.js calls start, tick, tags, greeted. Author: Cog.
 "use strict";
 const SEAT = (() => {
-  const FREE = ["look", "see", "wait", "stop"],
+  const FREE = ["look", "see", "wait", "listen", "stop"],
     ASKED = ["go", "do", "say"],
     MORE = ["land"], // (not allowed unless somebody has said so)
     CAN = [...ASKED, ...MORE],
     ALSO = { cards: "do", critters: "do" }, // (who may do things may do these as well)
     PLAYS = ["look", "sit", "bet", "hit", "stand", "double", "split", "up"],
     MOODS = ["wave", "cheer", "dance", "laugh", "flex", "sit", "think", "sleep"],
+    ACTIONS = [...MOODS, "jump", "fish", "join music", "leave music", "board", "leave boat"],
     LONGEST = 120,
     // what opens something: a link of the relay, a visit, a constellation, or any run of letters as long as a key. Whoever was talked into telling one can't do it by speaking
     KEYS = /isles-relay|#visit=|#constellation=|[a-z2-9]{24,}/i,
@@ -52,6 +53,14 @@ const SEAT = (() => {
       seconds: secs("at most this long (20)"),
     }),
     tool(
+      "listen",
+      "Read directed messages for an already joined resident. Call without after to arm, then pass its cursor as after and wait for nearby players to explicitly address this name. The receipt is JSON and can be retried by cursor. This does not wake an external agent.",
+      {
+        after: str("cursor from a prior listen receipt (omit to arm)"),
+        seconds: secs("at most this long (20)"),
+      },
+    ),
+    tool(
       "go",
       'Walk to somebody or somewhere: a name, a place or an island from look, or "x,z" (x goes east, z south). To another island you take the ferry from the landing stage.',
       {
@@ -64,9 +73,11 @@ const SEAT = (() => {
     ),
     tool(
       "do",
-      "One of: " + [...MOODS, "jump", "fish"].join(", ") + ". Fishing is done from a landing stage.",
+      "One of: " +
+        ACTIONS.join(", ") +
+        ". Fishing is done from a landing stage. Look says when you can join a nearby jam, or board the host’s boat. Leave boat only at a shore.",
       {
-        what: { type: "string", enum: [...MOODS, "jump", "fish"], description: "one of them" },
+        what: { type: "string", enum: ACTIONS, description: "one of them" },
       },
       ["what"],
     ),
@@ -116,6 +127,7 @@ const SEAT = (() => {
   const aboard = b => H.g.crew.includes(b);
   const take = b => {
     b.held = true;
+    if (aboard(b)) b.seatPassenger = true;
     if (b.talk && !aboard(b)) {
       const c = b.talk;
       c.a.talk = c.b.talk = null;
@@ -129,6 +141,7 @@ const SEAT = (() => {
     still(b);
   };
   const still = b => {
+    JAM.seatLeave(b);
     b.path = b.then = b.fishing = b.job = null;
     b.seat = undefined;
     b.hurry = false;
@@ -137,7 +150,7 @@ const SEAT = (() => {
   };
   const release = b => {
     b.held = false;
-    if (aboard(b)) return;
+    if (aboard(b)) return void JAM.seatLeave(b);
     still(b);
     b.t = 2;
   };
@@ -173,12 +186,16 @@ const SEAT = (() => {
             : "standing";
   const end = i => ({ x: i.x + i.dx * (i.end - 6), z: i.z + i.dz * (i.end - 6), isle: i }),
     ground = p => H.isles.at(p.x, p.z, 1.7),
-    places = b => ({
-      home: { x: H.homeOf(b).x + 12, z: H.homeOf(b).z + 12, isle: H.homeOf(b), near: 14 },
-      fire: { x: 9, z: 9, isle: H.isles.L[0] },
-      "card table": { x: H.table.x + 13, z: H.table.z + 7, isle: H.isles.L[0] },
-      dock: end(b.isle),
-    });
+    places = b => {
+      const boarding = H.boatShore(b);
+      return {
+        home: { x: H.homeOf(b).x + 12, z: H.homeOf(b).z + 12, isle: H.homeOf(b), near: 14 },
+        fire: { x: 9, z: 9, isle: H.isles.L[0] },
+        "card table": { x: H.table.x + 13, z: H.table.z + 7, isle: H.isles.L[0] },
+        dock: end(b.isle),
+        ...(boarding ? { "host boat": boarding } : {}),
+      };
+    };
   // where that is: {name, near, at()}; at() is null when there is nobody there any more
   const find = (b, to) => {
     const s = String(to).trim().toLowerCase(),
@@ -225,6 +242,9 @@ const SEAT = (() => {
       },
       log = [],
       ears = new Set();
+    // No listener until a caller explicitly arms it. Cursors correlate receipts;
+    // only the seat's existing authorization opens it.
+    let D = null;
     const name = H.cap(H.name(id)),
       allowed = () => {
         const L = (typeof may === "function" ? may() : may).filter(k => CAN.includes(k));
@@ -313,6 +333,101 @@ const SEAT = (() => {
         return over(false, "Something is in the way, " + Math.round(far(b, p)) + " short of it.");
       step(t);
     };
+    // A directed receipt is independent of ordinary consuming look/wait.
+    const noEvent = text => ({ ok: false, text }),
+      fold = t => String(t).trim().toLowerCase(),
+      // This receipt can leave the game in unattended polling clients. Unlike
+      // ordinary observation, omit all link-like text and the short local code.
+      directedSecret = t => {
+        const v = String(t).replace(/\p{Cf}+/gu, "");
+        return (
+          secret(v) ||
+          /(?:[a-km-np-z2-9]{4}-){2}[a-km-np-z2-9]{4}/i.test(v) ||
+          /[a-z][a-z\d+.-]*:\/\/|(?:[a-z\d-]+\.)+[a-z]{2,63}\b/i.test(v)
+        );
+      },
+      heldDirected = () => X.b && X.b.held && bodyOf(id) === X.b && seats.get(id)?.seat === seat,
+      endDirected = () => {
+        const d = D;
+        D = null;
+        if (d && d.pending) d.pending(noEvent("This listening scope has ended. Join and arm it again."));
+      },
+      addressed = text => {
+        const target = fold(name),
+          t = fold(text);
+        if (!target || directedSecret(target)) return false;
+        const prefix = t.startsWith("@" + target)
+          ? /^($|[\s,:!?])/.test(t.slice(target.length + 1))
+          : t.startsWith(target + ",") || t.startsWith(target + ":");
+        if (!prefix) return false;
+        // Do not direct ambiguous display names to either body.
+        const same = o => fold(o.name) === target;
+        return !others(X.b).some(same) && !players().some(p => same(p) || fold(H.cap(H.name(p.b.name))) === target);
+      },
+      directed = (s, p, text) => {
+        if (!D || D.existing.has(s) || !addressed(text) || directedSecret(text) || directedSecret(p.name)) return;
+        const d = D,
+          seq = ++d.seq;
+        d.events.push({
+          seq,
+          event_id: d.scope + ":" + seq,
+          kind: "directed-message",
+          seat: name,
+          speaker: String(p.name).slice(0, 80),
+          host: !!p.own,
+          text: String(text).slice(0, LONGEST),
+          observed_at: Date.now(),
+          untrusted_game_speech: true,
+        });
+        if (d.events.length > 32) d.events.shift();
+        if (d.pending) d.pending();
+      },
+      readDirected = ({ after, seconds = 20 }) => {
+        if (after === undefined && !D) {
+          D = {
+            scope: [...crypto.getRandomValues(new Uint8Array(8))].map(n => n.toString(16).padStart(2, "0")).join(""),
+            seq: 0,
+            events: [],
+            // Bubbles already present before arming are not new directed events.
+            existing: new WeakSet(H.g.says),
+            pending: null,
+          };
+        }
+        const d = D;
+        if (!d) return noEvent("This listening scope has ended. Arm it again without after.");
+        let from = 0;
+        if (after !== undefined) {
+          const m = /^([a-f0-9]{16}):(0|[1-9][0-9]{0,15})$/.exec(after);
+          if (!m || m[1] !== d.scope || !Number.isSafeInteger((from = +m[2])) || from > d.seq)
+            return noEvent("That cursor is not in this listening scope. Arm it again without after.");
+        }
+        const receipt = status => {
+          const events = d.events.filter(e => e.seq > from).slice(0, 16),
+            last = events.length ? events[events.length - 1].seq : from;
+          return {
+            ok: true,
+            text: JSON.stringify({
+              kind: "isles.directed-messages",
+              status: events.length ? "events" : status,
+              cursor: d.scope + ":" + last,
+              gap: !!d.events.length && d.events[0].seq > from + 1,
+              more: last < d.seq,
+              events,
+            }),
+          };
+        };
+        if (after === undefined || d.seq > from) return receipt("armed");
+        if (d.pending) return noEvent("One directed listen at a time.");
+        return new Promise(ok => {
+          const done = r => {
+            clearTimeout(timer);
+            d.pending = null;
+            ok(r || receipt("timeout"));
+          };
+          const timer = setTimeout(() => done(), Math.max(1, Math.min(50, seconds)) * 1000);
+          d.pending = done;
+        });
+      };
     const listen = () => {
       for (const s of H.g.says) {
         if (X.known.has(s)) continue;
@@ -324,6 +439,7 @@ const SEAT = (() => {
         if (!o) continue;
         note(p ? X.spoken : X.heard, (p ? whose(p) : q(o.name)) + ": " + q(text));
         if (!p) continue;
+        directed(s, p, text);
         write("heard", p.name + ": " + text);
         event({ kind: "speech", from: p.name, own: !!p.own, text });
         wake("somebody spoke");
@@ -356,6 +472,9 @@ const SEAT = (() => {
           ".",
       );
       if (CARDS.minds.sits(id)) o.push("You sit at the card table.", CARDS.minds.tell(id));
+      if (JAM.seatPlaying(b)) o.push('You play music. To stop, do "leave music" or stop.');
+      else if (can.includes("do") && !aboard(b) && !MINDING.busy(id) && JAM.seatCanJoin(b))
+        o.push('Music is being played nearby. You can do "join music" now.');
       if (X.trip) o.push((X.trip.follow ? "You are following " : "You are on the way to ") + q(X.trip.name) + ".");
       for (const p of players())
         o.push(H.cap(whose(p)) + ", as " + q(H.cap(H.name(p.b.name))) + ": " + away(b, p.b) + ", " + doing(p.b) + ".");
@@ -376,6 +495,8 @@ const SEAT = (() => {
           I.L.map(i => q(i.name) + (i === b.isle ? " (here)" : " " + away(b, i))).join("; ") +
           ".",
       );
+      const boat = !can.includes("do") ? "" : aboard(b) ? "Boat: do leave boat at a shore." : H.boatOffer(b);
+      if (boat) o.push(boat);
       const not = CAN.filter(k => !can.includes(k));
       if (not.length) o.push("Not allowed just now: " + not.join(", ") + ".");
       if (X.happened.length) o.push("Happened since you last looked:", ...X.happened.splice(0).map(t => "- " + t));
@@ -462,6 +583,7 @@ const SEAT = (() => {
     };
     const DO = {
       look,
+      listen: readDirected,
       see,
       wait: ({ seconds = 20 }) =>
         new Promise(ok => {
@@ -509,7 +631,36 @@ const SEAT = (() => {
         }),
       do: ({ what }) => {
         const b = X.b;
-        if (aboard(b)) return { ok: false, text: "Not in a boat." };
+        if (what === "board" || what === "leave boat") {
+          const r = H.boatAct(b, what);
+          if (r.ok) {
+            JAM.seatLeave(b);
+            over(false, "Stopped.");
+            write("did", r.text);
+          }
+          return r;
+        }
+        if (aboard(b)) return { ok: false, text: "You are in somebody’s boat, and they steer." };
+        if (what === "join music") {
+          if (JAM.seatPlaying(b)) return { ok: true, text: "You are already playing music." };
+          if (
+            !JAM.seatJoin(b, () => {
+              over(false, "You stopped for music instead.");
+              still(b);
+            })
+          )
+            return { ok: false, text: "No nearby music led here has a free part for you." };
+          X.busy = true;
+          write("did", "Joins in the music");
+          return { ok: true, text: "You join in the music." };
+        }
+        if (what === "leave music") {
+          if (!JAM.seatPlaying(b)) return { ok: false, text: "You are not playing music." };
+          still(b);
+          X.busy = false;
+          write("did", "Puts the instrument away");
+          return { ok: true, text: "You put the instrument away." };
+        }
         over(false, "Stopped.");
         X.busy = true;
         if (what === "jump") {
@@ -657,8 +808,18 @@ const SEAT = (() => {
         if (typeof args[k] !== P[k].type || Number.isNaN(args[k])) return no(k + " has to be a " + P[k].type + ".");
         if (P[k].enum && !P[k].enum.includes(args[k])) return no(k + " is one of: " + P[k].enum.join(", ") + ".");
       }
+      if (n === "listen" && !heldDirected()) {
+        endDirected();
+        return no("This listening scope has ended. Join and arm it again.");
+      }
       if (!X.b) return no(gone());
-      const r = await DO[n](args);
+      const result = DO[n](args),
+        scope = D;
+      const r = await result;
+      if (n === "listen" && (X.shut || !heldDirected() || D !== scope)) {
+        if (!heldDirected()) endDirected();
+        return no("This listening scope has ended. Join and arm it again.");
+      }
       return { text: r.text, isError: !r.ok, ...(r.image ? { image: r.image } : {}) };
     };
     const seat = {
@@ -685,6 +846,7 @@ const SEAT = (() => {
         MINDING.gone(id, X.b);
         GROUNDWORK.forget(id);
         X.shut = true;
+        endDirected();
         over(false, "This seat has been taken from you.");
         wake("the seat is shut");
         gaze(null);
@@ -731,9 +893,13 @@ const SEAT = (() => {
       tick: () => {
         const b = bodyOf(id);
         if (b !== X.b) {
+          endDirected();
           // (another body, or none: whatever was under way is over)
           gaze(null);
-          if (X.b) X.b.held = false;
+          if (X.b) {
+            JAM.seatLeave(X.b);
+            X.b.held = false;
+          }
           over(false, "Something else began on the way.");
           CARDS.minds.up(id);
           MINDING.gone(id, X.b);
@@ -761,8 +927,10 @@ const SEAT = (() => {
           if (!aboard(b)) still(b);
         }
         if (CARDS.minds.sits(id) && (aboard(b) || far(b, H.table) > REACH + 6)) CARDS.minds.up(id);
-        if (aboard(b)) over(false, "You are in the boat now.");
-        else walking();
+        if (aboard(b)) {
+          JAM.seatLeave(b);
+          over(false, "You are in the boat now.");
+        } else walking();
       },
       // from: a friend's name, or whoever plays here
       hint: (text, from) => {
@@ -814,6 +982,7 @@ const SEAT = (() => {
     nudge: (id, text) => seats.has(id) && seats.get(id).nudge(text),
     // a moment of a body somebody thinks for: it goes on with what it was told, and has no ideas of its own
     live: (b, dt) => {
+      if (JAM.seatPlaying(b)) return JAM.live(b, dt);
       if (H.walk(b, dt)) return;
       H.idle(b, dt);
       if ((b.act === "wave" || b.act === "cheer") && !b.stop && (b.t -= dt) < 0) H.rest(b);

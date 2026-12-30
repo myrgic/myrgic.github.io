@@ -45,9 +45,24 @@ const code = {
       additionalProperties: false,
     },
   }),
-  DOES = ["wave", "cheer", "dance", "laugh", "flex", "sit", "think", "sleep", "jump", "fish"];
+  DOES = [
+    "wave",
+    "cheer",
+    "dance",
+    "laugh",
+    "flex",
+    "sit",
+    "think",
+    "sleep",
+    "jump",
+    "fish",
+    "join music",
+    "leave music",
+    "board",
+    "leave boat",
+  ];
 // (for programs that ask before anything is changed: these only tell)
-const TELLS = ["look", "see", "wait"];
+const TELLS = ["look", "see", "wait", "listen"];
 const TOOLS = [
   tool(
     "join",
@@ -75,6 +90,14 @@ const TOOLS = [
     seconds: secs("at most this long (20)"),
   }),
   tool(
+    "listen",
+    "Read directed messages for an already joined resident. Call without after to arm, then pass its cursor as after and wait for nearby players to explicitly address this name. The receipt is JSON and can be retried by cursor. This does not wake an external agent.",
+    {
+      after: str("cursor from a prior listen receipt (omit to arm)"),
+      seconds: secs("at most this long (20)"),
+    },
+  ),
+  tool(
     "go",
     'Walk to somebody or somewhere: a name, a place or an island from isles_look, or "x,z" (x goes east, z south). To another island you take the ferry from the landing stage.',
     {
@@ -87,7 +110,9 @@ const TOOLS = [
   ),
   tool(
     "do",
-    "One of: " + DOES.join(", ") + ". Fishing is done from a landing stage.",
+    "One of: " +
+      DOES.join(", ") +
+      ". Fishing is done from a landing stage. Look says when you can join a nearby jam, or board the host’s boat. Leave boat only at a shore.",
     { what: { type: "string", enum: DOES, description: "one of them" } },
     ["what"],
   ),

@@ -1289,7 +1289,7 @@ const ISLES = (() => {
     N.people.size
       ? []
       : A.st.herd
-          .filter(o => !o.guest && !o.fishing && dist(o, m) < (R0(k) ? 32 : 75))
+          .filter(o => !o.guest && !o.held && !o.fishing && dist(o, m) < (R0(k) ? 32 : 75))
           .sort((a, b) => dist(a, m) - dist(b, m))
           .slice(0, SHIPS[k].seats.length);
   const names = L =>
@@ -1317,6 +1317,7 @@ const ISLES = (() => {
     o.live = {};
   };
   const board = () => {
+    N.invalidateHostBoard();
     const m = A.st.me,
       o0 = byMe(m);
     // (somebody is waiting in the boat I jumped from)
@@ -1352,7 +1353,13 @@ const ISLES = (() => {
     }
   };
   // a seat in a friend's boat
+  let guestBoardOrigin = null;
   const join = p => {
+    // Host-boat seats are granted by their captain, rather than guessed by guests.
+    if (N.visiting() && p.id === 0) return N.askSeat(p);
+    joinGranted(p);
+  };
+  const joinGranted = p => {
     const m = A.st.me;
     if (SWIM.on) SWIM.out();
     stow();
@@ -1367,9 +1374,7 @@ const ISLES = (() => {
     log("Out in the boat with " + p.who + ".");
     toast("You can fish while they steer.", null, "In " + p.who + "'s boat");
   };
-  const ashore = () => {
-    const m = A.st.me,
-      boat = ship();
+  const ashore = (m = A.st.me, boat = ship()) => {
     let best = null;
     for (let r = 6; r < 40 + SHIPS[boat.kind].room && !best; r += 2)
       for (let k = 0; k < 24 && !best; k++) {
@@ -1385,6 +1390,72 @@ const ISLES = (() => {
       }
     return best;
   };
+  // A resident has a body of their own. Never operate the human player’s avatar, boat or controls.
+  const residentBoardError = b => {
+    if (!b || !b.held || !A.st.herd.includes(b) || b.guest) return "That resident is not available to board.";
+    if (N.visiting() || AWAY.on || !g.aboard || g.riding !== null) return "The host is not captaining their own boat.";
+    if (Math.abs(boat.v) >= 12) return "The boat is moving; wait until it slows.";
+    if (toHull(boat, b) >= 20) return "Too far from the host’s boat.";
+    if (!(
+      (I.L.some(i => onDock(i, b.x, b.z) && land(b.x, b.z) > 0.5) &&
+        !A.blocked(Object.assign({}, b, { x: 1e6, z: 1e6, y: undefined }), b.x, b.z)) ||
+      (open(b, b.x, b.z) && I.h(b.x, b.z) > SEA + 0.7)
+    ))
+      return "You must stand on safe ground to board.";
+    if (N.hostSeats() >= SHIPS[boat.kind].seats.length) return "The host’s boat is full.";
+    return "";
+  };
+  const boatShore = b => {
+    if (N.visiting() || AWAY.on || !g.aboard || g.riding !== null || Math.abs(boat.v) >= 12 || g.crew.includes(b))
+      return null;
+    const p = ashore(b, boat);
+    if (!p) return null;
+    const [x, z] = p,
+      isle = I.at(x, z, 1.8);
+    return isle && toHull(boat, { x, z }) < 16 ? { x, z, isle, near: 3 } : null;
+  };
+  // (said only to whoever is near a boat that somebody steers: the others have no use for it)
+  const boatOffer = b => {
+    if (N.visiting() || AWAY.on || !g.aboard || g.riding !== null || toHull(boat, b) >= 75) return "";
+    const why = residentBoardError(b);
+    return why ? "Boat: " + why : "Boat: do board to get aboard the host’s boat.";
+  };
+  const boatAct = (b, what) => {
+    const no = text => ({ ok: false, text }),
+      yes = text => ({ ok: true, text });
+    if (what === "board") {
+      if (g.crew.includes(b)) return yes("Already aboard.");
+      const why = residentBoardError(b);
+      if (why) return no(why);
+      CARDS.minds.up(b.name);
+      takeOn(b);
+      b.fishing = b.spot = b.roam = null;
+      b.seatPassenger = true;
+      b.berth = -1; // (placeCrew finds one)
+      g.crew.push(b);
+      N.placeCrew();
+      b.mut = 30;
+      taker(b, boat, b.berth);
+      return yes("Aboard the host’s boat.");
+    }
+    if (!g.crew.includes(b) || !b.held) return no("You are not aboard.");
+    if (Math.abs(boat.v) >= 12) return no("The boat is moving; wait until it slows.");
+    const p = ashore(b, boat);
+    if (!p) return no("There is no safe shore to step onto.");
+    g.crew.splice(g.crew.indexOf(b), 1);
+    g.banter = null;
+    b.deck = b.spot = b.roam = b.talk = null;
+    b.seatPassenger = false;
+    b.act = "";
+    b.actK = 0;
+    b.isle = I.at(...p, 1.8) || g.isle;
+    [b.x, b.z] = p;
+    A.settleIn(b);
+    b.live = {};
+    A.st.herd.push(b);
+    N.placeCrew();
+    return yes("Back ashore.");
+  };
   // the first time on an island is worth a word
   const touchdown = (i, from) => {
     if (i !== from && SAVE.first("on_" + i.id)) {
@@ -1395,6 +1466,7 @@ const ISLES = (() => {
   };
   // over the side, for a swim. Whoever came along waits in the boat
   const overboard = () => {
+    N.invalidateHostBoard();
     const m = A.st.me,
       o = ship(),
       Q = SHIPS[o.kind],
@@ -1426,6 +1498,7 @@ const ISLES = (() => {
     g.banter = null;
     C.forEach((o, k) => {
       o.deck = o.talk = null;
+      o.seatPassenger = false;
       o.act = "";
       o.actK = 0;
       o.isle = i;
@@ -1457,6 +1530,7 @@ const ISLES = (() => {
       m = A.st.me,
       o0 = ship();
     if (!p) return;
+    N.invalidateHostBoard();
     DECK.back();
     stow();
     g.aboard = false;
@@ -1622,13 +1696,17 @@ const ISLES = (() => {
   const crewed = dt => {
     const m = A.st.me;
     for (const o of g.crew) {
-      const afoot = DECK.wander(
-        o,
-        boat,
-        SHIPS[boat.kind].seats[o.berth],
-        dt,
-        g.banter && (g.banter.a === o || g.banter.b === o),
-      );
+      // (with a friend over they keep to their seats, where every page shows them. roam goes with spot: DECK.wander begins with both anew. Whoever is in the crow's nest is DECK's to move)
+      const afoot =
+        N.people.size && o.berth !== 2
+          ? ((o.spot = o.roam = null), false)
+          : DECK.wander(
+              o,
+              boat,
+              SHIPS[boat.kind].seats[o.berth],
+              dt,
+              g.banter && (g.banter.a === o || g.banter.b === o),
+            );
       taker(o, boat, o.berth);
       o.want = o.yaw;
       A.go(o, 0, 0, false, dt);
@@ -6545,6 +6623,7 @@ const ISLES = (() => {
         looks = L;
         if (!AWAY.on) gather(L);
       },
+      room: () => HOUSEHOLD.room(looks),
       follow,
       through,
       tod: () => TOD(),
@@ -6556,6 +6635,70 @@ const ISLES = (() => {
       comeHome,
       put: putOut,
       ships: SHIPS,
+      boardGuest: (p, grant) => {
+        if (
+          g.aboard ||
+          AWAY.on ||
+          FERRY.on ||
+          WYRM.up ||
+          CABIN.aboard ||
+          INDOORS.inside ||
+          BUGS.on ||
+          CARDTABLE.on ||
+          JAM.on ||
+          CHESS.on ||
+          REGATTA.on ||
+          BOARD.on ||
+          ARRIVAL.on ||
+          UI.titled ||
+          CARRY.on ||
+          SEEK.on ||
+          (SWIM.on && !SWIM.top) ||
+          !p ||
+          p.on !== p.id ||
+          !p.ship.to ||
+          !grant ||
+          p.ship.kind !== grant.k ||
+          Math.hypot(p.ship.to[0] - grant.x, p.ship.to[1] - grant.z) >= 12 ||
+          Math.abs(p.ship.v) >= 12 ||
+          Math.abs(p.ship.to[4]) >= 12 ||
+          Math.hypot(p.ship.x - A.st.me.x, p.ship.z - A.st.me.z) >= 24 + SHIPS[p.ship.kind].long
+        )
+          return false;
+        const m = A.st.me;
+        guestBoardOrigin = { x: m.x, y: m.y, z: m.z, yaw: m.yaw, swim: !!SWIM.on, isle: g.isle, from: boat.from };
+        joinGranted(p);
+        return true;
+      },
+      confirmGuestBoard: () => {
+        guestBoardOrigin = null;
+      },
+      rejectGuestBoard: () => {
+        const origin = guestBoardOrigin;
+        guestBoardOrigin = null;
+        if (g.aboard && g.riding === 0 && origin) {
+          const m = A.st.me;
+          DECK.back();
+          stow();
+          g.aboard = false;
+          g.riding = null;
+          g.isle = origin.isle;
+          boat.from = origin.from;
+          m.deck = null;
+          m.x = origin.x;
+          m.y = origin.y;
+          m.z = origin.z;
+          m.yaw = m.want = origin.yaw;
+          m.up = 0;
+          A.st.zoom /= g.zk;
+          if (origin.swim) SWIM.go(origin.x, origin.z, origin.y, true);
+          else A.settleIn(m);
+          A.st.vis = 0;
+        } else if (g.aboard && g.riding === 0) {
+          alight();
+          if (g.aboard) overboard();
+        }
+      },
       sit: (b, o, seat, line, spot) => {
         b.spot = spot || null;
         taker(b, o, seat - 1, line);
@@ -6583,6 +6726,9 @@ const ISLES = (() => {
       clean: N.clean,
       visiting: N.visiting,
       changed: id => EIDOLONS.changed(id),
+      boatOffer,
+      boatAct,
+      boatShore,
     });
     ARRIVAL.start({
       api: A,

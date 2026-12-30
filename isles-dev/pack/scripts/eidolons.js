@@ -149,6 +149,7 @@ const EIDOLONS = (() => {
         .catch(() => ({ text: "That went wrong in the game.", isError: true }))
         .then(r => {
           c.busy--;
+          if (m.name === "listen" && now.get(c.id) !== n) return;
           l.send({ t: "did", n: m.n, text: r.text, err: r.isError ? 1 : 0 });
         });
     }

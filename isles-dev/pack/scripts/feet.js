@@ -361,6 +361,8 @@ const FEET = (() => {
           fire: { x: 0, z: 0, near: 12 },
           dock: { x: i.x + i.dx * (i.end - 6), z: i.z + i.dz * (i.end - 6), near: 2 },
         };
+      // (near enough for "Sit down for cards" and "Bug battle")
+      if (i === I.L[0]) L["card table"] = { x: PLAN.hearth.TABLE[0], z: PLAN.hearth.TABLE[1], near: 14 };
       L.boat = { x: ISLES.boat.x, z: ISLES.boat.z, near: 6 };
       // (of the houses somebody put on islands of their own, the nearest)
       for (const h of INDOORS.HOUSES(I)) {
