@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "e09eee6"
+  "commit": "2d226a1"
  },
  "files": [
   {
@@ -1169,8 +1169,8 @@
   {
    "path": "scripts/environment.js",
    "mediaType": "text/javascript",
-   "bytes": 5000,
-   "sha256": "ce338b873df9d554d1a8dd7e3c9fb8ddf938e4686b1b0f343c9d54806e26b5e3",
+   "bytes": 5066,
+   "sha256": "7854f64e47ed7265393ca964700f3f208e7a72adca4c91f5203a06d7e2d8c55f",
    "annotations": {
     "order": 41
    }

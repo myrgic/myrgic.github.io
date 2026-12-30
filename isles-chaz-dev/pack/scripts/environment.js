@@ -36,7 +36,7 @@ const ENVIRONMENT = (() => {
         path: "/isles-next/",
         protocolNamespace: "/next",
         storageNamespace: "isles-next:",
-        available: true,
+        available: false, // (true once a release that knows this address is online there)
         quiet: true,
       }),
     ]),
