@@ -804,6 +804,8 @@ const TOGETHER = (() => {
         if (m.t === "wild") BUGS.shared(i, m);
         else GREEN.smoked(i, m);
         all(Object.assign({}, m, { i }), false, l);
+      } else if (m.t === "screen" && people.has(i)) {
+        if (GUESTS.may) SCREEN.heard(m, people.get(i).who);
       } else if (m.t === "hush" && people.has(i)) {
         if (LURK.heard(m)) all(m, false, l);
       } else if (COURIER.heard(m, (people.get(i) || {}).who || "A friend", l, false)) return;
@@ -878,6 +880,7 @@ const TOGETHER = (() => {
       else if (m.t === "wild") BUGS.shared(whole(m.i, 0, MOST) || 0, m);
       else if (m.t === "sail") SAILRACE.heard(whole(m.i, 0, MOST) || 0, m);
       else if (m.t === "boats") TRAFFIC.heard(m);
+      else if (m.t === "screen") SCREEN.heard(m, null);
       else if (m.t === "hush") LURK.heard(m);
       else if (COURIER.heard(m, (people.get(0) || {}).who || "A friend", l, true)) return;
       else if (m.t === "home") FLEET.take(m, (people.get(0) || {}).who, l);

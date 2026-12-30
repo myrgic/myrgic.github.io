@@ -2027,6 +2027,7 @@ const ISLES = (() => {
         if (chess.act && byRook) fish.unshift(chess.act);
         ask(STORM);
         ask(LOOSE);
+        ask(SCREEN);
         ask(LOST);
         ask(MARKET);
         if (BUGS.offer()) acts.push(BUGS.offer());
@@ -2847,6 +2848,7 @@ const ISLES = (() => {
     LOCALS.scene(s, out);
     STORM.scene(s, out);
     LOOSE.scene(s, out);
+    SCREEN.scene(s);
     FERRY.scene(s, out);
     MORE.scene(s, out);
     BOATS.scene(s, out);
@@ -3525,6 +3527,7 @@ const ISLES = (() => {
     STUDIO.tick(dt);
     STORM.tick(dt);
     LOOSE.tick(dt);
+    SCREEN.tick(dt);
     FERRY.tick(dt);
     for (const h of g.hearts) h.t += dt;
     g.hearts = g.hearts.filter(h => h.t < 2.4);
@@ -3534,6 +3537,7 @@ const ISLES = (() => {
   const under = (dt, moved) => {
     STORM.tick(dt);
     LOOSE.tick(dt);
+    SCREEN.tick(dt);
     if (g.waved && (g.waved -= dt) <= 0) {
       g.waved = 0;
       if (A.st.me.act === "wave" || A.st.me.act === "cheer") rest(A.st.me);
@@ -4067,6 +4071,7 @@ const ISLES = (() => {
     items: p => BAG.page("items", p),
     kitchen: p => BAG.page("kitchen", p),
     ferry: p => FERRY.page(p),
+    screen: p => SCREEN.page(p),
     memory: (p, q) => STORM.page(p, q),
     kept: (p, q) => LOOSE.page(p, q),
     garden: p => BAG.page("garden", p),
@@ -4940,45 +4945,47 @@ const ISLES = (() => {
               ? "Swap critters"
               : t === "gift"
                 ? "A present"
-                : t === "ferry"
-                  ? "The Briny Dash"
-                  : t === "memory"
-                    ? "What Storm remembers"
-                    : t === "kept"
-                      ? "Loose End"
-                      : t === "rooms"
-                        ? "Rooms"
-                        : t === "decor"
-                          ? "Decorate"
-                          : t === "music"
-                            ? "Music"
-                            : MAKE[t]
-                              ? "Create"
-                              : t === "first"
-                                ? "Welcome to Myrgic Isles"
-                                : t === "roadmap"
-                                  ? "Roadmap"
-                                  : t === "news"
-                                    ? "What's new"
-                                    : t === "packs"
-                                      ? "Packs"
-                                      : t === "neighbour"
-                                        ? "Neighbours"
-                                        : t === "eidolon"
-                                          ? "Eidolons"
-                                          : t === "past"
-                                            ? "Log"
-                                            : t === "plotroom"
-                                              ? "Plotting room"
-                                              : t === "feedback"
-                                                ? "Feedback"
-                                                : t === "figures"
-                                                  ? "Figures"
-                                                  : t === "engram"
-                                                    ? "Engram"
-                                                    : t === "share"
-                                                      ? SHARE.title()
-                                                      : "Settings";
+                : t === "screen"
+                  ? "The big screen"
+                  : t === "ferry"
+                    ? "The Briny Dash"
+                    : t === "memory"
+                      ? "What Storm remembers"
+                      : t === "kept"
+                        ? "Loose End"
+                        : t === "rooms"
+                          ? "Rooms"
+                          : t === "decor"
+                            ? "Decorate"
+                            : t === "music"
+                              ? "Music"
+                              : MAKE[t]
+                                ? "Create"
+                                : t === "first"
+                                  ? "Welcome to Myrgic Isles"
+                                  : t === "roadmap"
+                                    ? "Roadmap"
+                                    : t === "news"
+                                      ? "What's new"
+                                      : t === "packs"
+                                        ? "Packs"
+                                        : t === "neighbour"
+                                          ? "Neighbours"
+                                          : t === "eidolon"
+                                            ? "Eidolons"
+                                            : t === "past"
+                                              ? "Log"
+                                              : t === "plotroom"
+                                                ? "Plotting room"
+                                                : t === "feedback"
+                                                  ? "Feedback"
+                                                  : t === "figures"
+                                                    ? "Figures"
+                                                    : t === "engram"
+                                                      ? "Engram"
+                                                      : t === "share"
+                                                        ? SHARE.title()
+                                                        : "Settings";
     tabs.replaceChildren(
       ...(TABS[t] || MAKE[t] || BAGS[t] || MEET[t]
         ? Object.entries([TABS, MAKE, BAGS, MEET].find(q => q[t])).map(([k, word]) => {
@@ -6510,6 +6517,7 @@ const ISLES = (() => {
       // [name, x, z, how wide] of what has one
       sights: () => I.L.map(i => [i.name, i.x, i.z, i.r]),
     });
+    SCREEN.start({ api: A, S, keep, isles: I, el, show, decks: PLAN.loose.DECKS, toast: (t, w) => toast(t, null, w) });
     YARD.start({ api: A, isles: I, toast: (t, w) => toast(t, null, w) });
     CLASP.start({
       api: A,
