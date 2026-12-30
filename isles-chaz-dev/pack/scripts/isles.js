@@ -4012,6 +4012,10 @@ const ISLES = (() => {
         picked.me = k;
         n.placeholder = cap(name(k));
       });
+      // (what #ways in page.html offers while it loads, for whoever came to look a moment later)
+      const words = el("a", "", "Play in words (agents, screen readers)");
+      words.href = "?words" + location.hash;
+      words.style.color = "inherit";
       p.append(
         l,
         n,
@@ -4020,6 +4024,7 @@ const ISLES = (() => {
           "div",
           "row last",
           go,
+          words,
           el("p", "dim", "You'll meet the others about the isles. Both can be changed in Settings."),
         ),
       );
@@ -6960,6 +6965,7 @@ const ISLES = (() => {
       settling,
       toast: (t, title) => toast(t, null, title),
       people: () => Object.keys(W.names).filter(k => !W.npc.includes(k)),
+      nameOf: k => cap(name(k)),
       // what is asked on the first page, answered
       begin: (called, me) => {
         if (!picked) show("first");
@@ -7746,8 +7752,11 @@ const ISLES = (() => {
     // (who one is comes before what has happened, and before an invitation)
     if ((!S.last && S.setup === undefined) || settling()) {
       S.setup = 0;
-      show("first");
-      if (!HANDS.phone) $("firstname").focus();
+      // (the page in words asks in its own way)
+      if (!PLAIN.on) {
+        show("first");
+        if (!HANDS.phone) $("firstname").focus();
+      }
     } else {
       const away = () => {
         if (!news || $("book").open) return;
