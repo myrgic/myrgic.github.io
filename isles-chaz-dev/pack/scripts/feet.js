@@ -361,7 +361,8 @@ const FEET = (() => {
     const PLACES = () => {
       const i = g.isle,
         L = {
-          fire: { x: 0, z: 0, near: 12 },
+          // (what stands there to be used: eigenform.js)
+          ...Object.fromEntries(EIGENFORM.all().map(f => [f.id, { x: f.x, z: f.z, near: 12 }])),
           dock: { x: i.x + i.dx * (i.end - 6), z: i.z + i.dz * (i.end - 6), near: 2 },
         };
       // (near enough for "Sit down for cards" and "Bug battle")
@@ -442,6 +443,7 @@ const FEET = (() => {
             .slice(0, n),
         host = N.visiting() ? N.who(0) : null,
         isle = g.aboard ? I.at(shipOf().x, shipOf().z, 1.75) : g.isle;
+      EIGENFORM.looked(m);
       o.push(
         "You are " +
           q(N.myName) +
@@ -630,6 +632,8 @@ const FEET = (() => {
         if (MOODS.includes(s)) {
           if (!afoot()) return { ok: false, text: "Not here." };
           over(false, "Stopped.");
+          // (who sits already gets up again)
+          if (s === "sit" && !(m.act === "sit" && !m.stop) && EIGENFORM.sit(m)) return { ok: true, text: "Done." };
           return A.strike(m, s) ? { ok: true, text: "Done." } : { ok: false, text: "This body can't." };
         }
         // (what bites is gone in a moment, and the button says so a little late)

@@ -794,8 +794,7 @@ const ISLES = (() => {
       const n = b.seat;
       send(b, seat(n), () => {
         if (b.seat !== n) return;
-        face(b, { x: 0, z: 0 });
-        pose(b, "sit");
+        if (!EIGENFORM.sit(b)) pose(b, "sit");
         b.t = rnd(30, 80);
       });
     } else if ((k === "sit" || k === "nap") && spotFor(b, i, k)) {
@@ -2061,7 +2060,8 @@ const ISLES = (() => {
         ask(GRIP);
         if (atTable()) fish.unshift(["Bug battle", BUGS.choose]);
         fish.push(...JAM.others());
-        if (JAM.byFire()) fish.unshift(["Make music", () => show("music")]);
+        const plays = EIGENFORM.open(m, "music");
+        if (plays) fish.unshift([plays.d.act, () => EIGENFORM.act(m, plays.f.id, plays.d.act)]);
         if (
           water(
             m,
@@ -2072,7 +2072,10 @@ const ISLES = (() => {
         if (WINTER.throws()) fish.push(WINTER.throws());
         if (!N.visiting()) {
           if (atTable() && LEAGUE.offer()) deck.unshift(LEAGUE.offer());
-          if (MARKET.byFire()) deck.push(["Cook something", () => show("kitchen")]);
+          const cooks = EIGENFORM.open(m, "dish");
+          if (cooks) deck.push([cooks.d.act, () => EIGENFORM.act(m, cooks.f.id, cooks.d.act)]);
+          // (or at an oven that was put out)
+          else if (MARKET.byFire()) deck.push(["Cook something", () => show("kitchen")]);
         }
       }
       // (two may offer the same: once is enough)
@@ -2898,22 +2901,7 @@ const ISLES = (() => {
         const m = s.mons.find(m => m.who === L.b.id);
         if (m && (L.b === st.me || dist(L.b, st.me) < 220)) tackle(s, m, L, out);
       }
-    if (Math.hypot(st.me.x, st.me.z) < 420) {
-      const y = land(0, 5) + 0.6,
-        f = 0.8 + 0.2 * Math.sin(T * 11) * Math.sin(T * 7.3);
-      out.lamp([0, y + 4, 0], dark() ? 46 : 22, [1, 0.6, 0.25], (dark() ? 1.25 : 0.35) * f);
-      for (let i = 0; i < 12; i++) {
-        const q = (T * 0.32 + i * 0.37) % 1,
-          a = i * 2.4;
-        out.dot(
-          [Math.cos(a) * (0.4 + q * 1.6) + Math.sin(T + i) * 0.6, y + 1.5 + q * 9, Math.sin(a) * (0.4 + q * 1.6)],
-          0.36 * (1 - q),
-          [1, 0.62 - 0.3 * q, 0.2],
-          1 - q,
-          { s: 0, add: 1 },
-        );
-      }
-    }
+    EIGENFORM.scene(out, T, dark());
     ROOMS.scene(out, land);
     for (const r of rings) {
       const q = r[2] / 0.9;
@@ -6126,7 +6114,9 @@ const ISLES = (() => {
     for (const b of document.querySelectorAll("[data-mood]"))
       b.onclick = () => {
         quiet = 0;
-        A.strike(A.st.me, b.dataset.mood);
+        const m = A.st.me;
+        // (who sits already gets up again; by the fire one turns to it)
+        if (b.dataset.mood !== "sit" || (m.act === "sit" && !m.stop) || !EIGENFORM.sit(m)) A.strike(m, b.dataset.mood);
         A.cv.focus();
       };
     FOLDS.start({
@@ -6604,7 +6594,7 @@ const ISLES = (() => {
       // is there room for somebody to stand?
       fits: (x, z) =>
         I.h(x, z) > SEA + 0.5 && !A.blocked(Object.assign({}, A.st.me, { x: 1e6, z: 1e6, y: undefined }), x, z),
-      byFire: () => !INDOORS.inside && dist(A.st.me, { x: 0, z: 0 }) < 16,
+      byFire: () => !!EIGENFORM.open(A.st.me, "music"),
       // an evening on which somebody may play for themself
       quiet: () =>
         dark() && !GREEN.on && !adrift() && !INDOORS.inside && !CARDTABLE.on && !BUGS.on && !REGATTA.on && !PHOTO.on,
@@ -6748,6 +6738,8 @@ const ISLES = (() => {
       vessel,
     });
     GAZE.start({ api: A });
+    // (what stands here for everybody to use: the camp fire so far)
+    EIGENFORM.start({ api: A, isles: I, pose, show, inside: () => INDOORS.inside, away: () => AWAY.on }, [HEARTH_PACK]);
     SEAT.start({
       api: A,
       g,

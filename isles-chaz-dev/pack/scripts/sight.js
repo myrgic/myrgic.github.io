@@ -68,8 +68,9 @@ const SIGHT = (() => {
       tall.push({ name: "something tall that stands there", what: "rock", x: s[0], z: s[1], y: foot, h: s[4] - foot, r: s[2] }); // prettier-ignore
     }
     L.push(...tall);
-    if (Math.hypot(b.x, b.z) < FAR)
-      L.push({ name: "the camp fire", what: "thing", x: 0, z: 0, y: A.high(0, 0), h: 5, r: 3 });
+    for (const f of EIGENFORM.all())
+      if (Math.hypot(b.x - f.x, b.z - f.z) < FAR)
+        L.push({ name: "the " + f.is, what: "thing", form: f, x: f.x, z: f.z, y: A.high(f.x, f.z), h: f.shape.high, r: f.shape.wide }); // prettier-ignore
     return L;
   };
   const inside = (h, x, z, by = 0) => {
@@ -172,7 +173,7 @@ const SIGHT = (() => {
         hid = by.filter(Boolean).length / by.length;
       if (hid === 1) continue;
       const before = by.find(Boolean);
-      things.push({ name: o.name, what: o.what, doing: o.doing, d, off, up, wide, high, hid, by: before ? before.name : "", at: Math.hypot(Math.max(0, Math.abs(off) - wide), Math.max(0, Math.abs(up) - high)) }); // prettier-ignore
+      things.push({ name: o.name, what: o.what, form: o.form, doing: o.doing, d, off, up, wide, high, hid, by: before ? before.name : "", at: Math.hypot(Math.max(0, Math.abs(off) - wide), Math.max(0, Math.abs(up) - high)) }); // prettier-ignore
     }
     // where the water begins, of what can be seen of it: over a rise one sees only what is further out than the rise hides
     let water = null;
@@ -208,6 +209,10 @@ const SIGHT = (() => {
       few = L => L.filter((o, i) => o.what !== "rock" || L.slice(0, i).filter(p => p.what === "rock").length < 2),
       mid = few(rest.filter(o => o.at < EDGE)).slice(0, 7).sort((o, p) => o.off - p.off), // prettier-ignore
       edge = rest.filter(o => o.at >= EDGE).slice(0, 4);
+    EIGENFORM.looked(
+      b,
+      [first, ...mid].flatMap(o => (o && o.form ? [o.form] : [])),
+    );
     return [
       first ? "In the middle: " + say(first) + "." : "In the middle there is nothing by itself.",
       mid.length ? "From left to right: " + mid.map(o => side(o.off) + " " + say(o)).join("; ") + "." : "",

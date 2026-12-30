@@ -195,7 +195,7 @@ const MARKET = (() => {
   // ---- the kitchen
   const fishes = () => catches()[0],
     can = d => Object.entries(DISHES[d][1]).every(([k, n]) => (k === "fish" ? fishes() : mine().pantry[k] || 0) >= n),
-    byFire = () => near(0, 0, 21) || A.st.props.some(p => p.name === "w_oven" && near(p.x, p.z, 16)),
+    byFire = () => !!EIGENFORM.open(A.st.me, "dish") || A.st.props.some(p => p.name === "w_oven" && near(p.x, p.z, 16)),
     cook = d => {
       const S = mine();
       for (const [k, n] of Object.entries(DISHES[d][1])) {

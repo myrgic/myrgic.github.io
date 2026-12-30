@@ -190,7 +190,8 @@ const SEAT = (() => {
       const boarding = H.boatShore(b);
       return {
         home: { x: H.homeOf(b).x + 12, z: H.homeOf(b).z + 12, isle: H.homeOf(b), near: 14 },
-        fire: { x: 9, z: 9, isle: H.isles.L[0] },
+        // (what stands there to be used: eigenform.js)
+        ...Object.fromEntries(EIGENFORM.all().map(f => [f.id, { x: f.x + 9, z: f.z + 9, isle: f.isle }])),
         "card table": { x: H.table.x + 13, z: H.table.z + 7, isle: H.isles.L[0] },
         dock: end(b.isle),
         ...(boarding ? { "host boat": boarding } : {}),
@@ -459,6 +460,7 @@ const SEAT = (() => {
           .filter(e => far(e.b, b) < 90)
           .sort((e, f) => far(e.b, b) - far(f.b, b))
           .slice(0, 8);
+      EIGENFORM.looked(b);
       o.push(
         "You are " +
           q(name) +
@@ -664,7 +666,7 @@ const SEAT = (() => {
           });
         } else {
           still(b);
-          H.pose(b, what);
+          if (what !== "sit" || !EIGENFORM.sit(b)) H.pose(b, what);
           b.t = 3.5;
         }
         write("did", { fish: "Goes fishing", jump: "Jumps" }[what] || H.cap(doing({ act: what })));
