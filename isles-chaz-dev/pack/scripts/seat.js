@@ -486,6 +486,7 @@ const SEAT = (() => {
       if (JAM.seatPlaying(b)) o.push('You play music. To stop, do "leave music" or stop.');
       else if (can.includes("do") && !aboard(b) && !MINDING.busy(id) && JAM.seatCanJoin(b))
         o.push('Music is being played nearby. You can do "join music" now.');
+      if (b.fishing) o.push(ROD.now(b.fishing));
       if (X.trip) o.push((X.trip.follow ? "You are following " : "You are on the way to ") + q(X.trip.name) + ".");
       for (const p of players())
         o.push(H.cap(whose(p)) + ", as " + q(H.cap(H.name(p.b.name))) + ": " + away(b, p.b) + ", " + doing(p.b) + ".");
@@ -570,6 +571,7 @@ const SEAT = (() => {
           };
           const t = setTimeout(() => done("nothing new"), Math.max(1, Math.min(50, seconds)) * 1000);
           if (X.spoken.length) done("somebody spoke");
+          else if (X.b.fishing && ROD.left(X.b.fishing) && !X.b.fishing.struck) done("a bite");
           else X.waits.push(done);
         }),
       go: ({ to, run, follow, seconds = 30 }) =>
@@ -673,6 +675,16 @@ const SEAT = (() => {
           write("did", "Puts the instrument away");
           return { ok: true, text: "You put the instrument away." };
         }
+        // (the rod is out already: then it is a pull at it)
+        if (what === "fish" && b.fishing) {
+          const p = b.fishing.phase;
+          if (!ROD.pull(b.fishing))
+            return {
+              ok: true,
+              text: ROD.now(b.fishing) + " There is nothing to pull just now. To put the rod away, stop.",
+            };
+          return { ok: true, text: p === "bite" ? "You pull in time: it is on the line." : "It comes nearer." };
+        }
         over(false, "Stopped.");
         X.busy = true;
         if (what === "jump") {
@@ -686,6 +698,16 @@ const SEAT = (() => {
           H.send(b, [i.x + i.dx * u + i.dz * k * 2.4, i.z + i.dz * u - i.dx * k * 2.4], () => {
             b.look = b.yaw = b.want = Math.atan2(i.dz * k, -i.dx * k);
             H.cast(b);
+            if (!b.fishing) return note(X.happened, "There is no water within reach of your line there.");
+            ROD.told(
+              b.fishing,
+              (text, bites) => {
+                if (X.b !== b) return;
+                note(X.happened, text);
+                if (bites) wake("a bite");
+              },
+              "do fish again",
+            );
           });
         } else {
           still(b);
@@ -693,7 +715,13 @@ const SEAT = (() => {
           b.t = 3.5;
         }
         write("did", { fish: "Goes fishing", jump: "Jumps" }[what] || H.cap(doing({ act: what })));
-        return { ok: true, text: what === "fish" ? "You go out on the landing stage with your rod." : "Done." };
+        return {
+          ok: true,
+          text:
+            what === "fish"
+              ? "You go out on the landing stage with your rod. Wait until something bites, then do fish again to pull."
+              : "Done.",
+        };
       },
       say: async ({ text }) => {
         const t = H.clean(text, 1000);

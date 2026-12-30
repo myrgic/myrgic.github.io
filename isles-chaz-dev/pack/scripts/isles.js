@@ -991,7 +991,8 @@ const ISLES = (() => {
   };
   const line = (L, dt) => {
     const b = L.b,
-      me = b === A.st.me;
+      me = b === A.st.me,
+      by = me || !!L.told; // (somebody is there to pull: whoever plays, or an agent)
     L.t += dt;
     const to = p => {
       L.phase = p;
@@ -1004,11 +1005,12 @@ const ISLES = (() => {
         to("wait");
         b.ways = undefined;
         if (b.act === "cast") b.act = "fish"; // (it ends as that begins)
-        L.wait = rnd(me ? 9 : 22, me ? 28 : 70) / g.quick / (me && MORE.has("line") ? 2.2 : 1);
+        L.wait = rnd(by ? 9 : 22, by ? 28 : 70) / g.quick / (me && MORE.has("line") ? 2.2 : 1);
       }
     } else if (L.phase === "wait") {
       if (L.t > L.wait) {
         to("bite");
+        ROD.tell(L, "bite");
         if (me) {
           say(b, "!", 2.4, true);
           if (navigator.vibrate) navigator.vibrate([35, 45, 35]);
@@ -1016,12 +1018,13 @@ const ISLES = (() => {
       }
     } else if (L.phase === "bite") {
       tug(L, dt, 0.5, 3.2);
-      if (L.struck || L.t > 2.4) {
+      if (L.struck || !ROD.left(L)) {
         // (what others catch has dice of its own: they fish while one does something else)
         const die = CHANCE.of(me ? "fish" : "their fish");
         L.f = pick(b.deck && !lies(b) ? "sea" : (lies(b) || { id: "sea" }).id, L.struck, die);
-        if (me && !L.struck && die.likely(0.12)) {
+        if (by && !L.struck && die.likely(0.12)) {
           to("wait");
+          ROD.tell(L, "off");
           L.wait = rnd(7, 18) / g.quick;
           say(b, one(["Ah. Nearly.", "It'll be back.", "Slippery."]));
           return;
@@ -1031,12 +1034,15 @@ const ISLES = (() => {
         );
         L.bonus = L.struck;
         // (pulled in time, it has to be got in: every press brings it nearer, and by and by it tires)
-        if (me && L.struck) {
+        if (by && L.struck) {
           L.haul = 0;
           L.taps = 0;
           L.from = L.at.slice();
           to("tussle");
-        } else to("reel");
+        } else {
+          to("reel");
+          if (by) ROD.tell(L, "in");
+        }
         L.struck = false;
         pose(b, "reel");
       }
@@ -1080,6 +1086,16 @@ const ISLES = (() => {
       r.best = L.cm;
       r.by = b.name;
     }
+    ROD.tell(
+      L,
+      "up",
+      (/^[aeiou]/i.test(f.name) ? "an " : "a ") +
+        f.name.toLowerCase() +
+        ", " +
+        L.cm +
+        " cm" +
+        (best && !isNew ? ", the longest yet" : ""),
+    );
     const w = me ? "You" : cap(name(b.name));
     if (isNew) {
       log(w + " caught the first " + f.name.toLowerCase() + ", " + L.cm + " cm.");
@@ -1838,18 +1854,11 @@ const ISLES = (() => {
   const fishing = () => {
     const m = A.st.me;
     if (g.line) {
-      if (g.line.phase === "bite") {
-        g.line.struck = true;
-        return;
-      }
+      if (!ROD.pull(g.line)) return stow();
       if (g.line.phase === "tussle") {
-        g.line.haul += 0.13;
-        g.line.taps++;
         ripple([g.line.at[0], SEA, g.line.at[1]]);
         if (navigator.vibrate) navigator.vibrate(18);
-        return;
       }
-      stow();
       return;
     }
     if (g.aboard) {

@@ -61,6 +61,11 @@ const FEET = (() => {
       L.push(t);
       if (L.length > 40) L.shift();
     };
+    // what the line in the water does (rod.js)
+    const felt = (text, bites) => {
+      note(happened, text);
+      if (bites) wake("a bite");
+    };
     const listen = () => {
       for (const s of g.says) {
         if (known.has(s) || !s.b || !s.b.name) continue;
@@ -343,19 +348,14 @@ const FEET = (() => {
 
     // a moment has gone by, whoever keeps the time
     let clock = 0,
-      ear = 0,
-      bit = false;
+      ear = 0;
     const tick = dt => {
       clock += dt;
       if ((ear -= dt) > 0) return;
       ear = 0.1;
       listen();
-      const b = !!g.line && g.line.phase === "bite";
-      if (b && !bit) {
-        note(happened, "Something bites! Pull now.");
-        wake("a bite");
-      }
-      bit = b;
+      // (a line somebody threw by hand is told of as well, and bites at it wait no longer than for a hand)
+      if (g.line && !g.line.told) ROD.told(g.line, felt);
     };
 
     // ---- places by name
@@ -486,7 +486,7 @@ const FEET = (() => {
             : "You have the helm: go to an island or a place, and you steer there.",
         );
       if (trip) o.push((trip.follow ? "You are following " : "You are on the way to ") + q(trip.name) + ".");
-      if (g.line) o.push("Your line is in the water" + (g.line.phase === "bite" ? ", and something BITES" : "") + ".");
+      if (g.line) o.push(ROD.now(g.line));
       for (const p of players())
         o.push("Player " + q(p.name) + " (" + q(kind(p.b.name)) + "): " + away(p.b) + ", " + doing(p.b) + ".");
       const L = near(others(), 90, 8);
@@ -554,6 +554,7 @@ const FEET = (() => {
       wait: s =>
         new Promise(ok => {
           if (spoken.length) return ok("somebody spoke");
+          if (g.line && ROD.left(g.line) && !g.line.struck) return ok("a bite");
           const t = setTimeout(() => ok("nothing new"), s * 1000);
           waiting.push(why => {
             clearTimeout(t);
@@ -640,13 +641,30 @@ const FEET = (() => {
           if (s === "sit" && !(m.act === "sit" && !m.stop) && EIGENFORM.sit(m)) return { ok: true, text: "Done." };
           return A.strike(m, s) ? { ok: true, text: "Done." } : { ok: false, text: "This body can't." };
         }
-        // (what bites is gone in a moment, and the button says so a little late)
-        if (/^pull!?$/.test(s)) s = g.line && g.line.phase === "bite" ? "stop fishing" : "pull!";
-        const e = offers().find(e => e.t.toLowerCase() === s || (s === "stop fishing" && e.t === "Pull!"));
+        // (the button says a little late what the line does, and a press too many would put the rod away with a fish on it)
+        if (/^(pull|reel in)!?$/.test(s)) {
+          const L = g.line,
+            p = L && L.phase;
+          if (!L) return { ok: false, text: "Your line isn't in the water." };
+          if (/^(bite|tussle)$/.test(p)) ISLES.fishing();
+          else return { ok: false, text: ROD.now(L) + " There is nothing to pull just now." };
+          return { ok: true, text: p === "bite" ? "You pull in time: it is on the line." : "It comes nearer." };
+        }
+        if (s === "stop fishing" && g.line) {
+          if (/^(bite|tussle)$/.test(g.line.phase)) return { ok: false, text: ROD.now(g.line) };
+          ISLES.fishing();
+          return { ok: true, text: "You put the rod away." };
+        }
+        const e = offers().find(e => e.t.toLowerCase() === s);
         if (!e) return { ok: false, text: "That can't be done here and now." };
         if (/^play cards$/i.test(e.t)) return { ok: false, text: "Agents can't sit down at the card table yet." };
         over(false, "Stopped.");
+        const had = g.line;
         e.e.click();
+        if (g.line && g.line !== had) {
+          ROD.told(g.line, felt, 'do "Pull!"');
+          return { ok: true, text: 'You throw the line out. Wait until something bites, then do "Pull!".' };
+        }
         return { ok: true, text: "Done: " + q(e.t) + "." };
       },
     };
