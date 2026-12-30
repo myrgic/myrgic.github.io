@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "68917e2"
+  "commit": "20ec889"
  },
  "files": [
   {
@@ -138,13 +138,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-a-plotting-room/a-plotting-room.webp",
-   "mediaType": "image/webp",
-   "bytes": 30062,
-   "sha256": "bfe059ff407f02850f1d0bcc5ba201267734fd0d3787cd970e11169c79e122fc",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-27-engrams/engrams-2.webp",
    "mediaType": "image/webp",
    "bytes": 34584,
@@ -156,76 +149,6 @@
    "mediaType": "image/webp",
    "bytes": 62322,
    "sha256": "2ed7195bc6bd9d7cfd2db4bfdf692e5e144b2f44e040f7d019a09fe229b358e9",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/company-at-sea.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 154310,
-   "sha256": "d8eab0a7f5f04a19585ea4b946b9e5def8e0f4dfead05e46bb36520ad19fc983",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/company-at-sea.webp",
-   "mediaType": "image/webp",
-   "bytes": 8992,
-   "sha256": "8630e96ab3bc8e1f36c32554eb6550d33dc840f3b498cfbf0abd03c085ea79da",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/hearth-isle-built-anew.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 294829,
-   "sha256": "de59240846c972c982015187b54831e150b19b9bbdc5398274b45656654554ba",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/hearth-isle-built-anew.webp",
-   "mediaType": "image/webp",
-   "bytes": 11174,
-   "sha256": "76914062200cc52c8d32765156818a4f46c537ac68b4ef60df764ee0014c9b24",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/nine-islands-none-like-another.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 622523,
-   "sha256": "0e30d1ea2b93be71a01ac46feac6c0652f83102717be704d03701fdb5cdb0c40",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/nine-islands-none-like-another.webp",
-   "mediaType": "image/webp",
-   "bytes": 8670,
-   "sha256": "891172f70e1edfea0c7c3302b22a5c2aa5cba259bea55a690d8c61852eebe386",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/the-lost-isles-have-grown.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 238568,
-   "sha256": "e54ff648cefafad4d5287c5e6d4927786c6ac4b4c034ac4f8d078fc334856d5d",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/the-lost-isles-have-grown.webp",
-   "mediaType": "image/webp",
-   "bytes": 9030,
-   "sha256": "2880a74b86618c5dacd6963b7058f53259264d4c30286086cb51aa31f246cd6f",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-knobs/knobs.webp",
-   "mediaType": "image/webp",
-   "bytes": 33946,
-   "sha256": "d7839b889efd6733553e74bb8f4fd2dc9f271f73ba64cad1af5e60746e8b832c",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-quieter-fans/quieter-fans.webp",
-   "mediaType": "image/webp",
-   "bytes": 51658,
-   "sha256": "f4f94bb6140dc59c0a0d3bbc9e59defd65573b7b735e44e26b0177671675f07b",
    "annotations": {}
   },
   {
@@ -602,8 +525,15 @@
   {
    "path": "news/2026-12-30-handhold-an-island-for-your-own-hands/handhold-an-island-for-your-own-hands.webp",
    "mediaType": "image/webp",
-   "bytes": 30224,
-   "sha256": "805e3c8dedc826c85a76eae07e317f133c1ef3f1c37e0ef6888ed5c6c77e2ea1",
+   "bytes": 48726,
+   "sha256": "c7687e02492d2007b76ece79c90c381eb4db67336ad75d78c4f5a87b3f5107d3",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-hips-and-feet-in-vr/hips-and-feet-in-vr.webp",
+   "mediaType": "image/webp",
+   "bytes": 66196,
+   "sha256": "84778b1be0d0f092e4d3714dddf1e2c6f31e18b58db997038e592b7c8220b566",
    "annotations": {}
   },
   {
@@ -723,6 +653,20 @@
    "mediaType": "image/webp",
    "bytes": 97722,
    "sha256": "4d7b2053b089b5b86aa797e18bff839c2d496790f28a007ff2aecb25d1469b37",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-your-own-sound-system/your-own-sound-system-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 33696,
+   "sha256": "ac21fa2fed8e9b6c5b46ceabb218b592ec0d133be5609b67ab3b8d220729a239",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-your-own-sound-system/your-own-sound-system.webp",
+   "mediaType": "image/webp",
+   "bytes": 46098,
+   "sha256": "be78f7799bc34989d1f37fb20d4b736624bd2483dfc7c9fc5c671e2541029193",
    "annotations": {}
   },
   {
@@ -2602,8 +2546,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 119921,
-   "sha256": "cc2f2fad3f7eceba8c470eb8244dce8d27d8c41252e9b9d86f5120b94a78b14b",
+   "bytes": 119672,
+   "sha256": "7bae7f8aced7d616be16baca3408d67764b41b7e2308d0c9ba1b225eb29bad2c",
    "annotations": {}
   },
   {
