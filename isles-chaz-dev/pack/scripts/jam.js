@@ -1191,6 +1191,8 @@ const JAM = (() => {
     }
     for (const b of bits) {
       const k = b.t / b.l;
+      // (through one's own eyes a note right before them would be as large as a house)
+      if (VIEW.on && len(sub(b.p, VIEW.head().at)) < 10) continue;
       out.dot(b.p, b.r * (0.5 + Math.min(1, b.t * 5) * 0.7), b.c, Math.min(1, (1 - k) * 2), { s: b.star ? 2 : 11, add: b.star ? 1 : 0.15, r: b.star ? b.t * 6 : 0.22 * Math.sin(b.t * 6 + b.w) }); // prettier-ignore
     }
     // the fire takes part

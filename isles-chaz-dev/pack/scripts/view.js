@@ -119,7 +119,8 @@ const VIEW = (() => {
       t = q ? q[0] : "";
     if (t !== dot.dataset.t) ((dot.dataset.t = t), dot.classList.toggle("on", !!t));
   };
-  let aimT = 0;
+  let aimT = 0,
+    round = 0;
   const tick = dt => {
     T += dt;
     point(dt);
@@ -139,11 +140,15 @@ const VIEW = (() => {
       if (!ship || ship[0] !== o) {
         // (whoever has just come aboard looks ahead)
         ship = [o, o.yaw];
-        if (!H.walks()) st.yaw = o.yaw + Math.PI;
+        if (!H.walks() && !(worn && o.gentle)) {
+          round += turned(o.yaw + Math.PI - st.yaw);
+          st.yaw = o.yaw + Math.PI;
+        }
       }
       // (deck.js brings the eyes four fifths of the way already)
       const by = turned(o.yaw - ship[1]);
-      st.yaw += by * (H.walks() ? 0.2 : 1);
+      st.yaw += by * (H.walks() && !worn ? 0.2 : 1);
+      round += by;
       body += by;
       ship[1] = o.yaw;
     } else ship = null;
@@ -208,6 +213,56 @@ const VIEW = (() => {
       });
     }
   };
+  // My own arms are as long as they have to be for each hand to be where mine is. Both its bones grow by as much, so that its elbow is bent just as it was (b3Fold has the last word on that, and keeps it); by a third at the most, and beyond that a hand stops short, as it does in VRChat
+  const arms = me => {
+    const I = b3Limbs(me.name),
+      L = me.pose.L,
+      M = me.M,
+      k2 = M[0] * M[0] + M[1] * M[1] + M[2] * M[2],
+      { len, mul, add, norm, dot } = b3;
+    for (const s of [1, -1]) {
+      const a = I.arms[s],
+        w = lies.to && lies.to[s];
+      if (!a || a.e < 0 || !w) continue;
+      const at = (P, v) =>
+          [0, 1, 2].map(q => P.m[q * 3] * v[0] + P.m[q * 3 + 1] * v[1] + P.m[q * 3 + 2] * v[2] + P.o[q]),
+        d = [w[0] - M[12], w[1] - M[13], w[2] - M[14]],
+        t = [0, 1, 2].map(q => (M[q * 4] * d[0] + M[q * 4 + 1] * d[1] + M[q * 4 + 2] * d[2]) / k2),
+        A0 = at(L[a.i], a.S),
+        f = clamp(len(sub(t, A0)) / (len(sub(at(L[a.last], a.H), A0)) || 1), 0.8, 1.35);
+      // (and turned the little that is missing)
+      const u = norm(sub(at(L[a.last], a.H), A0)),
+        v = norm(sub(t, A0));
+      if (Math.acos(clamp(dot(u, v), -1, 1)) < 0.35) {
+        const R = B3B.onto(u, v);
+        for (const j of [a.i, ...I.kids[a.i]]) L[j] = Object.assign({}, L[j], { m: B3B.mm(R, L[j].m), o: add(A0, B3B.mv(R, sub(L[j].o, A0))) }); // prettier-ignore
+      }
+      if (Math.abs(f - 1) < 0.01) continue;
+      // each bone longer the way it lies, and no thicker (one saw it at once: Vroku, 2026-12-30)
+      const B = at(L[a.e], a.E),
+        C = at(L[a.last], a.H),
+        low = [a.e, ...I.kids[a.e]],
+        end = a.last !== a.e ? [a.last, ...I.kids[a.last]] : [],
+        longer = (list, from, to, by) => {
+          const v = norm(sub(to, from)),
+            R = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => (r === c ? 1 : 0) + (f - 1) * v[r] * v[c]));
+          for (const j of list) L[j] = Object.assign({}, L[j], { m: B3B.mm(R, L[j].m), o: add(add(from, by), B3B.mv(R, sub(L[j].o, from))) }); // prettier-ignore
+        };
+      longer(
+        [a.i, ...I.kids[a.i]].filter(j => !low.includes(j)),
+        A0,
+        B,
+        [0, 0, 0],
+      );
+      longer(
+        low.filter(j => !end.includes(j)),
+        B,
+        C,
+        mul(sub(B, A0), f - 1),
+      );
+      for (const j of end) L[j] = Object.assign({}, L[j], { o: add(L[j].o, mul(sub(C, A0), f - 1)) });
+    }
+  };
   const NONE = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   const scene = (s, cam) => {
     if (!on || !H.holds()) return;
@@ -218,6 +273,7 @@ const VIEW = (() => {
     const q0 = head().at,
       there = worn || !cam || Math.hypot(cam.eye[0] - q0[0], cam.eye[1] - q0[1], cam.eye[2] - q0[2]) < size(m) * 0.55;
     if (there) {
+      s.all = s.mons;
       s.cut = null;
       s.mons = s.mons.filter(q => q.who !== "hat" + m.id);
     }
@@ -230,7 +286,8 @@ const VIEW = (() => {
     if (Math.abs(by) > 0.01) me.M = b3.mm(b3.mm(b3.trs([me.M[12], me.M[13], me.M[14]], by), b3.trs([-me.M[12], -me.M[13], -me.M[14]])), me.M); // prettier-ignore
     if (worn && lies) {
       me.M = b3.mm(b3.trs(lies.by), me.M);
-      if (rig) wrists(me, rig);
+      if (lies.steps && HD_MONS[m.name]) TRACKERS.stand(me, lies.steps);
+      if (rig) (wrists(me, rig), arms(me));
     }
     if (i < 0 || !rig) return;
     const r = rig[i],
@@ -273,6 +330,20 @@ const VIEW = (() => {
     // a headset is put on, or taken off
     worn: v => ((worn = v), v || (lies = null)),
     lay: v => (lies = v),
+    // whoever has a headset on is turned round once, to look at what now begins: a is where to
+    face: a => {
+      if (worn) round += turned(a + Math.PI - A.st.yaw);
+    },
+    // how far whatever carries me has turned since that was last asked. In a headset only that may turn the world: a game that holds the camera still would hold one's head
+    carried: () => {
+      const v = round;
+      round = 0;
+      return v;
+    },
+    // how far before, beside and above the feet the head is
+    get rel() {
+      return rel;
+    },
     // which way the body stands, and how far it is turned round from where the feet go
     get body() {
       return body;

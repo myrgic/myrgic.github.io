@@ -283,6 +283,24 @@ const TOGETHER = (() => {
       closed(this, was);
     }
   }
+  // for voices (voice.js): the room, and whose each connection is. The host knows; a guest knows the host's, and is told the others by them
+  let vouched = [],
+    vouches = "";
+  const wire = () => {
+    if (!room || !links.size || role === "mind") return null;
+    const ids = new Map();
+    if (role === "host") {
+      for (const [i, l] of links) if (l.peer && !l.mind && !l.wait) ids.set(l.peer, i);
+      const L = [...ids].map(([p, i]) => [i, p]),
+        k = JSON.stringify(L);
+      if (k !== vouches) ((vouches = k), all({ t: "voices", L }));
+    } else {
+      for (const [i, p] of vouched) if (i !== myId && p !== TRYSTERO.selfId) ids.set(p, i);
+      const l = links.get(0);
+      if (l && l.peer) ids.set(l.peer, 0);
+    }
+    return { r: room.r, ids };
+  };
   const byPeer = p => [...links.values()].find(l => l.peer === p);
   const enter = (code, own) => {
     const r = TRYSTERO.joinRoom(
@@ -736,6 +754,7 @@ const TOGETHER = (() => {
             a: m.a,
             g: m.g,
             r: m.r,
+            h: m.h,
             c: m.c,
             u: m.u,
           },
@@ -785,6 +804,8 @@ const TOGETHER = (() => {
         if (m.t === "wild") BUGS.shared(i, m);
         else GREEN.smoked(i, m);
         all(Object.assign({}, m, { i }), false, l);
+      } else if (m.t === "screen" && people.has(i)) {
+        if (GUESTS.may) SCREEN.heard(m, people.get(i).who);
       } else if (m.t === "hush" && people.has(i)) {
         if (LURK.heard(m)) all(m, false, l);
       } else if (COURIER.heard(m, (people.get(i) || {}).who || "A friend", l, false)) return;
@@ -851,12 +872,15 @@ const TOGETHER = (() => {
         settle();
       } else if (m.t === "trust" || m.t === "crop") GUESTS.told(m);
       else if (m.t === "chess") CHESS.told(m);
+      else if (m.t === "voices")
+        vouched = Array.isArray(m.L) ? m.L.filter(q => Array.isArray(q) && whole(q[0], 1, MOST) !== null && typeof q[1] === "string" && q[1].length < 80).slice(0, MOST) : []; // prettier-ignore
       else if (m.t === "tag") TAG.told(m);
       else if (m.t === "score") GAMES.told(m);
       else if (m.t === "smoke") GREEN.smoked(whole(m.i, 0, MOST) || 0, m);
       else if (m.t === "wild") BUGS.shared(whole(m.i, 0, MOST) || 0, m);
       else if (m.t === "sail") SAILRACE.heard(whole(m.i, 0, MOST) || 0, m);
       else if (m.t === "boats") TRAFFIC.heard(m);
+      else if (m.t === "screen") SCREEN.heard(m, null);
       else if (m.t === "hush") LURK.heard(m);
       else if (COURIER.heard(m, (people.get(0) || {}).who || "A friend", l, true)) return;
       else if (m.t === "home") FLEET.take(m, (people.get(0) || {}).who, l);
@@ -998,6 +1022,7 @@ const TOGETHER = (() => {
     p.swim = SWIM.seen(m.w);
     p.pet = BUGS.theirs(m.g);
     p.ferry = FERRY.seen(m.r);
+    p.vr = HEADSET.seen(m.h);
     if (Array.isArray(m.s)) {
       const s = [
         num(m.s[0], -FAR, FAR),
@@ -1282,6 +1307,8 @@ const TOGETHER = (() => {
           r: FERRY.place(),
           // (the turtle I hold on to)
           u: ABYSS.place(),
+          // (my head and my hands, with a headset on)
+          h: HEADSET.place(),
           // (when that was, by my clock)
           c: r2(clock),
         },
@@ -1373,6 +1400,10 @@ const TOGETHER = (() => {
       fastPending: traceFastPending,
       peers: [...links.values()].filter(l => l.open && !l.over).map(l => l.c),
     }));
+  // whoever has a headset on: their head turns and their hands go where they are over there (before GRIP.tick, which gives them to the body)
+  const limbs = () => {
+    for (const p of people.values()) if (p.b) HEADSET.pose(p.b, here(p) ? p.vr : null);
+  };
   // what there is to draw of them: bodies, boats, and the lines they fish with
   const scene = (s, out) => {
     const m = A.st.me,
@@ -1386,7 +1417,11 @@ const TOGETHER = (() => {
         BOATS.gear(s, out, t, p.ship);
       }
       if (!p.b || !here(p) || !near(p.b.x, p.b.z)) continue;
-      if (!WYRM.theirs(s, p)) s.mons.push(A.bodyOf(p.b));
+      if (!WYRM.theirs(s, p)) {
+        const m = A.bodyOf(p.b);
+        if (p.vr) HEADSET.stand(m, p.b, p.vr);
+        s.mons.push(m);
+      }
       if (p.mate && p.ship.to) s.mons.push(A.bodyOf(p.mate));
       if (p.ferry) FERRY.theirs(s, p);
       if (p.pal && p.on < 0 && !p.ferry && !p.swim) s.mons.push(A.bodyOf(p.pal.b));
@@ -1908,6 +1943,8 @@ const TOGETHER = (() => {
     inParts,
     berth: () => berth(myId, H.g.riding),
     start,
+    limbs,
+    wire,
     tick,
     scene,
     tags,

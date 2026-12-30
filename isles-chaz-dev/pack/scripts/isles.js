@@ -1299,7 +1299,10 @@ const ISLES = (() => {
       [x, z, r, , y] = b.spot
         ? [b.spot[0], b.spot[1], b.spot[3], "", b.spot[2]]
         : k < 0
-          ? H.helm
+          ? // (with a headset on one sits looking ahead: nobody can look over their own back for long)
+            HEADSET.on && b === A.st.me && o.kind === "rowboat"
+            ? [H.helm[0], H.helm[1], 0, H.helm[3], H.helm[4]]
+            : H.helm
           : H.seats[k] || H.seats[0];
     place(b, x, z, line ? 1.45 : r, o, y);
     b.yaw = o.yaw + (line ? 1.45 : r);
@@ -1750,6 +1753,7 @@ const ISLES = (() => {
     A.go(m, 0, 0, false, dt);
     w();
   };
+  const WHEEL = { sloop: -18.7, brigantine: -25.3, galleon: -33.6 };
   // whoever has the helm, at the oars or the wheel
   const steers = m => {
     m.act = boat.kind === "rowboat" && boat.v > 4 ? "row" : SHIPS[boat.kind].helm[3];
@@ -1757,8 +1761,7 @@ const ISLES = (() => {
     m.stop = false;
     if (boat.kind === "rowboat") m.ways = { reach: 0, glad: 0, low: 0, look: 0, lean: 0, clock: T };
     if (boat.kind === "rowboat") GRIP.oars(m, hull(boat), (T * 2.6) % TAU, Math.min(1, Math.abs(boat.v) / 8));
-    else if (SHIPS[boat.kind].room)
-      GRIP.wheel(m, hull(boat), [0, 22.5, { sloop: -18.7, brigantine: -25.3, galleon: -33.6 }[boat.kind]], boat.tr);
+    else if (SHIPS[boat.kind].room) GRIP.wheel(m, hull(boat), [0, 22.5, WHEEL[boat.kind]], boat.tr);
   };
   const drift = (dt, about) => {
     const m = A.st.me;
@@ -1900,7 +1903,9 @@ const ISLES = (() => {
   // (the spyglass goes last of all, behind whatever else there is to do)
   const offers = () => {
     const o = offer();
-    if (!AWAY.on && !PHOTO.on && o.act !== null && GLASS.may) (o.rest || (g.aboard ? (o.rest = []) : [])).push(["Spyglass", GLASS.open], ["Change the view", VIEW.next]); // prettier-ignore
+    // (what one can do anywhere is under the button with the face, folds.js, and not here as well. At sea there is no such button)
+    if (g.aboard && !AWAY.on && !PHOTO.on && !HEADSET.on && o.act !== null && GLASS.may)
+      (o.rest || (o.rest = [])).push(["Spyglass", GLASS.open]);
     return o;
   };
   const besides = (o, q) => {
@@ -2070,7 +2075,7 @@ const ISLES = (() => {
       if (g.dig && dist(g.dig, m) < 9)
         acts.push(
           Object.assign(["Dig here", () => GRIP.dig([g.dig.x, 0, g.dig.z], dig)], {
-            on: { x: g.dig.x, y: land(g.dig.x, g.dig.z), z: g.dig.z, size: 6 },
+            on: { x: g.dig.x, y: land(g.dig.x, g.dig.z), z: g.dig.z, spot: true, size: 6 },
           }),
         );
       if (free && AWAY.at()) acts.push([AWAY.at()[0], () => through()]);
@@ -2088,6 +2093,7 @@ const ISLES = (() => {
         if (chess.act && byRook) fish.unshift(chess.act);
         ask(STORM);
         ask(LOOSE);
+        ask(SCREEN);
         ask(LOST);
         ask(MARKET);
         if (BUGS.offer()) acts.push(BUGS.offer());
@@ -2127,12 +2133,11 @@ const ISLES = (() => {
           const q = word(b);
           acts.push(b.guest ? about(b, ["Say hello to " + b.guest.name, q[1]]) : q);
         }
+        ask(YARD);
         ask(MORE);
         ask(GRIP);
         if (atTable()) fish.unshift(["Bug battle", BUGS.choose]);
         fish.push(...JAM.others());
-        const plays = EIGENFORM.open(m, "music");
-        if (plays) fish.unshift([plays.d.act, () => EIGENFORM.act(m, plays.f.id, plays.d.act)]);
         if (
           water(
             m,
@@ -2318,7 +2323,7 @@ const ISLES = (() => {
   // where that is which doesn't say so itself, for whoever looks or points at it
   const placed = q => {
     const t = q[0],
-      put = (x, z, size, y = A.high(x, z)) => (q.on = { x, y, z, size });
+      put = (x, z, size, y = A.high(x, z)) => (q.on = { x, y, z, size, spot: true });
     if (AWAY.on || g.aboard || INDOORS.inside || adrift()) return;
     if (/^(Sit down for cards|Bug battle)/.test(t)) put(TABLE.x, TABLE.z, 11);
     else if (/^(Make music|Cook something)/.test(t) && dist(A.st.me, { x: 0, z: 0 }) < 24) put(0, 0, 10);
@@ -2450,7 +2455,7 @@ const ISLES = (() => {
   };
   // what a line out of somebody's eyes or hand meets: the offer it goes nearest to, and none that it goes past
   const aimed = (eye, dir) => {
-    if ($("book").open || AWAY.on || elsewhere()) return null;
+    if ($("book").open || (!HEADSET.on && (AWAY.on || elsewhere()))) return null;
     const V = A.b3;
     let best = null,
       least = 1;
@@ -2776,6 +2781,7 @@ const ISLES = (() => {
       // (in the city everybody is a sprite: city.js sees to them)
       if (AWAY.id !== "city") N.scene(s, out);
       BUGS.scene(s, out);
+      if (HEADSET.on && !GAZE.on) VIEW.scene(s, cam);
       return pour(s, out);
     }
     AWAY.doors(s, out, T);
@@ -2882,6 +2888,7 @@ const ISLES = (() => {
     RINGS.scene(s, out);
     SEEK.scene(s, out);
     TOYS.scene(s, out);
+    YARD.scene(s);
     PHOTO.held(s);
     GLASS.held(s);
     if (GLASS.on) GLASS.scene(s);
@@ -2890,6 +2897,9 @@ const ISLES = (() => {
     else if (!GAZE.on && !CARDTABLE.on && !CHESS.on && !REGATTA.on && !BOARD.on) MOMENTS.scene(s);
     CARRY.scene(s, out);
     GRIP.scene(s, out);
+    // (whoever is over comes before whatever they hold: an instrument looks for the hands it is in, and finds none otherwise)
+    const lines = N.scene(s, out);
+    VOICE.scene(out, s);
     JAM.scene(s, out);
 
     if (!INDOORS.inside) BUGS.scene(s, out);
@@ -2909,6 +2919,7 @@ const ISLES = (() => {
     LOCALS.scene(s, out);
     STORM.scene(s, out);
     LOOSE.scene(s, out);
+    SCREEN.scene(s);
     FERRY.scene(s, out);
     MORE.scene(s, out);
     BOATS.scene(s, out);
@@ -2961,7 +2972,6 @@ const ISLES = (() => {
     }
     for (const o of g.crew) s.mons.push(A.bodyOf(o));
     WYRM.scene(s, out);
-    const lines = N.scene(s, out);
     // (after whoever is over is in the picture: they hold things as well)
     dusk(s, A.afar(600) - 90, () => ARCHERY.scene(s, out));
     SURF.scene(s, out);
@@ -3430,7 +3440,7 @@ const ISLES = (() => {
     if (moved || BUGS.on || CARDTABLE.on || JAM.on || CHESS.on || REGATTA.on || BOARD.on) quiet = 0;
     else quiet += dt;
     if (T - A.touch() < 0.1 || ARRIVAL.on || BOT.acting) quiet = 0;
-    const away = quiet > 50 && !$("book").open;
+    const away = quiet > 50 && !$("book").open && !HEADSET.on;
     document.body.classList.toggle("idle", away);
     TOUR.tick(dt, quiet, away && !WYRM.up && !SWIM.on && !AWAY.on && !INDOORS.inside && !g.line);
     if (away && !g.aboard && !TOUR.on) st.yaw += dt * 0.018;
@@ -3476,6 +3486,7 @@ const ISLES = (() => {
       if (i && !SURF.on) g.isle = i; // (a wave comes by the others, and lands nobody there)
     }
     N.tick(dt);
+    VOICE.tick(dt);
     EVENING.tick(dt);
     PANEL.tick();
     EIDOLONS.tick();
@@ -3487,6 +3498,7 @@ const ISLES = (() => {
     RINGS.tick(dt);
     SEEK.tick(dt);
     TOYS.tick(dt);
+    YARD.tick(dt);
     UI.tick(dt);
     ahead(dt, moved);
 
@@ -3497,6 +3509,7 @@ const ISLES = (() => {
     CARRY.tick(dt, moved);
     // (before the hands: they go where the instrument has them in this same picture)
     JAM.tick(dt, moved);
+    N.limbs();
     GRIP.tick(dt, moved);
     PHOTO.gaze();
     MOMENTS.tick(dt, moved);
@@ -3591,6 +3604,7 @@ const ISLES = (() => {
     STUDIO.tick(dt);
     STORM.tick(dt);
     LOOSE.tick(dt);
+    SCREEN.tick(dt);
     FERRY.tick(dt);
     for (const h of g.hearts) h.t += dt;
     g.hearts = g.hearts.filter(h => h.t < 2.4);
@@ -3600,11 +3614,13 @@ const ISLES = (() => {
   const under = (dt, moved) => {
     STORM.tick(dt);
     LOOSE.tick(dt);
+    SCREEN.tick(dt);
     if (g.waved && (g.waved -= dt) <= 0) {
       g.waved = 0;
       if (A.st.me.act === "wave" || A.st.me.act === "cheer") rest(A.st.me);
     }
     N.tick(dt);
+    VOICE.tick(dt);
     SEAT.tick(dt);
     // (friends may sit at my card table while I am in here)
     if (!N.visiting() && N.people.size) {
@@ -3727,7 +3743,10 @@ const ISLES = (() => {
       if (on && g.line) stow();
       // (nobody at the wheel: she drifts to a stop)
       const about = !!DECK.at;
-      const [hx, hz, fast] = HELM.steer(!about && on) || (about ? [0, 0] : [...VIEW.wheel(dx, dz, boat.yaw), run]);
+      const [hx, hz, fast] =
+        HELM.steer(!about && on) ||
+        (!about && CLASP.steer()) ||
+        (about ? [0, 0] : [...VIEW.wheel(dx, dz, boat.yaw), run]);
       if (!about && on) steered = T;
       sail(hx, hz, fast, dt);
       drift(dt, about && DECK.drive(dx, dz, run, dt));
@@ -4135,6 +4154,7 @@ const ISLES = (() => {
     items: p => BAG.page("items", p),
     kitchen: p => BAG.page("kitchen", p),
     ferry: p => FERRY.page(p),
+    screen: p => SCREEN.page(p),
     memory: (p, q) => STORM.page(p, q),
     kept: (p, q) => LOOSE.page(p, q),
     garden: p => BAG.page("garden", p),
@@ -4338,6 +4358,7 @@ const ISLES = (() => {
           el("p", "dim", "By itself it goes by what you use: touch the screen and the thumb buttons come, move the mouse and they go. To look round, hold the right button of the mouse, or use two fingers on the trackpad."),
         ), // prettier-ignore
         part("Sound", KNOBS.sound(pick, rows)),
+        VOICE.settings(part, rows, pick),
         part("Graphics", ...KNOBS.picture(el, pick, rows)),
         part(
           "The isles",
@@ -4424,6 +4445,14 @@ const ISLES = (() => {
                   b.onclick = () => ($("book").close(), HEADSET.toggle());
                   return b;
                 })(),
+                rows(
+                  // (measured by itself; whoever says how tall they are is believed)
+                  pick("You are this tall", [["", "Measure me"], ...[150, 160, 170, 180, 190, 200].map(v => [String(v), v + " cm"])], String(S.vrTall || ""), v => ((S.vrTall = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
+                  pick("Match me by", [["", "My height"], ["arms", "My arms"]], S.vrBy || "", v => ((S.vrBy = v), keep(), HEADSET.measure())), // prettier-ignore
+                  pick("Body trackers", [["", "Off"], ["1", "On"]], String(S.vrBody || ""), v => ((S.vrBody = +v || 0), keep())), // prettier-ignore
+                  pick("Sharpness in there", [["", "By itself"], ["1", "Full"], ["0.8", "80%"], ["0.65", "65%"]], String(S.vrFine || ""), v => ((S.vrFine = +v || 0), keep())), // prettier-ignore
+                  pick("Glow and blur in there", [["", "Off"], ["1", "On"]], String(S.vrGlow || ""), v => ((S.vrGlow = +v || 0), keep())), // prettier-ignore
+                ),
               ]
             : []),
           el(
@@ -4999,47 +5028,49 @@ const ISLES = (() => {
               ? "Swap critters"
               : t === "gift"
                 ? "A present"
-                : t === "ferry"
-                  ? "The Briny Dash"
-                  : t === "memory"
-                    ? "What Storm remembers"
-                    : t === "kept"
-                      ? "Loose End"
-                      : t === "rooms"
-                        ? "Rooms"
-                        : t === "decor"
-                          ? "Decorate"
-                          : t === "music"
-                            ? "Music"
-                            : MAKE[t]
-                              ? "Create"
-                              : t === "first"
-                                ? "Welcome to Myrgic Isles"
-                                : t === "roadmap"
-                                  ? "Roadmap"
-                                  : t === "news"
-                                    ? "What's new"
-                                    : t === "packs"
-                                      ? "Packs"
-                                      : t === "neighbour"
-                                        ? "Neighbours"
-                                        : t === "eidolon"
-                                          ? "Eidolons"
-                                          : t === "letin"
-                                            ? "Let an agent in"
-                                            : t === "past"
-                                              ? "Log"
-                                              : t === "plotroom"
-                                                ? "Plotting room"
-                                                : t === "feedback"
-                                                  ? "Feedback"
-                                                  : t === "figures"
-                                                    ? "Figures"
-                                                    : t === "engram"
-                                                      ? "Engram"
-                                                      : t === "share"
-                                                        ? SHARE.title()
-                                                        : "Settings";
+                : t === "screen"
+                  ? "The big screen"
+                  : t === "ferry"
+                    ? "The Briny Dash"
+                    : t === "memory"
+                      ? "What Storm remembers"
+                      : t === "kept"
+                        ? "Loose End"
+                        : t === "rooms"
+                          ? "Rooms"
+                          : t === "decor"
+                            ? "Decorate"
+                            : t === "music"
+                              ? "Music"
+                              : MAKE[t]
+                                ? "Create"
+                                : t === "first"
+                                  ? "Welcome to Myrgic Isles"
+                                  : t === "roadmap"
+                                    ? "Roadmap"
+                                    : t === "news"
+                                      ? "What's new"
+                                      : t === "packs"
+                                        ? "Packs"
+                                        : t === "neighbour"
+                                          ? "Neighbours"
+                                          : t === "eidolon"
+                                            ? "Eidolons"
+                                            : t === "letin"
+                                              ? "Let an agent in"
+                                              : t === "past"
+                                                ? "Log"
+                                                : t === "plotroom"
+                                                  ? "Plotting room"
+                                                  : t === "feedback"
+                                                    ? "Feedback"
+                                                    : t === "figures"
+                                                      ? "Figures"
+                                                      : t === "engram"
+                                                        ? "Engram"
+                                                        : t === "share"
+                                                          ? SHARE.title()
+                                                          : "Settings";
     tabs.replaceChildren(
       ...(TABS[t] || MAKE[t] || BAGS[t] || MEET[t]
         ? Object.entries([TABS, MAKE, BAGS, MEET].find(q => q[t])).map(([k, word]) => {
@@ -5878,7 +5909,13 @@ const ISLES = (() => {
     });
     // Whatever is on the list (W.things) is as large as the list says, whoever put it out and whenever: what lay here before the list was put right, and what a friend with an older version sends, comes out at its size too. setUp: at any size, for what belongs to an island
     A.setUp = A.place;
-    A.place = (n, x, z, k, yaw) => A.setUp(n, x, z, (W.things.find(t => t.id === n) || { k }).k, yaw);
+    A.place = (n, x, z, k, yaw) => {
+      const t = W.things.find(t => t.id === n);
+      return A.setUp(n, x, z, !t ? k : t.scales && k >= 0.4 ? Math.min(4, k) : t.k, yaw);
+    };
+    HIFI.start(A);
+    // (what everybody has, also whoever played before there was any)
+    for (const t of W.things) if (t.scales) S.have[t.id] = 1;
     A.st.speed = SPEED;
     const v = version();
     $("version").textContent = (ENVIRONMENT.canChoose() ? ENVIRONMENT.here.name + " · " : "") + v.short;
@@ -6574,23 +6611,72 @@ const ISLES = (() => {
       // [name, x, z, how wide] of what has one
       sights: () => I.L.map(i => [i.name, i.x, i.z, i.r]),
     });
+    SCREEN.start({
+      api: A,
+      S,
+      keep,
+      isles: I,
+      el,
+      show,
+      decks: PLAN.loose.DECKS,
+      sizes: () => (A.replant(), keep()),
+      toast: (t, w) => toast(t, null, w),
+    });
+    YARD.start({ api: A, isles: I, toast: (t, w) => toast(t, null, w) });
+    CLASP.start({
+      api: A,
+      // the boat I am steering, and where her wheel is
+      helm: () =>
+        g.aboard && !DECK.at && g.riding === null
+          ? { boat, hull: hull(boat), wheel: SHIPS[boat.kind].room ? [0, 22.5, WHEEL[boat.kind]] : null }
+          : null,
+      line: () => g.line,
+      strike: fishing,
+    });
+    MIRROR.start({
+      S,
+      keep,
+      // who is to be seen in it: me, or everybody there is
+      people: me =>
+        me
+          ? [A.st.me]
+          : [A.st.me, ...A.st.herd, ...LOCALS.bodies.values(), ...crowd().map(p => p.b)].filter(b => b && b.K),
+      // where my own face is, and which way it looks
+      face: () => {
+        const h = VIEW.head(),
+          c = Math.cos(h.tip),
+          s = A.st.me.size || 16;
+        return { at: [h.at[0], h.at[1] - s * 0.02, h.at[2]], d: [-Math.sin(h.yaw) * c, -Math.sin(h.tip), -Math.cos(h.yaw) * c], size: s }; // prettier-ignore
+      },
+    });
     HEADSET.start({
       api: A,
       holds: () => eyeOf === "view",
       busy: () => !!g.line || CARRY.on || (g.aboard && !DECK.at),
       say: t => toast(t, null, "Headset"),
-      // (a headset has twice the picture to draw, and no time for it)
-      fine: v => AREA.detail(v ? 0 : S.detail || ""),
       // what is being said, by the game and by whoever is there
       heard: () => [...["toast", "words"].map($).filter(e => e && !e.hidden && e.checkVisibility && e.checkVisibility({ opacityProperty: true })).map(e => e.innerText.replace(/\s+/g, " ").trim()), ...g.says.slice(-2).map(s => s.el.textContent)].filter(Boolean), // prettier-ignore
       aimed,
       takeUp,
       press,
       show,
+      S,
+      // (what a hand is at: the nearest there is to do within its reach)
+      reached: p => {
+        let best = null,
+          least = 5;
+        for (const q of [...all, ...FRIENDS.about()])
+          for (const [x, y, z, w] of rounds(q.on)) {
+            const d = Math.hypot(x - p[0], y - p[1], z - p[2]) - w;
+            if (d < least) ((least = d), (best = q));
+          }
+        return best;
+      },
+      table: () => (BUGS.on ? BUGS.table : null),
       // (the page that is open, or whatever else has the say: the shop, a boat that is done up)
-      book: () => ($("book").open ? $("book") : [$("counter"), $("refit")].find(e => e && !e.hidden && e.offsetParent !== null) || [$("counter"), $("refit")].find(e => e && !e.hidden && e.getClientRects().length) || null), // prettier-ignore
+      book: () => (BUGS.on ? $("bugs") : $("book").open ? $("book") : [$("counter"), $("refit")].find(e => e && !e.hidden && e.offsetParent !== null) || [$("counter"), $("refit")].find(e => e && !e.hidden && e.getClientRects().length) || null), // prettier-ignore
       shut: () => ($("book").open ? $("book").close() : dispatchEvent(new KeyboardEvent("keydown", { code: "Escape", cancelable: true }))), // prettier-ignore
-      offers: () => every.map(q => [q[0], () => takeUp(q)]), // prettier-ignore
+      offers: () => [...every.map(q => [q[0], () => takeUp(q)]), VOICE.row()].filter(Boolean), // prettier-ignore
     });
     VIEW.start({
       api: A,
@@ -6601,12 +6687,12 @@ const ISLES = (() => {
       aimed,
       busy: () => $("book").open || choosing() || UI.titled,
       // (is it for the player to see from where he likes just now?)
-      can: () => !(UI.titled || ARRIVAL.on || TOUR.on || WYRM.up || SWIM.on || elsewhere() || STUDIO.on || COUNTER.on || BOATS.on || SURF.on || SLED.on || FERRY.on), // prettier-ignore
+      can: () => HEADSET.on ? !(UI.titled || STUDIO.on) : !(UI.titled || ARRIVAL.on || TOUR.on || WYRM.up || SWIM.on || elsewhere() || STUDIO.on || COUNTER.on || BOATS.on || SURF.on || SLED.on || FERRY.on), // prettier-ignore
       holds: () => eyeOf === "view",
       helm: () => (g.aboard && !DECK.at) || g.riding !== null,
       walks: () => !!DECK.at,
       indoors: () => !!INDOORS.inside,
-      carrier: () => (g.aboard || g.riding !== null ? ship() : null),
+      carrier: () => (g.aboard || g.riding !== null ? ship() : HEADSET.on ? (FERRY.on && FERRY.hull) || (WYRM.up && WYRM.b) || ((SLED.on || SURF.on) && A.st.me) || null : null), // prettier-ignore
     });
     PHOTO.start({
       api: A,
@@ -6721,6 +6807,7 @@ const ISLES = (() => {
         keep();
       },
     });
+    VOICE.start({ api: A, S, keep, toast: (t, w) => toast(t, null, w) });
     N.start({
       api: A,
       g,
@@ -7921,6 +8008,7 @@ const ISLES = (() => {
       if (!e.repeat) press("deck");
     } else if (k === "KeyG" && !$("call").hidden) {
       if (!e.repeat) $("call").click();
+    } else if (VOICE.key(e)) {
     } else if (k === "KeyT" && (N.on() || ROOMS.line || SEAT.any())) {
       N.talk();
     } else if (k === "KeyJ") show("fish");
@@ -8000,6 +8088,12 @@ const ISLES = (() => {
     within: (p, b) => !p.table && INDOORS.within(p, b.x, b.z),
     // whose camera it is just now: the first that wants it. who() says which, for one goes over into the next (goOver, area/area.js)
     eye: () => {
+      // (whoever has a headset on sees out of their own head, and no camera of ours takes that away: docs/VR_MARK2.md)
+      const own = HEADSET.on && VIEW.eye();
+      if (own) {
+        eyeOf = "view";
+        return own;
+      }
       for (const [n, f] of EYES) {
         const e = f();
         if (e) {

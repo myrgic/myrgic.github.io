@@ -49,7 +49,8 @@ const RESIDENTS = (() => {
       const r = ALL.find(r => r.who.id === id);
       return r && r.there && has(r.there, place) ? r.there[place] : null;
     },
-    packs: () => ALL.filter(r => r.pack).map(r => r.pack),
+    // (and an island of ours that nobody lives on)
+    packs: () => [...ALL.filter(r => r.pack).map(r => r.pack), HANDHOLD_PACK],
     // what they say of their own accord, where that isn't in a pack
     says: id => of(id).says || [],
     // whose pack that is: the resident's id, or ""

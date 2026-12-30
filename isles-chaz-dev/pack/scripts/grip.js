@@ -33,6 +33,8 @@ const GRIP = (() => {
   // ---- what is asked for
   // a hand of somebody's goes to a place for so long. side: 1 the left, -1 the right, 0 whichever is nearer
   const hold = (b, side, at, secs, k = 1, still = false) => {
+    // (with a headset on my hands are where mine are, whatever anybody here has for them to do; but for an instrument)
+    if (HEADSET.on && b === A.st.me && !at.mine && !JAM.on) return side || 1;
     const p = at.own ? null : typeof at === "function" ? at(0) : at,
       s = side || (Math.sin(b.yaw) * (p[2] - b.z) - Math.cos(b.yaw) * (p[0] - b.x) < 0 ? 1 : -1);
     held = held.filter(q => q.b !== b || q.side !== s);
@@ -285,7 +287,8 @@ const GRIP = (() => {
       if (b !== m) {
         const l = d2(b, m),
           near = l < 30 && !H.adrift() && !(b.act && /^(fish|cast|reel|aim|table|dance|sow)$/.test(b.act));
-        if (near) q.look = { at: head(m), k: clamp((30 - l) / 10) * (b.amp > 0.4 ? 0.5 : 1) };
+        if (b.sees) q.look = { at: b.sees, k: 1 };
+        else if (near) q.look = { at: head(m), k: clamp((30 - l) / 10) * (b.amp > 0.4 ? 0.5 : 1) };
         // with his hands, while he says something
         const speaks = says.some(s => s.b === b);
         if (speaks && !b.act && b.amp < 0.05 && !b.deck && !b.guest && l < 60) {
@@ -322,7 +325,12 @@ const GRIP = (() => {
       } else b.spade = null;
     }
     // me: whoever speaks to me, else whoever is before me
-    if (partner && partner.b !== m && partner.b.x !== undefined) touch(m).look = { at: head(partner.b), k: 1 };
+    // (with a headset on I look where I look: one sees it in a mirror)
+    if (HEADSET.on) {
+      const h = VIEW.head(),
+        k = Math.cos(h.tip) * 60;
+      touch(m).look = { at: [h.at[0] - Math.sin(h.yaw) * k, h.at[1] - Math.sin(h.tip) * 60, h.at[2] - Math.cos(h.yaw) * k], k: 1 }; // prettier-ignore
+    } else if (partner && partner.b !== m && partner.b.x !== undefined) touch(m).look = { at: head(partner.b), k: 1 };
     else if (!H.adrift() && !m.act) {
       let best = null,
         far = 26;

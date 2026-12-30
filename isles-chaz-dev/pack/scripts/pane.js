@@ -147,8 +147,9 @@ const PANE = (() => {
   const spot = (root, x, y) => {
     const r = frame(root),
       p = [r.left + x * r.width, r.top + y * r.height],
-      e = document.elementFromPoint(...p);
-    return [e && root.contains(e) ? e : null, ...p];
+      // (whatever else lies over it on the page is nothing to a hand that points at the panel)
+      e = document.elementsFromPoint(...p).find(e => root.contains(e));
+    return [e || null, ...p];
   };
   const LIVE =
     "button,a[href],input,select,textarea,summary,label,[role=tab],[role=button],[tabindex]:not([tabindex='-1'])";
