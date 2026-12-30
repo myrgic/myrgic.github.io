@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "b154320"
+  "commit": "22e3ec4"
  },
  "files": [
   {
@@ -1320,8 +1320,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 278665,
-   "sha256": "f85c4c0ec2e6f002efed5ad21a1bc02cb0f1e621dd8951c54fc4165f507c0b69",
+   "bytes": 278971,
+   "sha256": "dcfb5ac4036d9c787e66f3fc9b6c29e5898ec2aef2493a1f239016add77096ab",
    "annotations": {
     "order": 216
    }

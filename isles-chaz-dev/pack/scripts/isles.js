@@ -3048,22 +3048,26 @@ const ISLES = (() => {
     },
     SIGNS = [];
   // Can he get away from where he stands? He tries it, with his own legs and hands: a run of two seconds each way, before anybody sees him. What stands in his way can't be asked for this, for much of it can be climbed
+  let trying = null; // (while he tries: whether he got as far as the water)
   const shutIn = m => {
     const was = Object.assign({}, m),
       back = () => {
         for (const k in m) if (!(k in was)) delete m[k];
         Object.assign(m, was, { mv: undefined });
       };
+    trying = { wet: false };
     try {
       for (let a = 0; a < 8; a++) {
         back();
         for (let t = 0; t < 60; t++) {
           A.go(m, Math.sin(a * 0.7854), Math.cos(a * 0.7854), true, 1 / 30);
-          if (Math.hypot(m.x - was.x, m.z - was.z) > 7) return false;
+          // (swimming is getting away too)
+          if (trying.wet || Math.hypot(m.x - was.x, m.z - was.z) > 7) return false;
         }
       }
       return true;
     } finally {
+      trying = null;
       back();
     }
   };
@@ -7861,6 +7865,8 @@ const ISLES = (() => {
     // (at the water, feet first; or already on the way down, from high up over deep water: then he dives)
     plunge: (b, there, { vx, vz }) => {
       if (SWIM.on) return;
+      // (only a try, before anybody can swim: shutIn)
+      if (trying) return void (trying.wet = trying.wet || there);
       const y = b.y + b.up;
       if (!there) {
         const t = (Math.sqrt(b.uv * b.uv + 200 * Math.max(0, y - SEA)) + b.uv) / 100;
