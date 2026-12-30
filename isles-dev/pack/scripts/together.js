@@ -283,6 +283,24 @@ const TOGETHER = (() => {
       closed(this, was);
     }
   }
+  // for voices (voice.js): the room, and whose each connection is. The host knows; a guest knows the host's, and is told the others by them
+  let vouched = [],
+    vouches = "";
+  const wire = () => {
+    if (!room || !links.size || role === "mind") return null;
+    const ids = new Map();
+    if (role === "host") {
+      for (const [i, l] of links) if (l.peer && !l.mind && !l.wait) ids.set(l.peer, i);
+      const L = [...ids].map(([p, i]) => [i, p]),
+        k = JSON.stringify(L);
+      if (k !== vouches) ((vouches = k), all({ t: "voices", L }));
+    } else {
+      for (const [i, p] of vouched) if (i !== myId && p !== TRYSTERO.selfId) ids.set(p, i);
+      const l = links.get(0);
+      if (l && l.peer) ids.set(l.peer, 0);
+    }
+    return { r: room.r, ids };
+  };
   const byPeer = p => [...links.values()].find(l => l.peer === p);
   const enter = (code, own) => {
     const r = TRYSTERO.joinRoom(
@@ -852,6 +870,8 @@ const TOGETHER = (() => {
         settle();
       } else if (m.t === "trust" || m.t === "crop") GUESTS.told(m);
       else if (m.t === "chess") CHESS.told(m);
+      else if (m.t === "voices")
+        vouched = Array.isArray(m.L) ? m.L.filter(q => Array.isArray(q) && whole(q[0], 1, MOST) !== null && typeof q[1] === "string" && q[1].length < 80).slice(0, MOST) : []; // prettier-ignore
       else if (m.t === "tag") TAG.told(m);
       else if (m.t === "score") GAMES.told(m);
       else if (m.t === "smoke") GREEN.smoked(whole(m.i, 0, MOST) || 0, m);
@@ -1905,6 +1925,7 @@ const TOGETHER = (() => {
     berth: () => berth(myId, H.g.riding),
     start,
     limbs,
+    wire,
     tick,
     scene,
     tags,

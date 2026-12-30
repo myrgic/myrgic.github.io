@@ -85,6 +85,7 @@ const FRIENDS = (() => {
           return b;
         }),
       ),
+      VOICE.menu(q),
     );
   };
   return {

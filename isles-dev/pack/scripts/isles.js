@@ -2827,6 +2827,7 @@ const ISLES = (() => {
     GRIP.scene(s, out);
     // (whoever is over comes before whatever they hold: an instrument looks for the hands it is in, and finds none otherwise)
     const lines = N.scene(s, out);
+    VOICE.scene(out, s);
     JAM.scene(s, out);
 
     if (!INDOORS.inside) BUGS.scene(s, out);
@@ -3410,6 +3411,7 @@ const ISLES = (() => {
       if (i && !SURF.on) g.isle = i; // (a wave comes by the others, and lands nobody there)
     }
     N.tick(dt);
+    VOICE.tick(dt);
     EVENING.tick(dt);
     PANEL.tick();
     EIDOLONS.tick();
@@ -3537,6 +3539,7 @@ const ISLES = (() => {
       if (A.st.me.act === "wave" || A.st.me.act === "cheer") rest(A.st.me);
     }
     N.tick(dt);
+    VOICE.tick(dt);
     SEAT.tick(dt);
     // (friends may sit at my card table while I am in here)
     if (!N.visiting() && N.people.size) {
@@ -4267,6 +4270,7 @@ const ISLES = (() => {
           el("p", "dim", "By itself it goes by what you use: touch the screen and the thumb buttons come, move the mouse and they go. To look round, hold the right button of the mouse, or use two fingers on the trackpad."),
         ), // prettier-ignore
         part("Sound", KNOBS.sound(pick, rows)),
+        VOICE.settings(part, rows, pick),
         part("Graphics", ...KNOBS.picture(el, pick, rows)),
         part(
           "The isles",
@@ -6558,7 +6562,7 @@ const ISLES = (() => {
       // (the page that is open, or whatever else has the say: the shop, a boat that is done up)
       book: () => (BUGS.on ? $("bugs") : $("book").open ? $("book") : [$("counter"), $("refit")].find(e => e && !e.hidden && e.offsetParent !== null) || [$("counter"), $("refit")].find(e => e && !e.hidden && e.getClientRects().length) || null), // prettier-ignore
       shut: () => ($("book").open ? $("book").close() : dispatchEvent(new KeyboardEvent("keydown", { code: "Escape", cancelable: true }))), // prettier-ignore
-      offers: () => every.map(q => [q[0], () => takeUp(q)]), // prettier-ignore
+      offers: () => [...every.map(q => [q[0], () => takeUp(q)]), VOICE.row()].filter(Boolean), // prettier-ignore
     });
     VIEW.start({
       api: A,
@@ -6689,6 +6693,7 @@ const ISLES = (() => {
         keep();
       },
     });
+    VOICE.start({ api: A, S, keep, toast: (t, w) => toast(t, null, w) });
     N.start({
       api: A,
       g,
@@ -7845,6 +7850,7 @@ const ISLES = (() => {
       if (!e.repeat) press("deck");
     } else if (k === "KeyG" && !$("call").hidden) {
       if (!e.repeat) $("call").click();
+    } else if (VOICE.key(e)) {
     } else if (k === "KeyT" && (N.on() || ROOMS.line || SEAT.any())) {
       N.talk();
     } else if (k === "KeyJ") show("fish");
