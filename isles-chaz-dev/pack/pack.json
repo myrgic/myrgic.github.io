@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "185e2df"
+  "commit": "c67bf1c"
  },
  "files": [
   {
@@ -1345,10 +1345,10 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 274054,
-   "sha256": "bf46ca04d8e8034c0d077109e2aa8e243bc33c943cc0e27e21e36e6e901b93c2",
+   "bytes": 259017,
+   "sha256": "5ca78ad330ef24697e7d3dc14f9e95d883935711368b6aba4a500101eb3505f8",
    "annotations": {
-    "order": 246
+    "order": 247
    }
   },
   {
@@ -1664,6 +1664,15 @@
    "sha256": "4240e22fd7784b55c4f9754538601213b80c09a3417712f3246032c1eab1cc1d",
    "annotations": {
     "order": 232
+   }
+  },
+  {
+   "path": "scripts/offers.js",
+   "mediaType": "text/javascript",
+   "bytes": 17249,
+   "sha256": "376bb9b585cdc6ca0710c9f1b509da0f9ca033fd3d7cde7f0ee00c5d045c7488",
+   "annotations": {
+    "order": 246
    }
   },
   {
