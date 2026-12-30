@@ -67,6 +67,16 @@ const HEADSET = (() => {
       s = Math.sin(rig);
     return [c * v[0] + s * v[2], v[1], -s * v[0] + c * v[2]];
   };
+  // and from the isles into the room
+  const away = v => {
+    const c = Math.cos(rig),
+      s = Math.sin(rig);
+    return [c * v[0] - s * v[2], v[1], s * v[0] + c * v[2]];
+  };
+  const back = (p, base) => {
+    const d = away([(p[0] - base[0]) / unit, 0, (p[2] - base[2]) / unit]);
+    return [d[0] + mid[0], (p[1] - base[1]) / unit - up1(), d[2] + mid[1]];
+  };
   // where the floor of the room is
   const base = cam => {
     const m = A.st.me,
@@ -343,6 +353,12 @@ const HEADSET = (() => {
       // (it is only there while the hand is held up to be read)
       if (!q || (q.y > e[1] - 0.44 && !CLASP.busy)) panes.push(Object.assign(wrist, faces(c, e), { c, w, h }));
     }
+    // (what the mirror can do, while one points at it or has the menu up)
+    if (MIRROR.up && !root && (panes.includes(wrist) || Object.values(L).some(l => MIRROR.looked(l)))) {
+      const q = MIRROR.panel(e);
+      panes.push(Object.assign(q, faces(q.c, e)));
+      q.over = -1;
+    }
     dots = {};
     let row = -1;
     const b = base();
@@ -355,6 +371,7 @@ const HEADSET = (() => {
         if (m && (!hit || m.t < hit.t)) hit = m;
       }
       if (hit && hit.q === wrist) row = wrist.rows.findIndex(r => hit.x >= r[0] && hit.x <= r[2] && hit.y >= r[1] && hit.y <= r[3]); // prettier-ignore
+      if (hit && hit.q !== wrist && hit.q.rows) hit.q.over = hit.q.rows.findIndex(r => hit.x >= r[0] && hit.x <= r[2] && hit.y >= r[1] && hit.y <= r[3]); // prettier-ignore
       if (hit && hit.q === book && (side === "right" || !L.right || !dots.right))
         book.mark = PANE.over(root, hit.x, hit.y);
       if (!hit && !root && VIEW.on && H.holds()) {
@@ -375,10 +392,10 @@ const HEADSET = (() => {
         }
       }
       // (a line out of either hand, always: one has to see where one points before one can point)
-      const is = hit ? hit.word || (hit.q === wrist ? "w" + wrist.rows.findIndex(r => hit.x >= r[0] && hit.x <= r[2] && hit.y >= r[1] && hit.y <= r[3]) : hit.q === book && book.mark ? "b" + book.mark.textContent : "") : ""; // prettier-ignore
-      if (is && is !== "w-1" && is !== felt[side]) buzz(side);
+      const is = hit ? hit.word || (hit.q !== wrist && hit.q.rows ? "m" + hit.q.over : hit.q === wrist ? "w" + wrist.rows.findIndex(r => hit.x >= r[0] && hit.x <= r[2] && hit.y >= r[1] && hit.y <= r[3]) : hit.q === book && book.mark ? "b" + book.mark.textContent : "") : ""; // prettier-ignore
+      if (is && !/^[wm]-1$/.test(is) && is !== felt[side]) buzz(side);
       felt[side] = is;
-      dots[side] = Object.assign(hit || { t: 3, idle: true }, { l, live: !!is && is !== "w-1" });
+      dots[side] = Object.assign(hit || { t: 3, idle: true }, { l, live: !!is && !/^[wm]-1$/.test(is) });
     }
     wrist.over = row;
   };
@@ -387,6 +404,9 @@ const HEADSET = (() => {
     const q = dots[side];
     if (q && q.q === wrist) {
       const r = wrist.rows[wrist.over];
+      if (r) (SOUND.tap(), r[4]());
+    } else if (q && q.q && q.q.rows) {
+      const r = q.q.rows[q.q.over];
       if (r) (SOUND.tap(), r[4]());
     } else if (q && q.q === book) (SOUND.tap(), PANE.press(book.on, q.x, q.y), (book.t = 0));
     else if (q && q.tag) q.tag.click();
@@ -399,7 +419,7 @@ const HEADSET = (() => {
     const l = dots[side] && dots[side].l;
     if (!l || H.book() || !VIEW.on) return;
     const h = palms[side];
-    if (h && MIRROR.near(h.room)) return (buzz(side, 0.7, 30), (carrying = { side, room: h.room, yaw: h.yaw })); // prettier-ignore
+    if (h && MIRROR.near(h.room)) return (buzz(side, 0.7, 30), MIRROR.held(true), (carrying = { side, room: h.room, yaw: h.yaw })); // prettier-ignore
     if (CLASP.takes(side)) return;
     const q = H.reached(place([l.o[0], l.o[1] + up1(), l.o[2]], base()));
     if (q) (buzz(side, 0.7, 30), H.takeUp(q));
@@ -505,6 +525,8 @@ const HEADSET = (() => {
       s.post = Object.assign({}, s.post, { bloom: 0, dof: 0, vig: 0, speed: 0 });
       if (s.look) s.look = Object.assign({}, s.look, { glow: 0, film: 0, edge: 0 });
     }
+    // (on a ship the mirror sails along whatever was chosen: it would be a mile off in a minute)
+    if (!staged) MIRROR.anchor((c, n) => [place([c[0], c[1] + up1(), c[2]], b), way(n)], (c, n) => [back(c, b), away(n)], !!A.st.me.deck); // prettier-ignore
     const own = hung(b),
       go = (s, q) => A.R.draw(s, Math.round(q.width * sharp()), Math.round(q.height * sharp()), 2, 1, 1);
     pose.views.forEach((v, i) => {
@@ -528,7 +550,17 @@ const HEADSET = (() => {
         into: { f: layer.framebuffer, at: [q.x, q.y, q.width, q.height] },
       };
       eyes1.push(e);
-      s.panes = staged ? own : [...MIRROR.pane(i, (c, r, u, w, h) => flatAt(b, c, r, u, w, h)), ...own];
+      s.panes = staged
+        ? own
+        : [
+            ...MIRROR.pane(
+              i,
+              (c, r, u, w, h) => flatAt(b, c, r, u, w, h),
+              [t[12], t[13], t[14]],
+              [0, 4, 8].map(q => [t[q], t[q + 1], t[q + 2]]),
+            ),
+            ...own,
+          ];
       go(s, q);
     });
     if (!staged && MIRROR.on) MIRROR.draw(s, eyes1, { place: p => place([p[0], p[1] + up1(), p[2]], b), way, unit, whole: s.all || s.mons }, s => go(s, layer.getViewport(pose.views[0]))); // prettier-ignore
@@ -619,7 +651,7 @@ const HEADSET = (() => {
     gapNow = Math.max(0.004, gap);
     if (carrying) {
       const h = palms[carrying.side];
-      if (!h || !h.grip) carrying = null;
+      if (!h || !h.grip) ((carrying = null), MIRROR.held(false));
       else {
         MIRROR.move(V.sub(h.room, carrying.room), turned(h.yaw - carrying.yaw));
         Object.assign(carrying, { room: h.room, yaw: h.yaw });

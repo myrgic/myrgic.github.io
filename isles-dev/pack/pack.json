@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "0fbbd49"
+  "commit": "2f32660"
  },
  "files": [
   {
@@ -158,59 +158,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-isles-0-12-1/company-at-sea.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 154310,
-   "sha256": "d8eab0a7f5f04a19585ea4b946b9e5def8e0f4dfead05e46bb36520ad19fc983",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/company-at-sea.webp",
+   "path": "news/2026-12-27-storm-round/storm-round.webp",
    "mediaType": "image/webp",
-   "bytes": 8992,
-   "sha256": "8630e96ab3bc8e1f36c32554eb6550d33dc840f3b498cfbf0abd03c085ea79da",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/hearth-isle-built-anew.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 294829,
-   "sha256": "de59240846c972c982015187b54831e150b19b9bbdc5398274b45656654554ba",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/hearth-isle-built-anew.webp",
-   "mediaType": "image/webp",
-   "bytes": 11174,
-   "sha256": "76914062200cc52c8d32765156818a4f46c537ac68b4ef60df764ee0014c9b24",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/nine-islands-none-like-another.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 622523,
-   "sha256": "0e30d1ea2b93be71a01ac46feac6c0652f83102717be704d03701fdb5cdb0c40",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/nine-islands-none-like-another.webp",
-   "mediaType": "image/webp",
-   "bytes": 8670,
-   "sha256": "891172f70e1edfea0c7c3302b22a5c2aa5cba259bea55a690d8c61852eebe386",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/the-lost-isles-have-grown.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 238568,
-   "sha256": "e54ff648cefafad4d5287c5e6d4927786c6ac4b4c034ac4f8d078fc334856d5d",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/the-lost-isles-have-grown.webp",
-   "mediaType": "image/webp",
-   "bytes": 9030,
-   "sha256": "2880a74b86618c5dacd6963b7058f53259264d4c30286086cb51aa31f246cd6f",
+   "bytes": 24446,
+   "sha256": "801e9e5a8d9626c4ce674d6e9607f973b75e70a57df4245e8489838d546ebdce",
    "annotations": {}
   },
   {
@@ -629,8 +580,8 @@
   {
    "path": "news/2026-12-30-real-hands-in-vr-and-a-mirror/real-hands-in-vr-and-a-mirror.webp",
    "mediaType": "image/webp",
-   "bytes": 50302,
-   "sha256": "9bd2838e9b7fc1074fc34822aaaf9e5955fbc1c84fede1343359c6ec5035d619",
+   "bytes": 69544,
+   "sha256": "7d08bf666a763ff1eac8756b010c8f5100193e7a62689edd9e516df41d07bd47",
    "annotations": {}
   },
   {
@@ -1281,8 +1232,8 @@
   {
    "path": "scripts/grip.js",
    "mediaType": "text/javascript",
-   "bytes": 19755,
-   "sha256": "6871a257d298937ac4e0172bd6da6514ebef219ac71df0d3e2ff59dcd1d85c14",
+   "bytes": 20070,
+   "sha256": "486c2f3873989aed92a1ece04e7174de5618c9c5194bd140078c2d6b3aabaded",
    "annotations": {
     "order": 185
    }
@@ -1335,8 +1286,8 @@
   {
    "path": "scripts/headset.js",
    "mediaType": "text/javascript",
-   "bytes": 33325,
-   "sha256": "486834305ab5f301cc2d599c9e462e964fd63753b824becb97fcdc29da83f1e5",
+   "bytes": 34825,
+   "sha256": "eefc289bc8089d50a317c7ce24e3187a804ad789ba04dac2192b533f9a4f6973",
    "annotations": {
     "order": 193
    }
@@ -1398,8 +1349,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 282660,
-   "sha256": "856ece22ee90718abaa8f2f1613ea5c611ce7045aa32cdddc9c56f1b4785c61e",
+   "bytes": 283270,
+   "sha256": "6d120b583c6f423f8a018455e806b561a6de22d9f095d6c4bef9a809dea4b708",
    "annotations": {
     "order": 222
    }
@@ -1641,8 +1592,8 @@
   {
    "path": "scripts/mirror.js",
    "mediaType": "text/javascript",
-   "bytes": 4818,
-   "sha256": "e53f76ac981706035fc7b4bda624558b9c925516d6c4c5e4b35b6bead4a29913",
+   "bytes": 13770,
+   "sha256": "a4fb4783714052471da7eea35a36b5e6d543c18712684f1715e93b7eeb1d426f",
    "annotations": {
     "order": 192
    }
@@ -2419,8 +2370,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 115027,
-   "sha256": "a8f5f83c59fb33875dbcf7abf9012c673f79fa27015b6a33efb0846e966b9e51",
+   "bytes": 113473,
+   "sha256": "ab958c5e067f44ce1d0c6e9053a7786fe7e29621882531d8966fd099526c5824",
    "annotations": {}
   },
   {

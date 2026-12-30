@@ -6511,6 +6511,22 @@ const ISLES = (() => {
       line: () => g.line,
       strike: fishing,
     });
+    MIRROR.start({
+      S,
+      keep,
+      // who is to be seen in it: me, or everybody there is
+      people: me =>
+        me
+          ? [A.st.me]
+          : [A.st.me, ...A.st.herd, ...LOCALS.bodies.values(), ...crowd().map(p => p.b)].filter(b => b && b.K),
+      // where my own face is, and which way it looks
+      face: () => {
+        const h = VIEW.head(),
+          c = Math.cos(h.tip),
+          s = A.st.me.size || 16;
+        return { at: [h.at[0], h.at[1] - s * 0.02, h.at[2]], d: [-Math.sin(h.yaw) * c, -Math.sin(h.tip), -Math.cos(h.yaw) * c], size: s }; // prettier-ignore
+      },
+    });
     HEADSET.start({
       api: A,
       holds: () => eyeOf === "view",

@@ -325,7 +325,12 @@ const GRIP = (() => {
       } else b.spade = null;
     }
     // me: whoever speaks to me, else whoever is before me
-    if (partner && partner.b !== m && partner.b.x !== undefined) touch(m).look = { at: head(partner.b), k: 1 };
+    // (with a headset on I look where I look: one sees it in a mirror)
+    if (HEADSET.on) {
+      const h = VIEW.head(),
+        k = Math.cos(h.tip) * 60;
+      touch(m).look = { at: [h.at[0] - Math.sin(h.yaw) * k, h.at[1] - Math.sin(h.tip) * 60, h.at[2] - Math.cos(h.yaw) * k], k: 1 }; // prettier-ignore
+    } else if (partner && partner.b !== m && partner.b.x !== undefined) touch(m).look = { at: head(partner.b), k: 1 };
     else if (!H.adrift() && !m.act) {
       let best = null,
         far = 26;
