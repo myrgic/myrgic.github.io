@@ -499,7 +499,9 @@ const MADE = (() => {
     if (strange.size >= MOST.strange) return null;
     // (their model comes in a message of its own: whoever is known is never changed, so they are waited for)
     if (q.m === 1 && !q.model) return null;
-    const c = cleanFolk(q.model && ++tries > MOST.tries ? Object.assign({}, q, { model: null }) : q);
+    // (a drawn one takes longer to make than any other, so fewer of them are)
+    if (q.model) tries += q.model.drawn || typeof q.model === "string" ? 3 : 1;
+    const c = cleanFolk(q.model && tries > MOST.tries ? Object.assign({}, q, { model: null }) : q);
     if (!c) return null;
     know(c);
     strange.set(c.id, c);
@@ -897,7 +899,8 @@ const MADE = (() => {
       const c = cleanFolk(Object.assign({}, q, o, { id: fresh("c"), isle: q.isle }));
       return c ? { q: Object.assign({}, c, { id: q.id }) } : { problems: ["There is no character in that file."] };
     }
-    const r = SHAPES.check(all ? o.model : o);
+    // (or a body as the shape modeler's page saves it)
+    const r = SHAPES.check(all ? o.model : EASEL.from(o) || o);
     if (r.problems) return { problems: r.problems };
     const c = cleanFolk(
       Object.assign({}, q, { pal: {} }, all ? o : null, {
@@ -933,7 +936,7 @@ const MADE = (() => {
     },
     // out of the studio: with a part missing and nothing else changed, they keep the model they came with, which may have it
     worn = (q, o) =>
-      q.model && PIECES.missing(o.look).length && same(FORMS.clean(q.look), o.look)
+      o.look && q.look && q.model && PIECES.missing(o.look).length && same(FORMS.clean(q.look), o.look)
         ? { ...o, model: q.model, pal: q.pal }
         : o;
   const settle = (q, was) => {
@@ -1076,13 +1079,15 @@ const MADE = (() => {
         () => fresh1(built(FORMS.start(Object.keys(FORMS.CAST)[(Math.random() * Object.keys(FORMS.CAST).length) | 0]))),
         "go",
       ),
-      two = act("Mix two of ours", () => fresh1());
+      two = act("Mix two of ours", () => fresh1()),
+      // (a body of their own, from in front and from the side: easel.js)
+      own = act("Draw somebody", () => fresh1({ model: EASEL.start(), look: undefined, pal: {} }));
     const load = act("Load one", () => {
       at = { kind: "load", back: null };
       H.show("folk");
     });
-    go.disabled = two.disabled = load.disabled = L.length >= MOST.folk;
-    p.append(el("div", "row", go, two, load));
+    go.disabled = own.disabled = two.disabled = load.disabled = L.length >= MOST.folk;
+    p.append(el("div", "row", go, own, two, load));
     if (go.disabled) p.append(el("p", "dim", MOST.folk + " is as many as fit. Say goodbye to one to make another."));
   };
   // a character that was shared with the game (share.js): looked at first, as one from a file is. What is in the way, in words, or null
@@ -1233,23 +1238,30 @@ const MADE = (() => {
           "div",
           "row",
           act("Save as a file", () => {
+            if (!STUDIO.tools.firm()) return;
             const S1 = STUDIO.state;
-            save(S1 ? worn(q, { ...q, look: S1.look, model: S1.model, pal: {} }) : q);
+            save(S1 ? worn(q, { ...q, ...S1.kit.seal(S1.look, S1.model) }) : q);
           }),
           act("Share", () => {
+            if (!STUDIO.tools.firm()) return;
             const S1 = STUDIO.state;
-            send(S1 ? worn(q, { ...q, look: S1.look, model: S1.model, pal: {} }) : q);
+            send(S1 ? worn(q, { ...q, ...S1.kit.seal(S1.look, S1.model) }) : q);
           }),
           // (the book opens over the studio, and shuts on whoever is being made as they were)
-          act("Share as a code", () => {
-            const S1 = STUDIO.state;
-            SHARE.open({
-              kind: "character",
-              name: q.name || "Somebody",
-              url: SHARE.character(S1 ? { ...q, look: S1.look } : q),
-              back: () => document.getElementById("book").close(),
-            });
-          }),
+          // (a code has room for a choice of parts, and not for a drawing)
+          ...(q.model && q.model.drawn
+            ? []
+            : [
+                act("Share as a code", () => {
+                  const S1 = STUDIO.state;
+                  SHARE.open({
+                    kind: "character",
+                    name: q.name || "Somebody",
+                    url: SHARE.character(S1 ? { ...q, look: S1.look } : q),
+                    back: () => document.getElementById("book").close(),
+                  });
+                }),
+              ]),
           ...(was ? [gone] : []),
         ),
       ),
@@ -1269,12 +1281,13 @@ const MADE = (() => {
   const begin = () => {
     const { q, was } = at,
       came = { ...q };
-    if (!q.look) return H.show("folk");
+    const drawn = !q.look && !!(q.model && q.model.drawn);
+    if (!q.look && !drawn) return H.show("folk");
     at = null;
     H.shut();
     found();
-    found = PIECES.miss(q.look);
-    const open = STUDIO.open(q, was, {
+    found = drawn ? () => {} : PIECES.miss(q.look);
+    const out = {
       done: (o, me) => {
         found();
         const id = settle(worn(came, o), was);
@@ -1285,8 +1298,8 @@ const MADE = (() => {
         H.show("folk");
       },
       about: o => particulars(o, was),
-    });
-    if (open) return;
+    };
+    if (drawn ? EASEL.open(H, q, was, out) : STUDIO.open(q, was, out)) return;
     // (a pack's part that doesn't go with the rest of them: the plain page has them, so they can still be changed or go)
     found();
     at = { kind: "folk", q: { ...came, look: undefined }, was, look: came.look };
