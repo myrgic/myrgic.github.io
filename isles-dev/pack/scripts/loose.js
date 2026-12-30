@@ -544,7 +544,7 @@ const LOOSE = (() => {
     else if (p.pawn && far(p.pawn) < 9) o.act = ["Talk to the pawn", () => H.toast("It has a note round its neck. “Moved to Loose End. The pawn is minding the square. It's doing very well. R.”", "One pawn")]; // prettier-ignore
     // (what is there says where, for whoever looks at it)
     const by = far(p.decks) < 16 ? p.decks : far(p.tower) < 27 ? p.tower : far(p.rivet) < 14 ? p.rivet : p.nut;
-    for (const k of ["act", "fish", "deck"]) if (o[k] && !o[k].on) o[k].on = { x: by[0], y: B3_ISLES.h(...by), z: by[1], size: by === p.tower ? 24 : 14 }; // prettier-ignore
+    for (const k of ["act", "fish", "deck"]) if (o[k] && !o[k].on) o[k].on = { x: by[0], y: B3_ISLES.h(...by), z: by[1], size: by === p.tower ? 24 : 14, spot: true }; // prettier-ignore
     // (whichever of the two is nearer comes first; the other after, if there is a button left)
     const L = Object.keys(TOLD)
       .map(n => [body(n), n])

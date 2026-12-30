@@ -582,6 +582,10 @@ const FERRY = (() => {
     page,
     go,
     way,
+    // (the boat one sits in)
+    get hull() {
+      return X;
+    },
     get on() {
       return !!X;
     },

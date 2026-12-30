@@ -736,6 +736,7 @@ const TOGETHER = (() => {
             a: m.a,
             g: m.g,
             r: m.r,
+            h: m.h,
             c: m.c,
             u: m.u,
           },
@@ -998,6 +999,7 @@ const TOGETHER = (() => {
     p.swim = SWIM.seen(m.w);
     p.pet = BUGS.theirs(m.g);
     p.ferry = FERRY.seen(m.r);
+    p.vr = HEADSET.seen(m.h);
     if (Array.isArray(m.s)) {
       const s = [
         num(m.s[0], -FAR, FAR),
@@ -1282,6 +1284,8 @@ const TOGETHER = (() => {
           r: FERRY.place(),
           // (the turtle I hold on to)
           u: ABYSS.place(),
+          // (my head and my hands, with a headset on)
+          h: HEADSET.place(),
           // (when that was, by my clock)
           c: r2(clock),
         },
@@ -1373,6 +1377,10 @@ const TOGETHER = (() => {
       fastPending: traceFastPending,
       peers: [...links.values()].filter(l => l.open && !l.over).map(l => l.c),
     }));
+  // whoever has a headset on: their head turns and their hands go where they are over there (before GRIP.tick, which gives them to the body)
+  const limbs = () => {
+    for (const p of people.values()) if (p.b) HEADSET.pose(p.b, here(p) ? p.vr : null);
+  };
   // what there is to draw of them: bodies, boats, and the lines they fish with
   const scene = (s, out) => {
     const m = A.st.me,
@@ -1896,6 +1904,7 @@ const TOGETHER = (() => {
     inParts,
     berth: () => berth(myId, H.g.riding),
     start,
+    limbs,
     tick,
     scene,
     tags,

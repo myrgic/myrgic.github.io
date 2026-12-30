@@ -1835,7 +1835,9 @@ const ISLES = (() => {
   // (the spyglass goes last of all, behind whatever else there is to do)
   const offers = () => {
     const o = offer();
-    if (!AWAY.on && !PHOTO.on && o.act !== null && GLASS.may) (o.rest || (g.aboard ? (o.rest = []) : [])).push(["Spyglass", GLASS.open], ["Change the view", VIEW.next]); // prettier-ignore
+    // (what one can do anywhere is under the button with the face, folds.js, and not here as well. At sea there is no such button)
+    if (g.aboard && !AWAY.on && !PHOTO.on && !HEADSET.on && o.act !== null && GLASS.may)
+      (o.rest || (o.rest = [])).push(["Spyglass", GLASS.open]);
     return o;
   };
   const besides = (o, q) => {
@@ -2004,7 +2006,7 @@ const ISLES = (() => {
       if (g.dig && dist(g.dig, m) < 9)
         acts.push(
           Object.assign(["Dig here", () => GRIP.dig([g.dig.x, 0, g.dig.z], dig)], {
-            on: { x: g.dig.x, y: land(g.dig.x, g.dig.z), z: g.dig.z, size: 6 },
+            on: { x: g.dig.x, y: land(g.dig.x, g.dig.z), z: g.dig.z, spot: true, size: 6 },
           }),
         );
       if (free && AWAY.at()) acts.push([AWAY.at()[0], () => through()]);
@@ -2060,8 +2062,6 @@ const ISLES = (() => {
         ask(GRIP);
         if (atTable()) fish.unshift(["Bug battle", BUGS.choose]);
         fish.push(...JAM.others());
-        const plays = EIGENFORM.open(m, "music");
-        if (plays) fish.unshift([plays.d.act, () => EIGENFORM.act(m, plays.f.id, plays.d.act)]);
         if (
           water(
             m,
@@ -2247,7 +2247,7 @@ const ISLES = (() => {
   // where that is which doesn't say so itself, for whoever looks or points at it
   const placed = q => {
     const t = q[0],
-      put = (x, z, size, y = A.high(x, z)) => (q.on = { x, y, z, size });
+      put = (x, z, size, y = A.high(x, z)) => (q.on = { x, y, z, size, spot: true });
     if (AWAY.on || g.aboard || INDOORS.inside || adrift()) return;
     if (/^(Sit down for cards|Bug battle)/.test(t)) put(TABLE.x, TABLE.z, 11);
     else if (/^(Make music|Cook something)/.test(t) && dist(A.st.me, { x: 0, z: 0 }) < 24) put(0, 0, 10);
@@ -2379,7 +2379,7 @@ const ISLES = (() => {
   };
   // what a line out of somebody's eyes or hand meets: the offer it goes nearest to, and none that it goes past
   const aimed = (eye, dir) => {
-    if ($("book").open || AWAY.on || elsewhere()) return null;
+    if ($("book").open || (!HEADSET.on && (AWAY.on || elsewhere()))) return null;
     const V = A.b3;
     let best = null,
       least = 1;
@@ -2705,6 +2705,7 @@ const ISLES = (() => {
       // (in the city everybody is a sprite: city.js sees to them)
       if (AWAY.id !== "city") N.scene(s, out);
       BUGS.scene(s, out);
+      if (HEADSET.on && !GAZE.on) VIEW.scene(s, cam);
       return pour(s, out);
     }
     AWAY.doors(s, out, T);
@@ -2819,6 +2820,8 @@ const ISLES = (() => {
     else if (!GAZE.on && !CARDTABLE.on && !CHESS.on && !REGATTA.on && !BOARD.on) MOMENTS.scene(s);
     CARRY.scene(s, out);
     GRIP.scene(s, out);
+    // (whoever is over comes before whatever they hold: an instrument looks for the hands it is in, and finds none otherwise)
+    const lines = N.scene(s, out);
     JAM.scene(s, out);
 
     if (!INDOORS.inside) BUGS.scene(s, out);
@@ -2890,7 +2893,6 @@ const ISLES = (() => {
     }
     for (const o of g.crew) s.mons.push(A.bodyOf(o));
     WYRM.scene(s, out);
-    const lines = N.scene(s, out);
     // (after whoever is over is in the picture: they hold things as well)
     dusk(s, A.afar(600) - 90, () => ARCHERY.scene(s, out));
     SURF.scene(s, out);
@@ -3358,7 +3360,7 @@ const ISLES = (() => {
     if (moved || BUGS.on || CARDTABLE.on || JAM.on || CHESS.on || REGATTA.on || BOARD.on) quiet = 0;
     else quiet += dt;
     if (T - A.touch() < 0.1 || ARRIVAL.on || BOT.acting) quiet = 0;
-    const away = quiet > 50 && !$("book").open;
+    const away = quiet > 50 && !$("book").open && !HEADSET.on;
     document.body.classList.toggle("idle", away);
     TOUR.tick(dt, quiet, away && !WYRM.up && !SWIM.on && !AWAY.on && !INDOORS.inside && !g.line);
     if (away && !g.aboard && !TOUR.on) st.yaw += dt * 0.018;
@@ -3424,6 +3426,7 @@ const ISLES = (() => {
     CARRY.tick(dt, moved);
     // (before the hands: they go where the instrument has them in this same picture)
     JAM.tick(dt, moved);
+    N.limbs();
     GRIP.tick(dt, moved);
     PHOTO.gaze();
     MOMENTS.tick(dt, moved);
@@ -4341,6 +4344,12 @@ const ISLES = (() => {
                   b.onclick = () => ($("book").close(), HEADSET.toggle());
                   return b;
                 })(),
+                rows(
+                  // (measured by itself; whoever says how tall they are is believed)
+                  pick("You are this tall", [["", "Measure me"], ...[150, 160, 170, 180, 190, 200].map(v => [String(v), v + " cm"])], String(S.vrTall || ""), v => ((S.vrTall = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
+                  pick("Sharpness in there", [["", "By itself"], ["1", "Full"], ["0.8", "80%"], ["0.65", "65%"]], String(S.vrFine || ""), v => ((S.vrFine = +v || 0), keep())), // prettier-ignore
+                  pick("Glow and blur in there", [["", "Off"], ["1", "On"]], String(S.vrGlow || ""), v => ((S.vrGlow = +v || 0), keep())), // prettier-ignore
+                ),
               ]
             : []),
           el(
@@ -6491,16 +6500,27 @@ const ISLES = (() => {
       holds: () => eyeOf === "view",
       busy: () => !!g.line || CARRY.on || (g.aboard && !DECK.at),
       say: t => toast(t, null, "Headset"),
-      // (a headset has twice the picture to draw, and no time for it)
-      fine: v => AREA.detail(v ? 0 : S.detail || ""),
       // what is being said, by the game and by whoever is there
       heard: () => [...["toast", "words"].map($).filter(e => e && !e.hidden && e.checkVisibility && e.checkVisibility({ opacityProperty: true })).map(e => e.innerText.replace(/\s+/g, " ").trim()), ...g.says.slice(-2).map(s => s.el.textContent)].filter(Boolean), // prettier-ignore
       aimed,
       takeUp,
       press,
       show,
+      S,
+      // (what a hand is at: the nearest there is to do within its reach)
+      reached: p => {
+        let best = null,
+          least = 5;
+        for (const q of [...all, ...FRIENDS.about()])
+          for (const [x, y, z, w] of rounds(q.on)) {
+            const d = Math.hypot(x - p[0], y - p[1], z - p[2]) - w;
+            if (d < least) ((least = d), (best = q));
+          }
+        return best;
+      },
+      table: () => (BUGS.on ? BUGS.table : null),
       // (the page that is open, or whatever else has the say: the shop, a boat that is done up)
-      book: () => ($("book").open ? $("book") : [$("counter"), $("refit")].find(e => e && !e.hidden && e.offsetParent !== null) || [$("counter"), $("refit")].find(e => e && !e.hidden && e.getClientRects().length) || null), // prettier-ignore
+      book: () => (BUGS.on ? $("bugs") : $("book").open ? $("book") : [$("counter"), $("refit")].find(e => e && !e.hidden && e.offsetParent !== null) || [$("counter"), $("refit")].find(e => e && !e.hidden && e.getClientRects().length) || null), // prettier-ignore
       shut: () => ($("book").open ? $("book").close() : dispatchEvent(new KeyboardEvent("keydown", { code: "Escape", cancelable: true }))), // prettier-ignore
       offers: () => every.map(q => [q[0], () => takeUp(q)]), // prettier-ignore
     });
@@ -6513,12 +6533,12 @@ const ISLES = (() => {
       aimed,
       busy: () => $("book").open || choosing() || UI.titled,
       // (is it for the player to see from where he likes just now?)
-      can: () => !(UI.titled || ARRIVAL.on || TOUR.on || WYRM.up || SWIM.on || elsewhere() || STUDIO.on || COUNTER.on || BOATS.on || SURF.on || SLED.on || FERRY.on), // prettier-ignore
+      can: () => HEADSET.on ? !(UI.titled || STUDIO.on) : !(UI.titled || ARRIVAL.on || TOUR.on || WYRM.up || SWIM.on || elsewhere() || STUDIO.on || COUNTER.on || BOATS.on || SURF.on || SLED.on || FERRY.on), // prettier-ignore
       holds: () => eyeOf === "view",
       helm: () => (g.aboard && !DECK.at) || g.riding !== null,
       walks: () => !!DECK.at,
       indoors: () => !!INDOORS.inside,
-      carrier: () => (g.aboard || g.riding !== null ? ship() : null),
+      carrier: () => (g.aboard || g.riding !== null ? ship() : HEADSET.on ? (FERRY.on && FERRY.hull) || (WYRM.up && WYRM.b) || null : null), // prettier-ignore
     });
     PHOTO.start({
       api: A,
@@ -7868,6 +7888,12 @@ const ISLES = (() => {
     within: (p, b) => !p.table && INDOORS.within(p, b.x, b.z),
     // whose camera it is just now: the first that wants it. who() says which, for one goes over into the next (goOver, area/area.js)
     eye: () => {
+      // (whoever has a headset on sees out of their own head, and no camera of ours takes that away: docs/VR_MARK2.md)
+      const own = HEADSET.on && VIEW.eye();
+      if (own) {
+        eyeOf = "view";
+        return own;
+      }
       for (const [n, f] of EYES) {
         const e = f();
         if (e) {

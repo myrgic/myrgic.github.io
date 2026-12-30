@@ -285,7 +285,8 @@ const GRIP = (() => {
       if (b !== m) {
         const l = d2(b, m),
           near = l < 30 && !H.adrift() && !(b.act && /^(fish|cast|reel|aim|table|dance|sow)$/.test(b.act));
-        if (near) q.look = { at: head(m), k: clamp((30 - l) / 10) * (b.amp > 0.4 ? 0.5 : 1) };
+        if (b.sees) q.look = { at: b.sees, k: 1 };
+        else if (near) q.look = { at: head(m), k: clamp((30 - l) / 10) * (b.amp > 0.4 ? 0.5 : 1) };
         // with his hands, while he says something
         const speaks = says.some(s => s.b === b);
         if (speaks && !b.act && b.amp < 0.05 && !b.deck && !b.guest && l < 60) {

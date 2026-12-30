@@ -208,6 +208,38 @@ const VIEW = (() => {
       });
     }
   };
+  // My own arms are as long as they have to be for each hand to be where mine is. All of an arm grows from the shoulder, so that its elbow is bent just as it was (b3Fold has the last word on that, and keeps it), and the hand at its end stays as large as it is
+  const arms = me => {
+    const I = b3Limbs(me.name),
+      L = me.pose.L,
+      M = me.M,
+      k2 = M[0] * M[0] + M[1] * M[1] + M[2] * M[2],
+      { len, mul, add, norm, dot } = b3;
+    for (const s of [1, -1]) {
+      const a = I.arms[s],
+        w = lies.to && lies.to[s];
+      if (!a || a.e < 0 || !w) continue;
+      const at = (P, v) =>
+          [0, 1, 2].map(q => P.m[q * 3] * v[0] + P.m[q * 3 + 1] * v[1] + P.m[q * 3 + 2] * v[2] + P.o[q]),
+        d = [w[0] - M[12], w[1] - M[13], w[2] - M[14]],
+        t = [0, 1, 2].map(q => (M[q * 4] * d[0] + M[q * 4 + 1] * d[1] + M[q * 4 + 2] * d[2]) / k2),
+        A0 = at(L[a.i], a.S),
+        f = clamp(len(sub(t, A0)) / (len(sub(at(L[a.last], a.H), A0)) || 1), 0.8, 1.75);
+      // (and turned the little that is missing)
+      const u = norm(sub(at(L[a.last], a.H), A0)),
+        v = norm(sub(t, A0));
+      if (Math.acos(clamp(dot(u, v), -1, 1)) < 0.35) {
+        const R = B3B.onto(u, v);
+        for (const j of [a.i, ...I.kids[a.i]]) L[j] = Object.assign({}, L[j], { m: B3B.mm(R, L[j].m), o: add(A0, B3B.mv(R, sub(L[j].o, A0))) }); // prettier-ignore
+      }
+      if (Math.abs(f - 1) < 0.01) continue;
+      for (const j of [a.i, ...I.kids[a.i]]) L[j] = Object.assign({}, L[j], { m: L[j].m.map(v => v * f), o: add(A0, mul(sub(L[j].o, A0), f)) }); // prettier-ignore
+      if (a.last !== a.e) {
+        const p = at(L[a.last], a.H);
+        for (const j of [a.last, ...I.kids[a.last]]) L[j] = Object.assign({}, L[j], { m: L[j].m.map(v => v / f), o: add(p, mul(sub(L[j].o, p), 1 / f)) }); // prettier-ignore
+      }
+    }
+  };
   const NONE = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   const scene = (s, cam) => {
     if (!on || !H.holds()) return;
@@ -230,7 +262,7 @@ const VIEW = (() => {
     if (Math.abs(by) > 0.01) me.M = b3.mm(b3.mm(b3.trs([me.M[12], me.M[13], me.M[14]], by), b3.trs([-me.M[12], -me.M[13], -me.M[14]])), me.M); // prettier-ignore
     if (worn && lies) {
       me.M = b3.mm(b3.trs(lies.by), me.M);
-      if (rig) wrists(me, rig);
+      if (rig) (wrists(me, rig), arms(me));
     }
     if (i < 0 || !rig) return;
     const r = rig[i],
@@ -273,6 +305,10 @@ const VIEW = (() => {
     // a headset is put on, or taken off
     worn: v => ((worn = v), v || (lies = null)),
     lay: v => (lies = v),
+    // how far before, beside and above the feet the head is
+    get rel() {
+      return rel;
+    },
     // which way the body stands, and how far it is turned round from where the feet go
     get body() {
       return body;

@@ -2562,6 +2562,8 @@ const BUGS = (() => {
     get on() {
       return !!B;
     },
+    // (the middle of what they fight on, how wide that is, and which way it lies from whoever is mine: for one who stands over it, headset.js)
+    table: { at: [0, 0, 0], wide: 78, yaw: Math.atan2(THEIRS[0] - OURS[0], THEIRS[2] - OURS[2]) },
     // the picture is closing or opening: nothing else can be begun until that is over
     get busy() {
       return !!enter.busy;
