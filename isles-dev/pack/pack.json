@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "20ec889"
+  "commit": "8a1fe4a"
  },
  "files": [
   {
@@ -1356,8 +1356,8 @@
   {
    "path": "scripts/headset.js",
    "mediaType": "text/javascript",
-   "bytes": 39071,
-   "sha256": "5498b8314bf9eeea21d3797110211037aa2b1bc2bf1bb2f520e9adac1aa584b8",
+   "bytes": 41779,
+   "sha256": "6f1d2e5f78931b01898069d6be88e41b7750fa21ce815d5d3c2876e3261b32d7",
    "annotations": {
     "order": 202
    }
@@ -1428,8 +1428,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 289683,
-   "sha256": "aa63a1175abe90b7ace550a7212600ea0f532e427188219308a77c3918af3a67",
+   "bytes": 290117,
+   "sha256": "7cbe7aa646d7ad2e7eea9d3c05d0ea17a5461f6739d2f468e183e59594f1778b",
    "annotations": {
     "order": 237
    }
@@ -2265,8 +2265,8 @@
   {
    "path": "scripts/swim.js",
    "mediaType": "text/javascript",
-   "bytes": 47616,
-   "sha256": "19d224cb8a75b96845185e0f44c72898090c12d28e246c1d36540d23f120223d",
+   "bytes": 48227,
+   "sha256": "02983523fb9a03a7bd4cd86351faa78ad79eafd222dc400454d292f9e8ce58e9",
    "annotations": {
     "order": 204
    }
@@ -2400,8 +2400,8 @@
   {
    "path": "scripts/view.js",
    "mediaType": "text/javascript",
-   "bytes": 17231,
-   "sha256": "4ac5a4e37644f9a67dd0538f2a781cd820bbce2930968f0cc1203bcf44a1cac6",
+   "bytes": 19738,
+   "sha256": "fa24614cc9433c09540a35f771b7758975b8af280cb08fd1c2abb5a8a76678dc",
    "annotations": {
     "order": 196
    }

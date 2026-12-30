@@ -1,6 +1,6 @@
 // The isles in a headset (WebXR, out of a browser on a computer that the headset hangs on: a Quest 3 by Link, Air Link, Steam or Virtual Desktop). One stands where one's character stands, as high as they are, with their body under one's head and their hands where one's own are. docs/HANDOVER.md says how far it is, docs/rfcs/vr.md where it goes.
 // The rig is where the floor of one's room lies on the isles: at the feet of whoever one is, turned by `rig`. st.yaw is that and the turn of the head together, so that walking, the body and a ship that turns are what they are in view.js. A metre is `unit` long: so much that both have their eyes equally high.
-// Left stick: walk (pushed right over: run). Right stick: turn; pressed in: measure me again. Trigger: what that hand points at, or else what E does. Grip: what that hand is at. A: jump, B: F and back, X: R, Y: the book. Held up, the left hand has a menu over it; the book hangs in the air and is pressed with either hand (pane.js), and a stick rolls it.
+// Left stick: walk (pushed right over: run). Right stick: turn; pressed in: measure me again. Trigger: what that hand points at, or else what E does. Grip: what that hand is at. A: jump, B: F and back (in the water A comes up and B goes down), X: R, Y: the book. Held up, the left hand has a menu over it; the book hangs in the air and is pressed with either hand (pane.js), and a stick rolls it.
 // isles.js calls start; area/area.js gives A.shows (a moment and a picture) and asks st.eyes3 to draw it. Author: wingnut.
 "use strict";
 const HEADSET = (() => {
@@ -33,6 +33,8 @@ const HEADSET = (() => {
     anew = false, // to be measured at the next picture
     was = 0,
     pace = 1 / 72,
+    best = 1 / 72,
+    calm = null, // which way the picture on the monitor looks: after the head, and smoothly
     slow = 0,
     good = 0, // for how long there has been time to spare
     tried = null, // {pace, t}: what it was like before the last step down, and since when
@@ -84,15 +86,16 @@ const HEADSET = (() => {
       h = eyes();
     // (whatever has a camera of its own is seen from where that is; and whoever sits down sits lower)
     if (!VIEW.on || !H.holds()) return cam ? [cam.eye[0], cam.eye[1] - h, cam.eye[2]] : f;
-    f[1] += Math.min(0, VIEW.head().at[1] - f[1] - h);
+    // (only as far as somebody really sits or crouches: what a body does by itself, breathing and stepping, would shake the world)
+    f[1] += Math.min(0, VIEW.head().at[1] - f[1] - h + h * 0.12);
+    if (pose && SWIM.on) {
+      const y = f[1] + (pose.transform.position.y + up1()) * unit;
+      f[1] += SWIM.clear(y) - y;
+    }
     // (whoever swims or lies has their head a good way from their feet)
     const o = VIEW.rel;
     if (o && Math.hypot(o[0], o[2]) > (A.st.me.size || 16) * 0.3) return [f[0] + o[0], f[1], f[2] + o[2]];
-    // (a little before the neck, as in view.js)
-    const a = A.st.yaw,
-      l = (A.st.me.size || 16) * 0.07;
-    f[0] -= Math.sin(a) * l;
-    f[2] -= Math.cos(a) * l;
+    // (and nothing that goes by where one looks: the headset says itself how eyes go round a neck, and a world that slid along by a hand's breadth felt wrong and shook. Vroku, 2026-12-30)
     return f;
   };
   const eyes = () => (A.st.me.size || 16) * 0.84;
@@ -109,7 +112,8 @@ const HEADSET = (() => {
     if (!stick && pad && (pad.touched || pad.pressed)) [x, y] = [ax[0] || 0, ax[1] || 0];
     const walks = !stick && side === "left";
     if (few && on(2) && !walks) clicks[side] = clicks[side] || ((ax[1] || 0) < 0 ? 4 : 5);
-    else clicks[side] = 0;
+    // (nothing, and not 0: that is the number of the trigger, and it was held for ever)
+    else clicks[side] = null;
     // (what is pressed on the right pad of a Vive isn't meant to turn as well)
     if (clicks[side] && !stick) x = y = 0;
     return { x, y, run: on(3) || (walks && on(2)), press: i => on(i) || clicks[side] === i };
@@ -153,9 +157,10 @@ const HEADSET = (() => {
         const on = c.press(+b),
           n = side + b;
         if (on === held.has(n)) continue;
-        if (on) held.set(n, KEYS[side][b]);
+        // (in the water B goes down, as A comes up. What was pressed is what is let go)
+        const does = on ? (SWIM.on && KEYS[side][b] === "KeyF" && !open ? "KeyC" : KEYS[side][b]) : held.get(n);
+        if (on) held.set(n, does);
         else held.delete(n);
-        const does = KEYS[side][b];
         if (does === "pull") on && pull(side);
         else if (does === "grab") on && grab(side);
         else if (does === "book") on && (open ? H.shut() : H.show("map"));
@@ -200,9 +205,11 @@ const HEADSET = (() => {
       on = Math.max(-1.2, Math.min(1.2, t0[14] - mid[1])),
       went = way([far * unit, 0, on * unit]),
       a = VIEW.body,
-      back = n * (0.03 + 0.13 * Math.max(0, Math.sin(A.st.pitch))),
-      by = [went[0] - Math.sin(a) * back, 0, went[2] - Math.cos(a) * back],
+      // (the neck is behind the eyes and below them, as they look: so it is further back the more one looks down)
+      neck = way([t0[8] * 0.1 - t0[4] * 0.1, 0, t0[10] * 0.1 - t0[6] * 0.1]).map(v => (v * (n * 0.84)) / 1.6),
+      by = [went[0] + neck[0], 0, went[2] + neck[2]],
       thumbs = {},
+      turns = {},
       ends = {},
       told = [turned(A.st.yaw + Math.PI - m.yaw), A.st.pitch],
       free = !JAM.on,
@@ -216,6 +223,8 @@ const HEADSET = (() => {
       const to = place([t.x, t.y + up1(), t.z], b);
       thumbs[s] = way([-k[8], -k[9], -k[10]]);
       ends[s] = to;
+      // (which way its fingers go, held out flat, and its thumb: a grip has them along its own -Y and -Z)
+      turns[s] = [way([-k[4], -k[5], -k[6]]), thumbs[s]];
       {
         // (how fast it goes, in metres a second of the room: a ship that turns under one doesn't count)
         const q = palms[side],
@@ -264,7 +273,9 @@ const HEADSET = (() => {
       }
     }
     palms = now1;
-    VIEW.lay({ by, thumbs, to: ends, steps });
+    // (whoever wears it is the anchor: where their neck is, there his is, whatever his body is doing. Vroku, 2026-12-30)
+    const e = place([t0[12], t0[13] + up1(), t0[14]], b);
+    VIEW.lay({ by, thumbs, turns, to: ends, steps, pin: [e[0] + neck[0], e[1], e[2] + neck[2]], from: b, base }); // prettier-ignore
     tells = told;
   };
   // ---- what one reads and presses. All of it is said in metres of the room, so that it stays where it is while one looks about it: a pane is {cv, v, c: its middle, r, u: its own right and up, w, h, hit}
@@ -549,6 +560,17 @@ const HEADSET = (() => {
       NAMES.set(t, cv);
       return cv;
     };
+  // What whoever stands by sees on the monitor: the picture of one eye, turned back by as much as the head trembles, level, and only its middle, so that there is some to spare all round. Nothing is drawn twice for it (S.cam.into.show, src/b3dgl.js)
+  const onlook = ([r, u, k], P) => {
+    if (H.S.vrShow === "off") return null;
+    const w = 1 - Math.exp(-pace * 5);
+    if (!calm || V.dot(calm, k) < 0.75) calm = k.slice();
+    calm = V.norm(V.mix(calm, k, w));
+    const x = V.norm(V.cross(Math.abs(calm[1]) > 0.97 ? u : [0, 1, 0], calm)),
+      y = V.cross(calm, x),
+      M = [x, y, calm].flatMap(a => [V.dot(a, r), V.dot(a, u), V.dot(a, k)]);
+    return { M: new Float32Array(M), P: [P[0], P[5], P[8], P[9]], tan: 0.62 };
+  };
   // the finished scene, once for each eye
   const draw = (s, staged) => {
     if (!S || !pose) return;
@@ -595,7 +617,7 @@ const HEADSET = (() => {
         PJ: P,
         near,
         again: i > 0,
-        into: { f: layer.framebuffer, at: [q.x, q.y, q.width, q.height] },
+        into: { f: layer.framebuffer, at: [q.x, q.y, q.width, q.height], show: i ? null : onlook([r, u, k], P) },
       };
       eyes1.push(e);
       s.panes = staged
@@ -630,6 +652,10 @@ const HEADSET = (() => {
       tall = eyes() / unit;
       lift = floor ? tall - clamp(h, 0.5, 2.3) : 0;
     }
+    // and how large one is to feel there: the eyes stay where they are, and everything about one is larger or smaller
+    unit *= clamp(H.S.vrSize || 0.85, 0.4, 1.6);
+    tall = eyes() / unit;
+    lift = floor ? tall - clamp(h, 0.5, 2.3) : 0;
   };
   // whoever walks about in their room walks about on the isles: the character comes along, as far as nothing is in the way, and what one sees stays as it is
   const walks = (t, dt) => {
@@ -667,7 +693,9 @@ const HEADSET = (() => {
   const keepUp = gap => {
     pace += (Math.min(gap, 0.5) - pace) * 0.05;
     // (each headset has a pace of its own, 72 to 120)
-    const due = 1 / (S.frameRate || 72);
+    // (a browser on a computer doesn't say which: then it is the best there has been, seen often enough)
+    if (gap > 1 / 150 && gap < 1 / 60) best += (gap - best) * (gap < best ? 0.1 : 0.002);
+    const due = 1 / (S.frameRate || 1 / best);
     slow = pace > 1.2 * due ? slow + gap : 0;
     good = pace < 1.08 * due ? good + gap : 0;
     if (H.S.vrFine) return;
@@ -793,6 +821,12 @@ const HEADSET = (() => {
     buzz,
     get unit() {
       return unit;
+    },
+    // where the eyes are on the isles
+    eyes: () => {
+      if (!pose || !mid) return VIEW.head().at;
+      const t = pose.transform.position;
+      return place([t.x, t.y + up1(), t.z], base());
     },
     mirror: () => glass1(),
     // (what was said about one's height has changed)

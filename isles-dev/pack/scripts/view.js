@@ -213,7 +213,7 @@ const VIEW = (() => {
       });
     }
   };
-  // My own arms are as long as they have to be for each hand to be where mine is. Both its bones grow by as much, so that its elbow is bent just as it was (b3Fold has the last word on that, and keeps it); by a third at the most, and beyond that a hand stops short, as it does in VRChat
+  // My own arms are as long as they have to be for each hand to be where mine is. Both its bones grow by as much, so that its elbow is bent just as it was (b3Fold has the last word on that, and keeps it). Short arms have a long way to go: with a third at the most, as it was, the hands of most hung out of sight beside one's head (Vroku, 2026-12-30). A hand that is a part of its own is turned as mine is, about its wrist, and it is the wrist that the arm goes to
   const arms = me => {
     const I = b3Limbs(me.name),
       L = me.pose.L,
@@ -224,23 +224,39 @@ const VIEW = (() => {
       const a = I.arms[s],
         w = lies.to && lies.to[s];
       if (!a || a.e < 0 || !w) continue;
+      const own = v => norm([0, 1, 2].map(q => M[q * 4] * v[0] + M[q * 4 + 1] * v[1] + M[q * 4 + 2] * v[2])),
+        way2 = lies.turns && lies.turns[s],
+        J = I.R[a.last].slice(2, 5),
+        flat = (v, d) => norm(sub(v, mul(d, dot(v, d))));
+      // (how the hand was built: its fingers the way the forearm goes, its thumb to the fore)
+      let hand = null;
+      if (way2 && a.last !== a.e) {
+        const f0 = norm(sub(a.H, a.E)),
+          t0 = flat([0, 0, 1], f0),
+          s0 = b3.cross(f0, t0),
+          f1 = own(way2[0]),
+          t1 = flat(own(way2[1]), f1),
+          s1 = b3.cross(f1, t1);
+        hand = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => f1[r] * f0[c] + t1[r] * t0[c] + s1[r] * s0[c]));
+      }
+      const tip = hand ? J : a.H;
       const at = (P, v) =>
           [0, 1, 2].map(q => P.m[q * 3] * v[0] + P.m[q * 3 + 1] * v[1] + P.m[q * 3 + 2] * v[2] + P.o[q]),
         d = [w[0] - M[12], w[1] - M[13], w[2] - M[14]],
-        t = [0, 1, 2].map(q => (M[q * 4] * d[0] + M[q * 4 + 1] * d[1] + M[q * 4 + 2] * d[2]) / k2),
+        t2 = [0, 1, 2].map(q => (M[q * 4] * d[0] + M[q * 4 + 1] * d[1] + M[q * 4 + 2] * d[2]) / k2),
+        t = hand ? sub(t2, B3B.mv(hand, sub(a.H, J))) : t2,
         A0 = at(L[a.i], a.S),
-        f = clamp(len(sub(t, A0)) / (len(sub(at(L[a.last], a.H), A0)) || 1), 0.8, 1.35);
+        f = clamp(len(sub(t, A0)) / (len(sub(at(L[a.last], tip), A0)) || 1), 0.45, 3.2);
       // (and turned the little that is missing)
-      const u = norm(sub(at(L[a.last], a.H), A0)),
+      const u = norm(sub(at(L[a.last], tip), A0)),
         v = norm(sub(t, A0));
-      if (Math.acos(clamp(dot(u, v), -1, 1)) < 0.35) {
+      {
         const R = B3B.onto(u, v);
         for (const j of [a.i, ...I.kids[a.i]]) L[j] = Object.assign({}, L[j], { m: B3B.mm(R, L[j].m), o: add(A0, B3B.mv(R, sub(L[j].o, A0))) }); // prettier-ignore
       }
-      if (Math.abs(f - 1) < 0.01) continue;
       // each bone longer the way it lies, and no thicker (one saw it at once: Vroku, 2026-12-30)
       const B = at(L[a.e], a.E),
-        C = at(L[a.last], a.H),
+        C = at(L[a.last], tip),
         low = [a.e, ...I.kids[a.e]],
         end = a.last !== a.e ? [a.last, ...I.kids[a.last]] : [],
         longer = (list, from, to, by) => {
@@ -261,6 +277,15 @@ const VIEW = (() => {
         mul(sub(B, A0), f - 1),
       );
       for (const j of end) L[j] = Object.assign({}, L[j], { o: add(L[j].o, mul(sub(C, A0), f - 1)) });
+      if (!hand) continue;
+      const P0 = L[a.last],
+        o0 = at(P0, J),
+        // (whatever hangs on the hand goes round with it)
+        R = B3B.mm(
+          hand,
+          [0, 1, 2].flatMap(r => [0, 1, 2].map(c => P0.m[c * 3 + r])),
+        );
+      for (const j of end) L[j] = Object.assign({}, L[j], { m: B3B.mm(R, L[j].m), o: add(o0, B3B.mv(R, sub(L[j].o, o0))) }); // prettier-ignore
     }
   };
   const NONE = [0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -278,30 +303,48 @@ const VIEW = (() => {
       s.mons = s.mons.filter(q => q.who !== "hat" + m.id);
     }
     if (!me || !me.pose) return;
-    const rig = HD_MONS[m.name] && HD_MONS[m.name].rig,
-      L = me.pose.L,
-      i = rig ? rig.findIndex(r => /^(p\d+)?head$/.test(r[0])) : above(me.pose).indexOf(true);
+    const rig = HD_MONS[m.name] && HD_MONS[m.name].rig;
+    let L = me.pose.L;
+    const i = rig ? rig.findIndex(r => /^(p\d+)?head$/.test(r[0])) : above(me.pose).indexOf(true);
     // the body as it stands under the head, whichever way its feet are going
     const by = m.deck || m.act ? 0 : turned(body - m.yaw);
     if (Math.abs(by) > 0.01) me.M = b3.mm(b3.mm(b3.trs([me.M[12], me.M[13], me.M[14]], by), b3.trs([-me.M[12], -me.M[13], -me.M[14]])), me.M); // prettier-ignore
+    // (all of that was said before he took this picture's step: it goes along, or hands and body are a picture behind the eyes)
+    if (worn && lies && lies.from) {
+      const d = sub(lies.base(), lies.from),
+        on = v => v && b3.add(v, d);
+      lies = Object.assign({}, lies, { from: null, pin: on(lies.pin), to: { 1: on(lies.to[1]), "-1": on(lies.to[-1]) } }); // prettier-ignore
+    }
+    // where the joint of his head is, as he moves by himself
+    const k = Math.hypot(me.M[4], me.M[5], me.M[6]),
+      joint = () => {
+        const { m: p, o } = me.pose.L[i],
+          r = rig[i];
+        return b3.at(
+          me.M,
+          [0, 1, 2].map(j => p[j * 3] * r[2] + p[j * 3 + 1] * r[3] + p[j * 3 + 2] * r[4] + o[j]),
+        );
+      },
+      // (the eyes are higher than the joint, by as much as they are when one stands)
+      up = i < 0 || !rig ? 0 : Math.max(size(m) * 0.12, size(m) * 0.84 - rig[i][3] * k),
+      at = i < 0 || !rig ? null : joint();
     if (worn && lies) {
-      me.M = b3.mm(b3.trs(lies.by), me.M);
+      // In a headset he hangs from my head: running, leaning, swimming, his neck stays under my eyes and never comes into them. Down as far as one likes; up no further than on his toes
+      const by = !at || !lies.pin ? lies.by : sub([lies.pin[0], lies.pin[1] - up, lies.pin[2]], at);
+      me.M = b3.mm(b3.trs([by[0], Math.min(size(m) * 0.3, by[1]), by[2]]), me.M);
       if (lies.steps && HD_MONS[m.name]) TRACKERS.stand(me, lies.steps);
       if (rig) (wrists(me, rig), arms(me));
+      // (and it is these arms that one's own eyes see: for long only the mirror had them)
+      L = me.pose.L;
     }
     if (i < 0 || !rig) return;
     const r = rig[i],
-      M = me.M,
-      k = Math.hypot(M[4], M[5], M[6]),
       p = L[i].m,
       o = L[i].o,
       c = [2, 3, 4].map((_, j) => p[j * 3] * r[2] + p[j * 3 + 1] * r[3] + p[j * 3 + 2] * r[4] + o[j]),
-      at = b3.at(M, c),
       f = feet(m),
-      // (the eyes are higher than the joint, by as much as they are when one stands)
-      up = Math.max(size(m) * 0.12, size(m) * 0.84 - r[3] * k),
       to = [at[0] - f[0], 0, at[2] - f[2], at[1] - f[1] + up],
-      w = rel ? 1 - Math.exp(-(calm.matches ? 2.5 : 9) / 60) : 1;
+      w = rel ? 1 - Math.exp(-(worn ? 1.2 : calm.matches ? 2.5 : 9) / 60) : 1;
     rel = rel ? rel.map((v, j) => v + (to[j] - v) * w) : to;
     if (!there) return;
     // and what hangs on it: gone for these eyes, and there for the sun and for the water (bare, src/b3dgl.js)

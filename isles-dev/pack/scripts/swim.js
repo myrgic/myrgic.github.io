@@ -540,7 +540,9 @@ const SWIM = (() => {
           ? "The arrows go down and up."
           : document.body.classList.contains("padded")
             ? A.padName("zl") + " dives, " + A.padName("zr") + " comes up. Hold it."
-            : "C dives, Space comes up.") + " Chests lie where gold comes up from the deep.",
+            : HEADSET.on
+              ? "B dives, A comes up."
+              : "C dives, Space comes up.") + " Chests lie where gold comes up from the deep.",
         null,
         "In you go",
       );
@@ -911,6 +913,12 @@ const SWIM = (() => {
   const eye = () => {
     const was = under;
     under = false;
+    // (with a headset on the camera is one's own head, wherever that is: under water as soon as it is)
+    if (HEADSET.on) {
+      under = !!on && VIEW.on && HEADSET.eyes()[1] < I.SEA;
+      if (under !== was) SOUND.under(under);
+      return null;
+    }
     if (!on || dip <= 0) {
       if (was) SOUND.under(false);
       return null;
@@ -1174,6 +1182,12 @@ const SWIM = (() => {
     },
     get top() {
       return !!on && on.top;
+    },
+    // the height of eyes with a headset on: over the water or under it, and never in the skin of it, where one sees neither
+    clear: y => {
+      if (!on) return y;
+      const d = y - I.SEA;
+      return Math.abs(d) >= 2.4 ? y : I.SEA + (d < (under ? 0.8 : -0.8) ? -2.4 : 2.4);
     },
     get under() {
       return under;
