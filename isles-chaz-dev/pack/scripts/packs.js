@@ -773,11 +773,7 @@ const PACKS = (() => {
         .join(", ");
     // what came with the game: to be tried, and to make one's own from. One that is tried is loaded like any other from then on, so that nothing else has to know of these
     const came = [
-      { pack: EXAMPLE, about: "An example with one of everything in it, to try and to copy." },
-      {
-        pack: WHALEBONE_PACK,
-        about: "An example of an island with land and buildings of its own, and who lives there.",
-      },
+      ...STACK.of("example"),
       ...RESIDENTS.packs().map(q => ({
         pack: q,
         always: true,

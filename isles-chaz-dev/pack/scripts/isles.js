@@ -6038,7 +6038,7 @@ const ISLES = (() => {
     });
     launch(GAZE);
     // (what stands here for everybody to use: the camp fire so far)
-    launch(EIGENFORM, { inside: () => INDOORS.inside, away: () => AWAY.on }, [HEARTH_PACK]);
+    launch(EIGENFORM, { inside: () => INDOORS.inside, away: () => AWAY.on }, STACK.packs("things"));
     launch(SEAT, {
       N,
       table: TABLE,

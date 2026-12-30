@@ -6,19 +6,11 @@
 //              says, between: what they say of their own accord, for those without a pack, and what they have with one other (WORDS.between)}
 //   pack.json  a pack like any that a player loads (packs.js; packs/isles/README.md, "Packs of data"): their island, critters, fish. The character in it with the resident's own id is the resident: its looks, height, lines and island are theirs
 //   there.json who they are in a world of its own (engram.js), by its id, such as greenhorn: {tall, model: a shape as shape.js has them}. It may be left out: then they go as they are, in the place's hat
-// A new one: their folder, two lines in pack.json and one in ALL here (one and no pack.json if they look like a model of ours and live on an island of ours), and out of the lists they were in. The pack is there without being loaded, and isn't in a save. Whoever has loaded a pack with the same id plays with that one instead: so a new version can be tried in the game as it is, before it goes in here.
+// A new one: their folder, and what stack.js says at its head (a line and no pack.json if they look like a model of ours and live on an island of ours), and out of the lists they were in. The pack is there without being loaded, and isn't in a save. Whoever has loaded a pack with the same id plays with that one instead: so a new version can be tried in the game as it is, before it goes in here.
 // It comes before all that asks for it.
 "use strict";
 const RESIDENTS = (() => {
-  const ALL = [
-      // (these two live on an island of ours, and look as their models do: they have no pack)
-      { who: WINGNUT },
-      { who: ROOK },
-      { who: COG, pack: COG_PACK, there: COG_THERE },
-      { who: SLOW, pack: SLOW_PACK },
-      // (and he has looks of his own, and lives on Cog's island)
-      { who: ORNITH, pack: ORNITH_PACK },
-    ],
+  const ALL = STACK.of("resident"),
     has = (o, k) => Object.prototype.hasOwnProperty.call(o, k),
     of = id => (ALL.find(r => r.who.id === id) || { who: {} }).who;
   for (const { who } of ALL) {
@@ -50,7 +42,7 @@ const RESIDENTS = (() => {
       return r && r.there && has(r.there, place) ? r.there[place] : null;
     },
     // (and an island of ours that nobody lives on)
-    packs: () => [...ALL.filter(r => r.pack).map(r => r.pack), HANDHOLD_PACK],
+    packs: () => STACK.packs("resident", "island"),
     // what they say of their own accord, where that isn't in a pack
     says: id => of(id).says || [],
     // whose pack that is: the resident's id, or ""
