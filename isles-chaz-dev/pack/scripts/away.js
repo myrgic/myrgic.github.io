@@ -13,6 +13,8 @@ const AWAY = (() => {
     if (here) return;
     H.behind(() => {
       if (here) return;
+      // (whoever is out in the boat is home first: over there nobody can fetch them)
+      HELM.home("Whoever plays here has gone somewhere far away.");
       // (from here on I am as my engram for it has me, if there is one)
       ENGRAM.into(p);
       const st = A.st,

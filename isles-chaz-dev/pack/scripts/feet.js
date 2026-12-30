@@ -257,7 +257,8 @@ const FEET = (() => {
     const along = (t, over) => {
       const still = [0, 0];
       if (!t) return still;
-      if (mode() !== t.mode) {
+      const alone = t.alone && t.alone();
+      if (!alone && mode() !== t.mode) {
         over(
           false,
           "Something else began on the way (" +
@@ -278,13 +279,13 @@ const FEET = (() => {
         act = $("act").hidden ? "" : $("act").dataset.t,
         // (whoever swims is kept off by her side, and gets in from there)
         there =
-          (sea && t.isle && d < 45 + Q.room && act === "Go ashore") ||
+          (sea && t.isle && d < 45 + Q.room && (alone ? alone.shore : act === "Go ashore")) ||
           (!sea && SWIM.on && act === "Climb aboard" && far(goal, ISLES.boat) < 1);
       // (a boat runs on for a good way: slowly for the last of it, and there only when she lies still)
       t.fast = t.run && !(sea && d < 60 + Q.room * 3);
       if (there && Math.abs(ISLES.boat.v) > 6) return still;
       if (d <= t.near || there) {
-        if (t.who && mode() === "land") me().look = Math.atan2(goal.x - o.x, goal.z - o.z);
+        if (t.who && !sea && mode() === "land") me().look = Math.atan2(goal.x - o.x, goal.z - o.z);
         if (!t.follow) over(true, t.there ? "You were there already." : t.cut ? SENSES.CUT : "Arrived.");
         else t.best = 1e9;
         return still;
@@ -376,15 +377,16 @@ const FEET = (() => {
       }
       return L;
     };
-    const find = (to, named) => {
+    // (sea: for somebody who is out in the boat while the player is elsewhere)
+    const find = (to, named, sea = mode() === "sea") => {
       const s = String(to).trim().toLowerCase(),
         n = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(s);
       if (n) {
         const p = { x: +n[1], z: +n[2] };
         return { at: () => p, near: 1.6, name: s };
       }
-      const w = !named && SENSES.way(mode() === "sea" ? ISLES.boat : me(), s, { afloat: mode() !== "land" || SWIM.on });
-      if (w) return w.no ? w : { at: () => w, near: mode() === "sea" ? 10 : 1.6, name: s, cut: w.cut };
+      const w = !named && SENSES.way(sea ? ISLES.boat : me(), s, { afloat: sea || mode() !== "land" || SWIM.on });
+      if (w) return w.no ? w : { at: () => w, near: sea ? 10 : 1.6, name: s, cut: w.cut };
       // (these words are ours, whatever anybody calls themselves)
       const P = PLACES();
       if (Object.hasOwn(P, s)) return { at: () => P[s], near: P[s].near, name: s };
@@ -406,13 +408,13 @@ const FEET = (() => {
       }
       const i = I.L.find(i => i.id === s || i.name.toLowerCase() === s);
       if (i) {
-        if (mode() !== "sea") return { at: () => ({ x: i.x, z: i.z }), near: i.r * 0.5, name: i.name };
+        if (!sea) return { at: () => ({ x: i.x, z: i.z }), near: i.r * 0.5, name: i.name };
         const u = i.end + 12 + ISLES.ships[ISLES.boat.kind].room;
         return { at: () => ({ x: i.x + i.dx * u, z: i.z + i.dz * u }), near: 10, isle: i, name: i.name };
       }
       // (a name together with where it is, as look writes it: "boat 6 north-west")
       const only = SENSES.bare(to);
-      return only ? find(only, true) : null;
+      return only ? find(only, true, sea) : null;
     };
 
     const BUTTONS = ["act", "fish", "deck", "call"],
@@ -597,12 +599,14 @@ const FEET = (() => {
           setTimeout(() => trip === t && !told && tell({ ok: true, text: "Still on the way." }), wait * 1000);
         }),
       // the way for somebody else who has the helm of the boat I am in (helm.js): {steer()} or {no: why not}
-      pilot: (to, run, end) => {
-        const f = find(to);
+      // (alone(): they are in it by themselves, {shore: whether there is one to step onto}, or null)
+      pilot: (to, run, end, alone = () => null) => {
+        const lone = !!alone(),
+          f = find(to, false, lone);
         if (!f) return { no: "Nobody and nowhere here is called that. Use an island or a place from look, a way such as 30 north, or x,z." }; // prettier-ignore
         if (f.no) return f;
-        if (mode() !== "sea" || !f.at()) return { no: "There is no sailing there." };
-        const t = Object.assign(f, { mode: "sea", run, best: 1e9, since: clock, tries: 0, there: far(ISLES.boat, f.at()) <= f.near }); // prettier-ignore
+        if ((!lone && mode() !== "sea") || !f.at()) return { no: "There is no sailing there." };
+        const t = Object.assign(f, { mode: "sea", alone, run, best: 1e9, since: clock, tries: 0, there: far(ISLES.boat, f.at()) <= f.near }); // prettier-ignore
         let done = false;
         return {
           steer: () => {

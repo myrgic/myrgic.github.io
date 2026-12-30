@@ -465,7 +465,11 @@ const SEAT = (() => {
         "You are " +
           q(name) +
           ", " +
-          (i ? "on " + q(i.name) : "in the boat with " + whose(players()[0])) +
+          (i
+            ? "on " + q(i.name)
+            : HELM.out === b
+              ? "alone in the boat of " + whose(players()[0])
+              : "in the boat with " + whose(players()[0])) +
           " at " +
           Math.round(b.x) +
           "," +
@@ -508,10 +512,12 @@ const SEAT = (() => {
           ? "Boat: do leave boat at a shore." +
             (HELM.b === b
               ? " You have the helm; stop lets go of it."
-              : can.includes("sail")
+              : can.includes("sail") && can.includes("go")
                 ? " Go to an island or a place, and you take the helm. Whoever plays comes first at it."
                 : "")
-          : H.boatOffer(b);
+          : can.includes("sail") && !HELM.shut(b)
+            ? "Boat: do board to take it out by yourself. Whoever plays can call it back at any time."
+            : H.boatOffer(b);
       if (boat) o.push(boat);
       const not = CAN.filter(k => !can.includes(k));
       if (not.length) o.push("Not allowed just now: " + not.join(", ") + ".");
@@ -621,7 +627,17 @@ const SEAT = (() => {
       do: ({ what }) => {
         const b = X.b;
         if (what === "board" || what === "leave boat") {
-          const r = H.boatAct(b, what);
+          const r =
+            what === "board" && !H.g.aboard && !aboard(b) && allowed().includes("sail")
+              ? HELM.borrow(b, {
+                  // (a body that somebody else thinks for by then is not the one that was allowed to)
+                  may: () => X.b === b && b.held && allowed().includes("sail"),
+                  tell: text => {
+                    over(false, "Stopped.");
+                    note(X.happened, "You are ashore at " + q(b.isle.name) + ": " + text);
+                  },
+                })
+              : H.boatAct(b, what);
           if (r.ok) {
             JAM.seatLeave(b);
             over(false, "Stopped.");
@@ -629,7 +645,14 @@ const SEAT = (() => {
           }
           return r;
         }
-        if (aboard(b)) return { ok: false, text: "You are in somebody’s boat, and they steer." };
+        if (aboard(b))
+          return {
+            ok: false,
+            text:
+              HELM.out === b
+                ? "Not in a boat. Go to a shore and leave it first."
+                : "You are in somebody’s boat, and they steer.",
+          };
         if (what === "join music") {
           if (JAM.seatPlaying(b)) return { ok: true, text: "You are already playing music." };
           if (
