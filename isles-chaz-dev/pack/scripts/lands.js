@@ -495,6 +495,20 @@ const LANDS = (() => {
       for (const k of Object.keys(o || {})) if (!here(k)) put(check(o[k]));
     };
 
+  // Slack Water and Fruiting Ground were code once, and had names: "slack", "fern". They keep them, as `lay` beside `ground` in their residents' packs: a copy of such a pack from then, an island in a save and a friend's game from before say so still. (looked through when somebody asks for it)
+  for (const { islands } of RESIDENTS.packs())
+    for (const { lay, ground } of islands || [])
+      if (lay && ground)
+        Object.defineProperty(SHORES.LENT, lay, {
+          enumerable: true,
+          configurable: true,
+          get() {
+            const S = SHORES.LENT[put(check(ground))];
+            Object.defineProperty(SHORES.LENT, lay, { value: S });
+            return S;
+          },
+        });
+
   // ---- on a visit (together.js): an island of the host's says by name how it lies, and whoever hasn't got that land asks for it, a piece at a time. {t: "land", k, n} there, {t: "ground", k, n, of, x} back
   const PIECE = 16000, // (letters; twice as many bytes at most, for no more than a line or two of it is words)
     AHEAD = 4,
