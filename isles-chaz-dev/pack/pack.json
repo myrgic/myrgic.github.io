@@ -8,13 +8,14 @@
  "description": "A sea full of islands, and room for yours.",
  "annotations": {
   "loading": "Rowing over…",
-  "ready": "Setting out the islands. This takes a moment…",
+  "ready": "Unpacking the islands…",
+  "start": "Setting out the islands. This takes a moment…",
   "failed": "The isles didn't load"
  },
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "6ff80a1"
+  "commit": "4411622"
  },
  "files": [
   {
@@ -155,69 +156,6 @@
    "mediaType": "image/webp",
    "bytes": 62322,
    "sha256": "2ed7195bc6bd9d7cfd2db4bfdf692e5e144b2f44e040f7d019a09fe229b358e9",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/company-at-sea.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 154310,
-   "sha256": "d8eab0a7f5f04a19585ea4b946b9e5def8e0f4dfead05e46bb36520ad19fc983",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/company-at-sea.webp",
-   "mediaType": "image/webp",
-   "bytes": 8992,
-   "sha256": "8630e96ab3bc8e1f36c32554eb6550d33dc840f3b498cfbf0abd03c085ea79da",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/hearth-isle-built-anew.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 294829,
-   "sha256": "de59240846c972c982015187b54831e150b19b9bbdc5398274b45656654554ba",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/hearth-isle-built-anew.webp",
-   "mediaType": "image/webp",
-   "bytes": 11174,
-   "sha256": "76914062200cc52c8d32765156818a4f46c537ac68b4ef60df764ee0014c9b24",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/nine-islands-none-like-another.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 622523,
-   "sha256": "0e30d1ea2b93be71a01ac46feac6c0652f83102717be704d03701fdb5cdb0c40",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/nine-islands-none-like-another.webp",
-   "mediaType": "image/webp",
-   "bytes": 8670,
-   "sha256": "891172f70e1edfea0c7c3302b22a5c2aa5cba259bea55a690d8c61852eebe386",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/the-lost-isles-have-grown.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 238568,
-   "sha256": "e54ff648cefafad4d5287c5e6d4927786c6ac4b4c034ac4f8d078fc334856d5d",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-isles-0-12-1/the-lost-isles-have-grown.webp",
-   "mediaType": "image/webp",
-   "bytes": 9030,
-   "sha256": "2880a74b86618c5dacd6963b7058f53259264d4c30286086cb51aa31f246cd6f",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-storm-round/storm-round.webp",
-   "mediaType": "image/webp",
-   "bytes": 24446,
-   "sha256": "801e9e5a8d9626c4ce674d6e9607f973b75e70a57df4245e8489838d546ebdce",
    "annotations": {}
   },
   {
@@ -624,6 +562,13 @@
    "mediaType": "image/webp",
    "bytes": 99350,
    "sha256": "fbe7fe5ab6957cdab5be0c475489ee26bb3b4954e0070f094d6b1d1c68362c62",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-quicker-to-open/quicker-to-open.webp",
+   "mediaType": "image/webp",
+   "bytes": 55628,
+   "sha256": "d34e2aae2dd436a12913ec42afc18fb148ae7d68f57cc6de08a949421b9940df",
    "annotations": {}
   },
   {
@@ -2427,8 +2372,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 114037,
-   "sha256": "b286c156dd5c69f5620e921c9ec288a88d31e63e80d66577fcb10009515a9d89",
+   "bytes": 112631,
+   "sha256": "2fa1880f4e22bb29f2eecc2c0b74341102fe846865a775e3a8a6e8063a2301a6",
    "annotations": {}
   },
   {

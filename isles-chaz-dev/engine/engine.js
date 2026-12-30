@@ -5268,59 +5268,141 @@ bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof
       return new Promise(() => {});
     }
   }
-  const get = async (u, o) => {
-    const r = await fetch(u, o);
-    if (!r.ok) throw new Error(u + ": " + r.status);
-    return r.json();
+  // A single answer that never comes would hold everything up for good, without a word. So when nothing at all has come for a while, whatever is still out is let go and asked for again. Nothing of any file: on a slow net some wait long for their turn, and nobody may be turned away for that. (Seconds are counted, and not looked up on a clock: while a phone lies asleep none go by)
+  const QUIET = 20,
+    TRIES = 4,
+    out = new Set();
+  let quiet = 0,
+    over = false,
+    late = () => {
+      if (quiet < QUIET) return;
+      quiet = 0;
+      for (const s of out) s.abort();
+    };
+  const beat = setInterval(() => {
+    quiet++;
+    late();
+  }, 1000);
+  // (when one thing has failed, all of it has: nothing goes on behind what is said about it)
+  const end = () => {
+    over = true;
+    clearInterval(beat);
+    for (const s of out) s.abort();
   };
-  const bootTrace = globalThis.__ISLES_BOOT_TRACE__;
-  bootTrace?.begin("pack.manifest");
-  const P = await get(at + "pack.json", { cache: "no-cache" });
-  bootTrace?.end("pack.manifest");
-  if (P.apiVersion !== "pack.oracle-modeller/v0" || P.kind !== "Pack") throw new Error("that isn't a pack");
-  if (!ENGINE.suits(P.engine, ENGINE.version))
-    throw new Error(P.name + " " + P.version + " is for engine " + P.engine + ", and this is " + ENGINE.version);
-  const url = f => at + f.path + "?" + f.sha256.slice(0, 12),
-    data = P.files.filter(f => f.mediaType === "application/json"),
-    all = data.reduce((a, f) => a + f.bytes, 0);
-  // (pictures and videos are fetched when somebody looks at them)
-  ENGINE.media = p => {
-    const f = P.files.find(f => f.path === p);
-    return f ? url(f) : "";
+  // one file, whole. came: how many bytes more there are
+  const get = async (u, o, came = () => {}) => {
+    for (let go = 1; ; go++) {
+      const stop = new AbortController();
+      let n = 0,
+        final = false;
+      out.add(stop);
+      try {
+        const r = await fetch(u, { ...o, signal: stop.signal });
+        if (!r.ok) {
+          // (what isn't there won't be there in a second either; a server that has too much to do may)
+          final = r.status < 500 && r.status !== 408 && r.status !== 429;
+          throw new Error(u + ": " + r.status);
+        }
+        const from = r.body.getReader(),
+          text = new TextDecoder();
+        let t = "";
+        for (;;) {
+          const { done, value } = await from.read();
+          if (done) return t + text.decode();
+          quiet = 0;
+          n += value.length;
+          came(value.length);
+          t += text.decode(value, { stream: true });
+        }
+      } catch (e) {
+        came(-n);
+        if (over) throw e;
+        if (final || go === TRIES) throw stop.signal.aborted ? new Error(u + ": no answer") : e;
+        on(null, true);
+        await new Promise(ok => setTimeout(ok, go * 700));
+        // (something else may have failed meanwhile)
+        if (over) throw e;
+      } finally {
+        out.delete(stop);
+      }
+    }
   };
-  let had = 0,
-    count = 0;
-  bootTrace?.begin("pack.data", 0, data.length);
-  await Promise.all(
-    data.map(async f => {
-      const J = await get(url(f));
-      if (J.apiVersion !== P.apiVersion) throw new Error("what is " + f.path + "?");
-      ENGINE.data(J.name, J.data);
-      bootTrace?.mark("pack.data", ++count, data.length);
-      on((had += f.bytes) / all);
-    }),
-  );
-  bootTrace?.end("pack.data", count, data.length);
-  const scripts = P.files
-    .filter(f => f.mediaType === "text/javascript")
-    .sort((a, b) => a.annotations.order - b.annotations.order);
-  let script = 0;
-  bootTrace?.begin("pack.scripts", 0, scripts.length);
-  for (const f of scripts) {
-    bootTrace?.begin("pack.script", script + 1, scripts.length);
+  try {
+    const bootTrace = globalThis.__ISLES_BOOT_TRACE__;
+    bootTrace?.begin("pack.manifest");
+    const P = JSON.parse(await get(at + "pack.json", { cache: "no-cache" }));
+    bootTrace?.end("pack.manifest");
+    if (P.apiVersion !== "pack.oracle-modeller/v0" || P.kind !== "Pack") throw new Error("that isn't a pack");
+    if (!ENGINE.suits(P.engine, ENGINE.version))
+      throw new Error(P.name + " " + P.version + " is for engine " + P.engine + ", and this is " + ENGINE.version);
+    const url = f => at + f.path + "?" + f.sha256.slice(0, 12),
+      data = P.files.filter(f => f.mediaType === "application/json"),
+      scripts = P.files
+        .filter(f => f.mediaType === "text/javascript")
+        .sort((a, b) => a.annotations.order - b.annotations.order),
+      all = [...data, ...scripts].reduce((a, f) => a + f.bytes, 0);
+    // (pictures and videos are fetched when somebody looks at them)
+    ENGINE.media = p => {
+      const f = P.files.find(f => f.path === p);
+      return f ? url(f) : "";
+    };
+    let had = 0,
+      most = 0,
+      count = 0;
+    const came = n => {
+      had += n;
+      most = Math.max(most, had);
+      // (it never goes back, nor is it full before all of it is there)
+      if (n > 0) on(Math.min(0.99, most / all));
+    };
+    // The scripts have to run one after another, but they come many at a time: each fetched only when the last had run, near two hundred ways there and back were most of the start, a minute and more on a slow net. So all are fetched first, where one that gets lost can be asked for again, and the browser's cache has them when they are to run
+    bootTrace?.begin("pack.data", 0, data.length);
+    const waiting = [...data, ...scripts],
+      lane = async () => {
+        for (let f; !over && (f = waiting.shift());) {
+          const t = await get(url(f), undefined, came);
+          if (f.mediaType !== "application/json") continue;
+          const J = JSON.parse(t);
+          if (J.apiVersion !== P.apiVersion) throw new Error("what is " + f.path + "?");
+          ENGINE.data(J.name, J.data);
+          bootTrace?.mark("pack.data", ++count, data.length);
+        }
+      };
+    await Promise.all(Array.from({ length: 24 }, lane));
+    bootTrace?.end("pack.data", count, data.length);
+    on(1);
+    let script = 0;
+    bootTrace?.begin("pack.scripts", 0, scripts.length);
+    // (all are asked for at once, and async = false has them run in their order all the same: so a browser that keeps nothing, and has to fetch them once more, isn't slow either)
     await new Promise((ok, no) => {
-      const s = document.createElement("script");
-      s.src = url(f);
-      s.onload = ok;
-      s.onerror = () => no(new Error("no " + f.path));
-      document.head.append(s);
+      quiet = 0;
+      late = () => quiet >= 180 && no(new Error(scripts[script].path + ": no answer"));
+      for (const f of scripts) {
+        const s = document.createElement("script");
+        s.async = false;
+        s.src = url(f);
+        s.onload = () => {
+          script++;
+          bootTrace?.mark("pack.script", script, scripts.length);
+          quiet = 0;
+          if (script === scripts.length) ok();
+        };
+        s.onerror = () => no(new Error("no " + f.path));
+        document.head.append(s);
+      }
     });
-    bootTrace?.end("pack.script", ++script, scripts.length);
+    bootTrace?.end("pack.scripts", script, scripts.length);
+    on(2);
+    // (what comes now holds the page up, so what it says about that has to be on the screen before. A page that isn't seen paints nothing, and doesn't wait for it)
+    await new Promise(ok => {
+      setTimeout(ok, 100);
+      requestAnimationFrame(() => setTimeout(ok));
+    });
+    ENGINE.pack = P;
+    bootTrace?.begin("engine.start");
+    ENGINE.start();
+    bootTrace?.end("engine.start");
+  } finally {
+    end();
   }
-  bootTrace?.end("pack.scripts", script, scripts.length);
-  on(1);
-  ENGINE.pack = P;
-  bootTrace?.begin("engine.start");
-  ENGINE.start();
-  bootTrace?.end("engine.start");
 };globalThis.__ISLES_BOOT_TRACE__?.end("engine.evaluate");
