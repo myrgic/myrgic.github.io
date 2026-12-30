@@ -2061,6 +2061,7 @@ const ISLES = (() => {
           const q = word(b);
           acts.push(b.guest ? about(b, ["Say hello to " + b.guest.name, q[1]]) : q);
         }
+        ask(YARD);
         ask(MORE);
         ask(GRIP);
         if (atTable()) fish.unshift(["Bug battle", BUGS.choose]);
@@ -2815,6 +2816,7 @@ const ISLES = (() => {
     RINGS.scene(s, out);
     SEEK.scene(s, out);
     TOYS.scene(s, out);
+    YARD.scene(s);
     PHOTO.held(s);
     GLASS.held(s);
     if (GLASS.on) GLASS.scene(s);
@@ -3419,6 +3421,7 @@ const ISLES = (() => {
     RINGS.tick(dt);
     SEEK.tick(dt);
     TOYS.tick(dt);
+    YARD.tick(dt);
     UI.tick(dt);
     ahead(dt, moved);
 
@@ -6501,6 +6504,7 @@ const ISLES = (() => {
       // [name, x, z, how wide] of what has one
       sights: () => I.L.map(i => [i.name, i.x, i.z, i.r]),
     });
+    YARD.start({ api: A, isles: I, toast: (t, w) => toast(t, null, w) });
     CLASP.start({
       api: A,
       // the boat I am steering, and where her wheel is

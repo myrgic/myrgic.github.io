@@ -6,8 +6,8 @@ const MIRROR = (() => {
   const { add, sub, mul, dot, cross } = b3,
     clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
     PX = 640,
-    // (as most have theirs: people and no land behind them, no frame, and a little to be seen through. Vroku, 2026-12-30)
-    PLAIN = { w: 1.1, h: 1.9, clear: 0.85, shows: "people", grab: 1, along: 0 },
+    // (as most have theirs: oneself and nothing behind, no frame, a little to be seen through; it comes along, and no fist takes it by mistake. One points and reaches through it at whatever is behind: it is in nobody's way. Vroku, 2026-12-30)
+    PLAIN = { w: 1.1, h: 1.9, clear: 0.85, shows: "me", grab: 0, along: 1 },
     SHOWS = [["me", "Me"], ["people", "People"], ["all", "Everything"]]; // prettier-ignore
   let H = null,
     at = null, // {c: its middle in the room, r, u, n: to its right, up, and out of it; w: where that is on the isles, [c, n]}
@@ -23,7 +23,7 @@ const MIRROR = (() => {
     o.w = clamp(o.w, 0.3, 3.5);
     o.h = clamp(o.h, 0.3, 2.6);
     o.clear = clamp(o.clear, 0.2, 1);
-    if (!SHOWS.some(q => q[0] === o.shows)) o.shows = "people";
+    if (!SHOWS.some(q => q[0] === o.shows)) o.shows = "me";
     if (!Array.isArray(o.slots)) o.slots = [null, null, null];
     return o;
   };
@@ -308,15 +308,6 @@ const MIRROR = (() => {
       // (as high as one's own breast, however high the mirror hangs)
       c[1] = e[1] - 0.3;
       return Object.assign(pan, { c });
-    },
-    // does this line meet it, or what lies about it?
-    looked: l => {
-      if (!at) return false;
-      const k = dot(l.d, at.n);
-      if (Math.abs(k) < 1e-3) return false;
-      const t = dot(sub(at.c, l.o), at.n) / k,
-        p = sub(add(l.o, mul(l.d, t)), at.c);
-      return t > 0 && t < 6 && Math.abs(dot(p, at.r)) < kept().w / 2 + 0.55 && Math.abs(p[1]) < kept().h / 2 + 0.3;
     },
     // may a hand there take hold of it?
     near: p => {

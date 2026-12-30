@@ -351,10 +351,11 @@ const HEADSET = (() => {
         a = Math.atan2(t[8], t[10]),
         c = q ? [q.x, q.y + 0.09 + h / 2, q.z] : [e[0] - Math.sin(a) * 0.6, e[1] - 0.35, e[2] - Math.cos(a) * 0.6];
       // (it is only there while the hand is held up to be read)
-      if (!q || (q.y > e[1] - 0.44 && !CLASP.busy)) panes.push(Object.assign(wrist, faces(c, e), { c, w, h }));
+      if (!q || (q.y > e[1] - 0.44 && !CLASP.busy && !(palms.left && YARD.about(palms.left.at))))
+        panes.push(Object.assign(wrist, faces(c, e), { c, w, h }));
     }
-    // (what the mirror can do, while one points at it or has the menu up)
-    if (MIRROR.up && !root && (panes.includes(wrist) || Object.values(L).some(l => MIRROR.looked(l)))) {
+    // (what the mirror can do, while one has the menu up)
+    if (MIRROR.up && !root && panes.includes(wrist)) {
       const q = MIRROR.panel(e);
       panes.push(Object.assign(q, faces(q.c, e)));
       q.over = -1;
@@ -420,6 +421,7 @@ const HEADSET = (() => {
     if (!l || H.book() || !VIEW.on) return;
     const h = palms[side];
     if (h && MIRROR.near(h.room)) return (buzz(side, 0.7, 30), MIRROR.held(true), (carrying = { side, room: h.room, yaw: h.yaw })); // prettier-ignore
+    if (h && YARD.takes(side, h.at)) return buzz(side, 0.8, 30);
     if (CLASP.takes(side)) return;
     const q = H.reached(place([l.o[0], l.o[1] + up1(), l.o[2]], base()));
     if (q) (buzz(side, 0.7, 30), H.takeUp(q));
