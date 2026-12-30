@@ -49,13 +49,14 @@ const TOGETHER = (() => {
     going = null,
     asked = "",
     leaving = Promise.resolve(),
-    // what goes between two of them, whoever is host: "bug" a battle, "duel" one with somebody an agent thinks for (minding.js), "row" a race, "trade" a swap, "city" a fight side by side in Rince City, "jam" what is asked of whoever leads the music (and what they say to everybody goes round without a `to`)
+    // what goes between two of them, whoever is host: "bug" a battle, "duel" one with somebody an agent thinks for (minding.js), "row" a race, "trade" a swap, "gift" a critter given away, "city" a fight side by side in Rince City, "jam" what is asked of whoever leads the music (and what they say to everybody goes round without a `to`)
     PAIRS = {
       __proto__: null,
       bug: () => BUGS,
       duel: () => MINDING,
       row: () => REGATTA,
       trade: () => TRADE,
+      gift: () => GIFT,
       city: () => RAID,
       jam: () => JAM,
     },

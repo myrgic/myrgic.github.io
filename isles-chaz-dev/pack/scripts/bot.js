@@ -89,7 +89,7 @@ const BOT = (() => {
                 " Own body: actions are submitted to the real player chair; call look again for the result."
               : t.name === "critters"
                 ? t.description +
-                  " Own body: look, catch (nearest), play, accept, then choose the numbered current prompt."
+                  " Own body: look, catch (nearest), play, accept, give ID to NAME, take gift, leave gift, then choose the numbered current prompt."
                 : t.name === "land"
                   ? t.description + " Own body: look only; drawing requires a separately permitted resident."
                   : t.name === "see"
@@ -286,8 +286,10 @@ const BOT = (() => {
       const r = CARDS.playerBot(a.what, a.shells);
       return { text: r.text, isError: !r.ok, status: r.status };
     },
-    critters: a => {
-      const what = a.what.trim().toLowerCase();
+    critters: async a => {
+      const what = a.what.trim().toLowerCase(),
+        gift = await GIFT.act("", H.api.st.me, a.what);
+      if (gift) return { text: gift.text, isError: !gift.ok };
       if (["catch", "play", "accept"].includes(what)) {
         if (BUGS.on || BUGS.busy) return no("A critter interaction is already underway. Call critters look.");
         const offer = what === "catch" ? BUGS.offer() : what === "accept" ? BUGS.asked() : ["Bug battle"];
@@ -297,8 +299,9 @@ const BOT = (() => {
           ? { ...yes("Interaction requested. Call critters look for its outcome."), status: "submitted" }
           : no(r.text);
       }
-      const r = BUGS.playerBot(what);
-      return { text: r.text, isError: !r.ok, status: r.status };
+      const r = BUGS.playerBot(what),
+        more = what === "look" ? GIFT.tells("", H.api.st.me) : "";
+      return { text: [r.text, more].filter(Boolean).join("\n"), isError: !r.ok, status: r.status };
     },
     land: async a => {
       if (a.what !== "look")

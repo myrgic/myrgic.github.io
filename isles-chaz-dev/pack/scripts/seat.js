@@ -743,13 +743,14 @@ const SEAT = (() => {
       },
       critters: async ({ what }) => {
         const b = X.b,
-          w = H.clean(what, 40);
+          w = H.clean(what, 80);
         if (aboard(b)) return { ok: false, text: "Not in a boat." };
         if (w !== "look") {
           over(false, "You stopped for a critter instead.");
           still(b);
         }
-        const r = await MINDING.act(id, b, w);
+        const r = (await GIFT.act(id, b, w)) || (await MINDING.act(id, b, w));
+        if (w === "look") r.text = [r.text, GIFT.tells(id, b)].filter(Boolean).join("\n");
         if (r.ok && w !== "look") write("did", "With critters: " + w);
         return r;
       },

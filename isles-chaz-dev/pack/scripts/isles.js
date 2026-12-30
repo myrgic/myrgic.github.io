@@ -1843,6 +1843,8 @@ const ISLES = (() => {
     if (!o.deck) o.deck = q;
     else (o.rest || (o.rest = [])).push(q);
   };
+  // (somebody who has come up with a swap or a present)
+  const swaps = () => TRADE.asked() || GIFT.asked();
   const offer = () => {
     if (AWAY.on) {
       if (PHOTO.on) return PHOTO.offer();
@@ -1850,8 +1852,8 @@ const ISLES = (() => {
       // (somebody in here has asked me to play)
       if (BUGS.asked() && o.act !== null && !AWAY.shows) return Object.assign(o, { act: BUGS.asked() });
       // (or to swap critters: beside what there is to do in here, and in its place only if all three buttons are taken)
-      if (TRADE.asked() && o.act !== null && !AWAY.shows) {
-        o[["act", "deck", "fish"].find(k => !o[k]) || "act"] = TRADE.asked();
+      if (swaps() && o.act !== null && !AWAY.shows) {
+        o[["act", "deck", "fish"].find(k => !o[k]) || "act"] = swaps();
         return o;
       }
       // (a friend who is in there as well, if there is nothing else to be done)
@@ -2105,12 +2107,12 @@ const ISLES = (() => {
       else if (o.rest) o.rest.push(c.fish);
     }
     if (!g.aboard && !INDOORS.inside && (BUGS.asked() || REGATTA.asked())) o.act = BUGS.asked() || REGATTA.asked();
-    if (TRADE.asked()) {
+    if (swaps()) {
       // (whatever the button was for is still there, one further; in a boat or a room it stays what it was)
-      if (g.aboard || INDOORS.inside || BUGS.asked() || REGATTA.asked()) besides(o, TRADE.asked());
+      if (g.aboard || INDOORS.inside || BUGS.asked() || REGATTA.asked()) besides(o, swaps());
       else {
         if (o.act) (o.rest || (o.rest = [])).push(o.act);
-        o.act = TRADE.asked();
+        o.act = swaps();
       }
     }
     if (g.line)
@@ -3568,6 +3570,7 @@ const ISLES = (() => {
     FRIENDS.tick();
     NEARBY.tick(dt);
     TRADE.tick(dt);
+    GIFT.tick(dt);
     CHART.tick(dt);
     FLEET.tick();
     CONSTELLATION.tick();
@@ -3877,6 +3880,7 @@ const ISLES = (() => {
   const PAGE = {
     friend: (p, what) => FRIENDS.page(p, what && what.id, what && what.note),
     trade: p => TRADE.page(p),
+    gift: (p, what) => GIFT.page(p, what),
     map: p => {
       const where = o => {
         const i = I.at(o.x, o.z, 2.1);
@@ -4922,45 +4926,47 @@ const ISLES = (() => {
             ? FRIENDS.title(what && what.id)
             : t === "trade"
               ? "Swap critters"
-              : t === "ferry"
-                ? "The Briny Dash"
-                : t === "memory"
-                  ? "What Storm remembers"
-                  : t === "kept"
-                    ? "Loose End"
-                    : t === "rooms"
-                      ? "Rooms"
-                      : t === "decor"
-                        ? "Decorate"
-                        : t === "music"
-                          ? "Music"
-                          : MAKE[t]
-                            ? "Create"
-                            : t === "first"
-                              ? "Welcome to Myrgic Isles"
-                              : t === "roadmap"
-                                ? "Roadmap"
-                                : t === "news"
-                                  ? "What's new"
-                                  : t === "packs"
-                                    ? "Packs"
-                                    : t === "neighbour"
-                                      ? "Neighbours"
-                                      : t === "eidolon"
-                                        ? "Eidolons"
-                                        : t === "past"
-                                          ? "Log"
-                                          : t === "plotroom"
-                                            ? "Plotting room"
-                                            : t === "feedback"
-                                              ? "Feedback"
-                                              : t === "figures"
-                                                ? "Figures"
-                                                : t === "engram"
-                                                  ? "Engram"
-                                                  : t === "share"
-                                                    ? SHARE.title()
-                                                    : "Settings";
+              : t === "gift"
+                ? "A present"
+                : t === "ferry"
+                  ? "The Briny Dash"
+                  : t === "memory"
+                    ? "What Storm remembers"
+                    : t === "kept"
+                      ? "Loose End"
+                      : t === "rooms"
+                        ? "Rooms"
+                        : t === "decor"
+                          ? "Decorate"
+                          : t === "music"
+                            ? "Music"
+                            : MAKE[t]
+                              ? "Create"
+                              : t === "first"
+                                ? "Welcome to Myrgic Isles"
+                                : t === "roadmap"
+                                  ? "Roadmap"
+                                  : t === "news"
+                                    ? "What's new"
+                                    : t === "packs"
+                                      ? "Packs"
+                                      : t === "neighbour"
+                                        ? "Neighbours"
+                                        : t === "eidolon"
+                                          ? "Eidolons"
+                                          : t === "past"
+                                            ? "Log"
+                                            : t === "plotroom"
+                                              ? "Plotting room"
+                                              : t === "feedback"
+                                                ? "Feedback"
+                                                : t === "figures"
+                                                  ? "Figures"
+                                                  : t === "engram"
+                                                    ? "Engram"
+                                                    : t === "share"
+                                                      ? SHARE.title()
+                                                      : "Settings";
     tabs.replaceChildren(
       ...(TABS[t] || MAKE[t] || BAGS[t] || MEET[t]
         ? Object.entries([TABS, MAKE, BAGS, MEET].find(q => q[t])).map(([k, word]) => {
@@ -7095,6 +7101,35 @@ const ISLES = (() => {
       chime: () => SOUND.ui("open"),
       glad: () => SOUND.ui("good"),
       busy: () => BUGS.on || CARDTABLE.on || JAM.on || CHESS.on || REGATTA.on || PHOTO.on || AWAY.shows,
+    });
+    GIFT.start({
+      get S() {
+        return S;
+      },
+      el,
+      show,
+      toast: (t, title) => toast(t, null, title),
+      keep,
+      log,
+      face: inTurn,
+      people: () => crowd(),
+      // those an agent thinks for: on my isles they are on this page, on a visit on my host's
+      others: () =>
+        N.visiting()
+          ? N.here(N.people.get(0) || {})
+            ? A.st.herd.filter(b => b.sign).map(b => ({ page: 0, who: b.name, name: cap(name(b.name)), b }))
+            : []
+          : SEAT.bodies().map(b => ({ page: null, who: b.name, name: cap(name(b.name)), b })),
+      sits: id => !N.visiting() && SEAT.sits(id),
+      title: id => cap(name(id)),
+      me: () => N.myName || "Whoever plays here",
+      body: () => A.st.me,
+      nudge: SEAT.nudge,
+      tell: N.to,
+      at: () => ($("book").open ? $("page").dataset.tab : ""),
+      chime: () => SOUND.ui("open"),
+      glad: () => SOUND.ui("good"),
+      busy: () => CARDTABLE.on || JAM.on || CHESS.on || REGATTA.on || PHOTO.on || AWAY.shows,
     });
     CARE.pay();
     const more = {
