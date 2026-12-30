@@ -22,7 +22,11 @@ const YARD = (() => {
     const [x, z] = H.isles.from(i, [u, v]);
     return [x, A.high(x, z) + up, z];
   };
-  const home = k => at(-30 + (k % 2 ? 0.9 : -0.9), -5.2 + k * 2.1, 8.3 + R * 0.8);
+  // (over the ground itself: to whoever walks there the top of the table is ground as well)
+  const home = k => {
+    const [x, z] = H.isles.from(i, [-30 + (k % 2 ? 0.9 : -0.9), -5.2 + k * 2.1]);
+    return [x, H.isles.h(x, z) + 8.3 + R * 0.8, z];
+  };
   // (it may be moved, taken away or brought by a friend while one plays)
   const place = () => {
     const q = H.isles.L.find(q => q.name === "Handhold") || null,
