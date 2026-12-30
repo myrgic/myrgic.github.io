@@ -12,6 +12,8 @@ const MOOD = (() => {
     SEEN = {
       sleep: "asleep",
       sit: "sitting",
+      bench: "sitting",
+      swing: "on a swing",
       wave: "waving",
       cheer: "cheering",
       think: "thinking",
@@ -44,7 +46,7 @@ const MOOD = (() => {
     doing: b =>
       b.fishing
         ? "fishing"
-        : b.deck
+        : b.deck && b.act !== "swing"
           ? "in a boat"
           : b.act && !b.stop
             ? SEEN[b.act] || b.act

@@ -1,5 +1,5 @@
 // What stands about out there is there to be used: one sits down on a bench, lies in a hammock, swings, looks through a telescope, plays the drums. It makes no difference whether it came with the island (PLAN, land2.js) or somebody put it out. Friends who live here come and sit down as well. Friends who are over see all of it, for a pose and a place are sent anyway.
-// USE says what can be done with what: a model by its name and [the word, how: a function of the thing]. A new thing wants a line there and, if one sits on it, its places in SEATS. isles.js calls start, tick, drive, scene, offer, eye, and asks holds(b) before it lets somebody go about their day. In the save: S.uses {honey: the day, shells: [the day, how many], far: the furthest leap off a swing}. Author: wingnut.
+// USE says what can be done with what: a model by its name and [the word, how: a function of the thing]. A new thing wants a line there and, if one sits on it, its places in SEATS. isles.js calls start, tick, drive, scene, offer, eye, and asks holds(b) before it lets somebody go about their day. Whoever is moved by words uses the same things by the same act: settle(b, "sit" or "sleep"), leave(b), and about(b) for where they stand. In the save: S.uses {honey: the day, shells: [the day, how many], far: the furthest leap off a swing}. Author: wingnut.
 "use strict";
 const USES = (() => {
   const TAU = Math.PI * 2,
@@ -147,7 +147,7 @@ const USES = (() => {
       if ((w.dance -= dt) <= 0) let1(w);
       return;
     }
-    if (!A.st.props.includes(w.p)) return void let1(w); // (it was picked up)
+    if (!A.st.props.includes(w.p)) return void (w.off ? leave(b, "taken away") : let1(w)); // (it was picked up)
     const [x, z] = w.swing ? spot(w.p, 0, 3) : spot(w.p, w.seat[0], w.seat[1]);
     if (!w.there) {
       const off = Math.hypot(x - b.x, z - b.z);
@@ -174,7 +174,8 @@ const USES = (() => {
       }
       if (off > 9) return void let1(w);
       TREK.forget(b);
-      if (w.swing && X && X.p === w.p) return void let1(w);
+      if (w.swing && ((X && X.p === w.p) || with1.some(q => q !== w && q.swing && q.there && q.p === w.p)))
+        return void let1(w);
       w.there = true;
       w.t = 0;
       if (w.swing) {
@@ -191,11 +192,14 @@ const USES = (() => {
     }
     if (w.swing) {
       A.go(b, 0, 0, false, 0);
+      if (w.off && X && X.p === w.p) return void leave(b, "wanted by whoever plays");
       if (w.t > w.solo || (X && X.p === w.p)) let1(w);
       return;
     }
     seated(b, w.p, w.seat);
     A.go(b, 0, 0, false, dt);
+    // (whoever is moved by words speaks for themselves, and stays till they are told otherwise)
+    if (w.off) return;
     // (somebody has sat down beside them)
     if (X && X.p === w.p && !w.met && X.t > 1.2) {
       w.met = 1;
@@ -218,7 +222,7 @@ const USES = (() => {
     return V.mm(V.trs([p.x, A.high(p.x, p.z) - 0.05, p.z], p.yaw, [k, k, k]), V.mm(V.trs([0, 14.4, 0], 0, [1, 1, 1], -hang(p).a), V.trs([0, -14.4, 0], 0, [1, 1, 1]))); // prettier-ignore
   };
   const swing = p => {
-    for (const w of with1.slice()) if (w.swing && w.p === p) let1(w);
+    for (const w of with1.slice()) if (w.swing && w.p === p) w.off ? leave(w.b, "wanted by whoever plays") : let1(w);
     X = { p, how: "swing", t: 0, best: 0 };
     hang(p).v = 0.55;
     SOUND.whoosh();
@@ -452,6 +456,17 @@ const USES = (() => {
     w_surfboard: ["Catch a wave", p => SURF.go(p)],
   };
 
+  // (off a seat one gets up to where one looked, and not into the middle of it)
+  const rise = (b, p, seat) => {
+    for (const d of [5.4, 7, 9]) {
+      const a = p.yaw + seat[3],
+        x = b.x + Math.sin(a) * d,
+        z = b.z + Math.cos(a) * d;
+      if (A.blocked(b, x, z)) continue;
+      [b.x, b.z] = [x, z];
+      break;
+    }
+  };
   const up = () => {
     const was = X,
       m = A.st.me;
@@ -467,27 +482,19 @@ const USES = (() => {
       m.actK = 0;
       m.ways = undefined;
     }
-    // (off a seat he gets up to where he looked, and not into the middle of it)
     if (
       was.how === "seat" &&
       was.seat &&
       Math.hypot(...[0, 1].map(i => [m.x, m.z][i] - spot(was.p, was.seat[0], was.seat[1])[i])) < 2
     )
-      for (const d of [5.4, 7, 9]) {
-        const a = was.p.yaw + was.seat[3],
-          x = m.x + Math.sin(a) * d,
-          z = m.z + Math.cos(a) * d;
-        if (A.blocked(m, x, z)) continue;
-        [m.x, m.z] = [x, z];
-        break;
-      }
+      rise(m, was.p, was.seat);
     m.y = A.high(m.x, m.z);
   };
-  const near = () => {
-    const m = A.st.me;
+  const near = (m = A.st.me, fits = () => true) => {
     let best = null,
       d = 1e9;
     for (const p of A.st.props) {
+      if (!fits(p)) continue;
       // (the stools of the card table are for cards)
       if (!Object.hasOwn(USE, p.name) || p.table || (p.name === "fs_stool" && p.fixed)) continue;
       if (p.name === "w_flag" && TAG.state) continue;
@@ -495,6 +502,75 @@ const USES = (() => {
       if (l < 7 && l < d) ((d = l), (best = p));
     }
     return best;
+  };
+  // ---- by words, for whoever has a body here: an agent who plays, or one who thinks for somebody who lives here
+  const CALLED = { w_bench: "bench", w_deckchair: "deck chair", w_hammock: "hammock", w_beanbag: "beanbag", w_picnic: "picnic", fs_stool: "stool", w_swing: "swing" }, // prettier-ignore
+    // what can be done there: "sleep" in a hammock, "sit" on all the others
+    how = p => (p.name === "w_hammock" ? "sleep" : "sit"),
+    rides = p => (X && X.p === p) || with1.some(w => w.swing && w.there && w.p === p) || everybody().some(b => b.act === "swing" && dist(b, p) < 12 * p.size), // prettier-ignore
+    room = (p, b) =>
+      SEATS[p.name]
+        .filter(q => !(X && X.p === p && X.seat === q) && !with1.some(w => w.b !== b && w.p === p && w.seat === q))
+        .map(q => [q, ...spot(p, q[0], q[1])])
+        .filter(([, x, z]) => !taken(x, z, b))
+        .sort((q, r) => Math.hypot(q[1] - b.x, q[2] - b.z) - Math.hypot(r[1] - b.x, r[2] - b.z))[0],
+    at = (b, act) => near(b, p => Object.hasOwn(CALLED, p.name) && how(p) === act);
+  // b sits down on whatever is at hand, or lies down in it. off(why): it was got off it by something else. -> {name, full}, or null if there is nothing
+  const settle = (b, act, off = () => {}) => {
+    const p = b.K.acts && !b.rider && at(b, act);
+    if (!p) return null;
+    const name = CALLED[p.name],
+      sw = p.name === "w_swing",
+      q = !sw && room(p, b);
+    if (sw ? rides(p) : !q) return { name, full: true };
+    if (b === A.st.me) {
+      USE[p.name][1](p);
+      return { name };
+    }
+    leave(b);
+    b.path = b.then = b.job = null;
+    b.look = undefined;
+    with1.push({ b, p, seat: sw ? null : q[0], t: 0, there: true, swing: sw, solo: Infinity, off });
+    if (sw) {
+      hang(p).v = 0.5;
+      [b.x, b.z, b.y] = [p.x, p.z, A.high(p.x, p.z)];
+      b.act = "swing";
+      b.stop = false;
+      b.actK = 0.35;
+    } else seated(b, p, q[0]);
+    return { name };
+  };
+  // whatever b is at here is over for it
+  const leave = (b, why) => {
+    const w = with1.find(w => w.b === b);
+    if (!w) return;
+    let1(w);
+    if (!w.off) return;
+    if (w.seat) rise(b, w.p, w.seat);
+    else if (!A.blocked(b, ...spot(w.p, 0, 9))) [b.x, b.z] = spot(w.p, 0, 9);
+    b.y = A.high(b.x, b.z);
+    if (why) w.off("The " + CALLED[w.p.name] + " is " + why + ", so you got up.");
+  };
+  // the nearest of each kind on the island b is on: {bench: {x, z, isle, near}}, a step in front of it
+  const about = b => {
+    const o = {},
+      // (somebody of that size who is nowhere yet, or what lies higher or lower than b would seem shut off)
+      free = Object.assign({}, b, { x: 1e6, z: 1e6, y: undefined }),
+      L = A.st.props
+        .filter(p => Object.hasOwn(CALLED, p.name) && !p.table && !(p.name === "fs_stool" && p.fixed))
+        .filter(p => dist(p, b) < 260 && H.isles.at(p.x, p.z, 1.7) === b.isle)
+        .sort((p, q) => dist(p, b) - dist(q, b));
+    for (const p of L) {
+      const n = CALLED[p.name];
+      if (Object.hasOwn(o, n)) continue;
+      const a = p.yaw + (p.name === "w_picnic" ? Math.PI : 0),
+        d = Math.min(p.r, 12) + 3,
+        w = [0, Math.PI, 1.57, -1.57]
+          .map(t => [p.x + Math.sin(a + t) * d, p.z + Math.cos(a + t) * d])
+          .find(([x, z]) => !A.blocked(free, x, z));
+      if (w) o[n] = { x: w[0], z: w[1], isle: b.isle, near: 3 };
+    }
+    return o;
   };
   const offer = o => {
     if (X) {
@@ -669,6 +745,8 @@ const USES = (() => {
         if (n > 52) tune = null;
       }
     }
+    // (whoever went aboard or into a house, or whom nobody thinks for any more, isn't on it now)
+    for (const w of with1.slice()) if (w.off && (!w.b.held || w.b.inn || H.g.crew.includes(w.b))) let1(w);
     alone(dt);
     if (!X) return;
     X.t += dt;
@@ -814,6 +892,15 @@ const USES = (() => {
     holds,
     live,
     up,
+    settle,
+    leave,
+    about,
+    // what is at hand for b, by its name and the word that uses it
+    hand: b =>
+      ["sit", "sleep"].flatMap(act => {
+        const p = at(b, act);
+        return p ? [{ name: CALLED[p.name], act }] : [];
+      }),
     // what stands there in its place: of a swing the frame, for its seat moves
     stands: n => (n === "w_swing" ? "w_swingframe" : n),
     get on() {

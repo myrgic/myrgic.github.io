@@ -142,6 +142,7 @@ const SEAT = (() => {
   };
   const still = b => {
     JAM.seatLeave(b);
+    USES.leave(b);
     b.path = b.then = b.fishing = b.job = null;
     b.seat = undefined;
     b.hurry = false;
@@ -181,7 +182,8 @@ const SEAT = (() => {
       const boarding = H.boatShore(b);
       return {
         home: { x: H.homeOf(b).x + 12, z: H.homeOf(b).z + 12, isle: H.homeOf(b), near: 14 },
-        // (what stands there to be used: eigenform.js)
+        // (what stands there to be used: uses.js, eigenform.js)
+        ...USES.about(b),
         ...Object.fromEntries(EIGENFORM.all().map(f => [f.id, { x: f.x + 9, z: f.z + 9, isle: f.isle }])),
         "card table": { x: H.table.x + 13, z: H.table.z + 7, isle: H.isles.L[0] },
         dock: end(b.isle),
@@ -494,6 +496,8 @@ const SEAT = (() => {
       else if (can.includes("do") && !aboard(b) && !MINDING.busy(id) && JAM.seatCanJoin(b))
         o.push('Music is being played nearby. You can do "join music" now.');
       if (b.fishing) o.push(ROD.now(b.fishing));
+      if (can.includes("do") && !aboard(b) && !b.fishing && !USES.holds(b))
+        for (const h of USES.hand(b)) o.push("A " + h.name + " is at hand: do " + h.act + " to use it.");
       if (X.trip) o.push((X.trip.follow ? "You are following " : "You are on the way to ") + q(X.trip.name) + ".");
       for (const p of players())
         o.push(H.cap(whose(p)) + ", as " + q(H.cap(H.name(p.b.name))) + ": " + away(b, p.b) + ", " + doing(p.b) + ".");
@@ -635,6 +639,8 @@ const SEAT = (() => {
         }),
       do: ({ what }) => {
         const b = X.b;
+        const sat = what === "board" && USES.holds(b);
+        if (sat) USES.leave(b);
         if (what === "board" || what === "leave boat") {
           const r =
             what === "board" && !H.g.aboard && !aboard(b) && allowed().includes("sail")
@@ -651,7 +657,7 @@ const SEAT = (() => {
             JAM.seatLeave(b);
             over(false, "Stopped.");
             write("did", r.text);
-          }
+          } else if (sat) r.text += " You got up for it.";
           return r;
         }
         if (aboard(b))
@@ -718,8 +724,16 @@ const SEAT = (() => {
           });
         } else {
           still(b);
+          const s = (what === "sit" || what === "sleep") && USES.settle(b, what, text => note(X.happened, text));
+          if (s && !s.full) {
+            const text = what === "sleep" ? "You lie down in the " + s.name + "." : s.name === "swing" ? "You swing. Stop gets you off." : "You sit down on the " + s.name + "."; // prettier-ignore
+            write("did", H.cap(text.slice(4)));
+            return { ok: true, text };
+          }
           if (what !== "sit" || !EIGENFORM.sit(b)) H.pose(b, what);
           b.t = 3.5;
+          if (s && s.full)
+            return { ok: true, text: "There is no room on the " + s.name + " just now, so you are on the ground." };
           if (what === "wave") {
             const o = MOOD.wave(b),
               w = o && called(o);
@@ -1043,6 +1057,7 @@ const SEAT = (() => {
     // a moment of a body somebody thinks for: it goes on with what it was told, and has no ideas of its own
     live: (b, dt) => {
       if (JAM.seatPlaying(b)) return JAM.live(b, dt);
+      if (USES.holds(b)) return USES.live(b, dt);
       if (H.walk(b, dt)) return;
       H.idle(b, dt);
       if (MOOD.SOON.includes(b.act) && !b.stop && (b.t -= dt) < 0) H.rest(b);
@@ -1057,8 +1072,9 @@ const SEAT = (() => {
       const s = b.held && seats.get(b.name);
       if (!s) return false;
       b.path = b.then = null;
-      b.hold = 3;
-      if (b.act !== "sit") b.look = Math.atan2(m.x - b.x, m.z - b.z);
+      // (who sits or swings stays there anyway, and is seen to by uses.js)
+      if (!USES.holds(b)) b.hold = 3;
+      if (b.act !== "sit" && !USES.holds(b)) b.look = Math.atan2(m.x - b.x, m.z - b.z);
       const p = players().find(p => p.b === m);
       if (p) s.greeted(p);
       return true;

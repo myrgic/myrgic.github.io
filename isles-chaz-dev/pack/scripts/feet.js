@@ -374,10 +374,11 @@ const FEET = (() => {
     };
 
     // ---- places by name
-    const PLACES = () => {
+    const PLACES = sea => {
       const i = g.isle,
         L = {
-          // (what stands there to be used: eigenform.js)
+          // (what stands there to be used: uses.js, eigenform.js)
+          ...(sea || g.aboard || AWAY.on ? {} : USES.about(Object.assign({}, me(), { isle: i }))),
           ...Object.fromEntries(EIGENFORM.all().map(f => [f.id, { x: f.x, z: f.z, near: 12 }])),
           dock: { x: i.x + i.dx * (i.end - 6), z: i.z + i.dz * (i.end - 6), near: 2 },
         };
@@ -403,7 +404,7 @@ const FEET = (() => {
       const w = !named && SENSES.way(sea ? ISLES.boat : me(), s, { afloat: sea || mode() !== "land" || SWIM.on });
       if (w) return w.no ? w : { at: () => w, near: sea ? 10 : 1.6, name: s, cut: w.cut };
       // (these words are ours, whatever anybody calls themselves)
-      const P = PLACES();
+      const P = PLACES(sea);
       if (Object.hasOwn(P, s)) return { at: () => P[s], near: P[s].near, name: s };
       const same = o => o.name.toLowerCase().replace(/^the /, "") === s.replace(/^the /, ""),
         who =
@@ -654,6 +655,15 @@ const FEET = (() => {
         if (MOODS.includes(s)) {
           if (!afoot()) return { ok: false, text: "Not here." };
           over(false, "Stopped.");
+          // (on a bench, a swing or in a hammock, if there is one at hand)
+          let full = "";
+          if ((s === "sit" || s === "sleep") && !(INDOORS.inside || SWIM.on || AWAY.on)) {
+            if (USES.on) return { ok: true, text: "You are at it already." };
+            const u = USES.settle(m, s);
+            if (u && !u.full)
+              return { ok: true, text: s === "sleep" ? "You lie down in the " + u.name + "." : u.name === "swing" ? "You swing. Push goes higher, stop gets you off." : "You sit down on the " + u.name + "." }; // prettier-ignore
+            if (u) full = "There is no room on the " + u.name + " just now, so you are on the ground.";
+          }
           // (who sits already gets up again)
           if (s === "sit" && !(m.act === "sit" && !m.stop) && EIGENFORM.sit(m)) return { ok: true, text: "Done." };
           // (once more, and it lasts longer: only sitting, thinking and the like end with that)
@@ -664,7 +674,13 @@ const FEET = (() => {
             w = o && speaker(o);
           return {
             ok: true,
-            text: s !== "wave" ? "Done." : w ? "You wave at " + q(w.name) + "." : "You wave. Nobody is near.",
+            text: full
+              ? full
+              : s !== "wave"
+                ? "Done."
+                : w
+                  ? "You wave at " + q(w.name) + "."
+                  : "You wave. Nobody is near.",
           };
         }
         // (the button says a little late what the line does, and a press too many would put the rod away with a fish on it)
