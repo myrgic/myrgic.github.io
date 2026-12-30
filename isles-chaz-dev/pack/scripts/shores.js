@@ -435,7 +435,7 @@ const SHORES = (() => {
         block(M, x, f(x, z) - sink, z, a, b, h + sink, yaw, lean, mul(col, (0.92 + r() * 0.2) * tone), moss, r);
       };
     for (const [u, v, a, b, h, yaw, lean] of S.great || []) put(u, v, a, b, h, yaw + S.dock, lean);
-    if (S.dress) S.dress(M, i, { f, at, put, K, r, lit, beam, trunk, off });
+    if (S.dress) S.dress(M, i, { f, at, put, K, r, lit, beam, trunk, off, block, moss });
     // (the lamps along the ways of a lent one: those of ours are put up by land2.js)
     if (i.lay)
       (S.lamps || []).forEach(([u, v], k) => {

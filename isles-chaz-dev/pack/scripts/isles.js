@@ -749,7 +749,8 @@ const ISLES = (() => {
     b.t = rnd(16, 46);
     b.look = undefined;
     // (whoever has a house up on something goes home now and then, more often at night, looks out from there for a while, and comes down the same way before anything else)
-    const rise = RESIDENTS.beside(b.name) && W.homes[b.name] === i.id && i.lay && i.lay.climb;
+    const rise =
+      i.lay && i.lay.climb && W.homes[b.name] === i.id && (i.lay.brought || RESIDENTS.beside(b.name)) && i.lay.climb;
     if (rise) {
       const aloft = b.y > I.h(b.x, b.z) + 12,
         L = rise.map(q => i.lay.at(q)).map(q => [q[0] + i.x, q[1] + i.z]);

@@ -4,7 +4,7 @@
 // For a script: TOGETHER.open() (the link), .visit(link), .end(). isles.js calls start, tick, scene, said; what this needs of it comes in start. Author: Cog.
 "use strict";
 const TOGETHER = (() => {
-  const V = 17, // (since 17 the host grants the seats in their boat. 16 brought Ornith)
+  const V = 18, // (since 18 a land out of a pack goes over for the visit: lands.js. Since 17 the host grants the seats in their boat. 16 brought Ornith)
     APP = "myrgic.com/isles/" + V + ENVIRONMENT.namespace,
     HOMEPAGE = "https://myrgic.com/isles/play/",
     MOST = 3,
@@ -608,6 +608,7 @@ const TOGETHER = (() => {
       made = null;
       FLEET.alone();
       LEND.over();
+      LANDS.over();
       MADE.home(!was);
       if (was) {
         H.comeHome();
@@ -673,7 +674,8 @@ const TOGETHER = (() => {
       } else if (l.wait) {
         if (m.t === "hi") l.hi = m;
         else if (m.t === "bye") l.close();
-      } else if (m.t === "hi") {
+      } else if (LANDS.asked(l, m, m.t === "land" ? MADE.ours().isles : [])) return;
+      else if (m.t === "hi") {
         const n = text(m.n, 16) || "A friend",
           is = people.has(i),
           p = person(i, n);
@@ -789,7 +791,7 @@ const TOGETHER = (() => {
       else if (FLEET.heard(m, (people.get(i) || {}).who || "A friend", l)) return;
       else if (m.t === "bye") l.close();
     } else if (visiting()) {
-      if (LEND.heard(m, { send: q => l.send(q), home: turned })) return;
+      if (LEND.heard(m, { send: q => l.send(q), home: turned }) || LANDS.heard(m, q => l.send(q))) return;
       if (m.t === "welcome") {
         myId = whole(m.id, 1, MOST) || 1;
         const n = text(m.n, 16) || "A friend";
@@ -897,8 +899,11 @@ const TOGETHER = (() => {
     H.lay(laid);
     laid = null;
   };
-  const settle = () => {
+  const settle = (dt = 0) => {
     if (AWAY.on || !made || clock - madeT < 4) return;
+    // (a land of theirs that I haven't got comes over first)
+    const l = links.get(0);
+    if (l && !LANDS.ready(made.isles, q => l.send(q), dt)) return;
     madeT = clock;
     const m = made;
     made = null;
@@ -1176,7 +1181,7 @@ const TOGETHER = (() => {
       placeCrew();
     }
     if (visiting()) {
-      settle();
+      settle(dt);
       lays();
     } else
       for (const l of [...links.values()])

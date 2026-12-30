@@ -684,11 +684,12 @@ const MADE = (() => {
     );
   };
   // what the land follows from, as numbers and words, and the sea laid out by that: for a worker, which has nothing else of the game (stream.js)
-  const state = () => ({ isles: now(), ours: over ? guests : kept().ours }),
+  const state = () => ({ isles: now(), ours: over ? guests : kept().ours, lands: LANDS.all(now()) }),
     stage = (isles, q) => {
       I = isles;
       base = I.L.length;
       CHANGES.lay(q.ours);
+      LANDS.take(q.lands);
       sea(q.isles);
     };
   // at the start: what the save has. An island that lies in the way of a new one of ours drifts to the nearest open water
