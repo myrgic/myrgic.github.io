@@ -216,7 +216,7 @@ const FEET = (() => {
         const u = (x - i.x) * i.dx + (z - i.z) * i.dz,
           v = (x - i.x) * i.dz - (z - i.z) * i.dx;
         return (
-          u > i.r * 0.8 &&
+          u > (i.quay || i.r * 0.8) &&
           u < i.end + 8 + R * 0.45 &&
           Math.abs(v) < B3_ISLES.dockHalf(i, u) + (close ? 1.5 : 4 + R * 0.6)
         );
@@ -284,7 +284,7 @@ const FEET = (() => {
       if (there && Math.abs(ISLES.boat.v) > 6) return still;
       if (d <= t.near || there) {
         if (t.who && mode() === "land") me().look = Math.atan2(goal.x - o.x, goal.z - o.z);
-        if (!t.follow) over(true, "Arrived.");
+        if (!t.follow) over(true, t.there ? "You were there already." : t.cut ? SENSES.CUT : "Arrived.");
         else t.best = 1e9;
         return still;
       }
@@ -372,13 +372,15 @@ const FEET = (() => {
       }
       return L;
     };
-    const find = to => {
+    const find = (to, named) => {
       const s = String(to).trim().toLowerCase(),
         n = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(s);
       if (n) {
         const p = { x: +n[1], z: +n[2] };
         return { at: () => p, near: 1.6, name: s };
       }
+      const w = !named && SENSES.way(mode() === "sea" ? ISLES.boat : me(), s, { afloat: mode() !== "land" || SWIM.on });
+      if (w) return w.no ? w : { at: () => w, near: mode() === "sea" ? 10 : 1.6, name: s, cut: w.cut };
       // (these words are ours, whatever anybody calls themselves)
       const P = PLACES();
       if (Object.hasOwn(P, s)) return { at: () => P[s], near: P[s].near, name: s };
@@ -404,7 +406,9 @@ const FEET = (() => {
         const u = i.end + 12 + ISLES.ships[ISLES.boat.kind].room;
         return { at: () => ({ x: i.x + i.dx * u, z: i.z + i.dz * u }), near: 10, isle: i, name: i.name };
       }
-      return null;
+      // (a name together with where it is, as look writes it: "boat 6 north-west")
+      const only = SENSES.bare(to);
+      return only ? find(only, true) : null;
     };
 
     const BUTTONS = ["act", "fish", "deck", "call"],
@@ -466,6 +470,9 @@ const FEET = (() => {
             ? "These are your own isles, and you have company."
             : "These are your own isles. No other player is here.",
       );
+      // (away from the isles, in Rince City and the like, there is no sea to ask about)
+      if (!AWAY.on) o.push(...SENSES.lines(m, { aboard: !!g.aboard, inside: !!INDOORS.inside || !!WYRM.up }));
+      if (g.aboard && g.riding === null) o.push("You have the helm: go to an island or a place, and you steer there.");
       if (trip) o.push((trip.follow ? "You are following " : "You are on the way to ") + q(trip.name) + ".");
       if (g.line) o.push("Your line is in the water" + (g.line.phase === "bite" ? ", and something BITES" : "") + ".");
       for (const p of players())
@@ -485,7 +492,7 @@ const FEET = (() => {
             .join("; ") +
           ". Islands: " +
           I.L.map(i => q(i.name) + " " + away(i)).join("; ") +
-          ".",
+          '. Or a way, such as "30 north".',
       );
       o.push(
         "You can do: " +
@@ -531,8 +538,9 @@ const FEET = (() => {
           if (!f)
             return ok({
               ok: false,
-              text: "Nobody and nowhere here is called that. Use a name or a place from look, or x,z.",
+              text: "Nobody and nowhere here is called that. Use a name or a place from look, a way such as 30 north, or x,z.",
             });
+          if (f.no) return ok({ ok: false, text: f.no });
           if (g.riding !== null)
             return ok({
               ok: false,
@@ -555,6 +563,7 @@ const FEET = (() => {
             best: 1e9,
             since: clock,
             tries: 0,
+            there: far(mode() === "sea" ? ISLES.boat : me(), f.at()) <= f.near,
             end: tell,
           }));
           if (follow) return tell({ ok: true, text: "Following, until you go somewhere else or stop." });

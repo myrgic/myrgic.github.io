@@ -197,7 +197,7 @@ const SEAT = (() => {
       };
     };
   // where that is: {name, near, at()}; at() is null when there is nobody there any more
-  const find = (b, to) => {
+  const find = (b, to, named) => {
     const s = String(to).trim().toLowerCase(),
       n = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(s),
       P = places(b);
@@ -205,6 +205,8 @@ const SEAT = (() => {
       const p = { x: +n[1], z: +n[2] };
       return { name: s, near: 3, at: () => p };
     }
+    const w = !named && SENSES.way(b, s);
+    if (w) return w.no ? w : { name: s, near: 1.6, at: () => w, cut: w.cut };
     // (these words are ours, whatever anybody calls themselves)
     if (Object.hasOwn(P, s)) return { name: s, near: P[s].near || 5, at: () => P[s] };
     const plain = t => t.toLowerCase().replace(/^the /, ""),
@@ -223,7 +225,9 @@ const SEAT = (() => {
     // (and last by who they play as, for look says both)
     const as = nearest(players().filter(p => plain(H.cap(H.name(p.b.name))) === plain(s)));
     if (as) return body(as);
-    return null;
+    // (a name together with where it is, as look writes it: "fire 6 north-west")
+    const only = SENSES.bare(to);
+    return only ? find(b, only, true) : null;
   };
 
   // ---- one seat
@@ -321,7 +325,7 @@ const SEAT = (() => {
         b.path = b.then = null;
         if (t.who) b.look = Math.atan2(p.x - b.x, p.z - b.z);
         t.tries = 0;
-        if (!t.follow) over(true, "Arrived.");
+        if (!t.follow) over(true, t.there ? "You were there already." : t.cut ? SENSES.CUT : "Arrived.");
         return;
       }
       if (b.path) {
@@ -471,6 +475,7 @@ const SEAT = (() => {
           (WEATHER.wet > 0.4 ? " and wet" : "") +
           ".",
       );
+      o.push(...SENSES.lines(b, { aboard: !!aboard(b), inside: !!b.inn }));
       if (CARDS.minds.sits(id)) o.push("You sit at the card table.", CARDS.minds.tell(id));
       if (JAM.seatPlaying(b)) o.push('You play music. To stop, do "leave music" or stop.');
       else if (can.includes("do") && !aboard(b) && !MINDING.busy(id) && JAM.seatCanJoin(b))
@@ -493,7 +498,7 @@ const SEAT = (() => {
             .join("; ") +
           ". Islands: " +
           I.L.map(i => q(i.name) + (i === b.isle ? " (here)" : " " + away(b, i))).join("; ") +
-          ".",
+          '. Or a way, such as "30 north".',
       );
       const boat = !can.includes("do") ? "" : aboard(b) ? "Boat: do leave boat at a shore." : H.boatOffer(b);
       if (boat) o.push(boat);
@@ -520,7 +525,7 @@ const SEAT = (() => {
       let { yaw, tilt: up } = looks();
       if (at !== undefined) {
         const s = String(at).trim().toLowerCase(),
-          w = WAYS.indexOf(s.replace(/\s+/g, "-"));
+          w = SENSES.heading(s);
         if (w >= 0) [yaw, up] = [Math.PI - (w * Math.PI) / 4, 0];
         else if (s === "ahead") [yaw, up] = [b.yaw, 0];
         else {
@@ -605,7 +610,8 @@ const SEAT = (() => {
           if (aboard(b)) return ok({ ok: false, text: "You are in somebody's boat, and they steer." });
           const f = find(b, to);
           if (!f)
-            return ok({ ok: false, text: "Nobody and nowhere here is called that. Use a name from look, or x,z." });
+            return ok({ ok: false, text: "Nobody and nowhere here is called that. Use a name from look, a way such as 30 north, or x,z." }); // prettier-ignore
+          if (f.no) return ok({ ok: false, text: f.no });
           still(b);
           X.busy = false;
           let told = false;
@@ -621,6 +627,7 @@ const SEAT = (() => {
             tries: 0,
             end: tell,
           }));
+          t.there = there(t);
           step(t);
           if (!told || f.who) write("did", (follow ? "Follows " : "Goes to ") + f.name);
           if (t.follow) return tell({ ok: true, text: "Following, until you go somewhere else or stop." });
