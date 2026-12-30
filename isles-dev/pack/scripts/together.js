@@ -1414,7 +1414,11 @@ const TOGETHER = (() => {
         BOATS.gear(s, out, t, p.ship);
       }
       if (!p.b || !here(p) || !near(p.b.x, p.b.z)) continue;
-      if (!WYRM.theirs(s, p)) s.mons.push(A.bodyOf(p.b));
+      if (!WYRM.theirs(s, p)) {
+        const m = A.bodyOf(p.b);
+        if (p.vr) HEADSET.stand(m, p.b, p.vr);
+        s.mons.push(m);
+      }
       if (p.mate && p.ship.to) s.mons.push(A.bodyOf(p.mate));
       if (p.ferry) FERRY.theirs(s, p);
       if (p.pal && p.on < 0 && !p.ferry && !p.swim) s.mons.push(A.bodyOf(p.pal.b));
