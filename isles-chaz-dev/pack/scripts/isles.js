@@ -3068,6 +3068,7 @@ const ISLES = (() => {
     if (away && !g.aboard && !TOUR.on) st.yaw += dt * 0.018;
     if (UI.titled) portray(dt);
     BOT.tick(dt);
+    BENCHMARK.tick();
     STROLL.tick(dt);
     HELM.tick();
     MOOD.tick(dt);
@@ -6691,7 +6692,15 @@ const ISLES = (() => {
       keep,
       toast: t => toast(t),
       show: () => show("news"),
-      busy: () => UI.titled || settling() || N.visiting() || EVENING.on || ARRIVAL.on || AWAY.on || !!AWAY.shows,
+      busy: () =>
+        !!globalThis.__ISLES_BENCHMARK__ ||
+        UI.titled ||
+        settling() ||
+        N.visiting() ||
+        EVENING.on ||
+        ARRIVAL.on ||
+        AWAY.on ||
+        !!AWAY.shows,
     });
     EVENING.start({
       api: A,
@@ -7608,7 +7617,7 @@ const ISLES = (() => {
     bootTrace?.end("isles.systems.start");
     bootTrace?.begin("isles.ui.save");
     // (who one is comes before what has happened, and before an invitation)
-    if ((!S.last && S.setup === undefined) || settling()) {
+    if (!globalThis.__ISLES_BENCHMARK__ && ((!S.last && S.setup === undefined) || settling())) {
       S.setup = 0;
       // (the page in words asks in its own way)
       if (!PLAIN.on) {
@@ -7635,6 +7644,16 @@ const ISLES = (() => {
     });
     keep();
     SLOTS.opened();
+    BENCHMARK.start({
+      api: A,
+      touch: HANDS.phone,
+      version: v.short,
+      get S() {
+        return S;
+      },
+      dots: n => ($("dots").value = S.dots = n),
+      whole: () => !STREAM.part && !tidying.length,
+    });
     bootTrace?.end("isles.ui.save");
     bootTrace?.end("isles.start");
   };
@@ -7832,7 +7851,7 @@ const ISLES = (() => {
     },
     start,
     tick,
-    steer: hands => STROLL.steer(hands) || BOT.steer(hands),
+    steer: hands => (BENCHMARK.on ? BENCHMARK.steer() : STROLL.steer(hands) || BOT.steer(hands)),
     drive,
     hollow: (p, b, x, z) =>
       p.table

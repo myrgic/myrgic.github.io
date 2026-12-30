@@ -192,7 +192,8 @@ const STREAM = (() => {
       state = "building";
       W.postMessage({
         what: "land",
-        name: "isles.land:" + new URL("./", location.href).pathname,
+        name:
+          (globalThis.__ISLES_BENCHMARK__ ? "benchmark:" : "") + "isles.land:" + new URL("./", location.href).pathname,
         key,
         tod,
         state: isles,

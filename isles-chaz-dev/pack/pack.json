@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "a6c682e"
+  "commit": "4182560"
  },
  "files": [
   {
@@ -724,7 +724,7 @@
    "bytes": 15079,
    "sha256": "c084459f3d366aa18980dd6819247558b44d1158d19fd008b45d659f36dc217b",
    "annotations": {
-    "order": 225
+    "order": 226
    }
   },
   {
@@ -733,7 +733,7 @@
    "bytes": 3344,
    "sha256": "449c2836471d64c8a40d1ad7ddd58cebe05867f7c4a9372f3432b130c01c5e64",
    "annotations": {
-    "order": 229
+    "order": 230
    }
   },
   {
@@ -770,6 +770,15 @@
    "sha256": "4f7b0f520c1c564c0c854f08c2733c5df0b545ec17455ed0c246543aab09ef4c",
    "annotations": {
     "order": 167
+   }
+  },
+  {
+   "path": "scripts/benchmark.js",
+   "mediaType": "text/javascript",
+   "bytes": 21930,
+   "sha256": "780cce825f942373360690c2755a9aa4ddacb6e430922d5626f261e5e58a25ef",
+   "annotations": {
+    "order": 225
    }
   },
   {
@@ -1111,7 +1120,7 @@
    "bytes": 7297,
    "sha256": "b91d9b87870195152bfb7f228c28b187e21343c98788d6f7cade8b47a402fcc7",
    "annotations": {
-    "order": 228
+    "order": 229
    }
   },
   {
@@ -1174,7 +1183,7 @@
    "bytes": 15728,
    "sha256": "75ff4f6f849fa5d8b045448bc1e36e475b1df5238d5c31412b182d33d9755025",
    "annotations": {
-    "order": 239
+    "order": 240
    }
   },
   {
@@ -1390,7 +1399,7 @@
    "bytes": 4448,
    "sha256": "fcc3cba23e28a575960a64f811d1232b3a475c0599b93458d1f881790d59d610",
    "annotations": {
-    "order": 238
+    "order": 239
    }
   },
   {
@@ -1399,7 +1408,7 @@
    "bytes": 3905,
    "sha256": "ed32c1242cef3fd5fb8f85f88adb9010d7fcc74ff87183deddd19ea83474f5be",
    "annotations": {
-    "order": 231
+    "order": 232
    }
   },
   {
@@ -1423,10 +1432,10 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 281072,
-   "sha256": "2dae1e29be5912d3d339a128744b87564ea469676f32130bd02fe5c2301a9f57",
+   "bytes": 281506,
+   "sha256": "f5145cddb03224be1e44fc74d9e3774440aec7d405b767c0a1e1c4502985d729",
    "annotations": {
-    "order": 240
+    "order": 241
    }
   },
   {
@@ -1651,7 +1660,7 @@
    "bytes": 2474,
    "sha256": "e4c243da74a2b37452e44233253270b039baf2f2f13bed0c6fa5873fca2cb004",
    "annotations": {
-    "order": 235
+    "order": 236
    }
   },
   {
@@ -1678,7 +1687,7 @@
    "bytes": 11265,
    "sha256": "14000377cbcdc915242ca450c811a1f76c8e211bb49650bf03b2d35c0e4af70a",
    "annotations": {
-    "order": 233
+    "order": 234
    }
   },
   {
@@ -1741,7 +1750,7 @@
    "bytes": 6192,
    "sha256": "4240e22fd7784b55c4f9754538601213b80c09a3417712f3246032c1eab1cc1d",
    "annotations": {
-    "order": 226
+    "order": 227
    }
   },
   {
@@ -1759,7 +1768,7 @@
    "bytes": 20830,
    "sha256": "ba2feebc4e3213691cdfc02d4ed804f1d2c516661a181c83ddd5e30f6931bbf1",
    "annotations": {
-    "order": 230
+    "order": 231
    }
   },
   {
@@ -1777,7 +1786,7 @@
    "bytes": 7030,
    "sha256": "0346b8d2e8042ff83237d733ef44bac4cf92c6a2a8e11a0070d2c22f103304eb",
    "annotations": {
-    "order": 234
+    "order": 235
    }
   },
   {
@@ -1894,7 +1903,7 @@
    "bytes": 9096,
    "sha256": "779b277a776b4f6dba0efa3e4d568b361568e783797ffd906b668746e57ce916",
    "annotations": {
-    "order": 227
+    "order": 228
    }
   },
   {
@@ -2047,7 +2056,7 @@
    "bytes": 7414,
    "sha256": "ba0fea542118355385b8c687523cffeb1af0a1a40c3856c2b22c240a46db8aa4",
    "annotations": {
-    "order": 232
+    "order": 233
    }
   },
   {
@@ -2173,7 +2182,7 @@
    "bytes": 3671,
    "sha256": "7630a705ab49d17674603a25c37e148a4c04c03875f205ece5d35eb49fac3961",
    "annotations": {
-    "order": 236
+    "order": 237
    }
   },
   {
@@ -2233,8 +2242,8 @@
   {
    "path": "scripts/stream.js",
    "mediaType": "text/javascript",
-   "bytes": 13248,
-   "sha256": "181237a56e07c8000e70d6797a74b6e6dc5141ede09ac1477c9c48cee90a8cb2",
+   "bytes": 13313,
+   "sha256": "65f1f369c00e896aa41cc2cfe049e6b849d776ab255954293ee9a4f469b656d5",
    "annotations": {
     "order": 75
    }
@@ -2425,7 +2434,7 @@
    "bytes": 4639,
    "sha256": "773dc417a9dbdd74b196a56dfd628ac1c2b1cca6c390658ca4b1b30c3809b5c8",
    "annotations": {
-    "order": 237
+    "order": 238
    }
   },
   {

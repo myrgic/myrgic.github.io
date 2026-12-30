@@ -1,3 +1,89 @@
+// The same for everybody, for a page that is only there to be measured (?benchmark in the address, before any #). It runs before anything of the game and does two things. Without that word it does nothing.
+//   1. Nothing is read from what this browser keeps of the real game, and nothing is written there: the page gets a storage of its own that is gone when it closes, and databases and channels under other names (a worker has its own: packs/isles/stream.js sees to that). For the same reason nothing is fetched from the old address (moving.js), and an invitation in the address waits until the game is played again.
+//   2. Chance falls the same way each time, and the clock begins at noon on the same day of June, so that the same is in the picture today and next month.
+// What is measured, and in what sizes and settings: packs/isles/benchmark.js. Test: tests/isles-benchmark.js.
+(function (g) {
+  if (!g.document || !g.location || !new URLSearchParams(g.location.search).has("benchmark")) return;
+  const PRE = "benchmark:",
+    real = { date: Date, kept: null, hash: g.location.hash };
+  if (real.hash)
+    try {
+      g.history.replaceState(null, "", g.location.pathname + g.location.search);
+    } catch (e) {}
+  const drawer = () => {
+    const M = new Map(),
+      A = {
+        getItem: k => (M.has(String(k)) ? M.get(String(k)) : null),
+        setItem: (k, v) => void M.set(String(k), String(v)),
+        removeItem: k => void M.delete(String(k)),
+        clear: () => M.clear(),
+        key: i => [...M.keys()][i] ?? null,
+      };
+    return new Proxy(Object.create(null), {
+      get: (t, k) => (typeof k === "symbol" ? undefined : k === "length" ? M.size : k in A ? A[k] : M.get(k)),
+      set: (t, k, v) => (A.setItem(k, v), true),
+      has: (t, k) => typeof k === "string" && (k in A || k === "length" || M.has(k)),
+      deleteProperty: (t, k) => (A.removeItem(k), true),
+      ownKeys: () => [...M.keys()],
+      getOwnPropertyDescriptor: (t, k) =>
+        M.has(k) ? { value: M.get(k), writable: true, enumerable: true, configurable: true } : undefined,
+    });
+  };
+  try {
+    real.kept = g.localStorage;
+  } catch (e) {} // (a browser that keeps nothing: then the last result isn't kept either)
+  for (const n of ["localStorage", "sessionStorage"]) {
+    const D = drawer();
+    Object.defineProperty(g, n, { value: D, configurable: true });
+    // (better no measuring than somebody's save written over)
+    if (g[n] !== D) throw new Error("The benchmark can't be kept apart from the saves in this browser.");
+  }
+  if (g.IDBFactory) {
+    const F = g.IDBFactory.prototype;
+    for (const n of ["open", "deleteDatabase"]) {
+      const f = F[n];
+      F[n] = function (name, ...a) {
+        return f.call(this, PRE + name, ...a);
+      };
+    }
+  }
+  if (g.BroadcastChannel) {
+    const B = g.BroadcastChannel;
+    g.BroadcastChannel = class extends B {
+      constructor(n) {
+        super(PRE + n);
+      }
+    };
+  }
+  if (g.LockManager) {
+    const L = g.LockManager.prototype,
+      f = L.request;
+    L.request = function (n, ...a) {
+      return f.call(this, PRE + n, ...a);
+    };
+  }
+  // (another tab that plays the real game is none of this page's business)
+  g.addEventListener("storage", e => e.stopImmediatePropagation(), true);
+
+  let s = 7;
+  Math.random = () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const noon = new real.date(2026, 5, 15, 12).getTime(),
+    now = () => noon + Math.floor(g.performance.now());
+  g.Date = class extends real.date {
+    constructor(...a) {
+      super(...(a.length ? a : [now()]));
+    }
+  };
+  g.Date.now = now;
+  g.__ISLES_BENCHMARK__ = Object.freeze(real);
+})(globalThis);
+
+;
 // How long each step of the start takes, on the device it is slow on. Off unless the address has ?startupTrace=1 (before any #). Then each step is a line in the browser's console, up to the first picture, and __ISLES_BOOT_TRACE__.snapshot() has the last 2048.
 // It sends nothing and reads no save; what it writes is names of steps from the code, times and counts, never a name, an address or the text of an error. For whoever adds a step: its name goes in STEPS, and begin(step, n, of) and end(step, n, of), by __ISLES_BOOT_TRACE__?. so that nothing is worked out while it is off.
 (function (g) {
@@ -125,7 +211,11 @@
 // What the game does on purpose is kept apart from lag: pictures drawn half as often while nobody plays
 // (idleGap, framesIdle), and time in the background (hiddenMs), whose gap counts as no picture's.
 (function (g) {
-  if (g.__ISLES_RUNTIME_TRACE__ || !g.location || new URLSearchParams(g.location.search).get("runtimeTrace") !== "1")
+  if (
+    g.__ISLES_RUNTIME_TRACE__ ||
+    !g.location ||
+    !(q => q.get("runtimeTrace") === "1" || q.has("benchmark"))(new URLSearchParams(g.location.search))
+  )
     return;
   const WINDOW = 5000,
     KEEP = 720,
@@ -203,12 +293,14 @@
     drawn = false,
     starting = true,
     muted = false,
-    heardAt = null;
+    heardAt = null,
+    tapped = null; // (whoever wants each number by itself: packs/isles/benchmark.js)
   const numeric = n => Number.isFinite(n) && n >= 0,
     round = n => Math.round(n * 10) / 10;
   const now = () => (active ? clock() : null);
   const duration = (phase, ms) => {
     if (!active || muted || !PHASES.includes(phase) || !numeric(ms)) return;
+    if (tapped) tapped(phase, ms);
     let b = bucket.phases[phase];
     if (!b) b = bucket.phases[phase] = { count: 0, sum: 0, max: 0 };
     b.count++;
@@ -503,6 +595,7 @@
     if (!active) return;
     active = false;
     network = resources = undefined;
+    tapped = null;
     trendRows = [];
     g.clearInterval(timer);
     g.removeEventListener("pagehide", leave);
@@ -530,6 +623,7 @@
     resources: getter => {
       if (active && typeof getter === "function") resources = getter;
     },
+    tap: f => void (tapped = active && typeof f === "function" ? f : null),
     snapshot: () => JSON.parse(JSON.stringify(rows)),
     trendSnapshot: () => JSON.parse(JSON.stringify(trends)),
     stop,
@@ -5168,6 +5262,7 @@ const DOT=dot;const loop=now=>{requestAnimationFrame(loop);if(still||st.eyes3)re
   // (left to itself, or with a book lying over it, it is drawn half as often, for the battery)
   if((document.body.classList.contains("idle")||PHONE&&document.querySelector("dialog[open]"))&&(odd=!odd))return;
   {const t=now/1000;if(t<due-.002)return;due=Math.max(due+MOST,t-MOST*.5)}
+  // (st.steady: nothing gives way, for whoever measures one setting: packs/isles/benchmark.js)
   // (the clock of a page trembles a little: small differences are left out, a real wait is kept)
   const raw=(now-last)/1000||.016;last=now;if(raw<.1)pace+=(raw-pace)*.12;const dt=Math.min(.05,Math.abs(raw-pace)<pace*.45?pace:raw);
   // (st.rate: how fast time goes, where somebody tries things out: 0 is stopped, and st.steps are so many pictures all the same. Faster is more steps, never longer ones)
@@ -5175,7 +5270,7 @@ const DOT=dot;const loop=now=>{requestAnimationFrame(loop);if(still||st.eyes3)re
   padded(dt);
   // a machine that can't keep up: first the light is made simpler (G.ease), then the picture is worked out coarser. Never fewer dots. One hiccup is no reason: more than a third of the pictures of some seconds have to be late
   // And if it is no quicker for that, it isn't the picture that is slow (a phone that saves its battery shows thirty a second whatever is done): then all of it comes back, and stays
-  const wants=PHONE&&(half||seen<1/105)?seen*2:seen*Math.ceil(MOST/seen-.1);if(runtimeTrace?.active){runtimeTrace.picture(raw*1000,wants*1000,document.body.classList.contains("idle")||PHONE&&!!document.querySelector("dialog[open]"));runtimeTrace.gauge("qualityLevel",R.rich);runtimeTrace.gauge("lightEased",ease);runtimeTrace.gauge("dotSize",dot);runtimeTrace.gauge("everySecondPicture",half?1:0);runtimeTrace.gauge("picturePixels",cv.width*cv.height)}if(!done&&!document.body.classList.contains("idle")&&!document.querySelector("dialog[open]")&&raw<.25&&T>4)late+=((raw>wants*1.45?1:0)-late)*.012;
+  const wants=PHONE&&(half||seen<1/105)?seen*2:seen*Math.ceil(MOST/seen-.1);if(runtimeTrace?.active){runtimeTrace.picture(raw*1000,wants*1000,document.body.classList.contains("idle")||PHONE&&!!document.querySelector("dialog[open]"));runtimeTrace.gauge("qualityLevel",R.rich);runtimeTrace.gauge("lightEased",ease);runtimeTrace.gauge("dotSize",dot);runtimeTrace.gauge("everySecondPicture",half?1:0);runtimeTrace.gauge("picturePixels",cv.width*cv.height)}if(!done&&!st.steady&&!document.body.classList.contains("idle")&&!document.querySelector("dialog[open]")&&raw<.25&&T>4)late+=((raw>wants*1.45?1:0)-late)*.012;
   if(fixed<0&&T>5){if(T<rest)late=0;else if(R.rich&&late>.16){most=R.rich-1;rich(most);rest=T+2.5;tries++}else if(late<.012&&!ease&&!done&&dot===DOT&&!half&&work<wants*.3&&!document.body.classList.contains("idle"))calm+=raw;else if(late>.05)calm=0;if(calm>5&&R.rich<most){rich(R.rich+1);rest=T+1}else if(calm>90&&most<TOP&&tries<3){most++;calm=0}}
   if(late>.36){late=0;const start=before||(before=pace);if(PHONE&&seen<1/80&&seen>=1/105&&!half){half=true;before=0}else if(ease<2&&G&&G.ease)G.ease(++ease);else if(dot>1&&pace>.02)dot=PHONE?1:Math.max(1,Math.min(dot,used)-1);else{done=true;if(pace>start*.88){ease=0;dot=DOT;if(G&&G.ease)G.ease(0)}}}
   if(bootTrace?.active)bootTrace.begin("area.first.frame");const moveAt=runtimeTrace?.now();move(times?part:dt);for(let i=1;i<times;i++){T+=part;move(part)}runtimeTrace?.measure("simulation",moveAt);runtimeTrace?.count("simStep",times);const renderAt=runtimeTrace?.now();frame(...size());runtimeTrace?.measure("renderCpu",renderAt);const afterAt=runtimeTrace?.now();if(G)G.after();runtimeTrace?.measure("after",afterAt);if(bootTrace?.active){bootTrace.end("area.first.frame");bootTrace.finish("first.frame.returned")}work+=((performance.now()-now0)/1000-work)*.05;runtimeTrace?.measure("frameWork",now0);runtimeTrace?.count("frame")};
