@@ -7,7 +7,7 @@
 const SEAT = (() => {
   const FREE = ["look", "see", "wait", "listen", "stop"],
     ASKED = ["go", "do", "say"],
-    MORE = ["land"], // (not allowed unless somebody has said so)
+    MORE = ["land", "sail"], // (not allowed unless somebody has said so)
     CAN = [...ASKED, ...MORE],
     ALSO = { cards: "do", critters: "do" }, // (who may do things may do these as well)
     PLAYS = ["look", "sit", "bet", "hit", "stand", "double", "split", "up"],
@@ -500,7 +500,16 @@ const SEAT = (() => {
           I.L.map(i => q(i.name) + (i === b.isle ? " (here)" : " " + away(b, i))).join("; ") +
           '. Or a way, such as "30 north".',
       );
-      const boat = !can.includes("do") ? "" : aboard(b) ? "Boat: do leave boat at a shore." : H.boatOffer(b);
+      const boat = !can.includes("do")
+        ? ""
+        : aboard(b)
+          ? "Boat: do leave boat at a shore." +
+            (HELM.b === b
+              ? " You have the helm; stop lets go of it."
+              : can.includes("sail")
+                ? " Go to an island or a place, and you take the helm. Whoever plays comes first at it."
+                : "")
+          : H.boatOffer(b);
       if (boat) o.push(boat);
       const not = CAN.filter(k => !can.includes(k));
       if (not.length) o.push("Not allowed just now: " + not.join(", ") + ".");
@@ -560,7 +569,25 @@ const SEAT = (() => {
           const b = X.b;
           gaze(null);
           over(false, "You went somewhere else instead.");
-          if (aboard(b)) return ok({ ok: false, text: "You are in somebody's boat, and they steer." });
+          if (aboard(b) && !allowed().includes("sail"))
+            return ok({ ok: false, text: "You are in somebody's boat, and they steer. You may once whoever you belong to has ticked it." }); // prettier-ignore
+          if (aboard(b)) {
+            let told = false;
+            const tell = r => {
+                if (!told) ok(r);
+                else if (r.text !== "Stopped.") note(X.happened, "Sailing to " + q(to) + ": " + r.text);
+                told = true;
+              },
+              // (as long as this seat has this body, and may both go and steer)
+              may = () => X.b === b && b.held && ["go", "sail"].every(k => allowed().includes(k)),
+              r = HELM.take(b, { to, run, may, end: tell });
+            if (!r.ok) return tell(r);
+            write("did", "Sails to " + to);
+            return void setTimeout(
+              () => !told && tell({ ok: true, text: "Still on the way." }),
+              Math.max(1, Math.min(50, seconds)) * 1000,
+            );
+          }
           const f = find(b, to);
           if (!f)
             return ok({ ok: false, text: "Nobody and nowhere here is called that. Use a name from look, a way such as 30 north, or x,z." }); // prettier-ignore
@@ -736,6 +763,10 @@ const SEAT = (() => {
       stop: () => {
         over(false, "Stopped.");
         if (!aboard(X.b)) still(X.b);
+        else if (HELM.b === X.b) {
+          HELM.leave(X.b, "Stopped.");
+          return { ok: true, text: "You let go of the helm." };
+        }
         return { ok: true, text: "You stand still." };
       },
     };

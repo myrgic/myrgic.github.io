@@ -253,9 +253,9 @@ const FEET = (() => {
       t.planned = clock;
     };
     // which way to go this moment: [dx, dz]
-    const steer = () => {
-      const t = trip,
-        still = [0, 0];
+    // (t: a way that somebody is on, and over(ok, text) for when it ends: ours, or that of another who has the helm)
+    const along = (t, over) => {
+      const still = [0, 0];
       if (!t) return still;
       if (mode() !== t.mode) {
         over(
@@ -337,6 +337,8 @@ const FEET = (() => {
         l = far(o, p) || 1;
       return [(p.x - o.x) / l, (p.z - o.z) / l];
     };
+
+    const steer = () => along(trip, over);
 
     // a moment has gone by, whoever keeps the time
     let clock = 0,
@@ -473,7 +475,12 @@ const FEET = (() => {
       );
       // (away from the isles, in Rince City and the like, there is no sea to ask about)
       if (!AWAY.on) o.push(...SENSES.lines(m, { aboard: !!g.aboard, inside: !!INDOORS.inside || !!WYRM.up }));
-      if (g.aboard && g.riding === null) o.push("You have the helm: go to an island or a place, and you steer there.");
+      if (g.aboard && g.riding === null)
+        o.push(
+          HELM.b
+            ? q(kind(HELM.b.name)) + " has the helm of your boat. Go somewhere, and it is yours again."
+            : "You have the helm: go to an island or a place, and you steer there.",
+        );
       if (trip) o.push((trip.follow ? "You are following " : "You are on the way to ") + q(trip.name) + ".");
       if (g.line) o.push("Your line is in the water" + (g.line.phase === "bite" ? ", and something BITES" : "") + ".");
       for (const p of players())
@@ -587,6 +594,26 @@ const FEET = (() => {
           if (follow) return tell({ ok: true, text: "Following, until you go somewhere else or stop." });
           setTimeout(() => trip === t && !told && tell({ ok: true, text: "Still on the way." }), wait * 1000);
         }),
+      // the way for somebody else who has the helm of the boat I am in (helm.js): {steer()} or {no: why not}
+      pilot: (to, run, end) => {
+        const f = find(to);
+        if (!f) return { no: "Nobody and nowhere here is called that. Use an island or a place from look, a way such as 30 north, or x,z." }; // prettier-ignore
+        if (f.no) return f;
+        if (mode() !== "sea" || !f.at()) return { no: "There is no sailing there." };
+        const t = Object.assign(f, { mode: "sea", run, best: 1e9, since: clock, tries: 0, there: far(ISLES.boat, f.at()) <= f.near }); // prettier-ignore
+        let done = false;
+        return {
+          steer: () => {
+            const [dx, dz] = done
+              ? [0, 0]
+              : along(t, (ok, text) => {
+                  done = true;
+                  end({ ok, text });
+                });
+            return [dx, dz, !done && t.fast];
+          },
+        };
+      },
       stop: () => over(false, "Stopped."),
       act: what => {
         let s = String(what).trim().toLowerCase();

@@ -1443,10 +1443,12 @@ const ISLES = (() => {
     if (Math.abs(boat.v) >= 12) return no("The boat is moving; wait until it slows.");
     const p = ashore(b, boat);
     if (!p) return no("There is no safe shore to step onto.");
+    HELM.leave(b, "You left the boat.");
     g.crew.splice(g.crew.indexOf(b), 1);
     g.banter = null;
     b.deck = b.spot = b.roam = b.talk = null;
-    b.seatPassenger = false;
+    b.seatPassenger = b.helm = false;
+    b.ways = undefined;
     b.act = "";
     b.actK = 0;
     b.isle = I.at(...p, 1.8) || g.isle;
@@ -1499,7 +1501,8 @@ const ISLES = (() => {
     g.banter = null;
     C.forEach((o, k) => {
       o.deck = o.talk = null;
-      o.seatPassenger = false;
+      o.seatPassenger = o.helm = false;
+      o.ways = undefined;
       o.act = "";
       o.actK = 0;
       o.isle = i;
@@ -1551,6 +1554,7 @@ const ISLES = (() => {
     A.st.vis = 0;
     keep();
   };
+  let steered = -9; // (when the player last did so themselves)
   const sail = (dx, dz, run, dt) => {
     if (SAILRACE.held) dx = dz = 0;
     const l = Math.min(1, Math.hypot(dx, dz)),
@@ -1674,17 +1678,28 @@ const ISLES = (() => {
     A.go(m, 0, 0, false, dt);
     w();
   };
+  // whoever has the helm, at the oars or the wheel
+  const steers = m => {
+    m.act = boat.kind === "rowboat" && boat.v > 4 ? "row" : SHIPS[boat.kind].helm[3];
+    m.actK = 1;
+    m.stop = false;
+    if (boat.kind === "rowboat") m.ways = { reach: 0, glad: 0, low: 0, look: 0, lean: 0, clock: T };
+    if (boat.kind === "rowboat") GRIP.oars(m, hull(boat), (T * 2.6) % TAU, Math.min(1, Math.abs(boat.v) / 8));
+    else if (SHIPS[boat.kind].room)
+      GRIP.wheel(m, hull(boat), [0, 22.5, { sloop: -18.7, brigantine: -25.3, galleon: -33.6 }[boat.kind]], boat.tr);
+  };
   const drift = (dt, about) => {
     const m = A.st.me;
-    if (!about) taker(m, boat, -1, !!g.line);
-    if (!g.line && !about) {
-      m.act = boat.kind === "rowboat" && boat.v > 4 ? "row" : SHIPS[boat.kind].helm[3];
-      m.actK = 1;
+    // (whoever has the helm sits there, and I in their place)
+    const at = HELM.b ? HELM.b.berth : -1;
+    if (!about) taker(m, boat, at, !!g.line);
+    if (!g.line && !about && HELM.b) {
+      m.act = SHIPS[boat.kind].seats[at][3];
+      m.actK = m.act ? 1 : 0;
       m.stop = false;
-      if (boat.kind === "rowboat") m.ways = { reach: 0, glad: 0, low: 0, look: 0, lean: 0, clock: T };
-      if (boat.kind === "rowboat") GRIP.oars(m, hull(boat), (T * 2.6) % TAU, Math.min(1, Math.abs(boat.v) / 8));
-      else if (SHIPS[boat.kind].room)
-        GRIP.wheel(m, hull(boat), [0, 22.5, { sloop: -18.7, brigantine: -25.3, galleon: -33.6 }[boat.kind]], boat.tr);
+      m.ways = undefined;
+    } else if (!g.line && !about) {
+      steers(m);
     } else if (!about) m.ways = undefined;
     if (!about) {
       const w0 = m.yaw;
@@ -1697,6 +1712,19 @@ const ISLES = (() => {
   const crewed = dt => {
     const m = A.st.me;
     for (const o of g.crew) {
+      if (o === HELM.b) {
+        o.spot = o.roam = null;
+        taker(o, boat, -1);
+        steers(o);
+        o.want = o.yaw;
+        A.go(o, 0, 0, false, dt);
+        o.helm = true;
+        continue;
+      }
+      if (o.helm) {
+        o.helm = false;
+        o.ways = undefined;
+      }
       // (with a friend over they keep to their seats, where every page shows them. roam goes with spot: DECK.wander begins with both anew. Whoever is in the crow's nest is DECK's to move)
       const afoot =
         N.people.size && o.berth !== 2
@@ -3341,6 +3369,7 @@ const ISLES = (() => {
     if (away && !g.aboard && !TOUR.on) st.yaw += dt * 0.018;
     if (UI.titled) portray(dt);
     BOT.tick(dt);
+    HELM.tick();
     REEL.tick(dt); // (before the places away: it goes when one goes there)
     if (AWAY.on) {
       JAM.hush();
@@ -3625,8 +3654,9 @@ const ISLES = (() => {
       if (on && g.line) stow();
       // (nobody at the wheel: she drifts to a stop)
       const about = !!DECK.at;
-      const [hx, hz] = about ? [0, 0] : VIEW.wheel(dx, dz, boat.yaw);
-      sail(hx, hz, run, dt);
+      const [hx, hz, fast] = HELM.steer(!about && on) || (about ? [0, 0] : [...VIEW.wheel(dx, dz, boat.yaw), run]);
+      if (!about && on) steered = T;
+      sail(hx, hz, fast, dt);
       drift(dt, about && DECK.drive(dx, dz, run, dt));
       return true;
     }
@@ -6730,6 +6760,20 @@ const ISLES = (() => {
       boatOffer,
       boatAct,
       boatShore,
+    });
+    HELM.start({
+      g,
+      captain: () => !N.visiting() && !AWAY.on && g.aboard && g.riding === null,
+      busy: () =>
+        SAILRACE.on ? "there is a race on" : g.line ? "a line is in the water, and the boat lies still for it" : "",
+      // (they have let go of it for a moment: whoever only comes round a corner keeps it)
+      hands: () => !DECK.at && T - steered < 3,
+      took: () => (steered = T),
+      up: b => b.berth === 2 && !!SHIPS[boat.kind].room,
+      taken: b => {
+        log(name(b.name) + " took the helm.");
+        toast("Steer, and it is yours again.", null, name(b.name) + " takes the helm");
+      },
     });
     ARRIVAL.start({
       api: A,
