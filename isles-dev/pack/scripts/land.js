@@ -506,6 +506,15 @@ const B3_ISLES = (() => {
       ];
     }
   // a crooked bridge of planks from one place to another, with a rope on either side. w: half as wide
+  // whatever is wrong with the land out of a pack, the rest of the isles is there all the same: what of it was built till then stays. (Those of ours may well say so out loud)
+  const unharmed = (i, f) => {
+    if (!i.lay || !i.lay.brought) return f();
+    try {
+      f();
+    } catch (e) {
+      console.warn("The land of " + i.name + " isn't whole: " + e);
+    }
+  };
   const boards = (M, [x0, z0], [x1, z1], { f, beam, wood, r, w = 4.7 }) => {
     // (either end goes on inland until it lies on something that doesn't rise any more)
     const far = Math.hypot(x1 - x0, z1 - z0),
@@ -1131,7 +1140,7 @@ const B3_ISLES = (() => {
             only: (x, z) => z > edge && i.grid.h(x, z) > -10.9,
           });
           OLDLAND.draw(M, i, { sand, paint: (x, z) => corner(x, z)[0], num: (x, z) => corner(x, z)[1] });
-        } else if (i.cut) OLDLAND.draw(M, i, { sand, paint, num });
+        } else if (i.cut) unharmed(i, () => OLDLAND.draw(M, i, { sand, paint, num }));
         else
           M.ground(0, wide, rings, sectors, f, paint, {
             num,
@@ -2399,7 +2408,7 @@ const B3_ISLES = (() => {
         if (i.arms) {
           const N = OLDLAND.LAND[i.id].shape,
             stone = H(OLDLAND.LAND[i.id].rock);
-          SHORES.dress(M, i, { f, block: OLDLAND.block, K, r, lit: LIT, beam, trunk, rock: stone, moss: mul(H(OLDLAND.LAND[i.id].green || i.land), 0.92), off: (x, z) => OLDLAND.off(i.id, x, z) }); // prettier-ignore
+          unharmed(i, () => SHORES.dress(M, i, { f, block: OLDLAND.block, K, r, lit: LIT, beam, trunk, rock: stone, moss: mul(H(OLDLAND.LAND[i.id].green || i.land), 0.92), off: (x, z) => OLDLAND.off(i.id, x, z) })); // prettier-ignore
           for (const [a, b, w] of N.planks || []) {
             const [p, q] = [N.at(a), N.at(b)];
             boards(M, [i.x + p[0], i.z + p[1]], [i.x + q[0], i.z + q[1]], { f, beam, wood, r, w });

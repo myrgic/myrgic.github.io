@@ -391,7 +391,7 @@ const SHORES = (() => {
     }
   };
 
-  // ---- lands that aren't the nine's: an island out of a pack names one (`lay`, made.js), and lies like that instead of in a round. Each is in the folder of whoever lives there (residents/NAME/land.js), a table like those above, and besides:
+  // ---- lands that aren't the nine's: an island out of a pack names one (`lay`, made.js), and lies like that instead of in a round. It is written there as data (`ground`), and lands.js makes a table like those above of it, and besides:
   //   r, top   how far out it reaches, and how high it is; rock, blocks, look: the colour of its rock, how many worn blocks stand against its cliffs, and {leaf, tip, dots} of what grows there
   //   level    [[u, v, how far round], ...]: what has to be level; house: [u, v], where one stands if there is one
   //   clear    [[u, v, how far round], ...]: where nothing grows besides; built, the same: where nothing can be put down, because something stands there; streets: [[[u, v], ...], ...]: trodden ways, coloured like a path; climb: [[u, v], ...], if there is one: the way up to a house that stands on something, from its foot to the balcony and indoors (isles.js goes by it, and nothing is drawn); lamps: [[u, v], ...]
@@ -435,7 +435,7 @@ const SHORES = (() => {
         block(M, x, f(x, z) - sink, z, a, b, h + sink, yaw, lean, mul(col, (0.92 + r() * 0.2) * tone), moss, r);
       };
     for (const [u, v, a, b, h, yaw, lean] of S.great || []) put(u, v, a, b, h, yaw + S.dock, lean);
-    if (S.dress) S.dress(M, i, { f, at, put, K, r, lit, beam, trunk, off });
+    if (S.dress) S.dress(M, i, { f, at, put, K, r, lit, beam, trunk, off, block, moss });
     // (the lamps along the ways of a lent one: those of ours are put up by land2.js)
     if (i.lay)
       (S.lamps || []).forEach(([u, v], k) => {

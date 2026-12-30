@@ -2506,7 +2506,17 @@ const BUGS = (() => {
       } else {
         if (came && !enter.busy) lines.push(came);
         for (const q of wild.filter(q => Math.hypot(q.b.x - m.x, q.b.z - m.z) < 90))
-          lines.push(D[q.k].name + " lv " + q.lv + " at " + Math.round(q.b.x) + "," + Math.round(q.b.z) + ".");
+          lines.push(
+            "Wild, nobody's: " +
+              D[q.k].name +
+              " lv " +
+              q.lv +
+              " at " +
+              Math.round(q.b.x) +
+              "," +
+              Math.round(q.b.z) +
+              ".",
+          );
         if (w) lines.push("catch (nearest: " + D[w.k].name + ", on foot and out of doors)");
         if (asked) lines.push("accept (incoming challenge, on foot and out of doors)");
         lines.push("play (at the card table on Hearth Isle: go there first)");

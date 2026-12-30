@@ -10,6 +10,7 @@ const EIDOLONS = (() => {
       go: "Walk about",
       do: "Fish, play cards, catch critters, wave, sit and the like",
       say: "Speak",
+      sail: "Steer your boat when they are aboard with you, if they may walk about as well",
       land: "Change your islands: ways, plants, and the land of those you raised",
     };
   let H = null,

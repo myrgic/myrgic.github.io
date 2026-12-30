@@ -19,7 +19,7 @@ const BOT = (() => {
     WHO = str(
       "leave it out or name the current character ID to use the player's own body. Or somebody of the player's who lives here, such as cog: then it is that body, as far as the player allows",
     ),
-    OWN = ["look", "wait", "go", "do", "say", "stop", "cards", "critters", "land"], // (the words a seat has too, that the player's body knows)
+    OWN = ["look", "see", "wait", "go", "do", "say", "stop", "cards", "critters", "land"], // (the words a seat has too, that the player's body knows)
     BY_NAME = ["start", "isles", "eidolon", "draw"];
   let H = null,
     A = null,
@@ -83,18 +83,20 @@ const BOT = (() => {
         t.name === "do"
           ? 'Do one of the things look says you can do, in those words ("Talk to Rince", "Fish", "Pull!", "Row out", "Go ashore", wave, sit, jump). With who: wave, cheer, dance, laugh, flex, sit, think, sleep, jump, fish, join music, leave music, board or leave boat.'
           : t.name === "go"
-            ? 'Go to somebody or somewhere: a name, a place or an island from look, or "x,z" (x goes east, z south). On foot, or steering when you have a boat. To another island: go to boat, do what it offers, go to the island, and do "Go ashore". With another body, the ferry is taken by itself.'
+            ? 'Go to somebody or somewhere: a name, a place or an island from look, a way such as "30 north", or "x,z" (x goes east, z south). On foot, or steering when you have a boat. To another island: go to boat, do what it offers, go to the island, and do "Go ashore". With another body, the ferry is taken by itself.'
             : t.name === "cards"
               ? t.description +
                 " Own body: actions are submitted to the real player chair; call look again for the result."
               : t.name === "critters"
                 ? t.description +
-                  " Own body: look, catch (nearest), play, accept, then choose the numbered current prompt."
+                  " Own body: look, catch (nearest), play, accept, give ID to NAME, take gift, leave gift, then choose the numbered current prompt."
                 : t.name === "land"
                   ? t.description + " Own body: look only; drawing requires a separately permitted resident."
-                  : OWN.includes(t.name)
-                    ? t.description
-                    : "Only with who. " + t.description,
+                  : t.name === "see"
+                    ? t.description + " Own body: in words, without the picture."
+                    : OWN.includes(t.name)
+                      ? t.description
+                      : "Only with who. " + t.description,
       inputSchema: {
         ...t.inputSchema,
         properties: {
@@ -259,6 +261,11 @@ const BOT = (() => {
     wait: async a => yes(look("Waited: " + (await FEET.get().wait(within(a.seconds, 20))) + ".")),
     go: async a =>
       told2(await FEET.get().go({ to: a.to, run: !!a.run, follow: !!a.follow, wait: within(a.seconds, 30) })),
+    see: async a => {
+      const q = over(),
+        r = q ? { ok: false, text: q } : FEET.get().see({ at: a.at, turn: a.turn, tilt: a.tilt });
+      return { text: r.text, isError: !r.ok };
+    },
     do: async a => {
       const r = FEET.get().act(a.what);
       await wait(400);
@@ -279,8 +286,10 @@ const BOT = (() => {
       const r = CARDS.playerBot(a.what, a.shells);
       return { text: r.text, isError: !r.ok, status: r.status };
     },
-    critters: a => {
-      const what = a.what.trim().toLowerCase();
+    critters: async a => {
+      const what = a.what.trim().toLowerCase(),
+        gift = await GIFT.act("", H.api.st.me, a.what);
+      if (gift) return { text: gift.text, isError: !gift.ok };
       if (["catch", "play", "accept"].includes(what)) {
         if (BUGS.on || BUGS.busy) return no("A critter interaction is already underway. Call critters look.");
         const offer = what === "catch" ? BUGS.offer() : what === "accept" ? BUGS.asked() : ["Bug battle"];
@@ -290,8 +299,9 @@ const BOT = (() => {
           ? { ...yes("Interaction requested. Call critters look for its outcome."), status: "submitted" }
           : no(r.text);
       }
-      const r = BUGS.playerBot(what);
-      return { text: r.text, isError: !r.ok, status: r.status };
+      const r = BUGS.playerBot(what),
+        more = what === "look" ? GIFT.tells("", H.api.st.me) : "";
+      return { text: [r.text, more].filter(Boolean).join("\n"), isError: !r.ok, status: r.status };
     },
     land: async a => {
       if (a.what !== "look")

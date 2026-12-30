@@ -7,7 +7,7 @@
 const SEAT = (() => {
   const FREE = ["look", "see", "wait", "listen", "stop"],
     ASKED = ["go", "do", "say"],
-    MORE = ["land"], // (not allowed unless somebody has said so)
+    MORE = ["land", "sail"], // (not allowed unless somebody has said so)
     CAN = [...ASKED, ...MORE],
     ALSO = { cards: "do", critters: "do" }, // (who may do things may do these as well)
     PLAYS = ["look", "sit", "bet", "hit", "stand", "double", "split", "up"],
@@ -190,14 +190,15 @@ const SEAT = (() => {
       const boarding = H.boatShore(b);
       return {
         home: { x: H.homeOf(b).x + 12, z: H.homeOf(b).z + 12, isle: H.homeOf(b), near: 14 },
-        fire: { x: 9, z: 9, isle: H.isles.L[0] },
+        // (what stands there to be used: eigenform.js)
+        ...Object.fromEntries(EIGENFORM.all().map(f => [f.id, { x: f.x + 9, z: f.z + 9, isle: f.isle }])),
         "card table": { x: H.table.x + 13, z: H.table.z + 7, isle: H.isles.L[0] },
         dock: end(b.isle),
         ...(boarding ? { "host boat": boarding } : {}),
       };
     };
   // where that is: {name, near, at()}; at() is null when there is nobody there any more
-  const find = (b, to) => {
+  const find = (b, to, named) => {
     const s = String(to).trim().toLowerCase(),
       n = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(s),
       P = places(b);
@@ -205,6 +206,8 @@ const SEAT = (() => {
       const p = { x: +n[1], z: +n[2] };
       return { name: s, near: 3, at: () => p };
     }
+    const w = !named && SENSES.way(b, s);
+    if (w) return w.no ? w : { name: s, near: 1.6, at: () => w, cut: w.cut };
     // (these words are ours, whatever anybody calls themselves)
     if (Object.hasOwn(P, s)) return { name: s, near: P[s].near || 5, at: () => P[s] };
     const plain = t => t.toLowerCase().replace(/^the /, ""),
@@ -223,7 +226,9 @@ const SEAT = (() => {
     // (and last by who they play as, for look says both)
     const as = nearest(players().filter(p => plain(H.cap(H.name(p.b.name))) === plain(s)));
     if (as) return body(as);
-    return null;
+    // (a name together with where it is, as look writes it: "fire 6 north-west")
+    const only = SENSES.bare(to);
+    return only ? find(b, only, true) : null;
   };
 
   // ---- one seat
@@ -321,7 +326,7 @@ const SEAT = (() => {
         b.path = b.then = null;
         if (t.who) b.look = Math.atan2(p.x - b.x, p.z - b.z);
         t.tries = 0;
-        if (!t.follow) over(true, "Arrived.");
+        if (!t.follow) over(true, t.there ? "You were there already." : t.cut ? SENSES.CUT : "Arrived.");
         return;
       }
       if (b.path) {
@@ -455,6 +460,7 @@ const SEAT = (() => {
           .filter(e => far(e.b, b) < 90)
           .sort((e, f) => far(e.b, b) - far(f.b, b))
           .slice(0, 8);
+      EIGENFORM.looked(b);
       o.push(
         "You are " +
           q(name) +
@@ -471,6 +477,7 @@ const SEAT = (() => {
           (WEATHER.wet > 0.4 ? " and wet" : "") +
           ".",
       );
+      o.push(...SENSES.lines(b, { aboard: !!aboard(b), inside: !!b.inn }));
       if (CARDS.minds.sits(id)) o.push("You sit at the card table.", CARDS.minds.tell(id));
       if (JAM.seatPlaying(b)) o.push('You play music. To stop, do "leave music" or stop.');
       else if (can.includes("do") && !aboard(b) && !MINDING.busy(id) && JAM.seatCanJoin(b))
@@ -493,9 +500,18 @@ const SEAT = (() => {
             .join("; ") +
           ". Islands: " +
           I.L.map(i => q(i.name) + (i === b.isle ? " (here)" : " " + away(b, i))).join("; ") +
-          ".",
+          '. Or a way, such as "30 north".',
       );
-      const boat = !can.includes("do") ? "" : aboard(b) ? "Boat: do leave boat at a shore." : H.boatOffer(b);
+      const boat = !can.includes("do")
+        ? ""
+        : aboard(b)
+          ? "Boat: do leave boat at a shore." +
+            (HELM.b === b
+              ? " You have the helm; stop lets go of it."
+              : can.includes("sail")
+                ? " Go to an island or a place, and you take the helm. Whoever plays comes first at it."
+                : "")
+          : H.boatOffer(b);
       if (boat) o.push(boat);
       const not = CAN.filter(k => !can.includes(k));
       if (not.length) o.push("Not allowed just now: " + not.join(", ") + ".");
@@ -512,33 +528,11 @@ const SEAT = (() => {
       gaze = g => {
         X.gaze = g;
         if (X.b && !g) X.b.gaze = null;
-      },
-      compass = yaw => WAYS[Math.round(((Math.PI - yaw) / (Math.PI / 4) + 16) % 8) % 8];
-    const see = async ({ at, turn = 0, tilt = 0 }) => {
+      };
+    const see = async a => {
       const b = X.b,
-        rad = Math.PI / 180;
-      let { yaw, tilt: up } = looks();
-      if (at !== undefined) {
-        const s = String(at).trim().toLowerCase(),
-          w = WAYS.indexOf(s.replace(/\s+/g, "-"));
-        if (w >= 0) [yaw, up] = [Math.PI - (w * Math.PI) / 4, 0];
-        else if (s === "ahead") [yaw, up] = [b.yaw, 0];
-        else {
-          const f = find(b, at),
-            p = f && f.at();
-          if (!p)
-            return { ok: false, text: "Nobody and nowhere here is called that. Use a name from look, x,z, or a way such as north-east." }; // prettier-ignore
-          const e = GAZE.head(b, b.yaw),
-            high = p.size ? (p.deck ? p.deck[13] : p.y + (p.up || 0)) + p.size * 0.6 : A.high(p.x, p.z) + 5,
-            d = Math.hypot(p.x - e[0], p.z - e[2]);
-          if (d < 0.5) return { ok: false, text: "You are right there. Look some way instead." };
-          yaw = Math.atan2(p.x - e[0], p.z - e[2]);
-          up = Math.atan2(high - e[1], d);
-        }
-      }
-      yaw -= Math.max(-180, Math.min(180, turn)) * rad;
-      up = Math.max(-80 * rad, Math.min(80 * rad, up + Math.max(-80, Math.min(80, tilt)) * rad));
-      const g = { yaw: A.turn(yaw), tilt: up };
+        g = SIGHT.aim(b, a, looks(), at => find(b, at));
+      if (g.no) return { ok: false, text: g.no };
       gaze(g);
       // (further round than a neck goes, the body comes along, if it is free to)
       if (!aboard(b) && !b.path && !b.act && !b.deck && Math.abs(A.turn(g.yaw - b.yaw)) > 1) b.look = g.yaw;
@@ -546,40 +540,15 @@ const SEAT = (() => {
       await new Promise(ok => setTimeout(ok, 450));
       const here = () => X.b === b && !X.shut && bodyOf(id) === b,
         r = here() ? await GAZE.look(b, g.yaw, g.tilt, here) : { no: "gone" };
-      if (r.no) return { ok: false, text: r.no === "gone" ? gone() : r.no };
-      const e = GAZE.head(b, g.yaw),
-        // (in the picture: so far to the side and up, for each step ahead)
-        seen = o => {
-          const v = [o.x - e[0], (o.deck ? o.deck[13] : o.y + (o.up || 0)) + o.size / 2 - e[1], o.z - e[2]],
-            f = GAZE.way(g.yaw, up),
-            z = A.b3.dot(v, f),
-            x = A.b3.dot(v, [-Math.cos(g.yaw), 0, Math.sin(g.yaw)]),
-            y = A.b3.dot(v, GAZE.way(g.yaw, up + Math.PI / 2));
-          return { x: x / z, in: z > 0 && Math.abs(x) < z * 0.83 + 2 && Math.abs(y) < z * 0.63 + o.size / 2 };
-        },
-        L = [...players().map(p => ({ name: whose(p), b: p.b })), ...others(b).map(o => ({ name: q(o.name), b: o.b }))]
-          .map(o => ({ ...o, d: far(o.b, b), at: seen(o.b) }))
-          .filter(o => o.d < 160 && o.at.in)
-          .sort((o, p) => o.d - p.d)
-          .slice(0, 8),
-        deg = Math.round(up / rad);
-      write("did", "Looks " + compass(g.yaw));
-      return {
-        ok: true,
-        image: r.image,
-        text:
-          "You look " +
-          compass(g.yaw) +
-          (Math.abs(deg) < 4 ? "" : ", " + Math.abs(deg) + " degrees " + (deg > 0 ? "up" : "down")) +
-          ". " +
-          (L.length
-            ? "That way, from left to right (something may stand before them): " +
-              L.sort((o, p) => o.at.x - p.at.x)
-                .map(o => o.name + " " + (o.d < 3 ? "right here" : Math.round(o.d) + " away"))
-                .join("; ") +
-              "."
-            : "None of those whom look names is that way."),
-      };
+      if (r.no === "gone") return { ok: false, text: gone() };
+      if (r.no && b.act === "sleep" && !b.stop) return { ok: false, text: r.no };
+      write("did", "Looks " + SIGHT.compass(g.yaw));
+      const who = [
+        ...players().map(p => ({ name: whose(p), b: p.b, doing: doing(p.b) })),
+        ...others(b).map(o => ({ name: q(o.name), b: o.b, doing: doing(o.b) })),
+      ];
+      // (the words are the same view as the picture, and are there without one as well)
+      return { ok: true, image: r.image, text: SIGHT.said(b, g, who) + (r.no ? " (In words alone: " + r.no.replace(/ look tells you what is about\.$/, "") + ")" : "") }; // prettier-ignore
     };
     const DO = {
       look,
@@ -602,10 +571,29 @@ const SEAT = (() => {
           const b = X.b;
           gaze(null);
           over(false, "You went somewhere else instead.");
-          if (aboard(b)) return ok({ ok: false, text: "You are in somebody's boat, and they steer." });
+          if (aboard(b) && !allowed().includes("sail"))
+            return ok({ ok: false, text: "You are in somebody's boat, and they steer. You may once whoever you belong to has ticked it." }); // prettier-ignore
+          if (aboard(b)) {
+            let told = false;
+            const tell = r => {
+                if (!told) ok(r);
+                else if (r.text !== "Stopped.") note(X.happened, "Sailing to " + q(to) + ": " + r.text);
+                told = true;
+              },
+              // (as long as this seat has this body, and may both go and steer)
+              may = () => X.b === b && b.held && ["go", "sail"].every(k => allowed().includes(k)),
+              r = HELM.take(b, { to, run, may, end: tell });
+            if (!r.ok) return tell(r);
+            write("did", "Sails to " + to);
+            return void setTimeout(
+              () => !told && tell({ ok: true, text: "Still on the way." }),
+              Math.max(1, Math.min(50, seconds)) * 1000,
+            );
+          }
           const f = find(b, to);
           if (!f)
-            return ok({ ok: false, text: "Nobody and nowhere here is called that. Use a name from look, or x,z." });
+            return ok({ ok: false, text: "Nobody and nowhere here is called that. Use a name from look, a way such as 30 north, or x,z." }); // prettier-ignore
+          if (f.no) return ok({ ok: false, text: f.no });
           still(b);
           X.busy = false;
           let told = false;
@@ -621,6 +609,7 @@ const SEAT = (() => {
             tries: 0,
             end: tell,
           }));
+          t.there = there(t);
           step(t);
           if (!told || f.who) write("did", (follow ? "Follows " : "Goes to ") + f.name);
           if (t.follow) return tell({ ok: true, text: "Following, until you go somewhere else or stop." });
@@ -677,7 +666,7 @@ const SEAT = (() => {
           });
         } else {
           still(b);
-          H.pose(b, what);
+          if (what !== "sit" || !EIGENFORM.sit(b)) H.pose(b, what);
           b.t = 3.5;
         }
         write("did", { fish: "Goes fishing", jump: "Jumps" }[what] || H.cap(doing({ act: what })));
@@ -756,13 +745,14 @@ const SEAT = (() => {
       },
       critters: async ({ what }) => {
         const b = X.b,
-          w = H.clean(what, 40);
+          w = H.clean(what, 80);
         if (aboard(b)) return { ok: false, text: "Not in a boat." };
         if (w !== "look") {
           over(false, "You stopped for a critter instead.");
           still(b);
         }
-        const r = await MINDING.act(id, b, w);
+        const r = (await GIFT.act(id, b, w)) || (await MINDING.act(id, b, w));
+        if (w === "look") r.text = [r.text, GIFT.tells(id, b)].filter(Boolean).join("\n");
         if (r.ok && w !== "look") write("did", "With critters: " + w);
         return r;
       },
@@ -776,6 +766,10 @@ const SEAT = (() => {
       stop: () => {
         over(false, "Stopped.");
         if (!aboard(X.b)) still(X.b);
+        else if (HELM.b === X.b) {
+          HELM.leave(X.b, "Stopped.");
+          return { ok: true, text: "You let go of the helm." };
+        }
         return { ok: true, text: "You stand still." };
       },
     };

@@ -471,6 +471,8 @@ const BAG = (() => {
           "Leave it at home",
         ),
       );
+    if (GIFT.near("").length && CRITTERS.all(S).length > 1)
+      acts.append(press("", () => H.show("gift", { m }), "Give it away"));
     const away = CARE.away(m);
     if (away) {
       const q = CARE.trip();
@@ -737,7 +739,7 @@ const BAG = (() => {
     team: p => {
       const S = mine();
       // (one that is put by, till a swap is settled)
-      for (const t of TRADE.words()) p.append(el("p", "dim", t));
+      for (const t of [...TRADE.words(), ...GIFT.words()]) p.append(el("p", "dim", t));
       if (!S.team.length) {
         p.append(
           el(

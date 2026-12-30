@@ -216,7 +216,7 @@ const FEET = (() => {
         const u = (x - i.x) * i.dx + (z - i.z) * i.dz,
           v = (x - i.x) * i.dz - (z - i.z) * i.dx;
         return (
-          u > i.r * 0.8 &&
+          u > (i.quay || i.r * 0.8) &&
           u < i.end + 8 + R * 0.45 &&
           Math.abs(v) < B3_ISLES.dockHalf(i, u) + (close ? 1.5 : 4 + R * 0.6)
         );
@@ -229,7 +229,8 @@ const FEET = (() => {
     };
 
     // ---- on the way: {at() where to, near, follow, name, way, ...}
-    let trip = null;
+    let trip = null,
+      gazed = null;
     const over = (ok, text) => {
       const t = trip;
       trip = null;
@@ -252,9 +253,9 @@ const FEET = (() => {
       t.planned = clock;
     };
     // which way to go this moment: [dx, dz]
-    const steer = () => {
-      const t = trip,
-        still = [0, 0];
+    // (t: a way that somebody is on, and over(ok, text) for when it ends: ours, or that of another who has the helm)
+    const along = (t, over) => {
+      const still = [0, 0];
       if (!t) return still;
       if (mode() !== t.mode) {
         over(
@@ -284,7 +285,7 @@ const FEET = (() => {
       if (there && Math.abs(ISLES.boat.v) > 6) return still;
       if (d <= t.near || there) {
         if (t.who && mode() === "land") me().look = Math.atan2(goal.x - o.x, goal.z - o.z);
-        if (!t.follow) over(true, "Arrived.");
+        if (!t.follow) over(true, t.there ? "You were there already." : t.cut ? SENSES.CUT : "Arrived.");
         else t.best = 1e9;
         return still;
       }
@@ -337,6 +338,8 @@ const FEET = (() => {
       return [(p.x - o.x) / l, (p.z - o.z) / l];
     };
 
+    const steer = () => along(trip, over);
+
     // a moment has gone by, whoever keeps the time
     let clock = 0,
       ear = 0,
@@ -358,7 +361,8 @@ const FEET = (() => {
     const PLACES = () => {
       const i = g.isle,
         L = {
-          fire: { x: 0, z: 0, near: 12 },
+          // (what stands there to be used: eigenform.js)
+          ...Object.fromEntries(EIGENFORM.all().map(f => [f.id, { x: f.x, z: f.z, near: 12 }])),
           dock: { x: i.x + i.dx * (i.end - 6), z: i.z + i.dz * (i.end - 6), near: 2 },
         };
       // (near enough for "Sit down for cards" and "Bug battle")
@@ -372,13 +376,15 @@ const FEET = (() => {
       }
       return L;
     };
-    const find = to => {
+    const find = (to, named) => {
       const s = String(to).trim().toLowerCase(),
         n = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(s);
       if (n) {
         const p = { x: +n[1], z: +n[2] };
         return { at: () => p, near: 1.6, name: s };
       }
+      const w = !named && SENSES.way(mode() === "sea" ? ISLES.boat : me(), s, { afloat: mode() !== "land" || SWIM.on });
+      if (w) return w.no ? w : { at: () => w, near: mode() === "sea" ? 10 : 1.6, name: s, cut: w.cut };
       // (these words are ours, whatever anybody calls themselves)
       const P = PLACES();
       if (Object.hasOwn(P, s)) return { at: () => P[s], near: P[s].near, name: s };
@@ -404,7 +410,9 @@ const FEET = (() => {
         const u = i.end + 12 + ISLES.ships[ISLES.boat.kind].room;
         return { at: () => ({ x: i.x + i.dx * u, z: i.z + i.dz * u }), near: 10, isle: i, name: i.name };
       }
-      return null;
+      // (a name together with where it is, as look writes it: "boat 6 north-west")
+      const only = SENSES.bare(to);
+      return only ? find(only, true) : null;
     };
 
     const BUTTONS = ["act", "fish", "deck", "call"],
@@ -435,6 +443,7 @@ const FEET = (() => {
             .slice(0, n),
         host = N.visiting() ? N.who(0) : null,
         isle = g.aboard ? I.at(shipOf().x, shipOf().z, 1.75) : g.isle;
+      EIGENFORM.looked(m);
       o.push(
         "You are " +
           q(N.myName) +
@@ -466,6 +475,14 @@ const FEET = (() => {
             ? "These are your own isles, and you have company."
             : "These are your own isles. No other player is here.",
       );
+      // (away from the isles, in Rince City and the like, there is no sea to ask about)
+      if (!AWAY.on) o.push(...SENSES.lines(m, { aboard: !!g.aboard, inside: !!INDOORS.inside || !!WYRM.up }));
+      if (g.aboard && g.riding === null)
+        o.push(
+          HELM.b
+            ? q(kind(HELM.b.name)) + " has the helm of your boat. Go somewhere, and it is yours again."
+            : "You have the helm: go to an island or a place, and you steer there.",
+        );
       if (trip) o.push((trip.follow ? "You are following " : "You are on the way to ") + q(trip.name) + ".");
       if (g.line) o.push("Your line is in the water" + (g.line.phase === "bite" ? ", and something BITES" : "") + ".");
       for (const p of players())
@@ -485,7 +502,7 @@ const FEET = (() => {
             .join("; ") +
           ". Islands: " +
           I.L.map(i => q(i.name) + " " + away(i)).join("; ") +
-          ".",
+          '. Or a way, such as "30 north".',
       );
       o.push(
         "You can do: " +
@@ -514,6 +531,23 @@ const FEET = (() => {
       },
       over,
       look,
+      // what is to be seen from the player's own eyes, in words; the head stays where it was turned until the next step
+      see: a => {
+        const m = me();
+        if (m.act === "sleep" && !m.stop) return { ok: false, text: "Your eyes are shut: you are asleep." };
+        if (AWAY.on)
+          return { ok: false, text: "There are only the isles to look at like this. look tells you what is about." };
+        if (gazed && far(gazed, m) > 1) gazed = null;
+        const who = [
+          ...players().map(p => ({ name: "player " + q(p.name), b: p.b, doing: doing(p.b) })),
+          ...others().map(o => ({ name: q(o.name), b: o.b, doing: doing(o.b) })),
+        ];
+        const f = SIGHT.aim(m, { ...a, who }, gazed || { yaw: m.yaw, tilt: 0 }, find);
+        if (f.no) return { ok: false, text: f.no };
+        gazed = { ...f, x: m.x, z: m.z };
+        if (afoot() && !m.act && !trip) m.look = f.yaw;
+        return { ok: true, text: SIGHT.said(m, f, who) };
+      },
       // resolves when somebody speaks, something bites, or the time is up
       wait: s =>
         new Promise(ok => {
@@ -531,8 +565,9 @@ const FEET = (() => {
           if (!f)
             return ok({
               ok: false,
-              text: "Nobody and nowhere here is called that. Use a name or a place from look, or x,z.",
+              text: "Nobody and nowhere here is called that. Use a name or a place from look, a way such as 30 north, or x,z.",
             });
+          if (f.no) return ok({ ok: false, text: f.no });
           if (g.riding !== null)
             return ok({
               ok: false,
@@ -555,11 +590,32 @@ const FEET = (() => {
             best: 1e9,
             since: clock,
             tries: 0,
+            there: far(mode() === "sea" ? ISLES.boat : me(), f.at()) <= f.near,
             end: tell,
           }));
           if (follow) return tell({ ok: true, text: "Following, until you go somewhere else or stop." });
           setTimeout(() => trip === t && !told && tell({ ok: true, text: "Still on the way." }), wait * 1000);
         }),
+      // the way for somebody else who has the helm of the boat I am in (helm.js): {steer()} or {no: why not}
+      pilot: (to, run, end) => {
+        const f = find(to);
+        if (!f) return { no: "Nobody and nowhere here is called that. Use an island or a place from look, a way such as 30 north, or x,z." }; // prettier-ignore
+        if (f.no) return f;
+        if (mode() !== "sea" || !f.at()) return { no: "There is no sailing there." };
+        const t = Object.assign(f, { mode: "sea", run, best: 1e9, since: clock, tries: 0, there: far(ISLES.boat, f.at()) <= f.near }); // prettier-ignore
+        let done = false;
+        return {
+          steer: () => {
+            const [dx, dz] = done
+              ? [0, 0]
+              : along(t, (ok, text) => {
+                  done = true;
+                  end({ ok, text });
+                });
+            return [dx, dz, !done && t.fast];
+          },
+        };
+      },
       stop: () => over(false, "Stopped."),
       act: what => {
         let s = String(what).trim().toLowerCase();
@@ -576,6 +632,8 @@ const FEET = (() => {
         if (MOODS.includes(s)) {
           if (!afoot()) return { ok: false, text: "Not here." };
           over(false, "Stopped.");
+          // (who sits already gets up again)
+          if (s === "sit" && !(m.act === "sit" && !m.stop) && EIGENFORM.sit(m)) return { ok: true, text: "Done." };
           return A.strike(m, s) ? { ok: true, text: "Done." } : { ok: false, text: "This body can't." };
         }
         // (what bites is gone in a moment, and the button says so a little late)
