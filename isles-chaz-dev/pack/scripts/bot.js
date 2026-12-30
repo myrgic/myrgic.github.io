@@ -19,7 +19,7 @@ const BOT = (() => {
     WHO = str(
       "leave it out or name the current character ID to use the player's own body. Or somebody of the player's who lives here, such as cog: then it is that body, as far as the player allows",
     ),
-    OWN = ["look", "see", "wait", "go", "do", "say", "stop", "cards", "critters", "land"], // (the words a seat has too, that the player's body knows)
+    OWN = ["look", "see", "wait", "reflex", "go", "do", "say", "stop", "cards", "critters", "land"], // (the words a seat has too, that the player's body knows)
     BY_NAME = ["start", "isles", "eidolon", "draw"];
   let H = null,
     A = null,
@@ -156,7 +156,16 @@ const BOT = (() => {
   };
   const act = on => {
     clearTimeout(late);
-    if (on) late = setTimeout(() => (busy || (FEET.made && FEET.made.on()) ? act(true) : act(false)), IDLE);
+    if (on)
+      late = setTimeout(
+        () =>
+          busy ||
+          (FEET.made && (FEET.made.on() || FEET.made.armed)) ||
+          [...minds].some(id => SEAT.get(id) && SEAT.get(id).armed)
+            ? act(true)
+            : act(false),
+        IDLE,
+      );
     if (acting === on) return;
     acting = on;
     LOG.write("agent", on ? "An agent plays on this page now." : "The agent on this page plays no more.");
@@ -237,6 +246,7 @@ const BOT = (() => {
     if (!F || !acting) return null;
     if (hands) {
       mine(false);
+      F.disarm("the player has taken over.");
       if (F.on()) F.over(false, "The player has taken over and walks by hand.");
       return null;
     }
@@ -257,6 +267,25 @@ const BOT = (() => {
   const no = text => ({ text, isError: true }),
     yes = text => ({ text, isError: false }),
     told2 = r => ({ text: look(r.text), isError: !r.ok });
+  // said aloud as the player: {ok, text}
+  const speak = async text => {
+    const not = text => ({ ok: false, text }),
+      t = TOGETHER.clean(text, 1000);
+    if (!t) return not("Say what?");
+    if (SEAT.secret(t)) return not(SEAT.HUSH);
+    if (t.length > LONGEST) return not("That is " + t.length + " letters, and " + LONGEST + " fit. Say it in parts.");
+    if (!$("chat").hidden) return not("The player is typing something just now.");
+    const now = performance.now(),
+      at = Math.max(now, told + 1500);
+    if (at - now > 8000) return not("Not so fast: let others get a word in.");
+    told = at;
+    if (at > now) await wait(at - now);
+    if (!acting) return not(OFF);
+    // (the player may have walked by hand while this waited: the words are the agent's all the same)
+    mine(true);
+    TOGETHER.speak(t);
+    return { ok: true, text: "Said." };
+  };
   const me = {
     look: () => yes(look()),
     wait: async a => yes(look("Waited: " + (await FEET.get().wait(within(a.seconds, 20))) + ".")),
@@ -271,6 +300,10 @@ const BOT = (() => {
       const r = FEET.get().act(a.what);
       await wait(400);
       return told2(r);
+    },
+    reflex: a => {
+      const r = FEET.get().reflex(a, speak);
+      return { text: r.text, isError: !r.ok };
     },
     stop: () => {
       FEET.get().stop();
@@ -319,20 +352,8 @@ const BOT = (() => {
         : no("Map unavailable: " + r.text);
     },
     say: async a => {
-      const t = TOGETHER.clean(a.text, 1000);
-      if (!t) return no("Say what?");
-      if (t.length > LONGEST) return no("That is " + t.length + " letters, and " + LONGEST + " fit. Say it in parts.");
-      if (!$("chat").hidden) return no("The player is typing something just now.");
-      const now = performance.now(),
-        at = Math.max(now, told + 1500);
-      if (at - now > 8000) return no("Not so fast: let others get a word in.");
-      told = at;
-      if (at > now) await wait(at - now);
-      if (!acting) return no(OFF);
-      // (the player may have walked by hand while this waited: the words are the agent's all the same)
-      mine(true);
-      TOGETHER.speak(t);
-      return yes(look("Said."));
+      const r = await speak(a.text);
+      return r.ok ? yes(look(r.text)) : no(r.text);
     },
   };
 
@@ -497,6 +518,7 @@ const BOT = (() => {
             return no("That tool is for another resident seat, not the player's body.");
           if (
             ["go", "do", "say"].includes(name) ||
+            (name === "reflex" && args.then) ||
             (["cards", "critters"].includes(name) && args.what.trim().toLowerCase() !== "look")
           )
             mine(true);
@@ -600,7 +622,10 @@ const BOT = (() => {
     steer,
     badge,
     // the player has typed something: these words are nobody else's
-    hands: () => mine(false),
+    hands: () => {
+      mine(false);
+      if (FEET.made) FEET.made.disarm("the player has taken over.");
+    },
     get acting() {
       return acting;
     },

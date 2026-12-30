@@ -58,7 +58,13 @@ const HARNESS = (() => {
       H.toast("Your agent thinks for " + title(x.id) + " now.", title(x.id) + " is awake");
     }
     clearTimeout(x.t);
-    x.t = setTimeout(() => x.seat && x.busy === 0 && H.rest(x.id), IDLE);
+    // (whoever has set a reflex means to come back for it)
+    const idle = () => {
+      if (!x.seat || x.busy !== 0) return;
+      if (!x.seat.armed) return H.rest(x.id);
+      x.t = setTimeout(idle, IDLE);
+    };
+    x.t = setTimeout(idle, IDLE);
     return x.seat;
   };
   const answer = async (x, name, args) => {

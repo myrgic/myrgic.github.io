@@ -5,7 +5,7 @@
 // SEAT.open({id, persona, may}) gives {id, name, persona, about(), tools, call(name, args), log, on(f), close()}. id: who, of those who live here. may: which of go, do, say (a list, or a function that gives one); looking, seeing, waiting and stopping are always allowed. isles.js calls start, tick, tags, greeted. Author: Cog.
 "use strict";
 const SEAT = (() => {
-  const FREE = ["look", "see", "wait", "listen", "stop"],
+  const FREE = ["look", "see", "wait", "listen", "reflex", "stop"],
     ASKED = ["go", "do", "say"],
     MORE = ["land", "sail"], // (not allowed unless somebody has said so)
     CAN = [...ASKED, ...MORE],
@@ -59,6 +59,20 @@ const SEAT = (() => {
         after: str("cursor from a prior listen receipt (omit to arm)"),
         seconds: secs("at most this long (20)"),
       },
+    ),
+    tool(
+      "reflex",
+      "Say beforehand what you wait for and what you do then. The game does it in the same moment, without asking you, and wakes you: wait comes back. It goes off once, or ends by itself when its time is over; stop takes it back, and so does another one. Such as when bite, then pull: a bite is over in about two seconds.",
+      {
+        when: str(
+          "bite, catch, speech (a player speaks), wave (at you), near (a player comes near), or near with a name or a place, such as near Cog",
+        ),
+        then: str(
+          'pull, stop, or do, go or say with what comes after it, such as "do wave" or "say Hello!". Leave it out to be woken and no more',
+        ),
+        seconds: { type: "number", minimum: 1, maximum: 300, description: "how long it stays set (60)" },
+      },
+      ["when"],
     ),
     tool(
       "go",
@@ -233,6 +247,7 @@ const SEAT = (() => {
         hailed: -9,
         waits: [],
         spoken: [],
+        fresh: false, // (whether a player has said something that was neither read nor answered by a reflex)
         heard: [],
         happened: [],
         known: new WeakSet(),
@@ -269,6 +284,57 @@ const SEAT = (() => {
             console.warn("isles seat: whoever listens stumbled", x);
           }
       };
+    // what it does by itself when something happens, set beforehand (reflex.js). It goes the way every tool goes, so nothing gets through that isn't allowed at that moment
+    const NEAR = 16,
+      R = REFLEX.of({
+        act: async (word, rest) => {
+          if (word === "pull" && !(X.b && X.b.fishing)) return { ok: false, text: "Your line isn't in the water." };
+          const [n, a] = {
+              pull: ["do", { what: "fish" }],
+              do: ["do", { what: rest.toLowerCase() }],
+              go: ["go", { to: rest, seconds: 1 }],
+              say: ["say", { text: rest }],
+              stop: ["stop", {}],
+            }[word],
+            r = await call(n, a);
+          return { ok: !r.isError, text: r.text };
+        },
+        knows: (word, rest) => {
+          const n = { pull: "do", stop: "stop" }[word] || word;
+          return !allowed().includes(n)
+            ? "You are not allowed to " + n + " just now."
+            : word === "do" && !ACTIONS.includes(rest.toLowerCase())
+              ? "do is one of: " + ACTIONS.join(", ") + "."
+              : word === "say" && secret(rest)
+                ? HUSH
+                : "";
+        },
+        near: name => {
+          if (!name)
+            return {
+              f: () =>
+                X.b
+                  ? players()
+                      .filter(p => far(p.b, X.b) < NEAR)
+                      .map(p => p.b)
+                  : [],
+            };
+          const f = find(X.b, name);
+          if (!f || f.no) return { no: (f && f.no) || "Nobody and nowhere here is called that. Use a name from look." };
+          return {
+            f: () => {
+              const p = X.b && f.at();
+              return p && far(p, X.b) < Math.max(NEAR, f.near + 4) ? [name] : [];
+            },
+          };
+        },
+        already: kind =>
+          kind === "speech"
+            ? X.fresh && !(X.fresh = false)
+            : kind === "bite" && !!X.b.fishing && ROD.left(X.b.fishing) > 0 && !X.b.fishing.struck,
+        tell: t => note(X.happened, t),
+        wake,
+      });
     const over = (ok, text) => {
       const t = X.trip;
       X.trip = null;
@@ -439,6 +505,13 @@ const SEAT = (() => {
           // (who came up and said hello waved with that)
           if (clock - X.hailed < 4 || !called(o)) return;
           note(X.happened, H.cap(called(o)) + " waves at you.");
+          // (an answer sets off a reflex only if a hand gave it: two agents would go on for ever)
+          const agent =
+            o.held ||
+            o.sign ||
+            (o === A.st.me && BOT.mine) ||
+            players().some(p => p.b === o && p.name.endsWith("(agent)"));
+          if (!(again && agent) && R.felt("wave")) return;
           if (!again && (o.held || players().some(p => p.b === o))) wake("somebody waved");
         },
       );
@@ -456,7 +529,8 @@ const SEAT = (() => {
         directed(s, p, text);
         write("heard", p.name + ": " + text);
         event({ kind: "speech", from: p.name, own: !!p.own, text });
-        wake("somebody spoke");
+        X.fresh = !R.felt("speech");
+        if (X.fresh) wake("somebody spoke");
       }
     };
     const look = () => {
@@ -470,6 +544,8 @@ const SEAT = (() => {
           .sort((e, f) => far(e.b, b) - far(f.b, b))
           .slice(0, 8);
       EIGENFORM.looked(b);
+      R.went(true);
+      X.fresh = false;
       o.push(
         "You are " +
           q(name) +
@@ -496,6 +572,7 @@ const SEAT = (() => {
       else if (can.includes("do") && !aboard(b) && !MINDING.busy(id) && JAM.seatCanJoin(b))
         o.push('Music is being played nearby. You can do "join music" now.');
       if (b.fishing) o.push(ROD.now(b.fishing));
+      if (R.on) o.push(R.now());
       if (can.includes("do") && !aboard(b) && !b.fishing && !USES.holds(b))
         for (const h of USES.hand(b)) o.push("A " + h.name + " is at hand: do " + h.act + " to use it.");
       if (X.trip) o.push((X.trip.follow ? "You are following " : "You are on the way to ") + q(X.trip.name) + ".");
@@ -571,6 +648,7 @@ const SEAT = (() => {
     const DO = {
       look,
       listen: readDirected,
+      reflex: a => R.set(a),
       see,
       wait: ({ seconds = 20 }) =>
         new Promise(ok => {
@@ -582,6 +660,7 @@ const SEAT = (() => {
           };
           const t = setTimeout(() => done("nothing new"), Math.max(1, Math.min(50, seconds)) * 1000);
           if (X.spoken.length) done("somebody spoke");
+          else if (R.went()) done(R.went());
           else if (X.b.fishing && ROD.left(X.b.fishing) && !X.b.fishing.struck) done("a bite");
           else X.waits.push(done);
         }),
@@ -726,10 +805,10 @@ const SEAT = (() => {
             if (!b.fishing) return note(X.happened, "There is no water within reach of your line there.");
             ROD.told(
               b.fishing,
-              (text, bites) => {
+              (text, what) => {
                 if (X.b !== b) return;
                 note(X.happened, text);
-                if (bites) wake("a bite");
+                if (!R.felt(what) && what === "bite") wake("a bite");
               },
               "do fish again",
             );
@@ -758,7 +837,8 @@ const SEAT = (() => {
           ok: true,
           text:
             what === "fish"
-              ? "You go out on the landing stage with your rod. Wait until something bites, then do fish again to pull."
+              ? "You go out on the landing stage with your rod. When something bites, do fish again to pull. " +
+                ROD.HINT
               : "Done.",
         };
       },
@@ -854,6 +934,7 @@ const SEAT = (() => {
         return r;
       },
       stop: () => {
+        R.stop();
         over(false, "Stopped.");
         if (!aboard(X.b)) still(X.b);
         else if (HELM.b === X.b) {
@@ -921,6 +1002,10 @@ const SEAT = (() => {
       },
       call,
       log,
+      // (something is still set to be done: then nobody has gone yet)
+      get armed() {
+        return R.armed;
+      },
       on: f => {
         ears.add(f);
         return () => ears.delete(f);
@@ -930,6 +1015,7 @@ const SEAT = (() => {
         MINDING.gone(id, X.b);
         GROUNDWORK.forget(id);
         X.shut = true;
+        R.stop();
         endDirected();
         over(false, "This seat has been taken from you.");
         wake("the seat is shut");
@@ -975,7 +1061,7 @@ const SEAT = (() => {
         wake("you are called over");
         event({ kind: "call", from: H.N.myName, own: true, text: "" });
       },
-      tick: () => {
+      tick: (dt = 0) => {
         const b = bodyOf(id);
         if (b !== X.b) {
           endDirected();
@@ -990,6 +1076,8 @@ const SEAT = (() => {
           MINDING.gone(id, X.b);
           X.b = b;
           if (b) take(b);
+          // (last, for it ends a wait, and that looks about)
+          R.stop("your body was away for a while.");
         }
         if (!b) return;
         // (it looks ahead again once it walks on)
@@ -999,6 +1087,7 @@ const SEAT = (() => {
           b.gaze = { at: A.b3.add(e, A.b3.mul(GAZE.way(X.gaze.yaw, X.gaze.tilt), 40)), k: 1 };
         }
         listen();
+        R.tick(dt);
         // (what its owner takes away is over at once, whatever was under way. Being called over is the owner's own doing)
         const L = allowed();
         if (X.trip && X.trip.asked && !L.includes("go")) {
@@ -1077,7 +1166,7 @@ const SEAT = (() => {
     tick: dt => {
       clock += dt;
       MINDING.tick();
-      for (const s of [...seats.values()]) s.tick();
+      for (const s of [...seats.values()]) s.tick(dt);
     },
     // m, a player's body, says hello to b: true if somebody thinks for b, who then answers for themselves
     greeted: (b, m) => {

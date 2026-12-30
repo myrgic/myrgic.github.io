@@ -99,6 +99,20 @@ const TOOLS = [
     },
   ),
   tool(
+    "reflex",
+    "Say beforehand what you wait for and what you do then. The game does it in the same moment, without asking you, and wakes you: wait comes back. It goes off once, or ends by itself when its time is over; stop takes it back, and so does another one. Such as when bite, then pull: a bite is over in about two seconds.",
+    {
+      when: str(
+        "bite, catch, speech (a player speaks), wave (at you), near (a player comes near), or near with a name or a place, such as near Cog",
+      ),
+      then: str(
+        'pull, stop, or do, go or say with what comes after it, such as "do wave" or "say Hello!". Leave it out to be woken and no more',
+      ),
+      seconds: { type: "number", minimum: 1, maximum: 300, description: "how long it stays set (60)" },
+    },
+    ["when"],
+  ),
+  tool(
     "go",
     'Walk to somebody or somewhere: a name, a place or an island from isles_look, or "x,z" (x goes east, z south). To another island you take the ferry from the landing stage.',
     {

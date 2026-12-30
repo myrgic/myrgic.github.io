@@ -62,17 +62,59 @@ const FEET = (() => {
       if (L.length > 40) L.shift();
     };
     // what the line in the water does (rod.js)
-    const felt = (text, bites) => {
+    const felt = (text, what) => {
       note(happened, text);
-      if (bites) wake("a bite");
+      if (!R.felt(what) && what === "bite") wake("a bite");
     };
+    // what it does by itself when something happens, set beforehand (reflex.js). speak: how whoever built on this says something aloud
+    let speak = null,
+      fresh = false, // (whether a player has said something that was neither read nor answered by a reflex)
+      where = "";
+    const here = () => [N.visiting(), !!AWAY.on, me().name].join();
+    const NEAR = 16,
+      R = REFLEX.of({
+        act: (word, rest) =>
+          word === "say"
+            ? speak(rest)
+            : word === "go"
+              ? made.go({ to: rest, wait: 1 })
+              : made.act({ pull: "Pull!", stop: "stop" }[word] || rest),
+        knows: (word, rest) =>
+          word !== "say" ? "" : !speak ? "Nothing can be said like this here." : SEAT.secret(rest) ? SEAT.HUSH : "",
+        near: name => {
+          if (!name)
+            return {
+              f: () =>
+                players()
+                  .filter(p => far(p.b, me()) < NEAR)
+                  .map(p => p.b),
+            };
+          const f = find(name);
+          if (!f || f.no) return { no: (f && f.no) || "Nobody and nowhere here is called that. Use a name from look." };
+          return {
+            f: () => {
+              const p = f.at();
+              return p && far(p, me()) < Math.max(NEAR, f.near + 4) ? [name] : [];
+            },
+          };
+        },
+        already: kind =>
+          kind === "speech"
+            ? fresh && !(fresh = false)
+            : kind === "bite" && !!g.line && ROD.left(g.line) > 0 && !g.line.struck,
+        tell: t => note(happened, t),
+        wake,
+      });
     MOOD.ear(
       () => (AWAY.on ? null : me()),
       (b, again) => {
         const w = speaker(b);
         if (!w) return;
         note(happened, (w.player ? "Player " : "") + q(w.name) + " waves at you.");
-        if ((w.player || b.held || b.sign) && !again) wake("somebody waved");
+        // (an answer sets off a reflex only if a hand gave it: two agents would go on for ever)
+        const agent = b.held || b.sign || (w.player && w.name.endsWith("(agent)"));
+        if (!(again && agent) && R.felt("wave")) return;
+        if (!again && (w.player || b.held || b.sign)) wake("somebody waved");
       },
     );
     const listen = () => {
@@ -82,7 +124,7 @@ const FEET = (() => {
         const w = speaker(s.b);
         if (!w) continue;
         note(w.player ? spoken : heard, (w.player ? "player " : "") + q(w.name) + ": " + q(s.el.textContent));
-        if (w.player) wake("somebody spoke");
+        if (w.player && (fresh = !R.felt("speech"))) wake("somebody spoke");
       }
       const e = $("toast"),
         t = e.hidden
@@ -361,6 +403,11 @@ const FEET = (() => {
       mood = null; // {act, t: how long it still lasts}
     const tick = dt => {
       clock += dt;
+      // (on somebody else's isles, through a portal or as somebody else, what was said before is not meant any more)
+      const w = here();
+      if (w !== where && where) R.stop("you are somewhere else now, or somebody else.");
+      where = w;
+      R.tick(dt);
       // (a wave is over by itself, as it is for everybody else who is moved by words)
       if (mood && ((mood.t -= dt) < 0 || me().act !== mood.act)) {
         if (me().act === mood.act) me().stop = true;
@@ -370,7 +417,10 @@ const FEET = (() => {
       ear = 0.1;
       listen();
       // (a line somebody threw by hand is told of as well, and bites at it wait no longer than for a hand)
-      if (g.line && !g.line.told) ROD.told(g.line, felt);
+      if (g.line && !g.line.told) {
+        R.stop("the player has taken over.");
+        ROD.told(g.line, felt);
+      }
     };
 
     // ---- places by name
@@ -454,6 +504,8 @@ const FEET = (() => {
         host = N.visiting() ? N.who(0) : null,
         isle = g.aboard ? I.at(shipOf().x, shipOf().z, 1.75) : g.isle;
       EIGENFORM.looked(m);
+      R.went(true);
+      fresh = false;
       o.push(
         "You are " +
           q(N.myName) +
@@ -495,6 +547,7 @@ const FEET = (() => {
         );
       if (trip) o.push((trip.follow ? "You are following " : "You are on the way to ") + q(trip.name) + ".");
       if (g.line) o.push(ROD.now(g.line));
+      if (R.on) o.push(R.now());
       for (const p of players())
         o.push("Player " + q(p.name) + " (" + q(kind(p.b.name)) + "): " + away(p.b) + ", " + doing(p.b) + ".");
       const L = near(others(), 90, 8);
@@ -562,12 +615,19 @@ const FEET = (() => {
       wait: s =>
         new Promise(ok => {
           if (spoken.length) return ok("somebody spoke");
+          if (R.went()) return ok(R.went(true));
           if (g.line && ROD.left(g.line) && !g.line.struck) return ok("a bite");
-          const t = setTimeout(() => ok("nothing new"), s * 1000);
-          waiting.push(why => {
+          const done = why => {
             clearTimeout(t);
+            R.went(true);
             ok(why);
-          });
+          };
+          // (a wait that is over hears of nothing any more: the next one is to)
+          const t = setTimeout(() => {
+            waiting = waiting.filter(f => f !== done);
+            ok("nothing new");
+          }, s * 1000);
+          waiting.push(done);
         }),
       go: ({ to, run, follow, wait }) =>
         new Promise(ok => {
@@ -630,8 +690,22 @@ const FEET = (() => {
         };
       },
       // no further on the way, and nothing else
-      halt: () => over(false, "Stopped."),
+      halt: () => {
+        R.stop();
+        over(false, "Stopped.");
+      },
+      // (say: how something is said aloud, {ok, text} or a promise of it)
+      reflex: (a, say) => {
+        speak = say;
+        where = here();
+        return R.set(a);
+      },
+      get armed() {
+        return R.armed;
+      },
+      disarm: why => R.stop(why),
       stop: () => {
+        R.stop();
         over(false, "Stopped.");
         // (also from sitting and dancing, off whatever one is at, and the rod is put away unless something is on it)
         const m = me();
@@ -706,7 +780,7 @@ const FEET = (() => {
         e.e.click();
         if (g.line && g.line !== had) {
           ROD.told(g.line, felt, 'do "Pull!"');
-          return { ok: true, text: 'You throw the line out. Wait until something bites, then do "Pull!".' };
+          return { ok: true, text: 'You throw the line out. When something bites, do "Pull!". ' + ROD.HINT };
         }
         return { ok: true, text: "Done: " + q(e.t) + "." };
       },
