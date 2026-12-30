@@ -147,7 +147,8 @@ const MADE = (() => {
       for (const k of Object.keys(q.pal).slice(0, 48))
         if (/^[bh]\d{1,2}$/.test(k) && ink(q.pal[k])) pal[k] = ink(q.pal[k]);
     // (a model that is no good any more: they are seen as the body and head they have besides)
-    const own = q.model ? SHAPES.check(q.model) : null;
+    const own = q.model ? SHAPES.check(q.model) : null,
+      rest = CHARACTER.more(q.more);
     return {
       id: q.id,
       name: text(q.name, 16) || "Somebody",
@@ -172,6 +173,8 @@ const MADE = (() => {
               : null),
           }
         : null),
+      // (what a newer game wrote of them, for it to find again: character.js)
+      ...(rest ? { more: rest } : null),
     };
   };
   const cleanIsle = q => {
@@ -522,7 +525,11 @@ const MADE = (() => {
   const light = c => (c && c.model ? Object.assign({}, c, { model: undefined, look: undefined, m: 1 }) : c);
   // somebody out of a pack that isn't to be handed on goes to friends as their stand-in
   const bare = c =>
-    c && c.model && PACKS.shut(c.id) ? cleanFolk(Object.assign({}, c, { model: null, look: undefined, pal: {} })) : c;
+    c && c.model && PACKS.shut(c.id)
+      ? cleanFolk(Object.assign({}, c, { model: null, look: undefined, pal: {}, more: undefined }))
+      : c && c.more
+        ? Object.assign({}, c, { more: undefined })
+        : c;
   // somebody as they are in another world (engram.js): known like a friend's, so that friends who are there see them so, but nobody who lives anywhere
   let worn1 = null; // (mine, there: it stays when a friend's visit ends)
   const wear = q => {
@@ -860,7 +867,8 @@ const MADE = (() => {
     return { body, head, pal, tall: Math.round(11 + Math.random() * 9), model: undefined, look: undefined };
   };
   const nobody = () => ({ id: "", name: "", quirk: "dreamy", isle: H.here().id, says: [], ...surprise() });
-  // ---- a model of somebody's own comes in as text: the model by itself, or a character as it was saved, {isles: "character/1", name, tall, quirk, says, pal, model}; or only {look: a choice of the studio's parts}. {q: a character} or {problems: [in words]}
+  // ---- a model of somebody's own comes in as text: the model by itself, or a character as it was saved (character.js, "character/2", or the older "character/1"); or only {look: a choice of the studio's parts}. {q: a character, notes: what in it isn't known here} or {problems: [in words]}
+  // (said here and not asked of character.js, for the worker that lays out the land loads this script without that one: stream.js)
   const KIND = "character/1";
   // (a whole look, as the game saves it, and no choice in short)
   const plainLook = l => !!l && typeof l === "object" && !Object.hasOwn(l, "kind") && !Object.hasOwn(l, "start");
@@ -878,8 +886,13 @@ const MADE = (() => {
       } catch (e) {
         return { problems: ["That is no JSON: " + e.message] };
       }
-    const all = !!o && typeof o === "object" && Object.hasOwn(o, "isles");
-    if (all && o.isles !== KIND) return { problems: ["That was saved by a newer version of the game."] };
+    const all = !!o && typeof o === "object" && (Object.hasOwn(o, "isles") || CHARACTER.is(o));
+    if (all && o.isles !== KIND) {
+      const r = CHARACTER.read(o);
+      if (r.problems) return r;
+      const made = bring({ isles: KIND, ...r.q }, q);
+      return made.q ? { ...made, notes: r.notes } : made;
+    }
     // (a choice of the studio's parts, without the model: choice.js reads it, and the model comes out of it)
     if (
       o &&
@@ -896,18 +909,20 @@ const MADE = (() => {
       return made;
     }
     if (all && !o.model) {
-      const c = cleanFolk(Object.assign({}, q, o, { id: fresh("c"), isle: q.isle }));
+      const c = cleanFolk(Object.assign({}, q, { more: undefined }, o, { id: fresh("c"), isle: q.isle }));
       return c ? { q: Object.assign({}, c, { id: q.id }) } : { problems: ["There is no character in that file."] };
     }
     // (or a body as the shape modeler's page saves it)
     const r = SHAPES.check(all ? o.model : EASEL.from(o) || o);
     if (r.problems) return { problems: r.problems };
+    // (who stands in for them where their shape can't be shown, as it was saved, if we have them)
+    const standin = all && bodies().includes(o.body) && heads().includes(o.head) ? o : q;
     const c = cleanFolk(
-      Object.assign({}, q, { pal: {} }, all ? o : null, {
+      Object.assign({}, q, { pal: {}, more: undefined }, all ? o : null, {
         id: fresh("c"),
         isle: q.isle,
-        body: q.body,
-        head: q.head,
+        body: standin.body,
+        head: standin.head,
         model: r.model,
         look: all ? o.look : undefined,
       }),
@@ -915,10 +930,8 @@ const MADE = (() => {
     return { q: Object.assign(c, { id: q.id, name: all || q.name ? c.name : "" }), facts: r.built.facts };
   };
   const pack = q => {
-    const { name, tall, quirk, says, pal, body, head, model, look, stood } = cleanFolk(
-      Object.assign({}, q, { id: fresh("c") }),
-    );
-    return JSON.stringify({ isles: KIND, name, tall, quirk, says, pal, body, head, model, look, stood }, null, 1);
+    const { id, isle, ...c } = cleanFolk(Object.assign({}, q, { id: fresh("c") }));
+    return JSON.stringify(CHARACTER.write(c), null, 1);
   };
   // they move in, or are changed: whoever is changed is somebody new to the engine, so what they had goes over to the new one. Their id, or null
   // stood: where one of ours stands in for a part out of a pack that was away when their model was made (pieces.js)
@@ -1122,6 +1135,8 @@ const MADE = (() => {
       }
       at = { kind: "folk", q: r.q, was: back ? back.was : null };
       begin();
+      if (r.notes && r.notes.length)
+        H.toast("Some of it isn't known in this version of the game. " + r.notes.slice(0, 3).join(". ") + ".");
     };
     f.type = "file";
     f.accept = ".json,application/json,text/plain";

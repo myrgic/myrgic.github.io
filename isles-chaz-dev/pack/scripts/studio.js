@@ -798,7 +798,7 @@ const STUDIO = (() => {
     scene,
     figure,
     // (for a kit's own pages)
-    tools: { change, settle: settleSlide, firm: () => !X || firm(), page, pose, strip, slider, tile, act, icon, svg, walks, tallness, look: v => (X.near = v ? { v, t: 4 } : null) }, // prettier-ignore
+    tools: { change, shown: SHOWN, settle: settleSlide, firm: () => !X || firm(), page, pose, strip, slider, tile, act, icon, svg, walks, tallness, look: v => (X.near = v ? { v, t: 4 } : null) }, // prettier-ignore
     get on() {
       return !!X;
     },

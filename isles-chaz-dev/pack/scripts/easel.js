@@ -759,18 +759,22 @@ const EASEL = (() => {
         : []),
     ];
   };
-  const colours = () => {
-    const { strip, change, settle, act } = T(),
-      { el } = H,
-      q = look();
-    // (one that nothing has can go)
-    const used = new Set();
+  // the colours that something has (one that nothing has can go)
+  const usedIn = q => {
+    const used = new Set(Object.keys(WORN.colours(q.wear)));
     const see = v => {
       if (Array.isArray(v)) v.forEach(see);
       else if (v && typeof v === "object") for (const k in v) see(v[k]);
       else if (typeof v === "string") used.add(v);
     };
     see([q.drawn, q.eyes, q.mouth, q.marks]);
+    return used;
+  };
+  const colours = () => {
+    const { strip, change, settle, act } = T(),
+      { el } = H,
+      q = look(),
+      used = usedIn(q);
     const rows = Object.entries(q.colours).map(([k, v]) => {
       const i = el("input", "");
       i.type = "color";
@@ -790,6 +794,49 @@ const EASEL = (() => {
     });
     more.disabled = rows.length >= 24;
     return [strip("Their colours", null, ...rows, el("div", "row", more))];
+  };
+
+  // ---- the studio's hair, hats and the rest, on somebody who was drawn (worn.js)
+  const put = (o, k, v) => {
+    const w = { ...o.wear, [k]: v },
+      came = WORN.colours(o.wear, { hair: o.colours.hair });
+    if (v === "none") delete w[k];
+    if (Object.keys(w).length) o.wear = w;
+    else delete o.wear;
+    // (theirs in place of the quick ones)
+    if (v !== "none" && (k === "fringe" || k === "back")) delete o.drawn.hair;
+    if (v !== "none" && k === "ears") delete o.drawn.ears;
+    // (what is taken off takes its colours along, unless they were changed)
+    const used = usedIn(o);
+    for (const n in came)
+      if (!used.has(n) && JSON.stringify(o.colours[n]) === JSON.stringify(came[n])) delete o.colours[n];
+    // (its colours can be changed like all the others, as long as there is room for them)
+    for (const [n, c] of Object.entries(WORN.colours(o.wear, o.colours))) if (Object.keys(o.colours).length < 24) o.colours[n] = c; // prettier-ignore
+    return o;
+  };
+  const wears = L => () => {
+    const { strip, tile, change, shown } = T(),
+      { el } = H,
+      now = look().wear || {};
+    return L.map(k => {
+      const row = el("div", "tiles");
+      row.setAttribute("role", "group");
+      row.setAttribute("aria-label", FORMS.PARTED[k]);
+      for (const [v, t] of Object.entries(WORN.words(k))) {
+        const b = tile(
+          t,
+          shown[k],
+          () => put(structuredClone(look()), k, v),
+          (now[k] || "none") === v,
+          () => {
+            for (const o of row.children) o.setAttribute("aria-pressed", o === b);
+            change(o => put(o, k, v), true, true);
+          },
+        );
+        row.append(b);
+      }
+      return strip(FORMS.PARTED[k], null, row);
+    });
   };
 
   const kit = {
@@ -818,10 +865,21 @@ const EASEL = (() => {
       draw: ["Draw", '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>', [], [], "all"],
       shapes: ["Shapes", '<path d="M4 13h7v7H4zM17 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 3l4 7H8z"/>', [], [], "all"],
       face: ["Face", '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 10v1M15.5 10v1M8 14.5c2 2.5 6 2.5 8 0"/>', [], [], "head"], // prettier-ignore
+      hair: ["Hair", '<path d="M5 20c-2-9 1-16 7-16s9 7 7 16M8 20v-8c4 0 6-1 7-3 1 2 1 3 1 5v6"/>', [], [], "crown"],
+      wear: ["Extras", '<path d="M3 16h18M6 16c0-7 2-10 6-10s6 3 6 10M12 6V3"/>', [], [], "all"],
       colours: ["Colours", '<path d="M12 21a9 9 0 1 1 9-9c0 3-2 4-4 4h-2c-2 0-2 2-1 3s0 2-2 2zM7.5 12v.1M10 8v.1M15 8v.1"/>', [], [], "all"], // prettier-ignore
       about: ["Name", '<path d="M4 6h16M4 12h16M4 18h9"/>', [], [], "all"],
     },
-    page: { begin: bodies, draw, shapes, face, colours, about: () => STUDIO.state.out.about(STUDIO.state.q) },
+    page: {
+      begin: bodies,
+      draw,
+      shapes,
+      face,
+      hair: wears(WORN.HAIR),
+      wear: wears(WORN.KEYS.filter(k => !WORN.HAIR.includes(k))),
+      colours,
+      about: () => STUDIO.state.out.about(STUDIO.state.q),
+    },
   };
   // as STUDIO.open: q is a character whose model is drawn
   const open = (h, q, was, out) => {

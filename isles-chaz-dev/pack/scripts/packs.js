@@ -260,7 +260,17 @@ const PACKS = (() => {
       return Object.assign(c, { id });
     });
     const isles = pack.islands.filter(Boolean).map(i => i.id);
-    pack.characters = many("characters", MOST.characters, (q, at, id) => {
+    pack.characters = many("characters", MOST.characters, (q0, at, id) => {
+      // (written as the editors write one, character.js, or the older way)
+      const r = CHARACTER.is(q0) ? CHARACTER.read(q0) : { q: q0 };
+      for (const t of r.problems || r.notes || []) no(at + (/^[\w.]+(?=: )/.exec(t) || [""])[0], t.replace(/^[\w.]+: /, "")); // prettier-ignore
+      if (r.problems) return undefined;
+      const q = r.q;
+      // (out of the studio's parts, and written without the model. One that is out of a pack may not be here yet)
+      if (q !== q0 && q.look && !q.model) {
+        if (PIECES.missing(q.look).length) return no(at + "made", "is wanted with parts out of a pack: save them in the game"); // prettier-ignore
+        q.model = FORMS.build(FORMS.clean(q.look));
+      }
       const lives = has(q, "lives") ? q.lives : "hearth";
       // (or one of another pack, which may be there or not: "its id:the island's")
       if (!isles.includes(lives) && !ours.isles.includes(lives) && !ELSEWHERE.test(lives))
@@ -972,6 +982,7 @@ AN ISLAND  {"id", "name", "x", "z": from ${-I.edge} to ${I.edge} (Hearth Isle is
 ${LANDS.guide()}
 
 A CHARACTER  {"id", "name", "lives": an island of ours or of the pack, or "another-pack:its-island" (while that one isn't there they are on Hearth Isle), "tall": 8 to 26, "quirk": ${Object.keys(W.likes).join(", ")}, "says": up to 6 lines, and "body" and "head": ${MADE.bodies().join(", ")} (a head may be a visitor's too), "pal": {"b0": "#rrggbb"} (b: a colour of the body's, h: of the head's), or "model": a shape of its own}
+  Or as the game saves one (Save as a file): all that is in the file, with an "id" and "lives" beside it.
 
 A FISH  {"id", "name", "at": islands or "sea" (nothing: anywhere), "on": hours (nothing: any), "w": how common, 0.5 to 30, "cm": [shortest, longest], "say": the journal's word on it, and how it looks}
 A VISITOR  {"id", "name", "at": islands, "on": hours, "need": how much has to be put out there before it comes, "tall": 3 to 40, "say": 1 to ${MOST.says} lines, and how it looks}
