@@ -88,10 +88,22 @@ const EIDOLONS = (() => {
   const wake = (id, driver) => {
     if (!known(id) || !mine(id)) throw new Error("Nobody of yours is called that.");
     if (H.S.me === id) throw new Error("You are " + title(id) + " yourself just now.");
-    rest(id);
-    const seat = SEAT.open({ id, persona: persona(id), may: () => of(id).may }),
+    // (in the middle of a routine the seat goes over as it is, with the line in the water and all it knows)
+    const was = now.get(id),
+      on = !!was && was.seat.routine.going;
+    if (on) {
+      now.delete(id);
+      try {
+        was.driver.stop(was.seat);
+      } catch (e) {
+        console.warn("isles eidolons: the driver stumbled", e);
+      }
+      was.seat.deaf();
+    } else rest(id);
+    const seat = on ? was.seat : SEAT.open({ id, persona: persona(id), may: () => of(id).may }),
       n = { seat, driver };
     now.set(id, n);
+    seat.sign(!driver.routine);
     try {
       Promise.resolve(driver.start(seat)).catch(e => now.get(id) === n && (rest(id), H.toast(String(e.message || e))));
     } catch (e) {
@@ -100,6 +112,13 @@ const EIDOLONS = (() => {
     }
     changed(id);
     return seat;
+  };
+
+  // whoever thought for it has gone. What it is doing by itself goes on without them
+  const leave = id => {
+    const n = now.get(id);
+    if (n && n.seat.routine.going) wake(id, ROUTINE.alone);
+    else rest(id);
   };
 
   // ---- an agent from outside: it has come in at the door and shows a key. ask(m) sends to it
@@ -163,7 +182,7 @@ const EIDOLONS = (() => {
     const id = c.id;
     c.id = "";
     if (now.get(id) && now.get(id).driver.link === l) {
-      rest(id);
+      leave(id);
       H.toast("Your agent has gone, and " + H.name(id) + " goes on alone.", title(id));
     }
   };
@@ -441,6 +460,8 @@ const EIDOLONS = (() => {
         ),
       );
 
+    if (H.S.me !== id) p.append(...ROUTINE.part(id));
+
     // what it may do
     p.append(
       el("h3", "", "What " + title(id) + " may do"),
@@ -578,6 +599,8 @@ const EIDOLONS = (() => {
     page,
     changed,
     awake: id => now.has(id),
+    // nobody thinks for it just now, whether it goes by a routine or not
+    free: id => !now.has(id) || !!now.get(id).driver.routine,
     // for a script: who there is, whom the player says is theirs, and Claude as one of them
     list: () => all().map(id => ({ id, name: title(id), mine: mine(id), me: H.S.me === id, awake: now.has(id) })),
     claim: id => {

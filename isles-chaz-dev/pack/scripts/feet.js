@@ -69,10 +69,11 @@ const FEET = (() => {
     // what it does by itself when something happens, set beforehand (reflex.js). speak: how whoever built on this says something aloud
     let speak = null,
       fresh = false, // (whether a player has said something that was neither read nor answered by a reflex)
-      where = "";
+      where = "",
+      whose = ISLES.S.me; // (whom the routine is of: it ends when somebody else is played, and what is kept of it is still theirs then)
     const here = () => [N.visiting(), !!AWAY.on, me().name].join();
     const NEAR = 16,
-      R = REFLEX.of({
+      Q = REFLEX.of({
         act: (word, rest) =>
           word === "say"
             ? speak(rest)
@@ -104,7 +105,66 @@ const FEET = (() => {
             : kind === "bite" && !!g.line && ROD.left(g.line) > 0 && !g.line.struck,
         tell: t => note(happened, t),
         wake,
+      }),
+      // and what it does by itself for a good while (routine.js), laid over that
+      R = ROUTINE.over(Q, {
+        id: () => whose,
+        who: () => kind(me().name),
+        act: (word, rest, done, run) => {
+          own = true;
+          const was = trip;
+          try {
+            if (word === "go") {
+              const r = made.go({ to: rest, run, wait: 1 }),
+                t = trip;
+              // (a walk is over when it has arrived, and not when somebody would have stopped waiting for it)
+              if (!t || t === was) return void r.then(done);
+              const end = t.end;
+              t.end = r => (end(r), done(r));
+            } else if (word === "say")
+              Promise.resolve(speak ? speak(rest) : (TOGETHER.speak(rest), { ok: true, text: "Said." })).then(done); // prettier-ignore
+            // (who arrives has to be offered it first)
+            else if (word === "do" && rest.toLowerCase() === "fish" && !g.line) cast = { t: 0, done };
+            else if (word === "do" && rest.toLowerCase() === "fish")
+              done({ ok: true, text: "Your line is in the water." });
+            else done(made.act(word === "pull" ? "Pull!" : rest));
+          } finally {
+            own = false;
+          }
+        },
+        halt: () => {
+          cast = null;
+          over(false, "Stopped.");
+        },
+        knows: (word, rest) =>
+          word === "go"
+            ? (f => (f && !f.no ? "" : (f && f.no) || "Nobody and nowhere here is called that."))(find(rest))
+            : word === "say" && SEAT.secret(rest)
+              ? SEAT.HUSH
+              : "",
+        near: name => Q.near(name),
+        idle: kind => (/^(bite|catch)$/.test(kind) && !g.line ? "Your line isn't in the water." : ""),
+        is: what =>
+          ({
+            dark: () => /^(dusk|night)$/.test(g.tod),
+            light: () => !/^(dusk|night)$/.test(g.tod),
+            wet: () => WEATHER.wet > 0.4,
+            dry: () => WEATHER.wet <= 0.4,
+          })[what](),
+        past: name => ROUTINE.past(ISLES.S.me, name),
+        body: me,
+        look: () => look(true),
+        tell: t => note(happened, t),
+        wake,
+        over: text => {
+          // (the rod is put away, or it would lie there with nobody to pull)
+          if (g.line && !hooked()) ISLES.fishing();
+          ROUTINE.toast(text);
+        },
+        changed: () => {},
       });
+    let own = false, // (it is the routine itself that goes or does something)
+      cast = null; // {t, done}: the rod is to go out as soon as it can
     MOOD.ear(
       () => (AWAY.on ? null : me()),
       (b, again) => {
@@ -480,8 +540,22 @@ const FEET = (() => {
       clock += dt;
       // (on somebody else's isles, through a portal or as somebody else, what was said before is not meant any more)
       const w = here();
-      if (w !== where && where) R.stop("you are somewhere else now, or somebody else.");
+      if (w !== where && where) {
+        Q.stop("you are somewhere else now, or somebody else.");
+        R.end("You are somewhere else now, or somebody else.");
+      }
       where = w;
+      whose = ISLES.S.me;
+      if (cast) {
+        const c = cast;
+        own = true;
+        const r = offers().some(e => /^fish$/i.test(e.t)) && made.act("Fish");
+        own = false;
+        if (r || (c.t += dt) > 4) {
+          cast = null;
+          c.done(r || { ok: false, text: "There is no fishing from here." });
+        }
+      }
       R.tick(dt);
       // (a wave is over by itself, as it is for everybody else who is moved by words)
       if (mood && ((mood.t -= dt) < 0 || me().act !== mood.act)) {
@@ -493,7 +567,7 @@ const FEET = (() => {
       listen();
       // (a line somebody threw by hand is told of as well, and bites at it wait no longer than for a hand)
       if (g.line && !g.line.told) {
-        R.stop("the player has taken over.");
+        Q.stop("the player has taken over.");
         ROD.told(g.line, felt);
       }
     };
@@ -569,7 +643,9 @@ const FEET = (() => {
     const MOODS = MOOD.ALL,
       doing = MOOD.doing,
       hooked = () => /^(bite|tussle|reel)$/.test(g.line.phase);
-    const look = () => {
+    // (peek: nothing of it counts as read)
+    const look = peek => {
+      peek = peek === true;
       const m = me(),
         o = [],
         near = (L, d, n) =>
@@ -579,7 +655,10 @@ const FEET = (() => {
         host = N.visiting() ? N.who(0) : null,
         isle = g.aboard ? I.at(shipOf().x, shipOf().z, 1.75) : g.isle;
       EIGENFORM.looked(m);
-      R.went(true);
+      if (!peek) {
+        R.went(true);
+        o.push(...R.brief());
+      }
       fresh = false;
       o.push(
         "You are " +
@@ -649,6 +728,7 @@ const FEET = (() => {
           [...offers().map(e => q(e.t)), ...(afoot() ? ["jump", ...MOODS] : []), "stop"].join(", ") +
           ".",
       );
+      if (peek) return o.join("\n");
       // (what is new comes before what stays as it is: whoever reads the beginning alone has it)
       const news = [];
       if (happened.length) news.push("Happened since you last looked:", ...happened.splice(0).map(t => "- " + t));
@@ -730,6 +810,7 @@ const FEET = (() => {
         }),
       go: ({ to, run, follow, wait }) =>
         new Promise(ok => {
+          if (!own) R.yield();
           over(false, "You went somewhere else instead.");
           const f = find(to);
           if (!f)
@@ -745,7 +826,8 @@ const FEET = (() => {
             });
           if (!f.at()) return ok({ ok: false, text: "They are gone." });
           const e = document.querySelector("dialog[open]");
-          if (e) e.close();
+          // (a routine goes on beside whatever the player has open)
+          if (e && !own) e.close();
           // (how it ended is told once: as the answer, or later if nobody waits for that any more)
           let told = false;
           const tell = r => {
@@ -809,6 +891,7 @@ const FEET = (() => {
       },
       // no further on the way, and nothing else
       halt: () => {
+        R.end("Whoever played is gone.");
         R.stop();
         over(false, "Stopped.");
       },
@@ -822,7 +905,15 @@ const FEET = (() => {
         return R.armed;
       },
       disarm: why => R.stop(why),
+      // what it does by itself (routine.js)
+      routine: R,
+      sayer: say => {
+        speak = say;
+        where = here();
+        return made;
+      },
       stop: () => {
+        R.end("You stopped.");
         R.stop();
         over(false, "Stopped.");
         // (also from sitting and dancing, off whatever one is at, and the rod is put away unless something is on it)
@@ -835,6 +926,7 @@ const FEET = (() => {
       act: what => {
         let s = String(what).trim().toLowerCase();
         const m = me();
+        if (!own && !/^(stop|(pull|reel in)!?)$/.test(s)) R.yield();
         if (s === "stop") {
           made.stop();
           return { ok: true, text: g.line ? ROD.now(g.line) : "You stand still." };

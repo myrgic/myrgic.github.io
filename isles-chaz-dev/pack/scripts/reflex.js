@@ -116,6 +116,8 @@ const REFLEX = (() => {
     };
     return {
       set,
+      knows,
+      near,
       went: read => {
         const w = gone;
         if (read) gone = "";

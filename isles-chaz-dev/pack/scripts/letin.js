@@ -8,7 +8,7 @@ const LETIN = (() => {
     drawn = "";
   const $ = id => document.getElementById(id);
   // what the page says goes by this
-  const how = () => [who, HARNESS.on(who), HARNESS.href(who), HARNESS.live(who), EIDOLONS.awake(who)].join();
+  const how = () => [who, HARNESS.on(who), HARNESS.href(who), HARNESS.live(who), !EIDOLONS.free(who)].join();
   const title = id => H.cap(H.name(id));
   // whoever had a link already, or Claude, or whoever there is; else Claude moves in
   const pick = () => {
@@ -62,7 +62,7 @@ const LETIN = (() => {
         ),
       );
     const at = HARNESS.href(who),
-      awake = EIDOLONS.awake(who),
+      awake = !EIDOLONS.free(who), // (who goes by a routine alone has no agent yet)
       said = el("p", "dim", ""),
       told = t => (said.textContent = t);
     said.setAttribute("role", "status");

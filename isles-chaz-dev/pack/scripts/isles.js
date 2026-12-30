@@ -2009,6 +2009,8 @@ const ISLES = (() => {
     if (SEAT.greeted(b, m)) {
       const first = !(T - (b.greeted || -999) < 90);
       b.greeted = T;
+      // (busy with a routine, and nobody thinks for them who could answer: then with words of their own, as ever)
+      if (EIDOLONS.free(b.name)) say(b, first ? fresh1(W.lines.hello) : lineOf(b, ""));
       return first;
     }
     b.path = b.then = null;
@@ -3079,7 +3081,9 @@ const ISLES = (() => {
     if (T - A.touch() < 0.1 || ARRIVAL.on || BOT.acting) quiet = 0;
     const away = quiet > 50 && !$("book").open && !HEADSET.on;
     document.body.classList.toggle("idle", away);
-    TOUR.tick(dt, quiet, away && !WYRM.up && !SWIM.on && !AWAY.on && !INDOORS.inside && !g.line);
+    ROUTINE.tick(dt);
+    WATCH.tick(dt, moved);
+    TOUR.tick(dt, WATCH.on ? 999 : quiet, WATCH.on ? WATCH.may() : away && !WYRM.up && !SWIM.on && !AWAY.on && !INDOORS.inside && !g.line && !WATCH.walks()); // prettier-ignore
     if (away && !g.aboard && !TOUR.on) st.yaw += dt * 0.018;
     if (UI.titled) portray(dt);
     BOT.tick(dt);
@@ -3795,6 +3799,7 @@ const ISLES = (() => {
     together: p => N.page(p),
     agents: p => {
       EIDOLONS.hall(p);
+      if (!N.visiting() && !settling()) p.append(...ROUTINE.part(S.me), el("div", "row", WATCH.button()));
       p.append(el("h3", "", "Agents on this page"), ...BOT.part(oneOf));
     },
     team: (p, what) => BAG.page("team", p, what),
@@ -7025,6 +7030,8 @@ const ISLES = (() => {
         }, 900);
       },
     });
+    launch(ROUTINE, { N, again: id => show(id === S.me ? "agents" : "eidolon", id) });
+    launch(WATCH, { N });
     launch(TOUR, { hull: toHull, fleet: () => [boat, ...fleet] });
     launch(WILD, {
       time: () => T,

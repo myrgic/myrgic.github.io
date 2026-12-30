@@ -113,6 +113,20 @@ const TOOLS = [
     ["when"],
   ),
   tool(
+    "routine",
+    'Something you do by yourself for a good while, without being asked at every step: the game goes through your plan, does your reflexes in the same moment, tries again what fails, and calls you only when a reflex says ask. begin takes plan, JSON such as {"name":"An hour of fishing","why":"fish for supper","minutes":60,"steps":[{"go":"dock"},{"do":"fish"},{"repeat":0,"steps":[{"until":"catch"}]}],"reflexes":[{"when":"bite","then":"pull"},{"when":"speech","then":"ask"}]}. Steps: go, do, say, wait (seconds), until (bite, catch, speech, wave, near NAME; with seconds), repeat (0: until the time is up), if (dark, light, wet, dry; with steps and else). Without seconds your body goes by how long it has taken before. Under the same name it remembers from one time to the next, your notes too. A reflex goes off when something happens (times, within seconds), or with no bite, no catch or no speech for so many seconds; then is ask, pull, skip, end, or do, go or say with something. When it asks, isles_look tells you how it stands: answer with go on, again, skip, end or begin with another plan.',
+    {
+      what: {
+        type: "string",
+        enum: ["look", "begin", "go on", "again", "skip", "end"],
+        description: "one of them",
+      },
+      plan: str("begin: the plan, as JSON"),
+      note: str("what your body should remember for the next time, in a sentence"),
+    },
+    ["what"],
+  ),
+  tool(
     "go",
     'Walk to somebody or somewhere: a name, a place or an island from isles_look, or "x,z" (x goes east, z south). To another island you take the ferry from the landing stage.',
     {

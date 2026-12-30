@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "d11dcff"
+  "commit": "185e2df"
  },
  "files": [
   {
@@ -138,27 +138,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
-   "mediaType": "image/webp",
-   "bytes": 13888,
-   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-engrams/engrams-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 34584,
-   "sha256": "c58b19b638b840309fec713dfcdc79a3cb1c84f8e56a155f7b0aa06070c60a97",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-engrams/engrams.webp",
-   "mediaType": "image/webp",
-   "bytes": 62322,
-   "sha256": "2ed7195bc6bd9d7cfd2db4bfdf692e5e144b2f44e040f7d019a09fe229b358e9",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-28-a-little-island-while-you-wait/a-little-island-while-you-wait.webp",
    "mediaType": "image/webp",
    "bytes": 51302,
@@ -166,10 +145,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-28-a-tidier-developer-mode/a-tidier-developer-mode.webp",
+   "path": "news/2026-12-28-cog-on-greenhorn-isle/cog-on-greenhorn-isle.webp",
    "mediaType": "image/webp",
-   "bytes": 111912,
-   "sha256": "aef254b5947acb5837de5a86f8b57e3fb204de68434c239cceeac5b14f3da7b6",
+   "bytes": 46150,
+   "sha256": "c6da4238daac4df96a1ba878980061a257fa0055e60f7a0cd4d457b3ff7d7231",
    "annotations": {}
   },
   {
@@ -229,45 +208,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-28-rook-moves-in/rook-moves-in-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 67788,
-   "sha256": "13e1b2d5ba0c8cfccac363aad51293271ffe0a0b30412bf49c87c6e063d7597d",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-rook-moves-in/rook-moves-in-3.webp",
-   "mediaType": "image/webp",
-   "bytes": 74872,
-   "sha256": "cfcc4139c30f5816e025f8f936d6df80340eda4205ffb5d2cf8865fe8a0ef3c1",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-rook-moves-in/rook-moves-in.webp",
-   "mediaType": "image/webp",
-   "bytes": 58672,
-   "sha256": "83b95ef8e38d18c9f80051c3c12af079827852a1210a2820bc2d3725ab3c9f5b",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-28-tell-us-what-you-think/tell-us-what-you-think.webp",
    "mediaType": "image/webp",
    "bytes": 31738,
    "sha256": "2792166b8a5a1f5ad83bba276c5605e19af756466a259571361ee1ad2da08cb3",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-the-isles-in-a-steam-deck-s-hands/the-isles-in-a-steam-deck-s-hands-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 110128,
-   "sha256": "6d5fd698bf1eac66aad9433f0b0a487f4a13502b17c6aaf20a34153f041aed2b",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-the-isles-in-a-steam-deck-s-hands/the-isles-in-a-steam-deck-s-hands.webp",
-   "mediaType": "image/webp",
-   "bytes": 80096,
-   "sha256": "6e234377de98ce09b9927e9ed44a4991c763d5a9b035fbf360f0efd14350a91e",
    "annotations": {}
   },
   {
@@ -289,69 +233,6 @@
    "mediaType": "image/webp",
    "bytes": 19564,
    "sha256": "974fa553285f5de4aee98c58d9367f605535ea5dd3280cb22d8652d10ba96c29",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-a-new-sea-and-sky/a-new-sea-and-sky-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 63408,
-   "sha256": "7cf6a5e3f6dcf6933a5302b67d45b91f896d99676f76a06271011619998a1aef",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-a-new-sea-and-sky/a-new-sea-and-sky-3.webp",
-   "mediaType": "image/webp",
-   "bytes": 53166,
-   "sha256": "52bd846add87e3c7ab87472d0112ebee4bc06c1de321e559af180d3f48dc99fc",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-a-new-sea-and-sky/a-new-sea-and-sky-4.webp",
-   "mediaType": "image/webp",
-   "bytes": 52088,
-   "sha256": "91139be2b653ae2e332c4efb02a16106140a119bf8ad2529a06e0cf61773a7e3",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-a-new-sea-and-sky/a-new-sea-and-sky-5.webp",
-   "mediaType": "image/webp",
-   "bytes": 39792,
-   "sha256": "c04f711c9903324edd20eb5dd12095a96e31492bd7661870a5ae46c11d8b51e7",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-a-new-sea-and-sky/a-new-sea-and-sky-6.webp",
-   "mediaType": "image/webp",
-   "bytes": 60584,
-   "sha256": "b5c439890391dfdf1cb3027a78a8aeb8f0caf5d634de99fee6a62f459386c9e6",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-a-new-sea-and-sky/a-new-sea-and-sky-7.webp",
-   "mediaType": "image/webp",
-   "bytes": 60842,
-   "sha256": "9ff47383b956e8ea573ef576f0b471512a28e926b6d9710732d2c58a9391d87c",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-a-new-sea-and-sky/a-new-sea-and-sky-8.webp",
-   "mediaType": "image/webp",
-   "bytes": 25664,
-   "sha256": "5d3441a2184d6ef5730b003f8d47619885356f66c4906712c564e8d3db633e82",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-a-new-sea-and-sky/a-new-sea-and-sky-9.webp",
-   "mediaType": "image/webp",
-   "bytes": 20528,
-   "sha256": "6c79a360ba8856b10b8d48028927c85b2ce1ab1760aa94471407cf1609ee8456",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-a-new-sea-and-sky/a-new-sea-and-sky.webp",
-   "mediaType": "image/webp",
-   "bytes": 64552,
-   "sha256": "8f688f01533bcb4b69578fa5313c2be7ca0ce0481815c9a211df068afc56309b",
    "annotations": {}
   },
   {
@@ -558,6 +439,20 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-30-let-them-fish-for-an-hour/let-them-fish-for-an-hour.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 975967,
+   "sha256": "f391f861278ccbd97295e1c357fd1f7118f8b75b5c5f1ad8053911ee3ce7337d",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-let-them-fish-for-an-hour/let-them-fish-for-an-hour.webp",
+   "mediaType": "image/webp",
+   "bytes": 28888,
+   "sha256": "a2f040b341bf50c0bf61ad56a852e42818427790836acdf67027cd78cc10b83a",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-30-quicker-to-open/quicker-to-open.webp",
    "mediaType": "image/webp",
    "bytes": 55628,
@@ -688,7 +583,7 @@
    "bytes": 7926,
    "sha256": "2ddb013eaecaf452fc637ac573e631f6aa78676009afc0e004eab7dd40bdb172",
    "annotations": {
-    "order": 219
+    "order": 221
    }
   },
   {
@@ -724,7 +619,7 @@
    "bytes": 15079,
    "sha256": "c084459f3d366aa18980dd6819247558b44d1158d19fd008b45d659f36dc217b",
    "annotations": {
-    "order": 229
+    "order": 231
    }
   },
   {
@@ -733,7 +628,7 @@
    "bytes": 3344,
    "sha256": "449c2836471d64c8a40d1ad7ddd58cebe05867f7c4a9372f3432b130c01c5e64",
    "annotations": {
-    "order": 233
+    "order": 235
    }
   },
   {
@@ -778,7 +673,7 @@
    "bytes": 21930,
    "sha256": "780cce825f942373360690c2755a9aa4ddacb6e430922d5626f261e5e58a25ef",
    "annotations": {
-    "order": 228
+    "order": 230
    }
   },
   {
@@ -811,10 +706,10 @@
   {
    "path": "scripts/bot.js",
    "mediaType": "text/javascript",
-   "bytes": 28882,
-   "sha256": "d05a251cb97ba1c8671b319cf22e0916500d84a522d26dc118ea264b83f5ca95",
+   "bytes": 29202,
+   "sha256": "1583aae514b3694c056be85d7b5f7bbe4247f11b3c4c9f203f265a4dde820253",
    "annotations": {
-    "order": 226
+    "order": 228
    }
   },
   {
@@ -1099,10 +994,10 @@
   {
    "path": "scripts/eidolons.js",
    "mediaType": "text/javascript",
-   "bytes": 19765,
-   "sha256": "7a31cfd2226a80903b1bf808e69cb7195b877f791ce9a2a2e2feeaf64d774de3",
+   "bytes": 20614,
+   "sha256": "7b5b1fab0231e0229c1afb826376c21604403d6c9132798a9429588a4fafa4bc",
    "annotations": {
-    "order": 221
+    "order": 223
    }
   },
   {
@@ -1138,7 +1033,7 @@
    "bytes": 7297,
    "sha256": "b91d9b87870195152bfb7f228c28b187e21343c98788d6f7cade8b47a402fcc7",
    "annotations": {
-    "order": 232
+    "order": 234
    }
   },
   {
@@ -1162,10 +1057,10 @@
   {
    "path": "scripts/feet.js",
    "mediaType": "text/javascript",
-   "bytes": 40607,
-   "sha256": "7b438c0f005fc66883fef94f46961f117bdda75408d22fd5569b68824290be2e",
+   "bytes": 44290,
+   "sha256": "f483331765d71d3a65ceeb8508e186ce72c2bbbe4dc3219a9ce6953428aa84be",
    "annotations": {
-    "order": 223
+    "order": 225
    }
   },
   {
@@ -1201,7 +1096,7 @@
    "bytes": 15728,
    "sha256": "75ff4f6f849fa5d8b045448bc1e36e475b1df5238d5c31412b182d33d9755025",
    "annotations": {
-    "order": 243
+    "order": 245
    }
   },
   {
@@ -1372,7 +1267,7 @@
    "bytes": 22773,
    "sha256": "b853386a2d5497b4156699189c957546ae7f7bbf1276dbe31721d7849a8cbfeb",
    "annotations": {
-    "order": 220
+    "order": 222
    }
   },
   {
@@ -1390,7 +1285,7 @@
    "bytes": 5590,
    "sha256": "d2575db3f698a6f05195a5938fef5564736f653a0af09dd66e3e8de600a42755",
    "annotations": {
-    "order": 225
+    "order": 227
    }
   },
   {
@@ -1417,7 +1312,7 @@
    "bytes": 4448,
    "sha256": "fcc3cba23e28a575960a64f811d1232b3a475c0599b93458d1f881790d59d610",
    "annotations": {
-    "order": 242
+    "order": 244
    }
   },
   {
@@ -1426,7 +1321,7 @@
    "bytes": 3905,
    "sha256": "ed32c1242cef3fd5fb8f85f88adb9010d7fcc74ff87183deddd19ea83474f5be",
    "annotations": {
-    "order": 235
+    "order": 237
    }
   },
   {
@@ -1450,10 +1345,10 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 273503,
-   "sha256": "15fea2a0ba12905e5eda0d9092232b4ab4cb29f01c220233e170743312a9a87d",
+   "bytes": 274054,
+   "sha256": "bf46ca04d8e8034c0d077109e2aa8e243bc33c943cc0e27e21e36e6e901b93c2",
    "annotations": {
-    "order": 244
+    "order": 246
    }
   },
   {
@@ -1540,10 +1435,10 @@
   {
    "path": "scripts/letin.js",
    "mediaType": "text/javascript",
-   "bytes": 6075,
-   "sha256": "5f07b60df0f487944352858f2bdad50680ed588b4f8e48d55d874f47a98059eb",
+   "bytes": 6125,
+   "sha256": "6d6c5fa2436bc7fbe00ea3a01afdbf42590e4332632837fd813564e05486a3ac",
    "annotations": {
-    "order": 222
+    "order": 224
    }
   },
   {
@@ -1678,7 +1573,7 @@
    "bytes": 2474,
    "sha256": "e4c243da74a2b37452e44233253270b039baf2f2f13bed0c6fa5873fca2cb004",
    "annotations": {
-    "order": 239
+    "order": 241
    }
   },
   {
@@ -1705,7 +1600,7 @@
    "bytes": 11265,
    "sha256": "14000377cbcdc915242ca450c811a1f76c8e211bb49650bf03b2d35c0e4af70a",
    "annotations": {
-    "order": 237
+    "order": 239
    }
   },
   {
@@ -1741,7 +1636,7 @@
    "bytes": 4004,
    "sha256": "982ec41355564c1a4d9c36b65e41e21cdcfe670c9b5c5da0fd6b080153125afa",
    "annotations": {
-    "order": 217
+    "order": 219
    }
   },
   {
@@ -1768,7 +1663,7 @@
    "bytes": 6192,
    "sha256": "4240e22fd7784b55c4f9754538601213b80c09a3417712f3246032c1eab1cc1d",
    "annotations": {
-    "order": 230
+    "order": 232
    }
   },
   {
@@ -1786,7 +1681,7 @@
    "bytes": 20830,
    "sha256": "ba2feebc4e3213691cdfc02d4ed804f1d2c516661a181c83ddd5e30f6931bbf1",
    "annotations": {
-    "order": 234
+    "order": 236
    }
   },
   {
@@ -1804,7 +1699,7 @@
    "bytes": 7030,
    "sha256": "0346b8d2e8042ff83237d733ef44bac4cf92c6a2a8e11a0070d2c22f103304eb",
    "annotations": {
-    "order": 238
+    "order": 240
    }
   },
   {
@@ -1867,7 +1762,7 @@
    "bytes": 14056,
    "sha256": "5e8daaf8bb99ead2d5f19e64a15baf57c9de0e02e345cd761c427d1262973dee",
    "annotations": {
-    "order": 227
+    "order": 229
    }
   },
   {
@@ -1921,14 +1816,14 @@
    "bytes": 9096,
    "sha256": "779b277a776b4f6dba0efa3e4d568b361568e783797ffd906b668746e57ce916",
    "annotations": {
-    "order": 231
+    "order": 233
    }
   },
   {
    "path": "scripts/reflex.js",
    "mediaType": "text/javascript",
-   "bytes": 6580,
-   "sha256": "0d9f0e54bbbe1d374bfdcdf208a20ec1dd2b378dc6b18476bbfb2399cdef0e8d",
+   "bytes": 6605,
+   "sha256": "75575a99a1151eb017a224172ed97c2734d0de15f55ce36526c9eeb04f495666",
    "annotations": {
     "order": 216
    }
@@ -2015,6 +1910,15 @@
    }
   },
   {
+   "path": "scripts/routine.js",
+   "mediaType": "text/javascript",
+   "bytes": 41213,
+   "sha256": "fd2414d7a8f17e7436f2d2456ba04c964e0e26552ae735751371f5f2081b883a",
+   "annotations": {
+    "order": 217
+   }
+  },
+  {
    "path": "scripts/sailrace.js",
    "mediaType": "text/javascript",
    "bytes": 15520,
@@ -2074,16 +1978,16 @@
    "bytes": 7414,
    "sha256": "ba0fea542118355385b8c687523cffeb1af0a1a40c3856c2b22c240a46db8aa4",
    "annotations": {
-    "order": 236
+    "order": 238
    }
   },
   {
    "path": "scripts/seat.js",
    "mediaType": "text/javascript",
-   "bytes": 52660,
-   "sha256": "d367256478c34b9c0a1d75c3cc10b7489f0d7220d3a2e5e0d11abce403649323",
+   "bytes": 57244,
+   "sha256": "07ac83bc6ca0d354d0ae25b9ec804adef6155890c57385eb8c317029bb0af23d",
    "annotations": {
-    "order": 218
+    "order": 220
    }
   },
   {
@@ -2200,7 +2104,7 @@
    "bytes": 3671,
    "sha256": "7630a705ab49d17674603a25c37e148a4c04c03875f205ece5d35eb49fac3961",
    "annotations": {
-    "order": 240
+    "order": 242
    }
   },
   {
@@ -2281,7 +2185,7 @@
    "bytes": 6205,
    "sha256": "d5dc6a9946dd9f1e773f791cff49772a1a93615fd27c8dc4b98269f1ac52971d",
    "annotations": {
-    "order": 224
+    "order": 226
    }
   },
   {
@@ -2359,8 +2263,8 @@
   {
    "path": "scripts/tour.js",
    "mediaType": "text/javascript",
-   "bytes": 6812,
-   "sha256": "9823e934c6015179856536a7b7964345d2c2712fdada5c7f72f1a9ffb396ec79",
+   "bytes": 7591,
+   "sha256": "d41d7a80ce60021d43ff99ccd5549607f23db8338c38cdb5779174edcf2c09e9",
    "annotations": {
     "order": 99
    }
@@ -2452,7 +2356,7 @@
    "bytes": 4639,
    "sha256": "773dc417a9dbdd74b196a56dfd628ac1c2b1cca6c390658ca4b1b30c3809b5c8",
    "annotations": {
-    "order": 241
+    "order": 243
    }
   },
   {
@@ -2471,6 +2375,15 @@
    "sha256": "59148ab55eacae28fd0f3185755e0794239d91d00bb07a81130ddd9b21dd33cb",
    "annotations": {
     "order": 119
+   }
+  },
+  {
+   "path": "scripts/watch.js",
+   "mediaType": "text/javascript",
+   "bytes": 6587,
+   "sha256": "49ec0f3ea05175994a35ace9890072b5125e19d169b04a785843d5974bfd25b7",
+   "annotations": {
+    "order": 218
    }
   },
   {
@@ -2595,8 +2508,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 119188,
-   "sha256": "95a70e6e14ec3cbbf2706da069544329a2269ab287d6fdc2648b31ea8fc99853",
+   "bytes": 117296,
+   "sha256": "6c6ccf143c2beb420ccd668dbb918cd8d7bd368e08dc8389d56172d4f8da851c",
    "annotations": {}
   },
   {

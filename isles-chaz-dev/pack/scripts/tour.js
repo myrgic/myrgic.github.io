@@ -10,6 +10,7 @@ const TOUR = (() => {
     on = null, // the shot: {eye(t), to(t), t, long}
     was = null,
     dim = 0,
+    lead = null,
     last = "";
   const calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion:reduce)").matches;
   const start = h => {
@@ -127,6 +128,13 @@ const TOUR = (() => {
     return true;
   };
   const next = () => {
+    // (somebody knows better what is going on: watch.js)
+    for (let j = 0; lead && j < 14; j++) {
+      const s = lead(round);
+      if (!s) break;
+      if ([0, 0.5, 1].every(q => seen(high(s.eye(q * s.long)), s.to(q * s.long), s.own)))
+        return Object.assign(s, { t: 0 });
+    }
     for (let k = 0; k < ORDER.length; k++) {
       const make = SHOTS[ORDER[n++ % ORDER.length]];
       for (let j = 0; j < 9; j++) {
@@ -172,7 +180,7 @@ const TOUR = (() => {
     hush(false);
   };
   const tick = (dt, quiet, may) => {
-    if (calm || !may || quiet < AFTER) {
+    if ((calm && !lead) || !may || quiet < AFTER) {
       stop();
       return;
     }
@@ -198,6 +206,12 @@ const TOUR = (() => {
     }
     if (on) {
       on.t += dt;
+      // (less motion: every shot stands where it began, whoever made it)
+      if (calm && !on.stands) {
+        const e = on.eye(0);
+        on.eye = () => [...e];
+        on.stands = true;
+      }
       aim();
     }
   };
@@ -206,6 +220,14 @@ const TOUR = (() => {
     tick,
     stop,
     SHOTS,
+    calm,
+    // f(round) gives the next shot, or nothing for one of ours; null: ours alone
+    follow: f => void (lead = f),
+    // the shot that is on, and on to the next one
+    get shot() {
+      return on;
+    },
+    cut: () => on && (on.t = on.long + 1),
     get on() {
       return !!was;
     },
