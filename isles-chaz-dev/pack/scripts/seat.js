@@ -12,7 +12,7 @@ const SEAT = (() => {
     ALSO = { cards: "do", critters: "do" }, // (who may do things may do these as well)
     PLAYS = ["look", "sit", "bet", "hit", "stand", "double", "split", "up"],
     MOODS = ["wave", "cheer", "dance", "laugh", "flex", "sit", "think", "sleep"],
-    ACTIONS = [...MOODS, "jump", "fish", "join music", "leave music", "board", "leave boat"],
+    ACTIONS = [...MOODS, "jump", "fish", "use", "join music", "leave music", "board", "leave boat"],
     LONGEST = 120,
     // what opens something: a link of the relay, a visit, a constellation, or any run of letters as long as a key. Whoever was talked into telling one can't do it by speaking
     KEYS = /isles-relay|#visit=|#constellation=|[a-z2-9]{24,}/i,
@@ -75,7 +75,7 @@ const SEAT = (() => {
       "do",
       "One of: " +
         ACTIONS.join(", ") +
-        ". Fishing is done from a landing stage. Look says when you can join a nearby jam, or board the host’s boat. Leave boat only at a shore.",
+        ". Fishing is done from a landing stage. Use is for what look says is at hand, such as a piano. Look says when you can join a nearby jam, or board the host’s boat. Leave boat only at a shore.",
       {
         what: { type: "string", enum: ACTIONS, description: "one of them" },
       },
@@ -697,6 +697,18 @@ const SEAT = (() => {
               text: ROD.now(b.fishing) + " There is nothing to pull just now. To put the rod away, stop.",
             };
           return { ok: true, text: p === "bite" ? "You pull in time: it is on the line." : "It comes nearer." };
+        }
+        if (what === "use") {
+          const h = USES.hand(b).find(h => h.act === "use");
+          if (!h) return { ok: false, text: "There is nothing at hand to use. Look says where a piano, a drum kit or a telescope is." }; // prettier-ignore
+          if (USES.what(b)) return { ok: true, text: "You are " + USES.what(b) + " already." };
+          over(false, "Stopped.");
+          still(b);
+          const s = USES.settle(b, what, text => note(X.happened, text));
+          if (!s || s.full) return { ok: false, text: "Somebody else is at the " + h.name + " just now." };
+          X.busy = true;
+          write("did", H.cap(USES.what(b)));
+          return { ok: true, text: "You are " + USES.what(b) + "." + (s.sees ? (s.sees.length ? " You make out " + s.sees.map(i => q(i.name) + " " + away(b, i)).join("; ") + "." : " There is too much in the way to make anything out.") : " It is over by itself in half a minute, or when you stop.") }; // prettier-ignore
         }
         over(false, "Stopped.");
         X.busy = true;

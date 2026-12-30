@@ -14,7 +14,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "37faecc"
+  "commit": "fea5132"
  },
  "files": [
   {
@@ -776,8 +776,8 @@
   {
    "path": "scripts/bot.js",
    "mediaType": "text/javascript",
-   "bytes": 27030,
-   "sha256": "e3a60094cad2cf6d89c96f9a889be43666cb39eb54034423c38ff4d9b90f7055",
+   "bytes": 27035,
+   "sha256": "bb470b6d106df6f5e2ef2a197d15a97f7384f327ce71a56d1c1904dcc48f124d",
    "annotations": {
     "order": 208
    }
@@ -1622,8 +1622,8 @@
   {
    "path": "scripts/mood.js",
    "mediaType": "text/javascript",
-   "bytes": 3942,
-   "sha256": "b71173aa9f00465346e1180e112173c1b19740cff5ffda476e568ae2a0f78752",
+   "bytes": 4004,
+   "sha256": "982ec41355564c1a4d9c36b65e41e21cdcfe670c9b5c5da0fd6b080153125afa",
    "annotations": {
     "order": 202
    }
@@ -1928,8 +1928,8 @@
   {
    "path": "scripts/seat.js",
    "mediaType": "text/javascript",
-   "bytes": 47702,
-   "sha256": "cca857dc409ece6ae9f0325fe10fe35a73f678926e16dbc7f18f96981b14c343",
+   "bytes": 48744,
+   "sha256": "d0e3f288f1d41c6a55b5160b44e21cdf715d631e00bf73106f2cb61f3d23e903",
    "annotations": {
     "order": 203
    }
@@ -2261,8 +2261,8 @@
   {
    "path": "scripts/uses.js",
    "mediaType": "text/javascript",
-   "bytes": 38443,
-   "sha256": "bf59a91e84a8e1e8320195032c218331a5c4f284f5d31b21ee8af5b5e34a5df5",
+   "bytes": 42530,
+   "sha256": "a0e09e74d54f68c8130fff0d3eed5dcd16c83ab1cd409cf16e4d4f610eda1c40",
    "annotations": {
     "order": 142
    }

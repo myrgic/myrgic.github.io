@@ -46,13 +46,15 @@ const MOOD = (() => {
     doing: b =>
       b.fishing
         ? "fishing"
-        : b.deck && b.act !== "swing"
-          ? "in a boat"
-          : b.act && !b.stop
-            ? SEEN[b.act] || b.act
-            : b.amp > 0.4
-              ? "walking"
-              : "standing",
+        : USES.what(b)
+          ? USES.what(b)
+          : b.deck && b.act !== "swing"
+            ? "in a boat"
+            : b.act && !b.stop
+              ? SEEN[b.act] || b.act
+              : b.amp > 0.4
+                ? "walking"
+                : "standing",
     wave: b => {
       const o = nearest(b, players()) || nearest(b, bodies());
       if (o) b.look = Math.atan2(o.x - b.x, o.z - b.z);

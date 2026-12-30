@@ -56,6 +56,7 @@ const code = {
     "sleep",
     "jump",
     "fish",
+    "use",
     "join music",
     "leave music",
     "board",
@@ -112,7 +113,7 @@ const TOOLS = [
     "do",
     "One of: " +
       DOES.join(", ") +
-      ". Fishing is done from a landing stage. Look says when you can join a nearby jam, or board the host’s boat. Leave boat only at a shore.",
+      ". Fishing is done from a landing stage. Use is for what look says is at hand, such as a piano. Look says when you can join a nearby jam, or board the host’s boat. Leave boat only at a shore.",
     { what: { type: "string", enum: DOES, description: "one of them" } },
     ["what"],
   ),
