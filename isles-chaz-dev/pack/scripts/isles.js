@@ -2049,8 +2049,6 @@ const ISLES = (() => {
       g.waved = 2.2;
     }
   };
-  // whoever goes one way for a second breaks into a run by himself
-  let going = 0;
   let now = {},
     all = []; // (what the buttons offer, those behind More too)
   let every = []; // all there is to do just now
@@ -2161,6 +2159,7 @@ const ISLES = (() => {
       )
         return;
       chatty = T + 1.6;
+      STROLL.stop();
       SOUND.pop();
       GRIP.press(q[0]);
       q[1]();
@@ -2204,6 +2203,18 @@ const ISLES = (() => {
         if (c < least) ((least = c), (best = q));
       }
     return best;
+  };
+  // a line from the eye through a dot of the screen: [eye, which way], or null while nothing has been drawn
+  const ray = (x, y) => {
+    const E = last;
+    if (!E) return null;
+    const V = A.b3,
+      f = V.norm(V.sub(E.to, E.eye)),
+      r = V.norm(V.cross(f, [0, 1, 0])),
+      u = V.cross(r, f),
+      k = innerHeight / 2 / Math.tan(E.fov / 2),
+      [a, b] = [(x - innerWidth / 2) / k, (innerHeight / 2 - y) / k];
+    return [E.eye, V.norm([0, 1, 2].map(i => f[i] + r[i] * a + u[i] * b))];
   };
   const pointed = (e, only) => {
     const E = last;
@@ -2675,6 +2686,7 @@ const ISLES = (() => {
   };
   // all of it into the picture
   const pour = (s, out) => {
+    if (!GAZE.on) STROLL.scene(out);
     // (sat down, or at something that has its own camera: what stands about there is what one came for)
     if (s.hole && s.hole.knee && (USES.on || CARDTABLE.on || CHESS.on)) s.hole.keep = 60;
     if (!KNOBS.blur()) s.post = Object.assign({}, s.post, { dof: 0 });
@@ -3056,6 +3068,7 @@ const ISLES = (() => {
     if (away && !g.aboard && !TOUR.on) st.yaw += dt * 0.018;
     if (UI.titled) portray(dt);
     BOT.tick(dt);
+    STROLL.tick(dt);
     HELM.tick();
     MOOD.tick(dt);
     REEL.tick(dt); // (before the places away: it goes when one goes there)
@@ -4037,6 +4050,24 @@ const ISLES = (() => {
           ),
         ),
         part(
+          "Getting about",
+          rows(
+            pick(
+              "Running",
+              [
+                ["", "On"],
+                ["walk", "Off"],
+              ],
+              S.run || "",
+              v => {
+                S.run = v;
+                keep();
+              },
+            ),
+          ),
+          el("p", "dim", APP.touch ? "Off, a firm push of the stick runs." : "Hold Shift for the other of the two."),
+        ),
+        part(
           "From where you see",
           rows(
             pick("View", VIEW.NAMES.map(v => [v, VIEW.SAYS[v]]), VIEW.how, v => VIEW.set(v, true)), // prettier-ignore
@@ -4519,15 +4550,17 @@ const ISLES = (() => {
         ...builds(),
         part("Developer mode and the log", ...PANEL.part(pick)),
         how("Touch", "touches", [
-          ["Stick", "Walk and steer. Hold it one way to run"],
+          ["Tap", "Go there, or do what there is to do with whom you touch"],
+          ["Tap twice", "Jump"],
+          ["Stick", "Go and steer. A small push walks"],
           ["Drag", "Look round"],
           ["Pinch", "Nearer and further"],
-          ["Tap", "Jump"],
           ["▲  ▼", "In the water: come up and dive. Wade in deep to swim"],
         ]),
         how("Keys", "keys", [
-          ["W A S D", "Walk and steer, or the arrows"],
-          ["Shift", "Hurry"],
+          ["Click", "Go there. On somebody near, a boat or the dragon: what their button says"],
+          ["W A S D", "Go and steer, or the arrows"],
+          ["Shift", "Walk instead of running. At sea and on the dragon: hurry"],
           ["Space", "Jump"],
           ["C  Space", "In the water: dive, and come up. Wade in deep to swim"],
           ["E  F  R", "What the button with that letter says. It changes with where you are"],
@@ -4541,7 +4574,6 @@ const ISLES = (() => {
           ["1 to 8", "Cheer, wave, sit, think, nap, dance, laugh, flex"],
           ["9", "Music: pick a tune and an instrument"],
           ["T", "Talk, with friends over"],
-          ["Click", "On somebody near, a boat or the dragon: what their button says"],
         ]),
         how("Trackpad", "keys", [
           ["Two fingers", "Look round"],
@@ -5984,27 +6016,20 @@ const ISLES = (() => {
     });
     // (somebody zooms who is there)
     addEventListener("wheel", () => (quiet = 0), { passive: true });
-    // a click on whoever or whatever a button is about does what the button does. One that has moved meanwhile is no click
-    let down = null,
-      tap = null;
+    // a click on whoever or whatever a button is about does what the button does, and one on anything else goes there (stroll.js). One that has moved meanwhile is no click. (a finger: `tap` below)
+    let down = null;
     A.cv.addEventListener("pointerdown", e => {
-      tap = e.pointerType !== "mouse" && e.isPrimary ? [e.clientX, e.clientY, T] : null;
       down = e.pointerType === "mouse" && e.button === 0 ? [e.clientX, e.clientY] : null;
     });
     A.cv.addEventListener("pointerup", e => {
       const d = down;
-      // (a finger that only touches a friend chooses them; one that moves turns the camera)
-      if (
-        e.pointerType !== "mouse" &&
-        tap &&
-        Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 10 &&
-        T - tap[2] < 0.4
-      )
-        takeUp(pointed(e, FRIENDS.about()));
-      tap = null;
       if (e.pointerType !== "mouse" || e.button !== 0) return;
       down = null;
-      if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 6) takeUp(pointed(e));
+      if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 6) {
+        const q = pointed(e);
+        if (q) takeUp(q);
+        else STROLL.press(e);
+      }
     });
     A.cv.addEventListener("pointermove", e => {
       if (e.pointerType === "mouse") A.cv.classList.toggle("over", !!pointed(e));
@@ -6698,6 +6723,37 @@ const ISLES = (() => {
           "You're home",
         );
       },
+    });
+    STROLL.start({
+      api: A,
+      get S() {
+        return S;
+      },
+      ray,
+      // how high the ground is there, or the sea over it; null: nothing at all
+      floor: (x, z, from) => {
+        const y = A.high(x, z, from);
+        return AWAY.on ? (y === -1.2 ? null : y) : Math.max(y, SEA);
+      },
+      inside: () => !!INDOORS.inside,
+      boat: () => boat,
+      // whoever is under the pointer, or the boat that is mine
+      over: e => {
+        const L = [...A.st.herd, ...[...N.people.values()].filter(p => p.b && N.here(p)).map(p => p.b)].filter(b => b !== A.st.me); // prettier-ignore
+        if (!AWAY.on && !N.visiting()) L.push(boat);
+        const q = pointed(e, L.map(on => ({ on }))); // prettier-ignore
+        return q && q.on;
+      },
+      here: b => b === boat || A.st.herd.includes(b) || [...N.people.values()].some(p => p.b === b),
+      // (whoever sits in the player's place just now gives it back)
+      took: () => BOT.steer(true),
+      may: () =>
+        !(
+          settling() || UI.titled || A.st.free || $("book").open || elsewhere() || HEADSET.on ||
+          g.aboard || g.riding !== null || WYRM.up || FERRY.on || TOUR.on || !!g.line || SWIM.under || JAM.on ||
+          STUDIO.on || COUNTER.on || BOATS.on || LOST.showing || SURF.on || SLED.on || STONES.on || ARCHERY.on ||
+          (AWAY.on && (AWAY.shows || AWAY.here?.pointer))
+        ), // prettier-ignore
     });
     BOT.start({
       api: A,
@@ -7740,9 +7796,19 @@ const ISLES = (() => {
     ships: SHIPS,
     spot,
     join,
-    keen: (x, y, dt) => {
-      going = Math.hypot(x, y) > 0.85 ? going + dt : 0;
-      return going > 0.4 && !g.aboard && !WYRM.up;
+    // on foot one runs, unless Settings or Shift say otherwise; a stick that is pushed a little walks. At sea and in the air Shift hurries
+    keen: (x, y, dt, hard, shift) =>
+      g.aboard || WYRM.up || g.riding !== null
+        ? hard
+        : STROLL.runs(shift)
+          ? shift || hard || Math.hypot(x, y) > 0.85
+          : hard && !shift,
+    // a finger that touches the picture and is gone again does what a click does: true if that was something, and nobody is to jump
+    // (with a thumb on the stick meanwhile it is a jump, but for a friend who is chosen so)
+    tap: (e, led) => {
+      const q = led ? pointed(e, FRIENDS.about()) : pointed(e);
+      if (q) takeUp(q);
+      return !!q || (!led && STROLL.tap(e));
     },
     soft: n => SOFT.has(n),
     ink: () => S.ink,
@@ -7766,7 +7832,7 @@ const ISLES = (() => {
     },
     start,
     tick,
-    steer: hands => BOT.steer(hands),
+    steer: hands => STROLL.steer(hands) || BOT.steer(hands),
     drive,
     hollow: (p, b, x, z) =>
       p.table

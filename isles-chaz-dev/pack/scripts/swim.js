@@ -645,7 +645,7 @@ const SWIM = (() => {
   const shut = (x, z, y) => {
     if (Math.hypot(x, z) > I.edge - 10) return true;
     if (H.hulls(x, z, y) || MARKS.hit(x, z, 1.5) || (y < -14 && MARKS.deep(x, z, y))) return true;
-    return y > I.SEA - 5 && H.stage(x, z) && !H.stage(on.x, on.z);
+    return y > I.SEA - 5 && H.stage(x, z) && !(on && H.stage(on.x, on.z));
   };
   // how deep somebody stands: nearly to the waist
   const waist = b => Math.min(6, b.size * 0.38);
@@ -1157,6 +1157,8 @@ const SWIM = (() => {
     },
     lift: v => (lift = v),
     waist,
+    // whether one can swim there, at the top
+    free: (x, z) => !shut(x, z, I.SEA),
     climb: () => haul(),
     edge: () => !!on && !!on.edge,
     // out of the water without swimming ashore: into a boat, or because the isles are others now
