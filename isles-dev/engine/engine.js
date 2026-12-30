@@ -3011,13 +3011,14 @@ function b3Coarse(g,cells=62,most=.7){if(g.card||!g.V||!(g.nBase>9000))return nu
 // Whoever has a mouth drawn on their face can open it to talk: two more looks, wide and half, made here from the mouth they have, in its own colour (packs/isles/voice.js says when). A beak or a grin that is part of the skin stays as it is
 function b3Talks(D){if(D.talks!==undefined)return D.talks;D.talks=false;const st=D.st||[],e=st.filter(s=>s[8]);if(!e.length)return false;const m=st.findIndex(s=>!s[8]&&Math.abs(s[1])<.01&&s[0]===e[0][0]&&s[2]<e[0][2]);if(m<0)return false;const c=(/[A-Z]/.exec(st[m][7])||["K"])[0];D.looks=Object.assign({},D.looks,{talk:[[m,0,[["e",[0,-.32,.74,.62],c]],".KKK./.KKK./.KKK.".replace(/K/g,c)]],mumble:[[m,0,[["e",[0,-.2,.62,.27],c]],".KKK.".replace(/K/g,c)]]});return D.talks=true}
 function b3MonMesh(name){
-  const M=B3_E.monModel(name);if(!M)return null;const D=M.D,V=[],I=[],put=(p,n,part,mat,flat)=>{if(!(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]>.25))n=[0,1,0];V.push(p[0],p[1],p[2],n[0],n[1],n[2],part,mat,flat);return V.length/9-1};let flip=0;
+  const M=B3_E.monModel(name);if(!M)return null;const D=M.D,V=[],I=[],put=(p,n,part,mat,flat)=>{if(!(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]>.25))n=[0,1,0];V.push(p[0],p[1],p[2],n[0],n[1],n[2],part,mat,flat);return V.length/9-1},skins=[];let flip=0;
   const hewn=/^([a-z0-9-]+:)?(regirock|regice|porygon|onix|steelix|nosepass|staryu|starmie)(_shiny)?$/.test(name)?.985:.45; // (what is cut from stone or ice keeps its flat sides)
   M.parts.forEach((P,k)=>{const n=P.c.length,p=P.p,at=new Map(),fn=new Float32Array(n*3);for(let t=0;t<P.I.length;t+=3){const a=P.I[t]*3,b=P.I[t+1]*3,c=P.I[t+2]*3,ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2],qx=uy*vz-uz*vy,qy=uz*vx-ux*vz,qz=ux*vy-uy*vx;flip+=qx*P.N[a]+qy*P.N[a+1]+qz*P.N[a+2]>0?1:-1;fn[a]+=qx;fn[a+1]+=qy;fn[a+2]+=qz;fn[b]+=qx;fn[b+1]+=qy;fn[b+2]+=qz;fn[c]+=qx;fn[c+1]+=qy;fn[c+2]+=qz}
     // smooth where the skin runs on, sharp at a fold: a corner's normal is the sum of its neighbours' at the same point that look much the same way
     const s=flip<0?-1:1;for(let i=0;i<n;i++){const q=b3.norm([fn[i*3]*s,fn[i*3+1]*s,fn[i*3+2]*s]);fn[i*3]=q[0];fn[i*3+1]=q[1];fn[i*3+2]=q[2];const key=(Math.round(p[i*3]*16)+32768)*4294967296+(Math.round(p[i*3+1]*16)+32768)*65536+Math.round(p[i*3+2]*16)+32768;let l=at.get(key);if(!l)at.set(key,l=[]);l.push(i)}
     const base=V.length/9;for(let i=0;i<n;i++)V.push(p[i*3],p[i*3+1],p[i*3+2],0,1,0,k,P.c[i],0);
-    for(const l of at.values())for(const i of l){let x=0,y=0,z=0;for(const j of l)if(fn[i*3]*fn[j*3]+fn[i*3+1]*fn[j*3+1]+fn[i*3+2]*fn[j*3+2]>hewn){x+=fn[j*3];y+=fn[j*3+1];z+=fn[j*3+2]}if(!(Math.hypot(x,y,z)>1e-4)){for(const j of l){x+=fn[j*3];y+=fn[j*3+1];z+=fn[j*3+2]}if(!(Math.hypot(x,y,z)>1e-4)){x=P.N[i*3];y=P.N[i*3+1];z=P.N[i*3+2]}} /* (a corner of slivers only: as its neighbours look. No normal at all is no number on the card, and the glow smears that over the picture) */const q=b3.norm([x,y,z]),o=(base+i)*9;V[o+3]=q[0];V[o+4]=q[1];V[o+5]=q[2]}
+    if(P.own)for(let i=0;i<n;i++){const o=(base+i)*9;for(let a=0;a<3;a++)V[o+3+a]=P.N[i*3+a];if(P.S&&P.S[i*2+1]>0)skins.push(base+i,P.S[i*2],P.S[i*2+1])} /* (a drawn body, packs/isles/sculpt.js: its normals come with it, and what each corner goes with) */
+    else for(const l of at.values())for(const i of l){let x=0,y=0,z=0;for(const j of l)if(fn[i*3]*fn[j*3]+fn[i*3+1]*fn[j*3+1]+fn[i*3+2]*fn[j*3+2]>hewn){x+=fn[j*3];y+=fn[j*3+1];z+=fn[j*3+2]}if(!(Math.hypot(x,y,z)>1e-4)){for(const j of l){x+=fn[j*3];y+=fn[j*3+1];z+=fn[j*3+2]}if(!(Math.hypot(x,y,z)>1e-4)){x=P.N[i*3];y=P.N[i*3+1];z=P.N[i*3+2]}} /* (a corner of slivers only: as its neighbours look. No normal at all is no number on the card, and the glow smears that over the picture) */const q=b3.norm([x,y,z]),o=(base+i)*9;V[o+3]=q[0];V[o+4]=q[1];V[o+5]=q[2]}
     // where two colours meet in one triangle the border runs through the middles of its sides, not along them: a smooth line where there was a saw
     const at3=(u,v,m)=>{const a=(base+u)*9,b=(base+v)*9,q=b3.norm([V[a+3]+V[b+3],V[a+4]+V[b+4],V[a+5]+V[b+5]]);return put([(V[a]+V[b])/2,(V[a+1]+V[b+1])/2,(V[a+2]+V[b+2])/2],q,k,m,0)},same=(v,m)=>{if(P.c[v]===m)return base+v;const a=(base+v)*9;return put([V[a],V[a+1],V[a+2]],[V[a+3],V[a+4],V[a+5]],k,m,0)};
     for(let t=0;t<P.I.length;t+=3){const T=[P.I[t],P.I[t+1],P.I[t+2]],C=T.map(v=>P.c[v]);if(C[0]===C[1]&&C[1]===C[2]){I.push(base+T[0],base+T[1],base+T[2]);continue}
@@ -3045,7 +3046,7 @@ function b3MonMesh(name){
   // how large it is, where its head and its mouth are (at rest)
   let hi=-1e9,lo=1e9,wd=0,fr=-1e9,bk=1e9;for(const P of M.parts)for(let i=0;i<P.c.length;i++){hi=Math.max(hi,P.p[i*3+1]);lo=Math.min(lo,P.p[i*3+1]);wd=Math.max(wd,Math.abs(P.p[i*3]));fr=Math.max(fr,P.p[i*3+2]);bk=Math.min(bk,P.p[i*3+2])}
   const eyes=(D.st||[]).filter(s=>s[8]),hk=eyes.length?eyes[0][0]:Math.max(0,D.rig.findIndex(r=>r[5]==="head")),ey=eyes.length?eyes.reduce((a,s)=>a+s[2],0)/eyes.length:lo+(hi-lo)*.72;let hf=-1e9;for(let i=0;i<M.parts[hk].c.length;i++)hf=Math.max(hf,M.parts[hk].p[i*3+2]);
-  const S=b3Skin(D,V);return{D,S,V:new Float32Array(V),I:new Uint32Array(I),nBase,nOpen,nShut,n:nEnd,looks,hi,lo,wd,front:fr,back:bk,mouth:[0,ey-1.6,hf],eye:[0,ey,hf],head:hk,plan:D.gait.plan}}
+  const S=M.parts.some(P=>P.own)?new Float32Array(V.length/9*2):b3Skin(D,V);for(let i=0;i<skins.length;i+=3){S[skins[i]*2]=skins[i+1];S[skins[i]*2+1]=skins[i+2]}return{D,S,V:new Float32Array(V),I:new Uint32Array(I),nBase,nOpen,nShut,n:nEnd,looks,hi,lo,wd,front:fr,back:bk,mouth:[0,ey-1.6,hf],eye:[0,ey,hf],head:hk,plan:D.gait.plan}}
 // a species' two pictures from the player's own ROM as a card: a quad a pixel, the front picture on one side and the one from behind on the other. front, back: 64 x 64 numbers of the palette, 0 clear; a colour is a material of the same number
 function b3CardMesh(front,back,U=.4){const V=[],I=[];let hi=0,wd=1;
   const side=(P,s)=>{let y1=63,x0=64,x1=-1;for(let i=0;i<4096;i++)if(P[i]){x0=Math.min(x0,i&63);x1=Math.max(x1,i&63)}while(y1>0&&!P.subarray(y1*64,y1*64+64).some(v=>v))y1--;const cx=(x0+x1+1)/2;
@@ -5276,59 +5277,141 @@ bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof
       return new Promise(() => {});
     }
   }
-  const get = async (u, o) => {
-    const r = await fetch(u, o);
-    if (!r.ok) throw new Error(u + ": " + r.status);
-    return r.json();
+  // A single answer that never comes would hold everything up for good, without a word. So when nothing at all has come for a while, whatever is still out is let go and asked for again. Nothing of any file: on a slow net some wait long for their turn, and nobody may be turned away for that. (Seconds are counted, and not looked up on a clock: while a phone lies asleep none go by)
+  const QUIET = 20,
+    TRIES = 4,
+    out = new Set();
+  let quiet = 0,
+    over = false,
+    late = () => {
+      if (quiet < QUIET) return;
+      quiet = 0;
+      for (const s of out) s.abort();
+    };
+  const beat = setInterval(() => {
+    quiet++;
+    late();
+  }, 1000);
+  // (when one thing has failed, all of it has: nothing goes on behind what is said about it)
+  const end = () => {
+    over = true;
+    clearInterval(beat);
+    for (const s of out) s.abort();
   };
-  const bootTrace = globalThis.__ISLES_BOOT_TRACE__;
-  bootTrace?.begin("pack.manifest");
-  const P = await get(at + "pack.json", { cache: "no-cache" });
-  bootTrace?.end("pack.manifest");
-  if (P.apiVersion !== "pack.oracle-modeller/v0" || P.kind !== "Pack") throw new Error("that isn't a pack");
-  if (!ENGINE.suits(P.engine, ENGINE.version))
-    throw new Error(P.name + " " + P.version + " is for engine " + P.engine + ", and this is " + ENGINE.version);
-  const url = f => at + f.path + "?" + f.sha256.slice(0, 12),
-    data = P.files.filter(f => f.mediaType === "application/json"),
-    all = data.reduce((a, f) => a + f.bytes, 0);
-  // (pictures and videos are fetched when somebody looks at them)
-  ENGINE.media = p => {
-    const f = P.files.find(f => f.path === p);
-    return f ? url(f) : "";
+  // one file, whole. came: how many bytes more there are
+  const get = async (u, o, came = () => {}) => {
+    for (let go = 1; ; go++) {
+      const stop = new AbortController();
+      let n = 0,
+        final = false;
+      out.add(stop);
+      try {
+        const r = await fetch(u, { ...o, signal: stop.signal });
+        if (!r.ok) {
+          // (what isn't there won't be there in a second either; a server that has too much to do may)
+          final = r.status < 500 && r.status !== 408 && r.status !== 429;
+          throw new Error(u + ": " + r.status);
+        }
+        const from = r.body.getReader(),
+          text = new TextDecoder();
+        let t = "";
+        for (;;) {
+          const { done, value } = await from.read();
+          if (done) return t + text.decode();
+          quiet = 0;
+          n += value.length;
+          came(value.length);
+          t += text.decode(value, { stream: true });
+        }
+      } catch (e) {
+        came(-n);
+        if (over) throw e;
+        if (final || go === TRIES) throw stop.signal.aborted ? new Error(u + ": no answer") : e;
+        on(null, true);
+        await new Promise(ok => setTimeout(ok, go * 700));
+        // (something else may have failed meanwhile)
+        if (over) throw e;
+      } finally {
+        out.delete(stop);
+      }
+    }
   };
-  let had = 0,
-    count = 0;
-  bootTrace?.begin("pack.data", 0, data.length);
-  await Promise.all(
-    data.map(async f => {
-      const J = await get(url(f));
-      if (J.apiVersion !== P.apiVersion) throw new Error("what is " + f.path + "?");
-      ENGINE.data(J.name, J.data);
-      bootTrace?.mark("pack.data", ++count, data.length);
-      on((had += f.bytes) / all);
-    }),
-  );
-  bootTrace?.end("pack.data", count, data.length);
-  const scripts = P.files
-    .filter(f => f.mediaType === "text/javascript")
-    .sort((a, b) => a.annotations.order - b.annotations.order);
-  let script = 0;
-  bootTrace?.begin("pack.scripts", 0, scripts.length);
-  for (const f of scripts) {
-    bootTrace?.begin("pack.script", script + 1, scripts.length);
+  try {
+    const bootTrace = globalThis.__ISLES_BOOT_TRACE__;
+    bootTrace?.begin("pack.manifest");
+    const P = JSON.parse(await get(at + "pack.json", { cache: "no-cache" }));
+    bootTrace?.end("pack.manifest");
+    if (P.apiVersion !== "pack.oracle-modeller/v0" || P.kind !== "Pack") throw new Error("that isn't a pack");
+    if (!ENGINE.suits(P.engine, ENGINE.version))
+      throw new Error(P.name + " " + P.version + " is for engine " + P.engine + ", and this is " + ENGINE.version);
+    const url = f => at + f.path + "?" + f.sha256.slice(0, 12),
+      data = P.files.filter(f => f.mediaType === "application/json"),
+      scripts = P.files
+        .filter(f => f.mediaType === "text/javascript")
+        .sort((a, b) => a.annotations.order - b.annotations.order),
+      all = [...data, ...scripts].reduce((a, f) => a + f.bytes, 0);
+    // (pictures and videos are fetched when somebody looks at them)
+    ENGINE.media = p => {
+      const f = P.files.find(f => f.path === p);
+      return f ? url(f) : "";
+    };
+    let had = 0,
+      most = 0,
+      count = 0;
+    const came = n => {
+      had += n;
+      most = Math.max(most, had);
+      // (it never goes back, nor is it full before all of it is there)
+      if (n > 0) on(Math.min(0.99, most / all));
+    };
+    // The scripts have to run one after another, but they come many at a time: each fetched only when the last had run, near two hundred ways there and back were most of the start, a minute and more on a slow net. So all are fetched first, where one that gets lost can be asked for again, and the browser's cache has them when they are to run
+    bootTrace?.begin("pack.data", 0, data.length);
+    const waiting = [...data, ...scripts],
+      lane = async () => {
+        for (let f; !over && (f = waiting.shift());) {
+          const t = await get(url(f), undefined, came);
+          if (f.mediaType !== "application/json") continue;
+          const J = JSON.parse(t);
+          if (J.apiVersion !== P.apiVersion) throw new Error("what is " + f.path + "?");
+          ENGINE.data(J.name, J.data);
+          bootTrace?.mark("pack.data", ++count, data.length);
+        }
+      };
+    await Promise.all(Array.from({ length: 24 }, lane));
+    bootTrace?.end("pack.data", count, data.length);
+    on(1);
+    let script = 0;
+    bootTrace?.begin("pack.scripts", 0, scripts.length);
+    // (all are asked for at once, and async = false has them run in their order all the same: so a browser that keeps nothing, and has to fetch them once more, isn't slow either)
     await new Promise((ok, no) => {
-      const s = document.createElement("script");
-      s.src = url(f);
-      s.onload = ok;
-      s.onerror = () => no(new Error("no " + f.path));
-      document.head.append(s);
+      quiet = 0;
+      late = () => quiet >= 180 && no(new Error(scripts[script].path + ": no answer"));
+      for (const f of scripts) {
+        const s = document.createElement("script");
+        s.async = false;
+        s.src = url(f);
+        s.onload = () => {
+          script++;
+          bootTrace?.mark("pack.script", script, scripts.length);
+          quiet = 0;
+          if (script === scripts.length) ok();
+        };
+        s.onerror = () => no(new Error("no " + f.path));
+        document.head.append(s);
+      }
     });
-    bootTrace?.end("pack.script", ++script, scripts.length);
+    bootTrace?.end("pack.scripts", script, scripts.length);
+    on(2);
+    // (what comes now holds the page up, so what it says about that has to be on the screen before. A page that isn't seen paints nothing, and doesn't wait for it)
+    await new Promise(ok => {
+      setTimeout(ok, 100);
+      requestAnimationFrame(() => setTimeout(ok));
+    });
+    ENGINE.pack = P;
+    bootTrace?.begin("engine.start");
+    ENGINE.start();
+    bootTrace?.end("engine.start");
+  } finally {
+    end();
   }
-  bootTrace?.end("pack.scripts", script, scripts.length);
-  on(1);
-  ENGINE.pack = P;
-  bootTrace?.begin("engine.start");
-  ENGINE.start();
-  bootTrace?.end("engine.start");
 };globalThis.__ISLES_BOOT_TRACE__?.end("engine.evaluate");

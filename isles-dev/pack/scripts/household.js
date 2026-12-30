@@ -89,6 +89,7 @@ const HOUSEHOLD = (() => {
     H.due();
   };
   const leaveHome = () => {
+      HELM.home("Whoever plays has gone to see somebody.");
       g.quick = 1; // (the console may have hurried things along at home)
       AWAY.out();
       keep();

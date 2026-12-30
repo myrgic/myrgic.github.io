@@ -1588,6 +1588,9 @@ const TOGETHER = (() => {
     trouble = "";
     if (room) leave();
     door = o.code;
+    // (whoever hosts goes off to send the link: ajar.js)
+    AJAR.come();
+    AJAR.ready();
     redraw();
     await leaving;
     if (door === o.code && !room) enter(door, o);
@@ -1642,6 +1645,12 @@ const TOGETHER = (() => {
   };
 
   // ---- its page in the book
+  // what becomes of everybody when this page is out of sight
+  const ajar = () =>
+    AJAR.ticked()
+      ? "They go on while you're in another app, for as long as " +
+        (HANDS.phone ? "you hear the sea." : "this page stays open.")
+      : "Keep this page in front: when it's out of sight, everybody here stands still.";
   const page = p => {
     const el = H.el,
       b = (t, f, c = "") => {
@@ -1764,8 +1773,8 @@ const TOGETHER = (() => {
           visiting()
             ? "You're visiting. What you catch and who you meet goes in your own journal."
             : [...links.values()].every(l => l.mind)
-              ? "Your door is open, and an agent of yours is thinking for somebody here. Keep this page in front: when it's out of sight, everybody here stands still."
-              : "They're on your isles. Keep this page in front: when it's out of sight, everybody here stands still.",
+              ? "Your door is open, and an agent of yours is thinking for somebody here. " + ajar()
+              : "They're on your isles. " + ajar(),
         ),
         el(
           "div",
@@ -1802,6 +1811,7 @@ const TOGETHER = (() => {
         ),
         name,
         ...(!visiting() && links.size < MOST ? share() : []),
+        ...(visiting() ? [] : AJAR.part(el)),
         el("div", "row", b(visiting() ? "Go home" : "Say goodnight to everybody", end)),
         el(
           "div",
@@ -1815,8 +1825,9 @@ const TOGETHER = (() => {
     if (door) {
       p.append(
         ...err(),
-        el("p", "", "Your door is open. Send your link to up to three friends, and keep this page in front."),
+        el("p", "", "Your door is open. Send your link to up to three friends, and leave this page open."),
         ...share(),
+        ...AJAR.part(el),
         name,
         known,
       );
@@ -1854,6 +1865,7 @@ const TOGETHER = (() => {
         "div",
         "row",
         b("Have a friend over", () => open().catch(fail), "go"),
+        ...(HARNESS.web ? [b("Let an agent in", () => LETIN.open())] : []),
       ),
       cl,
       ci,

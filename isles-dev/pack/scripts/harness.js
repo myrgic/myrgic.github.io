@@ -58,10 +58,18 @@ const HARNESS = (() => {
       H.toast("Your agent thinks for " + title(x.id) + " now.", title(x.id) + " is awake");
     }
     clearTimeout(x.t);
-    x.t = setTimeout(() => x.seat && x.busy === 0 && H.rest(x.id), IDLE);
+    // (whoever has set a reflex means to come back for it)
+    const idle = () => {
+      if (!x.seat || x.busy !== 0) return;
+      if (!x.seat.armed) return H.rest(x.id);
+      x.t = setTimeout(idle, IDLE);
+    };
+    x.t = setTimeout(idle, IDLE);
     return x.seat;
   };
   const answer = async (x, name, args) => {
+    // (somebody is here for whom the isles go on, whatever lies in front of them)
+    AJAR.come();
     // A read-only listener must not wake somebody who has been allowed to rest.
     if (name === "listen" && !x.seat) return { text: "Join before arming the directed listener.", isError: true };
     let seat;
@@ -74,7 +82,7 @@ const HARNESS = (() => {
     if (name === "join" && !r.isError)
       r.text = seat.about() + "\n\nYou may: " + seat.tools.map(t => t.name).join(", ") + ".\n\n" + r.text;
     // A listen receipt is JSON; other observations still carry the page warning.
-    if (name !== "listen" && document.hidden && !BOT.seldom)
+    if (name !== "listen" && document.hidden && !BOT.seldom && !AJAR.going)
       r.text +=
         "\n\n(The player has something else in front of the game just now, and the isles stand still until they look again.)";
     return r;
@@ -300,6 +308,8 @@ const HARNESS = (() => {
       keep(L);
       LOG.write("agent", title(id) + "'s link is off.");
     }
+    // (nobody is awaited any more)
+    if (!Object.values(L).some(r => r && r.on)) AJAR.over();
     SHARE.checkKey();
     H.changed(id);
   };
@@ -459,7 +469,7 @@ const HARNESS = (() => {
         "p",
         "",
         x && x.live.size
-          ? "Your agent can come in whenever your isles are open, with this page in front."
+          ? "Your agent can come in whenever your isles are open."
           : x && x.other && !x.w
             ? "Your isles are open in another tab, and the link leads there."
             : x && x.tried
@@ -499,13 +509,7 @@ const HARNESS = (() => {
           button("Copy it", () => copy(words, SECRET)),
           button("Shut it again", () => shut()),
         ),
-        el(
-          "p",
-          "dim",
-          "Whoever has the code can think for " +
-            title(id) +
-            " until you shut this or leave the page. Keep the game in front: behind another window the isles stand still.",
-        ),
+        el("p", "dim", "Whoever has the code can think for " + title(id) + " until you shut this or leave the page."),
       ];
     }
     const a = el("a", "", "agent.js");
@@ -562,6 +566,16 @@ const HARNESS = (() => {
     off,
     fresh: id => link(id, true),
     href,
+    on: id => !!(has(id) || {}).on,
+    // for whoever does it for the first time: where the link goes, with each kind of agent
+    first: id =>
+      folded(
+        "first",
+        "The first time",
+        ...where().slice(1),
+        H.el("p", "", "In Claude Code, once, in a terminal:"),
+        H.el("p", "words", "claude mcp add --transport http isles-" + slug(id) + " " + href(id)),
+      ),
     live: id => up.has(id) && up.get(id).live.size > 0,
     open,
     shut,

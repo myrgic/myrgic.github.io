@@ -1,4 +1,4 @@
-// What the isles sound like. Every sound is worked out here as it is needed: noise through filters, and a few plucked notes. There are no recordings. Nothing sounds before the first touch or key (browsers see to that), nor while the page is out of sight. isles.js calls start, tick and the ones that name what happened. Author: wingnut.
+// What the isles sound like. Every sound is worked out here as it is needed: noise through filters, and a few plucked notes. There are no recordings. Nothing sounds before the first touch or key (browsers see to that), nor while the page is out of sight (but for the sea that keeps a phone from stopping it: ajar.js). isles.js calls start, tick and the ones that name what happened. Author: wingnut.
 "use strict";
 const SOUND = (() => {
   const TAU = Math.PI * 2,
@@ -106,7 +106,7 @@ const SOUND = (() => {
   // ---- one sound
   // to: where it goes, or a number: the pitch it has come to by its end
   const puff = (hz, q, secs, vol, type = "bandpass", to, at = 0) => {
-    if (!C || vol < 0.002) return;
+    if (!C || document.hidden || vol < 0.002) return; // (hidden, its clock stands still, and all of it would sound at once later)
     const t = C.currentTime + at,
       s = C.createBufferSource(),
       ends = typeof to === "number" ? to : 0,
@@ -122,7 +122,7 @@ const SOUND = (() => {
     return f;
   };
   const note = (hz, secs, vol, { type = "sine", to, at = 0, bend = 0, soft = 0.006 } = {}) => {
-    if (!C || vol < 0.002) return;
+    if (!C || document.hidden || vol < 0.002) return;
     const t = C.currentTime + at,
       o = C.createOscillator(),
       g = gain(C, 0, to || N[on]);

@@ -244,6 +244,8 @@ const APP = (() => {
         const e = $("boot");
         if (!e) return;
         e.classList.add("gone");
+        // (what it says for agents goes with it: a browser that doesn't know :has would show it for good. Without WebGL there is no game to be in the way of)
+        if ($("ways") && $("sorry").hidden) $("ways").remove();
         setTimeout(() => e.remove(), 800);
       }, 80);
     },
