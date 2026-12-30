@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "c67bf1c"
+  "commit": "dc5262f"
  },
  "files": [
   {
@@ -787,8 +787,8 @@
   {
    "path": "scripts/character.js",
    "mediaType": "text/javascript",
-   "bytes": 10330,
-   "sha256": "caaa7f28146728979ed00156a31d6a1df826b912012bb461e5e7d20be762eb6f",
+   "bytes": 10936,
+   "sha256": "1b5315be4bfbbdea124863bb32d6a6a9dadd80454790b04f443b999f2a536a3b",
    "annotations": {
     "order": 66
    }
@@ -1525,8 +1525,8 @@
   {
    "path": "scripts/made.js",
    "mediaType": "text/javascript",
-   "bytes": 79737,
-   "sha256": "5c1314be6d4effb2cfcd48b0cbbfd662001922922000ab718ff7dedf025c70e6",
+   "bytes": 81493,
+   "sha256": "029b37655a0d2a284e08f79c16e1a0acd11a6cae50c5314082752d50961c92c0",
    "annotations": {
     "order": 67
    }
@@ -1579,8 +1579,8 @@
   {
    "path": "scripts/meshes.js",
    "mediaType": "text/javascript",
-   "bytes": 10258,
-   "sha256": "749ec0fe7d782774ccd871d66bd112e7706985d08f55beb32d297a29e318cb97",
+   "bytes": 19507,
+   "sha256": "8214ad554805a921358b28f1bfff7d139878ef11adf899dc6a4197d9475ede7a",
    "annotations": {
     "order": 70
    }
@@ -1696,8 +1696,8 @@
   {
    "path": "scripts/packs.js",
    "mediaType": "text/javascript",
-   "bytes": 49171,
-   "sha256": "ece5c55f157b59f690d2d7d843d7e87c3ac4a52c5c7c2c03f76fd88dc9a86087",
+   "bytes": 49838,
+   "sha256": "f506728897a167bbb99974dea139f0f6a7b0731255cfb96fea679ecf9e3d7312",
    "annotations": {
     "order": 72
    }

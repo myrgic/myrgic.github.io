@@ -6,10 +6,11 @@
 //              {by: "drawn", stand, walk, outline, drawn}                            the easel (sculpt.js)
 //              {by: "shapes", stand, walk, outline, parts}                           written by hand or by an agent (shape.js)
 //              {by: "ours", body, head}                                              the body of one of ours, and another's head
+//              {by: "mesh", shape}                                                   a finished model out of a pack (meshes.js): "word" in the pack that has it, "pack:word" anywhere else
 //    wear      what is on it, a word for each: hair, ears, tail, hat, top, shoes, ... (PARTS in forms.js, but for what is of the body or the face). With "drawn" those that can be taken off a studio character and put on another: KEYS in worn.js
 //    face      {eyes, pair, brows, mouth, marks}: the studio's words, or as shape.js has them
 //    colours   by name: {skin, hair, top, ...}
-//    paint     only with "ours": its colours by number, {"b0": "#rrggbb"}
+//    paint     only with "ours" and "mesh": its colours by number, {"b0": "#rrggbb"}
 //    standin   {body, head}: who a game shows that can't show this one
 //    made      only with "parts": the model as it was made, {of, model}. As long as the choice is the one it was made of, they look the way they did, also when a part has been drawn anew since. Change the choice by hand, and they are made afresh
 //    stood     with "made": the parts one of ours stood in for (pieces.js)}
@@ -42,6 +43,7 @@ const CHARACTER = (() => {
       drawn: ["by", ...STANCE, "drawn"],
       shapes: ["by", ...STANCE, "parts"],
       ours: ["by", "body", "head"],
+      mesh: ["by", "shape"],
     },
     LOOKS = ["eyes", "mouth", "marks"]; // (the face of a model that was drawn or written)
   // a choice in a few letters, whatever order it is written in: does a model still belong to it?
@@ -74,7 +76,8 @@ const CHARACTER = (() => {
       o.colours = colour;
       if (m) o.made = { of: mark(q.look), model: m };
       if (q.stood && q.stood.length) o.stood = q.stood;
-    } else if (m) {
+    } else if (q.mesh) o.body = { by: "mesh", shape: q.mesh };
+    else if (m) {
       const by = m.drawn ? "drawn" : "shapes",
         face = pick(m, LOOKS);
       o.body = { by, ...pick(m, FIELDS[by].slice(1)) };
@@ -148,6 +151,11 @@ const CHARACTER = (() => {
         Object.assign(q, pick(B, ["body", "head"]));
         no("face", "a body of ours has the face of its head");
         no("colours", 'a body of ours has its colours under "paint"');
+      } else if (by === "mesh") {
+        if (typeof B.shape === "string") q.mesh = B.shape;
+        else return { problems: ["body.shape: has to be a word, the name of a shape in a pack"] };
+        no("face", "a finished model has its own");
+        no("colours", 'a finished model has its colours under "paint"');
       } else {
         odd("face", LOOKS);
         const words = by === "drawn" ? Object.entries(of(o.wear)) : [],

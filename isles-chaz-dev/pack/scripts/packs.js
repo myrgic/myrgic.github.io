@@ -279,12 +279,19 @@ const PACKS = (() => {
         const r = SHAPES.check(q.model);
         if (r.problems) for (const t of r.problems.slice(0, 8)) no(at + "model", t);
       }
+      // (a finished model: one of the pack's own by its word, or "pack:word" for one of another's, which may be there or not)
+      if (has(q, "mesh")) {
+        const [whose, word] = String(q.mesh).includes(":") ? String(q.mesh).split(":") : [pack.id, String(q.mesh)];
+        q.mesh = whose + ":" + word;
+        if (!MESHES.isRef(q.mesh) || (whose === pack.id && !made.includes(word)))
+          no(at + "body.shape", "has to be one of the pack's shapes: " + (list(made) || "it has none"));
+      }
       const usual = MADE.bodies()[0];
       for (const [k, L] of [
         ["body", MADE.bodies()],
         ["head", MADE.heads()],
       ])
-        if (q[k] === undefined ? !q.model : !L.includes(q[k])) no(at + k, "has to be one of " + list(L));
+        if (q[k] === undefined ? !q.model && !q.mesh : !L.includes(q[k])) no(at + k, "has to be one of " + list(L));
       words(q, "name", at, 16, true);
       const c = MADE.cleanFolk(
         Object.assign({ body: usual, head: usual }, q, { id: "c_" + short(id), isle: "hearth" }),
@@ -657,6 +664,9 @@ const PACKS = (() => {
       // (every island there is out of a pack, by its pack's id and its own. If the one somebody lives on isn't here they are on Hearth Isle for now)
       every = new Map(all.flatMap(({ pack: p }) => Object.entries(ownOf(p)).map(([k, id]) => [p.id + ":" + k, id]))),
       at = (own, lives) => (has(own, lives) ? own[lives] : lives.includes(":") ? every.get(lives) || "hearth" : lives);
+    for (const { pack: p } of all)
+      if (p.shapes && shapes.has(p.id)) MESHES.lend(p.id, shapes.get(p.id));
+      else if (p.shapes) lost.add(p.id);
     // (whoever has a folder of their own comes before everybody else, for others may be made out of their looks)
     for (const { pack: p } of all)
       for (const { lives, ...c } of p.characters)

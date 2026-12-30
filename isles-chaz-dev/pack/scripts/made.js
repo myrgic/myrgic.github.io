@@ -147,7 +147,9 @@ const MADE = (() => {
       for (const k of Object.keys(q.pal).slice(0, 48))
         if (/^[bh]\d{1,2}$/.test(k) && ink(q.pal[k])) pal[k] = ink(q.pal[k]);
     // (a model that is no good any more: they are seen as the body and head they have besides)
-    const own = q.model ? SHAPES.check(q.model) : null,
+    // (a finished model out of a pack, by its name, "pack:word": meshes.js. While that pack is away they are the body and head as well)
+    const mesh = MESHES.isRef(q.mesh) ? q.mesh : "",
+      own = q.model && !mesh ? SHAPES.check(q.model) : null,
       rest = CHARACTER.more(q.more);
     return {
       id: q.id,
@@ -162,6 +164,7 @@ const MADE = (() => {
         .slice(0, MOST.says)
         .map(t => text(t, 90))
         .filter(Boolean),
+      ...(mesh ? { mesh } : null),
       ...(own && own.model
         ? {
             model: own.model,
@@ -384,7 +387,8 @@ const MADE = (() => {
     jaw: "Mouth",
   };
   // the shape of somebody: their own, or put together
-  const shapeOf = q => (q.model && SHAPES.check(q.model).built) || mix(q.body, q.head);
+  const shapeOf = q =>
+    (q.mesh && MESHES.body(q.mesh)) || (q.model && SHAPES.check(q.model).built) || mix(q.body, q.head);
   const paints = (body, head) => paintsOf(mix(body, head));
   const paintsOf = G => {
     if (G.paints) return G.paints;
@@ -424,9 +428,11 @@ const MADE = (() => {
   // the model in somebody's own colours
   const dress = q => {
     const G = shapeOf(q),
+      // (the colours of a finished model aren't for whoever stands in for it)
+      away = q.mesh && !MESHES.body(q.mesh),
       pal = G.D.pal.slice(),
       mats = G.D.mats.map((r, i) => {
-        const c = q.pal[G.from[i]];
+        const c = !away && q.pal[G.from[i]];
         if (!c) return r;
         pal.push(...tones(c));
         return [4, 3, 2, 1].map(v => pal.length - v);
@@ -448,9 +454,10 @@ const MADE = (() => {
     sketch = "";
   const draft = q => {
     const { G, D } = dress(q),
-      name = "draft_" + (q.model ? "own" + (G.no = G.no || ++owns) : q.body + "_" + q.head);
+      own = !!(q.model || (q.mesh && MESHES.body(q.mesh))),
+      name = "draft_" + (own ? "own" + (G.no = G.no || ++owns) : q.body + "_" + q.head);
     // (while one of somebody's own is being changed each step is another shape: the one before is let go)
-    if (q.model && name !== sketch) {
+    if (own && name !== sketch) {
       if (sketch) for (const o of [HD_MONS, MON_M, MON_FACE, MON_STANCE]) delete o[sketch];
       if (sketch) A.forget(sketch);
       sketch = name;
@@ -504,7 +511,8 @@ const MADE = (() => {
     if (q.m === 1 && !q.model) return null;
     // (a drawn one takes longer to make than any other, so fewer of them are)
     if (q.model) tries += q.model.drawn || typeof q.model === "string" ? 3 : 1;
-    const c = cleanFolk(q.model && tries > MOST.tries ? Object.assign({}, q, { model: null }) : q);
+    // (a friend's word for a shape says nothing here: a pack of mine of that name may have another under it)
+    const c = cleanFolk(Object.assign({}, q, { mesh: undefined }, q.model && tries > MOST.tries && { model: null }));
     if (!c) return null;
     know(c);
     strange.set(c.id, c);
@@ -525,8 +533,8 @@ const MADE = (() => {
   const light = c => (c && c.model ? Object.assign({}, c, { model: undefined, look: undefined, m: 1 }) : c);
   // somebody out of a pack that isn't to be handed on goes to friends as their stand-in
   const bare = c =>
-    c && c.model && PACKS.shut(c.id)
-      ? cleanFolk(Object.assign({}, c, { model: null, look: undefined, pal: {}, more: undefined }))
+    c && (c.mesh || (c.model && PACKS.shut(c.id)))
+      ? cleanFolk(Object.assign({}, c, { model: null, mesh: undefined, look: undefined, pal: {}, more: undefined }))
       : c && c.more
         ? Object.assign({}, c, { more: undefined })
         : c;
@@ -890,7 +898,13 @@ const MADE = (() => {
     if (all && o.isles !== KIND) {
       const r = CHARACTER.read(o);
       if (r.problems) return r;
+      const M = r.q.mesh;
+      if (M && !MESHES.isRef(M))
+        return {
+          problems: ['body.shape: has to say which pack it is in as well, "pack:shape", outside of that pack.'],
+        };
       const made = bring({ isles: KIND, ...r.q }, q);
+      if (M && !MESHES.body(M)) r.notes.push("Their model isn't here. It belongs to the pack " + M.split(":")[0]);
       return made.q ? { ...made, notes: r.notes } : made;
     }
     // (a choice of the studio's parts, without the model: choice.js reads it, and the model comes out of it)
@@ -909,7 +923,12 @@ const MADE = (() => {
       return made;
     }
     if (all && !o.model) {
-      const c = cleanFolk(Object.assign({}, q, { more: undefined }, o, { id: fresh("c"), isle: q.isle }));
+      // (with a model of a pack's, any stand-in will do where theirs isn't known)
+      if (o.mesh && !(bodies().includes(o.body) && heads().includes(o.head)))
+        o = Object.assign({}, o, { body: q.body, head: q.head });
+      const c = cleanFolk(
+        Object.assign({}, q, { more: undefined, mesh: undefined }, o, { id: fresh("c"), isle: q.isle }),
+      );
       return c ? { q: Object.assign({}, c, { id: q.id }) } : { problems: ["There is no character in that file."] };
     }
     // (or a body as the shape modeler's page saves it)
@@ -919,6 +938,7 @@ const MADE = (() => {
     const standin = all && bodies().includes(o.body) && heads().includes(o.head) ? o : q;
     const c = cleanFolk(
       Object.assign({}, q, { pal: {}, more: undefined }, all ? o : null, {
+        mesh: undefined,
         id: fresh("c"),
         isle: q.isle,
         body: standin.body,
@@ -1434,7 +1454,7 @@ const MADE = (() => {
             "div",
             "row",
             turner,
-            ...(q.model
+            ...(q.model || q.mesh
               ? []
               : [
                   act("Surprise me", () => {
@@ -1446,7 +1466,7 @@ const MADE = (() => {
         ),
         el("div", "", ...about()),
       ),
-      ...(q.model
+      ...(q.model || q.mesh
         ? []
         : [
             faces("Head", heads().filter(offered), q.head, n => {
@@ -1458,10 +1478,23 @@ const MADE = (() => {
               shape();
             }),
           ]),
-      el("p", "ask", "Colours"),
-      cols,
+      ...(q.mesh && !MESHES.body(q.mesh) ? [] : [el("p", "ask", "Colours"), cols]),
     );
-    if (q.model)
+    if (q.mesh)
+      p.append(
+        el(
+          "p",
+          "dim",
+          MESHES.body(q.mesh)
+            ? "A finished model out of a pack. Friends see " + H.cap(titled(q.body)) + " instead."
+            : "Their model isn't here, so " +
+                H.cap(titled(q.body)) +
+                " stands in for them. It belongs to the pack " +
+                q.mesh.split(":")[0] +
+                ": see that it's on, or load its file again.",
+        ),
+      );
+    else if (q.model)
       p.append(
         el("p", "dim", "A shape of its own. Friends whose game is older see " + H.cap(titled(q.body)) + " instead."),
       );
