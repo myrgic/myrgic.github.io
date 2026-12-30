@@ -60,11 +60,30 @@ const SCREEN = (() => {
       n = [-i.dx, 0, -i.dz];
     return (here = { key, c: [x, H.isles.h(x, z) + 14 + TALL / 2, z], n, r: b3.cross([0, 1, 0], n), at: H.isles.from(i, [P[0] - 24, P[1]]) }); // prettier-ignore
   };
-  const near = d => {
-    const q = !AWAY.on && place(),
-      m = A.st.me;
-    return !!q && Math.hypot(m.x - q.c[0], m.z - q.c[2]) < d;
+  // every screen there is, the one on Loose End and those that anybody has put out: {c, n, r, w, tall}. And whatever sound comes out of: those, and the speakers
+  const screens = () => {
+    if (AWAY.on) return [];
+    const L = [],
+      q = place();
+    if (q) L.push({ ...q, w: W, tall: TALL });
+    for (const p of A.st.props)
+      if (p.name === "r_screen") {
+        const n = [Math.sin(p.yaw), 0, Math.cos(p.yaw)],
+          y = H.isles.h(p.x, p.z);
+        L.push({ c: [p.x, y + HIFI.UP * p.size, p.z], n, r: b3.cross([0, 1, 0], n), w: HIFI.W * p.size, tall: HIFI.TALL * p.size, mine: p }); // prettier-ignore
+      }
+    return L;
   };
+  const away = c => Math.hypot(A.st.me.x - c[0], A.st.me.z - c[2]);
+  const near = d => screens().some(q => away(q.c) < d);
+  // (from the nearest of them, as in any hall)
+  const mouth = () => {
+    const L = screens().map(q => q.c);
+    if (!AWAY.on) for (const p of A.st.props) if (p.name === "r_speaker") L.push([p.x, H.isles.h(p.x, p.z) + 9 * p.size, p.z]); // prettier-ignore
+    return L.sort((a, b) => away(a) - away(b))[0] || null;
+  };
+  // the piece of a rig one stands by, to be made larger or smaller
+  const piece = () => (AWAY.on ? null : A.st.props.filter(p => HIFI.is(p.name) && Math.hypot(p.x - A.st.me.x, p.z - A.st.me.z) < 26 + p.r).sort((a, b) => away([a.x, 0, a.z]) - away([b.x, 0, b.z]))[0] || null); // prettier-ignore
   // ---- playing
   const quit = () => {
     if (pl)
@@ -199,41 +218,44 @@ const SCREEN = (() => {
       if (!N || (late -= dt) > 0) return;
       late = 0.05;
       sound();
-      const q = place(),
+      const q = mouth(),
         a = A.st.yaw,
         m = A.st.me,
         l = C.listener,
         t = C.currentTime,
         to = (o, k, p) => o[k + "X"] && ["X", "Y", "Z"].forEach((x, i) => o[k + x].setTargetAtTime(p[i], t, 0.05));
       if (!q) return;
-      to(N.pan, "position", q.c);
+      to(N.pan, "position", q);
       if (l.forwardX) (to(l, "position", [m.x, m.y + (m.up || 0) + 13, m.z]), to(l, "forward", [-Math.sin(a), 0, -Math.cos(a)])); // prettier-ignore
-      else (l.setPosition(m.x, m.y + 13, m.z), l.setOrientation(-Math.sin(a), 0, -Math.cos(a), 0, 1, 0), N.pan.setPosition(...q.c)); // prettier-ignore
+      else (l.setPosition(m.x, m.y + 13, m.z), l.setOrientation(-Math.sin(a), 0, -Math.cos(a), 0, 1, 0), N.pan.setPosition(...q)); // prettier-ignore
     },
     scene: s => {
       s.screens = null;
-      if (!near(700)) return;
+      const L = screens().filter(q => away(q.c) < 700);
+      if (!L.length) return;
       if (!M) make();
       const q = place();
-      s.world = s.world.concat({ m: M, M: trs(q.c, Math.atan2(q.n[0], q.n[2])) });
+      if (q && away(q.c) < 700) s.world = s.world.concat({ m: M, M: trs(q.c, Math.atan2(q.n[0], q.n[2])) });
       let cv = idle;
       if (v && v.readyState >= 2 && v.videoWidth && !v.paused) {
         cv = v;
-        // (a new picture on the card only when there is one: thirty a second at the most)
+        // (a new picture on the card only when there is one: thirty a second at the most, and one for all the screens)
         const t = performance.now();
         if (t - drawn > 32) ((drawn = t), n++);
       } else card();
-      // (as wide as the film is; the rest stays dark)
-      const k = cv === v ? v.videoWidth / v.videoHeight : W / TALL,
-        w = Math.min(W, TALL * k),
-        h = w / k,
-        c = b3.add(q.c, b3.mul(q.n, 0.15));
-      s.screens = [{ cv, v: cv === v ? n : idle.v, deep: true, M: new Float32Array([...b3.mul(q.r, w), 0, 0, h, 0, 0, ...q.n, 0, ...c, 1]) }]; // prettier-ignore
+      s.screens = L.map(q => {
+        // (as wide as the film is; the rest stays dark)
+        const k = cv === v ? v.videoWidth / v.videoHeight : q.w / q.tall,
+          w = Math.min(q.w, q.tall * k),
+          c = b3.add(q.c, b3.mul(q.n, 0.15));
+        return { cv, v: cv === v ? n : idle.v, deep: true, M: new Float32Array([...b3.mul(q.r, w), 0, 0, w / k, 0, 0, ...q.n, 0, ...c, 1]) }; // prettier-ignore
+      });
     },
     offer: o => {
       const q = !AWAY.on && place(),
         m = A.st.me;
-      if (q && Math.hypot(m.x - q.at[0], m.z - q.at[1]) < 34) o.deck = ["The big screen", () => H.show("screen")];
+      if (piece() || (q && Math.hypot(m.x - q.at[0], m.z - q.at[1]) < 34))
+        o.deck = ["The big screen", () => H.show("screen")];
     },
     // from friends: i is whoever is over and asks, null whoever is at home and says
     heard: (m, name) => {
@@ -265,12 +287,33 @@ const SCREEN = (() => {
       Object.assign(i, { type: "url", placeholder: "https://… or rtspt://…", value: o.mine, maxLength: 400, spellcheck: false }); // prettier-ignore
       i.setAttribute("aria-label", "Link");
       i.className = "link";
-      p.append(el("p", "", now ? (now.by ? now.by + " has put something on." : "It is on.") + (says ? " " + says : "") : "Nothing is on. Give it the link of a stream or a film, and whoever is over sees it as well.")); // prettier-ignore
+      p.append(el("p", "", now ? (now.by ? now.by + " has put something on." : "It is on.") + (says ? " " + says : "") : "Nothing is on. Give it the link of a stream or a film, and it plays on every screen there is, for whoever is over as well.")); // prettier-ignore
       if (now && !ok) p.append(el("p", "dim", "It comes from " + new URL(now.u).hostname + ". Whoever keeps that place can see your address on the net, as with any page you open."), btn("Watch it", () => ((ok = true), play(), again()), "go")); // prettier-ignore
       const row = el("div", "row");
       row.append(btn("Put it on", () => (give(i.value), again()), "go"));
       if (now) row.append(btn("Turn it off", () => (give(""), again())));
       p.append(i, row);
+      // (what one stands by, as large as one likes. A visitor leaves that to whoever lives here)
+      const x = !TOGETHER.visiting() && piece();
+      if (x) {
+        const name = { r_screen: "This screen", r_decks: "These decks", r_speaker: "This speaker" }[x.name],
+          size = el("label", "loudness"),
+          g = el("input"),
+          say = el("output", "", Math.round(x.size * 100) + "%");
+        Object.assign(g, { type: "range", min: 0.4, max: x.name === "r_decks" ? 2 : 4, step: 0.1, value: x.size });
+        g.oninput = () => (say.textContent = Math.round(g.value * 100) + "%");
+        g.onchange = () => {
+          const k = clamp(+g.value, 0.4, 4),
+            t = A.st.props.indexOf(x);
+          if (t < 0) return;
+          A.st.props.splice(t, 1);
+          A.place(x.name, x.x, x.z, k, x.yaw);
+          H.sizes();
+          again();
+        };
+        size.append(el("span", "", "How large"), g, say);
+        p.append(el("h3", "", name), size);
+      }
       const l = el("label", "loudness"),
         r = el("input"),
         out = el("output", "", Math.round(o.vol * 100) + "%");

@@ -5821,7 +5821,13 @@ const ISLES = (() => {
     });
     // Whatever is on the list (W.things) is as large as the list says, whoever put it out and whenever: what lay here before the list was put right, and what a friend with an older version sends, comes out at its size too. setUp: at any size, for what belongs to an island
     A.setUp = A.place;
-    A.place = (n, x, z, k, yaw) => A.setUp(n, x, z, (W.things.find(t => t.id === n) || { k }).k, yaw);
+    A.place = (n, x, z, k, yaw) => {
+      const t = W.things.find(t => t.id === n);
+      return A.setUp(n, x, z, !t ? k : t.scales && k >= 0.4 ? Math.min(4, k) : t.k, yaw);
+    };
+    HIFI.start(A);
+    // (what everybody has, also whoever played before there was any)
+    for (const t of W.things) if (t.scales) S.have[t.id] = 1;
     A.st.speed = SPEED;
     const v = version();
     $("version").textContent = (ENVIRONMENT.canChoose() ? ENVIRONMENT.here.name + " · " : "") + v.short;
@@ -6517,7 +6523,17 @@ const ISLES = (() => {
       // [name, x, z, how wide] of what has one
       sights: () => I.L.map(i => [i.name, i.x, i.z, i.r]),
     });
-    SCREEN.start({ api: A, S, keep, isles: I, el, show, decks: PLAN.loose.DECKS, toast: (t, w) => toast(t, null, w) });
+    SCREEN.start({
+      api: A,
+      S,
+      keep,
+      isles: I,
+      el,
+      show,
+      decks: PLAN.loose.DECKS,
+      sizes: () => (A.replant(), keep()),
+      toast: (t, w) => toast(t, null, w),
+    });
     YARD.start({ api: A, isles: I, toast: (t, w) => toast(t, null, w) });
     CLASP.start({
       api: A,
