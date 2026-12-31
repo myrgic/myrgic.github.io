@@ -156,6 +156,15 @@ const LOCO = (() => {
         n = sub(feet[s].knee, mul(u, dot(feet[s].knee, u)));
       knees[s] = add(J, add(mul(u, x), mul(norm(len(n) > 1e-3 ? n : [0, 0, 1]), Math.sqrt(Math.max(0, o.T * o.T - x * x))))); // prettier-ignore
     }
+    // (short arms: one bends to one's knees, as far as it takes, and doesn't get longer)
+    let bent = finish(o, P, B, name, k, lean, hip, feet, knees);
+    if (/knee|over|thigh/.test(P.hands[0]))
+      for (let i = 1; i <= 9 && bent.short > 1.01; i++)
+        bent = finish(o, P, B, name, k, lean - i * 4 * k, hip, feet, knees);
+    return bent;
+  };
+  const finish = (o, P, B, name, k, lean, hip, feet, knees) => {
+    let short = 0; // (how much further it is than an arm goes)
     const turn = v => tip(v, lean),
       neck = sub(hip, turn(sub(o.hip, o.neck))),
       look = mix(0, B.look, k),
@@ -189,20 +198,28 @@ const LOCO = (() => {
               const t = clamp((el - a) / (b - a));
               return t * t * (3 - 2 * t);
             };
-          return reach * Math.min(0.93, 1 - (1 - B3FOLD.most - (B3FOLD.top - B3FOLD.most) * step(B3FOLD.till, 90)) * step(B3FOLD.from, B3FOLD.full)) * 0.97; // prettier-ignore
+          return (len(sub(a.E, a.S)) + len(sub(wrist, a.E))) * Math.min(0.93, 1 - (1 - B3FOLD.most - (B3FOLD.top - B3FOLD.most) * step(B3FOLD.till, 90)) * step(B3FOLD.from, B3FOLD.full)) * 0.97; // prettier-ignore
         },
         // (the palm is what is said here, and the wrist is what the arm gets to)
-        palm = len(sub(a.H, (WEAR.wrist(name, s) || {}).at || a.H)),
+        wrist = (WEAR.wrist(name, s) || {}).at || a.H,
+        palm = len(sub(a.H, wrist)),
         at = v => sub(v, mul(q.f, palm)),
         near = /knee|over|thigh/.test(w)
           ? add(add(J, mul(th, o.T * 0.3)), mul(over, o.thick * 1.05))
           : mix3(q.p, S, 0.5),
         far1 = q.p;
       for (let i = 0; i <= 20 && len(sub(at(q.p), S)) > cap(at(q.p)); i++) q.p = mix3(far1, near, i / 20);
+      // (and what is out of reach even so is not reached: the hand hangs before it)
+      {
+        const d = sub(at(q.p), S),
+          far = len(d) / cap(at(q.p));
+        short = Math.max(short, far);
+        if (far > 1) q.p = add(q.p, mul(d, 1 / far - 1));
+      }
       hands[s] = q;
     }
     const from = norm(sub(o.hip, o.neck));
-    return { eye, look, lean: [from, norm(turn(from))], feet, hands, bones: { hip, neck, knees } };
+    return { eye, look, lean: [from, norm(turn(from))], feet, hands, short, bones: { hip, neck, knees } };
   };
   // a pose as a sign, 24 by 24, for the wheel: from the side, or from in front where its legs go out to the sides. Always the same slim body, so that it is the pose one sees
   const figure = id => {

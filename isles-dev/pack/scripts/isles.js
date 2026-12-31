@@ -2921,6 +2921,7 @@ const ISLES = (() => {
     VOICE.scene(out, s);
     JAM.scene(s, out);
     HELD.scene(s, out);
+    PALMS.scene(s, out);
 
     if (!INDOORS.inside) BUGS.scene(s, out);
     WILD.scene(s, out);
@@ -3532,6 +3533,7 @@ const ISLES = (() => {
     YARD.tick(dt);
     CAIRN.tick(dt);
     HELD.tick(dt);
+    PALMS.tick(dt);
     UI.tick(dt);
     ahead(dt, moved);
 
@@ -6682,6 +6684,18 @@ const ISLES = (() => {
     OSC.start({ api: A, S, say: (b, t) => say(b, t), crew: () => g.crew });
     // (hands: where they are on somebody who is drawn; full: whoever has them full holds nothing else)
     HELD.start({ api: A, toast: (t, w) => toast(t, null, w), hands: (m, side) => hands(m, side), full: () => !!g.line || JAM.on || CARRY.on || ARCHERY.on || PHOTO.on || SWIM.on }); // prettier-ignore
+    PALMS.start({
+      api: A,
+      folk: () => [...A.st.herd, ...LOCALS.bodies.values()],
+      liked: b => bond(A.st.me, b, 1),
+      // (they wave back, and it counts as a hello)
+      wavedAt: b => {
+        b.look = Math.atan2(A.st.me.x - b.x, A.st.me.z - b.z);
+        if (!b.act || b.act === "wave") A.strike(b, "wave");
+        if (N.visiting()) N.hello(b);
+        else greet(b, A.st.me);
+      },
+    });
     CAIRN.start({ api: A, isles: I, thing, float: (...q) => float(...q) });
     YARD.start({ api: A, isles: I, toast: (t, w) => toast(t, null, w) });
     CLASP.start({

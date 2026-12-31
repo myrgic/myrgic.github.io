@@ -159,10 +159,11 @@ const WEAR = (() => {
       el = Math.asin(clamp(u[1], -1, 1)) * 57.2958,
       // (nobody holds an arm out straight: src/b3dbody.js)
       cap = Math.min(0.95, 1 - (1 - B3FOLD.most - (B3FOLD.top - B3FOLD.most) * sm(B3FOLD.till, 90, el)) * sm(B3FOLD.from, B3FOLD.full, el)), // prettier-ignore
-      grow = Math.max(1, far / (cap * (l1 + l2))),
+      // (and nobody's arm is longer than it is: a hand of mine that is further off than his goes is where his ends, on the way to it. `off` says how far that is, and whatever is held is there as well)
+      grow = clamp(far / (cap * (l1 + l2)), 1, 1.04),
       L1 = l1 * grow,
       L2 = l2 * grow,
-      r = clamp(far, Math.abs(L1 - L2) + 0.02, L1 + L2),
+      r = clamp(far, Math.abs(L1 - L2) + 0.02, cap * (L1 + L2)),
       x = (L1 * L1 + r * r - L2 * L2) / (2 * r),
       y = Math.sqrt(Math.max(0, L1 * L1 - x * x)),
       pole = elbow(s, u, x, y, C0(A, u, r), f, t, keep, A),
@@ -285,6 +286,7 @@ const WEAR = (() => {
       P[a.e] = Object.assign({}, old[a.e], Q2);
       if (!Q3) continue;
       pose.hands[s] = Q3;
+      if (h) keep["off" + s] = mul(out(sub(at(Q3, a.H), g.p)), k);
       me.pose.hands = pose.hands;
       // each finger by itself, those that there are (b3Digits)
       {
@@ -341,5 +343,11 @@ const WEAR = (() => {
     o.yaw = look + clamp(turned(o.yaw - look), -1.15, 1.15);
     return o.yaw;
   };
-  return { on, faces, eye, wrist: (name, s) => (known(name) || { wrists: [] }).wrists.find(w => w.side === s) || null };
+  return {
+    on,
+    faces,
+    eye,
+    off: (who, s) => (WAS.get(who) || {})["off" + s] || [0, 0, 0],
+    wrist: (name, s) => (known(name) || { wrists: [] }).wrists.find(w => w.side === s) || null,
+  };
 })();

@@ -17,7 +17,11 @@ const CLASP = (() => {
     stroke = [0, 0], // the oar on her left, and the one on her right
     struck = 0,
     click = 0;
-  const hand = s => HEADSET.hand(s);
+  // (my own hand, and not that of my character, whose arm may be too short for the wheel)
+  const hand = s => {
+    const h = HEADSET.hand(s);
+    return h && Object.assign({}, h, { at: h.raw });
+  };
   // where the wheel is, and which ways her own are
   const wheel = () => {
     const h = H.helm();
@@ -124,9 +128,9 @@ const CLASP = (() => {
       }
     } else was.line = null;
     // the bow: from the hand at the string to the hand that holds it
-    if (ARCHERY.on && hand("left")) {
-      const b = hand("left"),
-        q = on.right === "string" && hand("right");
+    if (ARCHERY.on && HEADSET.hand("left")) {
+      const b = HEADSET.hand("left"),
+        q = on.right === "string" && HEADSET.hand("right");
       if (q) {
         const d = sub(b.at, q.at),
           l = len(d) / HEADSET.unit;

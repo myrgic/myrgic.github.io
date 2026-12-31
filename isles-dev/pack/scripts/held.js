@@ -75,6 +75,7 @@ const HELD = (() => {
     say = (...Q) => TOGETHER.on() && Q.length && TOGETHER.send({ t: "held", L: Q.map(row) });
   const heard = (i, m) => {
     if (!H || i === me() || !Array.isArray(m.L)) return;
+    if (m.q) return PALMS.heard(i, m.q);
     const num = (v, n, a) =>
       Array.isArray(v) && v.length === n && v.every(x => typeof x === "number" && Math.abs(x) <= a);
     for (const q of m.L.slice(0, MOST)) {

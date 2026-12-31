@@ -1171,11 +1171,12 @@ const JAM = (() => {
           t = clamp(b3.dot(sub(h.at, a), v) / Math.max(1e-6, b3.dot(v, v)));
         return len(sub(h.at, add(a, mul(v, t))));
       };
+    // (hands that hang have nothing to do with it, however short the body is that they hang on)
+    const low = HEADSET.eyes()[1] - HEADSET.head() * 0.47,
+      hangs = h => !h || h.at[1] - HEADSET.short(h === L ? "left" : "right")[1] < low;
     if (c.on === "squeezebox") {
       // (held up before one, and pumped: no air, no sound)
-      const m = A.st.me,
-        low = (m.deck ? m.deck[13] : m.y) + HEADSET.head() * 0.5;
-      if (!L || !R || L.at[1] < low || R.at[1] < low || len(sub(L.at, R.at)) > HEADSET.unit) return { k: 0 };
+      if (hangs(L) || hangs(R) || len(sub(L.at, R.at)) > HEADSET.unit) return { k: 0 };
       const pull = b3.dot(sub(L.v, R.v), b3.norm(sub(L.at, R.at)));
       c.air = Math.max(clamp(Math.abs(pull) / 0.45), (c.air || 0) * 0.965);
       return { k: c.air > 0.12 ? 0.35 + 0.75 * c.air : 0 };
@@ -1188,8 +1189,8 @@ const JAM = (() => {
     }
     // (once it plays, a hand may stray a little further before it stops)
     const more = c.near && c.near.k ? 1.4 : 1,
-      a = off(L, W[0]) < REACH1 * more,
-      b = off(R, W[1]) < REACH1 * more;
+      a = !hangs(L) && off(L, W[0]) < REACH1 * more,
+      b = !hangs(R) && off(R, W[1]) < REACH1 * more;
     // (a strum is over in a moment, and what it was lasts a little)
     c.air = Math.max(quick(R), (c.air || 0) * 0.965);
     return { k: a && b ? (c.on === "fiddle" ? 0.3 : 0.55) + (c.on === "fiddle" ? 0.8 : 0.55) * c.air : 0 };

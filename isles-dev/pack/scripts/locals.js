@@ -736,7 +736,7 @@ const LOCALS = (() => {
     if (!X || X.kind !== "forge") return;
     const off = Math.abs(X.t - 1),
       hit = off < 0.1 ? 2 : off < 0.24 ? 1 : 0,
-      p = [X.b.x + X.b.work[0], X.b.y + 5, X.b.z + X.b.work[1]];
+      p = [X.b.x + X.b.work[0], ground(X.b.x + X.b.work[0], X.b.z + X.b.work[1]) + 8.2, X.b.z + X.b.work[1]];
     X.hits += hit;
     X.n++;
     X.t = -0.1;
@@ -981,18 +981,19 @@ const LOCALS = (() => {
           });
         const [x, z] = at(0, 8),
           y = ground(x, z);
-        const AM = V.trs([x, y - 0.1, z], b.home + 0.3, [1, 1, 1]);
+        // (as high as an anvil is for whoever stands before it with a headset on: 80 cm)
+        const AM = V.trs([x, y - 0.1, z], b.home + 0.3, [1.1, 1.45, 1.1]);
         s.world = s.world.concat([{ m: anvil, M: AM }]);
-        smithy = { hot: V.at(AM, [0, 5.5, 0]), rest: V.at(AM, [5.6, 4.75, 0.6]), a: b.home + 0.3, b };
+        smithy = { hot: V.at(AM, [0, 5.5, 0]), rest: V.at(AM, [5.6, 4.6, 0.6]), a: b.home + 0.3, b };
         if (!HELD.all("hammer").length) HELD.make("hammer", "hammer.0");
         out.lamp([x, y + 7, z], 18, [1.6, 0.7, 0.25], 0.8 + 0.2 * Math.sin(T * 7));
         if (X && X.kind === "forge" && X.t > 0) {
           const ok = Math.abs(X.t - 1) < 0.24;
-          out.dot([x, y + 5.7, z], Math.max(0.5, 8.6 - X.t * 6.6), ok ? [0.6, 1, 0.5] : [1, 1, 1], 0.95, {
+          out.dot([x, y + 8.2, z], Math.max(0.5, 8.6 - X.t * 6.6), ok ? [0.6, 1, 0.5] : [1, 1, 1], 0.95, {
             s: 6,
             lie: 1,
           });
-          out.dot([x, y + 5.7, z], 2, [1, 0.8, 0.3], 0.8, { s: 6, lie: 1 });
+          out.dot([x, y + 8.2, z], 2, [1, 0.8, 0.3], 0.8, { s: 6, lie: 1 });
         }
       }
       if (k === "coco") {

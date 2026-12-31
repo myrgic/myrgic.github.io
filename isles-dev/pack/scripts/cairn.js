@@ -4,7 +4,7 @@ const CAIRN = (() => {
   const TAU = Math.PI * 2,
     N = 11,
     AT = [24, -140], // where on Ember Rock, not far from Basalt: it is nearly flat there
-    TALL = 4.4, // how high the two rocks are
+    TALL = 6.6, // how high the two rocks are: one gets there without bending down
     // (wide, high, deep, which stone, where it lies on its rock)
     SIZE = Array.from({ length: N }, (_, i) => {
       const r = k => ((Math.sin(i * 12.9 + k * 78.2) * 43758.5) % 1 + 1) % 1, // prettier-ignore
