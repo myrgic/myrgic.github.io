@@ -195,7 +195,7 @@ const ISLES = (() => {
     S.log.length = Math.min(S.log.length, 60);
   };
   // ---- what is going on
-  const { SHIPS, R0, afloat, boat, fleet, fits, toHull, overBy, moor, cleared } = SHIPYARD; // (the boats there are: ships.js)
+  const { SHIPS, afloat, boat, fleet, fits, toHull, overBy, moor, cleared } = SHIPYARD; // (the boats there are: ships.js)
   const RING = PLAN.ember.RING; // (on Ember Rock, from its middle: toward the water, across)
   const g = {
     aboard: false,
@@ -505,7 +505,7 @@ const ISLES = (() => {
     keep();
   };
   // (little pictures of whoever and whatever there is: icons.js)
-  const { icon, portrait, clear } = ICONS;
+  const { icon, portrait } = ICONS;
   const { hands, thing, vessel } = DRAWN; // (drawn.js)
   // a word that goes up and is gone
   const float = (t, x, y, z, c = "") => {
@@ -1138,60 +1138,8 @@ const ISLES = (() => {
     e.append(s);
     if (i && !ARRIVAL.on && !FERRY.on) UI.land(i.name, cap(HOUR[g.tod] || ""));
   };
-  // ---- the book
-  const el = (t, c, ...k) => {
-      const e = document.createElement(t);
-      if (c) e.className = c;
-      e.append(...k.filter(v => v !== null && v !== undefined));
-      return e;
-    },
-    pic = u => {
-      const i = new Image();
-      i.src = u;
-      i.alt = "";
-      return i;
-    },
-    day = t => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-  // The first picture of anybody takes a while (their mesh is made for it), and there are many: so the page comes first, and then one picture at a time, with room between for whoever is clicking
-  const due = [],
-    nextFace = () => {
-      if (!A) return; // (the page is on its way out)
-      const [im, n, px] = due.shift();
-      if (due.length) setTimeout(nextFace);
-      if (im.isConnected) im.src = icon(n, px);
-    },
-    inTurn = (n, px = 64) => {
-      if (ICONS.has(n, px)) return pic(icon(n, px));
-      const im = pic("");
-      if (due.push([im, n, px]) === 1) setTimeout(nextFace);
-      return im;
-    };
-  // how many there are of all there could be, and a bar that says the same
-  const found = (n, of, word) => {
-    const u = el("u", ""),
-      i = el("i", "", u);
-    u.style.width = (n / of) * 100 + "%";
-    i.setAttribute("aria-hidden", "true");
-    if (!n) u.hidden = true;
-    return el("div", "found", n + " of " + of + " " + word, i);
-  };
-  const TABS = {
-      map: "Map",
-      errands: "To do",
-      fish: "Fish",
-      guests: "Visitors",
-      friends: "Islanders",
-      album: "Album",
-      guide: "Guide",
-      log: "Diary",
-    },
-    BAGS = BAG.TABS,
-    MAKE = { things: "Things", folk: "Characters", lands: "Islands", packs: "Packs" },
-    MEET = { together: "Friends", agents: "Agents" },
-    PRINT = { news: "News", roadmap: "Roadmap" },
-    SETS = SETTINGS.TABS,
-    BOOKS = [TABS, MAKE, BAGS, MEET, PRINT, SETS],
-    isl = L => (L ? L.map(a => (a === "sea" ? "open sea" : I.L.find(i => i.id === a).name)).join(", ") : "Anywhere");
+  // ---- the book: book.js
+  const { show, fresh: fresh2, el, inTurn, found, oneOf } = BOOK;
   // S.setup is 0 until whoever is new has said who they are (firstpage.js); a save from before there was this has none, and is not asked
   const settling = () => S.setup === 0;
   const { everybody, myName, settled } = FIRST; // (the first page, and what comes after it: firstpage.js)
@@ -1225,231 +1173,6 @@ const ISLES = (() => {
     else openSlot(id);
     return "";
   };
-  const ago = t => {
-    const d = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
-    return d < 1
-      ? "today"
-      : d < 2
-        ? "yesterday"
-        : "on " + new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  };
-  const PAGE = {
-    friend: (p, what) => FRIENDS.page(p, what && what.id, what && what.note),
-    trade: p => TRADE.page(p),
-    gift: (p, what) => GIFT.page(p, what),
-    map: p => PAGES.map(p),
-    errands: p => PAGES.errands(p),
-    first: p => FIRST.page(p),
-    fish: p => PAGES.fish(p),
-    guests: p => PAGES.guests(p),
-    friends: p => PAGES.friends(p),
-    eidolon: (p, id) => EIDOLONS.page(p, id),
-    letin: p => LETIN.page(p),
-    album: p => PAGES.album(p),
-    log: p => PAGES.log(p),
-    together: p => N.page(p),
-    agents: p => {
-      EIDOLONS.hall(p);
-      if (!N.visiting() && !settling()) p.append(...ROUTINE.part(S.me), el("div", "row", WATCH.button()));
-      p.append(el("h3", "", "Agents on this page"), ...BOT.part(oneOf));
-    },
-    team: (p, what) => BAG.page("team", p, what),
-    bugs: (p, what) => BAG.page("bugs", p, what),
-    items: p => BAG.page("items", p),
-    kitchen: p => BAG.page("kitchen", p),
-    ferry: p => FERRY.page(p),
-    screen: p => SCREEN.page(p),
-    memory: (p, q) => STORM.page(p, q),
-    kept: (p, q) => LOOSE.page(p, q),
-    workshop: (p, q) => WORKSHOP.page(p, q),
-    garden: p => BAG.page("garden", p),
-    hats: p => BAG.page("hats", p),
-    league: p => BAG.page("league", p),
-    rooms: p => ROOMS.page(p),
-    packs: p => PACKS.page(p),
-    share: p => SHARE.page(p),
-    music: p => JAM.page(p),
-    guide: p => GUIDE.page(p),
-    folk: p => MADE.folkPage(p),
-    lands: p => MADE.islePage(p),
-    decor: (p, what) => DECORATOR.page(p, what),
-    things: p => PAGES.things(p),
-    // who lives on that island of mine: anybody of ours can be asked over, and sent home again
-    neighbour: (p, id) => PAGES.neighbour(p, id),
-    // what might come, and what has (roadmap.js)
-    roadmap: p => PAGES.roadmap(p),
-    past: p => PANEL.log(p),
-    plotroom: p => PLOTROOM.page(p),
-    feedback: p => FEEDBACK.page(p),
-    figures: p => FIGURE.page(p),
-    engram: p => ENGRAM.page(p),
-    news: p => PAPER.page(p),
-    ...SETTINGS.PAGE,
-  };
-  const SIGHT = new Map(),
-    sight = n => {
-      let u = SIGHT.get(n);
-      if (!u) {
-        const w = A.cv.width,
-          h = A.cv.height;
-        AREA.piece(n, 64, 64, 0.6);
-        u = clear(A.cv);
-        A.live(true);
-        SIGHT.set(n, u);
-        A.cv.width = w;
-        A.cv.height = h;
-      }
-      return u;
-    };
-  // the button that says what is new, until that has been looked at. After that the way there is News in the menu
-  const fresh2 = () => {
-    const e = $("fresh"),
-      L = (NOTICES.mend(S), NOTICES.all()),
-      n = L.find(n => NOTICES.isNew(n, S)) || L[0];
-    e.hidden = !n || settling();
-    if (!n) return;
-    const seen = !NOTICES.isNew(n, S);
-    e.classList.toggle("seen", seen);
-    $("freshest").textContent = n.title;
-    e.title = "News";
-    e.setAttribute("aria-label", seen ? "News" : "What's new: " + n.title);
-  };
-  // a few things to choose from, all of them to be seen, and the one that holds pressed in
-  const oneOf = (label, L, v, f) => {
-    const q = el("span", "", label),
-      g = el(
-        "div",
-        "seg",
-        ...L.map(([k, t]) => {
-          const b = el("button", "", t);
-          b.setAttribute("aria-pressed", k === v);
-          b.onclick = () => {
-            if (b.getAttribute("aria-pressed") === "true") return;
-            for (const o of g.children) o.setAttribute("aria-pressed", o === b);
-            f(k);
-          };
-          return b;
-        }),
-      );
-    q.id = "set-" + label.replace(/\W+/g, "-");
-    g.role = "group";
-    g.setAttribute("aria-labelledby", q.id);
-    return [q, g];
-  };
-  const toAgents = () => {
-    const b = el("button", "", "Agents");
-    b.onclick = () => show("agents");
-    return b;
-  };
-  // what: which of those on that page, where one of them has a page of its own (bag.js)
-  const show = (t, what) => {
-    if (!$("lost").hidden) return; // (a book would lie over the only button there is)
-    // (the Journal opens where it was left)
-    if (t === "journal") t = Object.hasOwn(TABS, S.leaf || "") ? S.leaf : "map";
-    quiet = 0;
-    const b = $("book"),
-      tabs = $("tabs"),
-      p = $("page");
-    if (p.dataset.tab === "share" && t !== "share") SHARE.closeKey();
-    p.dataset.tab = b.dataset.tab = t;
-    b.classList.toggle("settings", !!SETS[t]);
-    if (TABS[t]) S.leaf = t;
-
-    $("title").textContent = TABS[t]
-      ? "Journal"
-      : BAGS[t]
-        ? "Bag"
-        : MEET[t]
-          ? "Connect"
-          : t === "friend"
-            ? FRIENDS.title(what && what.id)
-            : t === "trade"
-              ? "Swap critters"
-              : t === "gift"
-                ? "A present"
-                : t === "screen"
-                  ? "The big screen"
-                  : t === "ferry"
-                    ? "The Briny Dash"
-                    : t === "memory"
-                      ? "What Storm remembers"
-                      : t === "workshop"
-                        ? WORKSHOP.NAME
-                        : t === "kept"
-                          ? "Loose End"
-                          : t === "rooms"
-                            ? "Rooms"
-                            : t === "decor"
-                              ? "Decorate"
-                              : t === "music"
-                                ? "Music"
-                                : MAKE[t]
-                                  ? "Create"
-                                  : t === "first"
-                                    ? "Welcome to Myrgic Isles"
-                                    : PRINT[t]
-                                      ? "News"
-                                      : t === "neighbour"
-                                        ? "Neighbours"
-                                        : t === "eidolon"
-                                          ? "Eidolons"
-                                          : t === "letin"
-                                            ? "Let an agent in"
-                                            : t === "past"
-                                              ? "Log"
-                                              : t === "plotroom"
-                                                ? "Plotting room"
-                                                : t === "feedback"
-                                                  ? "Feedback"
-                                                  : t === "figures"
-                                                    ? "Figures"
-                                                    : t === "engram"
-                                                      ? "Engram"
-                                                      : t === "share"
-                                                        ? SHARE.title()
-                                                        : "Settings";
-    tabs.replaceChildren(
-      ...(BOOKS.some(q => q[t])
-        ? Object.entries(BOOKS.find(q => q[t])).map(([k, word]) => {
-            const e = el("button", "", UI.sign(k), el("span", "", word));
-            e.id = "tab-" + k;
-            e.role = "tab";
-            e.setAttribute("aria-selected", k === t);
-            e.setAttribute("aria-controls", "page");
-            e.tabIndex = k === t ? 0 : -1;
-            e.onclick = () => show(k);
-            return e;
-          })
-        : []),
-    );
-    const tab = $("tab-" + t);
-    b.classList.toggle("tabbed", !!tab);
-    for (const [k, v] of [
-      ["role", "tabpanel"],
-      ["aria-labelledby", "tab-" + t],
-    ])
-      if (tab) p.setAttribute(k, v);
-      else p.removeAttribute(k);
-    p.replaceChildren();
-    PAGE[t](p, what);
-    // (a page with nothing on it yet but a word says so in the middle, under its picture)
-    if (p.children.length === 1 && p.firstElementChild.tagName === "P" && UI.sign(t).children.length)
-      p.replaceChildren(el("div", "bare", el("span", "", UI.sign(t)), p.firstElementChild));
-    const was = b.open && b.contains(document.activeElement);
-    if (!b.open) {
-      b.showModal();
-      SOUND.ui("open");
-    }
-    p.scrollTop = 0; // (a shut book doesn't scroll: only now)
-    // (the keyboard and the controller go on from the tab that is open, and where there are none from the top of the page)
-    const first = b.open && document.body.classList.contains("padded") && p.querySelector("[data-first]");
-    if (first) first.focus({ preventScroll: true });
-    else if (what && $("bagback")) $("bagback").focus({ preventScroll: true });
-    else if (tab) {
-      tab.focus({ preventScroll: true });
-      tab.scrollIntoView({ block: "nearest", inline: "center" });
-    } else if (!was) p.focus();
-  };
   // out of the bag and up over his head: where it goes is for him to say (carry.js)
   const set = t => CARRY.take(t.id, t.k);
   // (straight down in front of him, without being asked: for a script)
@@ -1475,54 +1198,12 @@ const ISLES = (() => {
     }
     toast(FLEET.whose(m.x, m.z) ? FLEET.whose(m.x, m.z) + " says what stands here." : "No room just here.");
   };
-  // Whoever I am, if it is somebody made here, for the little island that is seen while it loads (page.html, #boot): those who come with the game are in the page (tools/isles-boot.js). A sheet as theirs are, twenty to a row, of two pictures each
-  const dotsOf = n => {
-    const K = A.kindOf(n),
-      k = (A.being(n, 0, 0).size / K.hi) * 1.09, // (2.5 dots to a unit, as they have)
-      L = ["idle", ...(K.acts ? ["wave", "cheer", "sit"] : [])].map((act, row) => [
-        act,
-        row,
-        [0, 6].map(step => {
-          SPRITES.fresh(200);
-          return SPRITES.of({ name: n, yaw: 0, k, K, amp: 0, act: "" }, 0, { act: row ? act : "", step, wait: 1 });
-        }),
-      ]),
-      all = L.flatMap(q => q[2]);
-    if (all.some(q => !q)) return null;
-    const w = Math.max(...all.map(q => q.w)),
-      up = Math.max(...all.map(q => q.h - q.low)),
-      h = up + Math.max(...all.map(q => q.low)),
-      c = document.createElement("canvas"),
-      x = c.getContext("2d");
-    c.width = w * 20;
-    c.height = h * L.length;
-    for (const [, row, two] of L)
-      two.forEach((q, i) => {
-        const d = new Uint8ClampedArray(q.rgba);
-        // (what shines is marked by being a little see-through)
-        for (let j = 3; j < d.length; j += 4) if (d[j]) d[j] = 255;
-        x.putImageData(new ImageData(d, q.w, q.h), i * w + ((w - q.w) >> 1), row * h + up - (q.h - q.low));
-      });
-    return {
-      cell: [w, h],
-      feet: [w >> 1, up],
-      does: Object.fromEntries(L.map(([act, row]) => [act, [0, row, 2, row ? 700 : 1600]])),
-      pic: c.toDataURL(),
-    };
-  };
-  const sendDots = () => {
-    try {
-      const me = S.me,
-        q = MADE.called(me) && !BUGS.on && !CARDTABLE.on && dotsOf(me);
-      if (q) localStorage.setItem("isles1boat", JSON.stringify({ v: 3, me, ...q }));
-    } catch (e) {} // (no room: then it is somebody else who stands there)
-  };
   const be = n => {
     if (n === S.me) {
       delete S.meant; // (whoever stood in for another is chosen now)
       return;
     }
-    setTimeout(sendDots, 3000);
+    setTimeout(BOOTME.send, 3000);
     if (WYRM.up || SWIM.on || AWAY.on) {
       toast(WYRM.up ? "Land first." : AWAY.on ? "On the isles, not here." : "Swim ashore first.");
       show("set");
@@ -1669,6 +1350,8 @@ const ISLES = (() => {
       launch = (X, own = {}, ...more) => X.start(Object.setPrototypeOf(own, HOST), ...more);
     launch(SPEECH);
     launch(AIM, { cam: () => PICTURE.cam });
+    launch(BOOK, { stir: () => (quiet = 0) });
+    launch(BOOTME);
     launch(KEYS, { press, stir: () => (quiet = 0) });
     launch(GETABOUT);
     launch(DRAWN);
@@ -1703,8 +1386,6 @@ const ISLES = (() => {
     launch(MAKER, {
       homeIsle,
       where,
-      pic,
-      inTurn,
       be,
     });
     launch(HOUSEHOLD, {
@@ -1718,20 +1399,13 @@ const ISLES = (() => {
     });
     launch(ICONS);
     launch(PAGES, {
-      pic,
-      inTurn,
-      found,
-      day,
-      isl,
       moveIn: MAKER.moveIn,
       HOUR,
       hearts,
       over,
       pairOf,
       set,
-      sight,
       stuck,
-      toAgents,
     });
     launch(PAPER, {
       fresh: fresh2,
@@ -1747,7 +1421,6 @@ const ISLES = (() => {
     launch(FIRST, {
       be,
       home: HOME,
-      inTurn,
       openSlot,
       // (nothing is kept any more)
       reload: () => {
@@ -1756,15 +1429,12 @@ const ISLES = (() => {
       },
     });
     launch(SETTINGS, {
-      ago,
       be,
       fresh,
       homeward,
-      inTurn,
       moreIsles,
       openSlot,
       pick: oneOf,
-      toAgents,
       version,
       album: ALBUM,
       due: () => (hourT = 0),
@@ -2205,7 +1875,7 @@ const ISLES = (() => {
         e.firstChild.replaceWith(UI.drawing(w.textContent), w);
       }
     // (who stands on the island while it loads next time: page.html, #boot)
-    setTimeout(sendDots, 7000);
+    setTimeout(BOOTME.send, 7000);
     launch(APP, {
       toast: t => toast(t),
     });
@@ -3064,9 +2734,6 @@ const ISLES = (() => {
     LEAGUE.start(more);
     launch(BAG, {
       spy: () => ($("book").close(), GLASS.may ? GLASS.open() : toast("Not just now.", null, "Spyglass")),
-      found,
-      pic,
-      sight,
       face: inTurn,
       shells: CARDS.purse,
       things: () => W.things.filter(t => S.have[t.id]),
@@ -3255,7 +2922,6 @@ const ISLES = (() => {
     });
     launch(PLOTROOM, { version: v.short });
     launch(FEEDBACK, {
-      oneOf,
       version: v.short,
       // (what a friend calls their island is theirs to tell)
       place: () => (N.visiting() ? "On a visit" : AWAY.on ? AWAY.name : FLEET.whose(A.st.me.x, A.st.me.z) ? "A friend's island" : (I.at(A.st.me.x, A.st.me.z, 1.7) || { name: "The sea" }).name), // prettier-ignore

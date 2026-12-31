@@ -6,7 +6,7 @@ const FIRST = (() => {
     N = TOGETHER,
     $ = id => document.getElementById(id);
   const { face } = GETABOUT;
-  let H, A, be, cap, el, inTurn, keep, name, openSlot, reload, say, settling, show; // prettier-ignore
+  let H, A, be, cap, el, keep, name, openSlot, reload, say, settling, show; // prettier-ignore
   // ---- the first evening: what you are called, and who you are. However the page is closed, what is picked on it holds
   let picked = null;
   const settled = () => {
@@ -81,7 +81,7 @@ const FIRST = (() => {
           i.value = k;
           i.checked = k === me;
           i.onchange = () => f(k);
-          return el("label", "it", i, inTurn(k, 128), el("b", "", cap(name(k))), el("span", "", cap(W.quirk[k])));
+          return el("label", "it", i, BOOK.inTurn(k, 128), el("b", "", cap(name(k))), el("span", "", cap(W.quirk[k])));
         }),
     );
   const page = p => {
@@ -136,7 +136,7 @@ const FIRST = (() => {
   return {
     start: h => {
       H = h;
-      ({ A, be, cap, el, inTurn, keep, name, openSlot, reload, say, settling, show } = h);
+      ({ A, be, cap, el, keep, name, openSlot, reload, say, settling, show } = h);
     },
     page,
     settled,

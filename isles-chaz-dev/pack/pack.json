@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "38a231e"
+  "commit": "b50f293"
  },
  "files": [
   {
@@ -589,8 +589,8 @@
   {
    "path": "scripts/bag.js",
    "mediaType": "text/javascript",
-   "bytes": 34831,
-   "sha256": "532a79303fddf30b62d6e31b0c29ee23460e664aa48f88b0af1d32d9b2350485",
+   "bytes": 34849,
+   "sha256": "0fe6e22560dcc636161d699586a95ec23148e947330b83db8b6c3e722466e8bb",
    "annotations": {
     "order": 224
    }
@@ -656,6 +656,24 @@
    "sha256": "ea4b79af65fbea3d03b8f37f48235a705acb35747c30c0bf4fe4e4d264fcee6c",
    "annotations": {
     "order": 186
+   }
+  },
+  {
+   "path": "scripts/book.js",
+   "mediaType": "text/javascript",
+   "bytes": 12512,
+   "sha256": "2dba145a420847aa3e9616ff64c1965563639a74549e3c90d1ad03b0075e3b39",
+   "annotations": {
+    "order": 294
+   }
+  },
+  {
+   "path": "scripts/bootme.js",
+   "mediaType": "text/javascript",
+   "bytes": 2345,
+   "sha256": "002a055de97e01d58162df561431ae808571f1417b0055515905c0e20176b9d7",
+   "annotations": {
+    "order": 295
    }
   },
   {
@@ -1039,8 +1057,8 @@
   {
    "path": "scripts/feedback.js",
    "mediaType": "text/javascript",
-   "bytes": 9738,
-   "sha256": "de027bffbbd0ca8c30268b16e1765b3c0c3955935c34a63de8508a6c408b702f",
+   "bytes": 9744,
+   "sha256": "b3ca9aeb54333006f1945dda98639aaf4fd648a00cbec693a64d7df9b559a15b",
    "annotations": {
     "order": 223
    }
@@ -1084,8 +1102,8 @@
   {
    "path": "scripts/firstpage.js",
    "mediaType": "text/javascript",
-   "bytes": 5414,
-   "sha256": "324e8bb1ff8dea1157e93a64c4b8a875aece4bca05569342ce05de29f6765d5a",
+   "bytes": 5403,
+   "sha256": "86133cdff8a0409461aa1bc10dd7ae8d04d573d4b19a6ab71629b2982da9d81d",
    "annotations": {
     "order": 274
    }
@@ -1363,10 +1381,10 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 125295,
-   "sha256": "c1102d37a8e13d08e729ba300c3be2335d585af042c21fa8a467a6fc894ca94b",
+   "bytes": 112453,
+   "sha256": "fe1049af107778d0991bb2390515460009794439023fb6c2eb01a81fbef4d6b1",
    "annotations": {
-    "order": 294
+    "order": 296
    }
   },
   {
@@ -1570,8 +1588,8 @@
   {
    "path": "scripts/maker.js",
    "mediaType": "text/javascript",
-   "bytes": 10254,
-   "sha256": "64ea43ce1eeca81cb3e0e97867629d1649c036c635f6c8ce1c24a2c30aa2a606",
+   "bytes": 10092,
+   "sha256": "9e5167120b7b81c86e7bb5903fa94fee098c8a34f48c9cc389dcbbab65a41f7a",
    "annotations": {
     "order": 289
    }
@@ -1759,8 +1777,8 @@
   {
    "path": "scripts/pages.js",
    "mediaType": "text/javascript",
-   "bytes": 14365,
-   "sha256": "8f5027248a32eea4efb9b2ec9f4eee578755924e812e8f6210c435496b398b65",
+   "bytes": 14228,
+   "sha256": "3a219b8d5cc8d9e785a9eb00602db82ca7490187ca467d820ec86d318e4d8fc1",
    "annotations": {
     "order": 272
    }
@@ -2137,8 +2155,8 @@
   {
    "path": "scripts/settings.js",
    "mediaType": "text/javascript",
-   "bytes": 24985,
-   "sha256": "a9ec54d1b150d290440f8085f326d1dfb304b6a77d518fec0b32260f4e104b24",
+   "bytes": 24949,
+   "sha256": "48116e0ae369cbd60cec6dbefffc8491702604cd306d465c06843aabe32f3082",
    "annotations": {
     "order": 281
    }

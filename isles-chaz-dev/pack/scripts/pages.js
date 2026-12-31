@@ -1,34 +1,12 @@
 // Pages of the book that are about something no script has to itself yet: the fish and what lay on the sea floor, the album, the diary, who might live on my island, and the roadmap. Each of them puts what it shows into p. Once fishing or the album has a script of its own, its page goes there.
 // Settings is settings.js, and most others are with what they are about (BAG.page, FRIENDS.page).
-// For isles.js: PAGES.start({el, pic, ...}) before the book is opened: how a page is built, and what these ask or do. S is asked for each time, for the save may be another one by then.
+// For isles.js: PAGES.start({el, cap, ...}) before the book is opened: how a page is built, and what these ask or do. S is asked for each time, for the save may be another one by then.
 "use strict";
 const PAGES = (() => {
   const W = WORDS,
     I = B3_ISLES;
   const { boat, fleet } = SHIPYARD;
-  let H,
-    el,
-    pic,
-    inTurn,
-    found,
-    day,
-    isl,
-    name,
-    cap,
-    adrift,
-    homeOf,
-    moveIn,
-    show,
-    HOUR,
-    g,
-    keep,
-    hearts,
-    over,
-    pairOf,
-    set,
-    sight,
-    stuck,
-    toAgents;
+  let H, el, name, cap, adrift, homeOf, moveIn, show, HOUR, g, keep, hearts, over, pairOf, set, stuck;
   // the list on the map: anywhere one has been before
   const ferry = p => {
     if (TOGETHER.on() || AWAY.on) return;
@@ -54,35 +32,12 @@ const PAGES = (() => {
   return {
     start: q => {
       H = q;
-      ({
-        el,
-        pic,
-        inTurn,
-        found,
-        day,
-        isl,
-        name,
-        cap,
-        adrift,
-        homeOf,
-        moveIn,
-        show,
-        HOUR,
-        g,
-        keep,
-        hearts,
-        over,
-        pairOf,
-        set,
-        sight,
-        stuck,
-        toAgents,
-      } = q);
+      ({ el, name, cap, adrift, homeOf, moveIn, show, HOUR, g, keep, hearts, over, pairOf, set, stuck } = q);
     },
     fish: p => {
       const n = W.fish.filter(f => H.S.fish[f.id]).length;
       p.append(
-        found(n, W.fish.length, "found"),
+        BOOK.found(n, W.fish.length, "found"),
         el(
           "div",
           "grid",
@@ -91,7 +46,7 @@ const PAGES = (() => {
             return el(
               "div",
               "it" + (r ? "" : " no"),
-              inTurn(f.id),
+              BOOK.inTurn(f.id),
               el("b", "", r ? f.name : "Not yet"),
               r ? f.say : null,
               r
@@ -111,14 +66,14 @@ const PAGES = (() => {
                 : el(
                     "span",
                     "",
-                    isl(f.at) + (f.on ? ". " + cap(f.on.map(o => HOUR[o]).join(" or ")) + "." : ". Any time."),
+                    BOOK.isl(f.at) + (f.on ? ". " + cap(f.on.map(o => HOUR[o]).join(" or ")) + "." : ". Any time."),
                   ),
             );
           }),
         ),
         el("h3", "", "From the sea floor"),
         el("p", "dim", "Swim out to where gold comes up from the deep, and dive for the chest."),
-        found(SWIM.list.filter(q => SWIM.have[q.id]).length, SWIM.list.length, "found"),
+        BOOK.found(SWIM.list.filter(q => SWIM.have[q.id]).length, SWIM.list.length, "found"),
         el(
           "div",
           "grid",
@@ -127,7 +82,7 @@ const PAGES = (() => {
             return el(
               "div",
               "it" + (k ? "" : " no"),
-              pic(SWIM.icon(q)),
+              BOOK.pic(SWIM.icon(q)),
               el("b", "", k ? q.name : "Not yet"),
               k ? q.say : null,
               k > 1 ? el("div", "", el("span", "", k + " of them")) : null,
@@ -154,7 +109,7 @@ const PAGES = (() => {
               const a = el("a", "", "Save");
               a.href = u;
               a.download = c.replace(/[^\w]+/g, "-").toLowerCase() + ".png";
-              const i = pic(u);
+              const i = BOOK.pic(u);
               i.alt = c;
               const s = el("button", "", "Share");
               s.setAttribute("aria-label", "Share: " + c);
@@ -163,7 +118,7 @@ const PAGES = (() => {
                 "figure",
                 "",
                 i,
-                el("figcaption", "", el("span", "", c + ", " + day(t)), a, ...(SHARE.pictures ? [s] : [])),
+                el("figcaption", "", el("span", "", c + ", " + BOOK.day(t)), a, ...(SHARE.pictures ? [s] : [])),
               );
             }),
         ),
@@ -225,7 +180,7 @@ const PAGES = (() => {
                 b = el(
                   "button",
                   "it",
-                  inTurn(n, 128),
+                  BOOK.inTurn(n, 128),
                   el("b", "", cap(name(n))),
                   el("span", "", here ? "Lives here" : "Ask them over"),
                 );
@@ -328,7 +283,7 @@ const PAGES = (() => {
     guests: p => {
       const n = W.guests.filter(q => H.S.met[q.id]).length;
       p.append(
-        found(n, W.guests.length, "met"),
+        BOOK.found(n, W.guests.length, "met"),
         el("p", "dim", "The more you put out on an island, the more come."),
         el(
           "div",
@@ -338,7 +293,7 @@ const PAGES = (() => {
             return el(
               "div",
               "it" + (r ? "" : " no"),
-              inTurn(q.id),
+              BOOK.inTurn(q.id),
               el("b", "", r ? q.name : "Not yet"),
               el(
                 "span",
@@ -347,9 +302,9 @@ const PAGES = (() => {
                   ? r.n +
                       (r.n === 1 ? " visit" : " visits") +
                       " since " +
-                      day(r.first) +
+                      BOOK.day(r.first) +
                       (r.gift ? ". Left you: " + r.gift.toLowerCase() : "")
-                  : (q.winter ? "Any island, in winter" : isl(q.at)) +
+                  : (q.winter ? "Any island, in winter" : BOOK.isl(q.at)) +
                       (q.lives
                         ? ". She lives there."
                         : q.need
@@ -384,10 +339,15 @@ const PAGES = (() => {
           "grid close",
           ...mine.map(([k, a, b]) => {
             const o = a === H.S.me ? b : a;
-            return el("div", "it", inTurn(o), el("b", "", cap(name(o))), row(k));
+            return el("div", "it", BOOK.inTurn(o), el("b", "", cap(name(o))), row(k));
           }),
         ),
-        el("div", "row", el("span", "dim", "An agent, such as Claude, can think for whoever is yours."), toAgents()),
+        el(
+          "div",
+          "row",
+          el("span", "dim", "An agent, such as Claude, can think for whoever is yours."),
+          BOOK.toAgents(),
+        ),
       );
       LOCALS.page(p);
       p.append(
@@ -436,7 +396,13 @@ const PAGES = (() => {
           ...W.things
             .filter(t => H.S.have[t.id])
             .map(t => {
-              const b = el("button", "it", pic(sight(t.id)), el("b", "", t.name), el("small", "", LURES.says(t.id)));
+              const b = el(
+                "button",
+                "it",
+                BOOK.pic(BOOK.sight(t.id)),
+                el("b", "", t.name),
+                el("small", "", LURES.says(t.id)),
+              );
               b.disabled = off;
               b.onclick = () => {
                 document.getElementById("book").close();

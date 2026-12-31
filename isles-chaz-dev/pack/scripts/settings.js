@@ -7,7 +7,7 @@ const SETTINGS = (() => {
     $ = id => document.getElementById(id);
   const { padKind } = KEYS;
   const { everybody, myName } = FIRST;
-  let H, A, ago, be, cap, el, fresh, homeward, inTurn, keep, moreIsles, name, openSlot, pick, show, toAgents, version; // prettier-ignore
+  let H, A, be, cap, el, fresh, homeward, keep, moreIsles, name, openSlot, pick, show, version; // prettier-ignore
   const part = (t, ...k) => el("section", "", el("h3", "", t), ...k),
     rows = (...k) => el("div", "set", ...k.flat());
   // a key held down presses again and again, some only after a second: on what asks "Sure?" none of that counts, or it would say yes by itself
@@ -324,7 +324,7 @@ const SETTINGS = (() => {
             row.append(off);
           }
           li.append(
-            W.names[q.me] ? inTurn(q.me, 96) : el("span", "face", ""),
+            W.names[q.me] ? BOOK.inTurn(q.me, 96) : el("span", "face", ""),
             el(
               "div",
               "",
@@ -338,7 +338,7 @@ const SETTINGS = (() => {
                     ? "Not begun yet"
                     : q.on
                       ? "Isles " + q.id
-                      : "Isles " + q.id + (q.last ? ", last played " + ago(q.last) : ""),
+                      : "Isles " + q.id + (q.last ? ", last played " + BOOK.ago(q.last) : ""),
               ),
             ),
             row,
@@ -659,7 +659,7 @@ const SETTINGS = (() => {
   return {
     start(h) {
       H = h;
-      ({ A, ago, be, cap, el, fresh, homeward, inTurn, keep, moreIsles, name, openSlot, pick, show, toAgents, version } = h); // prettier-ignore
+      ({ A, be, cap, el, fresh, homeward, keep, moreIsles, name, openSlot, pick, show, version } = h); // prettier-ignore
     },
     TABS,
     PAGE,
