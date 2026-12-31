@@ -603,7 +603,7 @@ const TOGETHER = (() => {
       const t = (going = setTimeout(() => {
         if (on() || going !== t) return;
         leave();
-        H.toast("Nobody answered. If their door is open, press Connect to try again.", null, "Home");
+        H.toast("Nobody answered. If their door is open, press Connect to try again.", "Home");
       }, PATIENCE));
       redraw();
       await leaving;

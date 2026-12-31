@@ -376,7 +376,7 @@ const OFFERS = (() => {
     if (!h || same(h, q)) return q;
     buttons();
     const p = every.find(p => same(h, p)) || null;
-    if (!p && !g.line) H.toast("That was over before you let go, so nothing was done.", null, h[0]);
+    if (!p && !g.line) H.toast("That was over before you let go, so nothing was done.", h[0]);
     return p;
   };
   let now = {},
