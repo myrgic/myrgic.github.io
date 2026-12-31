@@ -1191,7 +1191,11 @@ const ISLES = (() => {
     if (N.visiting() && p.id === 0) return N.askSeat(p);
     joinGranted(p);
   };
-  const joinGranted = p => {
+  const joined = who => {
+    log("Out in the boat with " + who + ".");
+    toast("You can fish while they steer.", null, "In " + who + "'s boat");
+  };
+  const joinGranted = (p, pending = false) => {
     const m = A.st.me;
     if (SWIM.on) SWIM.out();
     stow();
@@ -1203,8 +1207,7 @@ const ISLES = (() => {
     boat.from = g.isle;
     if (PHOTO.on) PHOTO.shut(); // (or it would give back how near it was ashore)
     A.st.zoom *= g.zk = SHIPS[p.ship.kind].zoom;
-    log("Out in the boat with " + p.who + ".");
-    toast("You can fish while they steer.", null, "In " + p.who + "'s boat");
+    if (!pending) joined(p.who);
   };
   const ashore = (m = A.st.me, boat = ship()) => {
     let best = null;
@@ -5569,12 +5572,23 @@ const ISLES = (() => {
         )
           return false;
         const m = A.st.me;
-        guestBoardOrigin = { x: m.x, y: m.y, z: m.z, yaw: m.yaw, swim: !!SWIM.on, isle: g.isle, from: boat.from };
-        joinGranted(p);
+        guestBoardOrigin = {
+          x: m.x,
+          y: m.y,
+          z: m.z,
+          yaw: m.yaw,
+          swim: !!SWIM.on,
+          isle: g.isle,
+          from: boat.from,
+          who: p.who,
+        };
+        joinGranted(p, true);
         return true;
       },
       confirmGuestBoard: () => {
+        const origin = guestBoardOrigin;
         guestBoardOrigin = null;
+        if (origin && (g.aboard || CABIN.aboard) && g.riding === 0) joined(origin.who);
       },
       rejectGuestBoard: () => {
         const origin = guestBoardOrigin;
@@ -5597,9 +5611,11 @@ const ISLES = (() => {
           if (origin.swim) SWIM.go(origin.x, origin.z, origin.y, true);
           else A.settleIn(m);
           A.st.vis = 0;
+          toast("The captain could not confirm your seat. You are back where you started.", null, "Boat");
         } else if (g.aboard && g.riding === 0) {
           alight();
           if (g.aboard) overboard();
+          toast("You are out of the boat again.", null, "Boat"); // (the captain may have got out, or their seats changed)
         }
       },
       sit: (b, o, seat, line, spot) => {
