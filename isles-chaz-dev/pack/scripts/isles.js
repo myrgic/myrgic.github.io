@@ -4544,7 +4544,7 @@ const ISLES = (() => {
     A.st.vis = 0;
     keep();
   };
-  // ---- the card table (cards.js): where it stands, who comes over to deal, and where he stands to do it (he comes round by the right, where no stool is)
+  // ---- the card table: where it stands and who comes over to deal: dealer.js
   // near enough to the fire, and somebody to play with
   // who is at home on Hearth Isle and has nothing better to do, the nearest to the fire first
   const company = () =>
@@ -4562,14 +4562,7 @@ const ISLES = (() => {
           )
           .sort((a, b) => dist(a, { x: 0, z: 0 }) - dist(b, { x: 0, z: 0 }))
           .map(b => b.name);
-  // whoever is over, and where I am
-  const crowd = () =>
-    N.on()
-      ? [...N.people.values()]
-          .filter(p => p.b && N.here(p))
-          .map(p => ({ id: p.id, name: p.who, as: p.b.name, b: p.b, on: p.on }))
-      : [];
-  let speak = null; // (somebody who is only there for a while, at the table or by the fire, says something: nobody else over hears it)
+  const { crowd } = N; // (whoever is over, and where I am)
   // somewhere within so many steps of a place
   const some2 = (b, c, r) => {
     for (let n = 0; n < 30; n++) {
@@ -4580,69 +4573,7 @@ const ISLES = (() => {
     }
     return some(b, b.isle);
   };
-  const TABLE = { x: PLAN.hearth.TABLE[0], z: PLAN.hearth.TABLE[1] },
-    DEALS = [TABLE.x, TABLE.z - 8.6],
-    atTable = () => !adrift() && dist(TABLE, A.st.me) < 16,
-    cards = h =>
-      Object.assign(h, {
-        get S() {
-          return S;
-        },
-        words: W,
-        el,
-        cap,
-        name,
-        log,
-        keep,
-        gift,
-        show,
-        clean: N.clean,
-        pick: fresh1,
-        toast: (t, title) => toast(t, null, title),
-        gifts: () => W.things.some(t => !S.have[t.id]),
-        showing: t => $("book").open && $("page").dataset.tab === t,
-        first: (k, c, t) => {
-          if (!SAVE.first(k)) return;
-          log(t + ".");
-          wish(c);
-        },
-        here: b => A.st.herd.includes(b),
-        has: n => typeof n === "string" && !!A.kindOf(n),
-        me: () => A.st.me.name,
-        cam: () => last,
-        over: i => N.looks(i),
-        company: () =>
-          A.st.herd
-            .filter(
-              b =>
-                !b.guest && !b.held && b.K.legs !== false && Object.hasOwn(W.names, b.name) && b.name !== A.st.me.name,
-            )
-            .sort((a, b) => dist(a, TABLE) - dist(b, TABLE))
-            .map(b => b.name),
-        fetch: () => {
-          const L = A.st.herd.filter(b => !b.guest && !b.talk && !b.held && b.isle === HOME);
-          return L.find(b => b.name === "duke") || L.find(b => b.act !== "sleep") || L[0] || null;
-        },
-        call: b => {
-          if (b.talk) return;
-          b.seat = undefined;
-          b.fishing = null;
-          if (Math.hypot(b.x - DEALS[0], b.z - DEALS[1]) < 3) {
-            b.path = b.then = null;
-            if (b.act) rest(b);
-            b.hold = 0.5;
-            b.job = "walk";
-            b.t = 4;
-            if (b.look === undefined && Math.abs(A.turn(Math.atan2(TABLE.x - b.x, TABLE.z - b.z) - b.yaw)) > 0.1)
-              face(b, TABLE);
-          } else if (!b.path || b.job !== "deal") {
-            b.hold = 0;
-            b.job = "deal";
-            send(b, DEALS);
-            if (b.z > TABLE.z - 6) b.path.unshift([TABLE.x + 11, TABLE.z + 3], [TABLE.x + 9.5, TABLE.z - 6]);
-          }
-        },
-      });
+  const { TABLE } = DEALER;
   // ---- the friends who live here, and going to see one of ours: household.js
   const { hush, drop, gather, lay, leaveHome, comeHome } = HOUSEHOLD;
   // looks: what friends who are over look like. Whoever lives here and looks the same steps aside for them, but not somebody an agent thinks for just now
@@ -4749,7 +4680,7 @@ const ISLES = (() => {
       hello,
       through,
       TABLE,
-      atTable,
+      atTable: DEALER.near,
       crowd,
       land,
       water,
@@ -5214,20 +5145,20 @@ const ISLES = (() => {
     A.cv.addEventListener("pointermove", e => {
       if (e.pointerType === "mouse") A.cv.classList.toggle("over", !!pointed(e));
     });
-    CARDS.start(cards({}));
+    launch(DEALER, {
+      HOME,
+      dist,
+      face,
+      rest,
+      last: () => last,
+    });
     const done = t => ($("getup").firstChild.textContent = t);
     launch(CARDTABLE, {
       done,
       icon,
       has: n => !!A.kindOf(n),
       pick: one,
-      speak: (speak = (b, t) => {
-        g.says = g.says.filter(s => s.b !== b || (s.el.remove(), false));
-        const e = el("div", "say", t);
-        $("says").append(e);
-        g.says.push({ b, el: e, t: 2.2 + t.length * 0.035 });
-        SOUND.talk(b, t);
-      }),
+      speak: SPEECH.aside,
     });
     $("getup").onclick = () =>
       GLASS.on
@@ -5276,7 +5207,7 @@ const ISLES = (() => {
     launch(SEEK, {
       toast,
       pick: one,
-      speak: (b, t) => speak(b, t),
+      speak: SPEECH.aside,
       isle: () => g.isle,
       dry: (x, z) =>
         I.h(x, z) > SEA + 0.8 && !A.blocked(Object.assign({}, A.st.me, { x: 1e6, z: 1e6, y: undefined }), x, z),
@@ -5373,7 +5304,7 @@ const ISLES = (() => {
     });
     launch(REGATTA, {
       done,
-      speak: (b, t) => speak(b, t),
+      speak: SPEECH.aside,
       pick: one,
       vessel,
       seat: SHIPS.rowboat.helm,
@@ -5548,7 +5479,7 @@ const ISLES = (() => {
       indoors: () => INDOORS.inside,
       hands,
       pick: one,
-      speak: (b, t) => speak(b, t),
+      speak: SPEECH.aside,
       show: () => show("music"),
       shut: () => {
         $("book").close();

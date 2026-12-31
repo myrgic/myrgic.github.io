@@ -1953,6 +1953,13 @@ const TOGETHER = (() => {
     on: () => visiting() || [...links.values()].some(l => !l.mind),
     visiting,
     here,
+    // everybody who is over and in the same place as I am, as others ask for them
+    crowd: () =>
+      role
+        ? [...people.values()]
+            .filter(p => p.b && here(p))
+            .map(p => ({ id: p.id, name: p.who, as: p.b.name, b: p.b, on: p.on }))
+        : [],
     boat,
     seat,
     aboard,

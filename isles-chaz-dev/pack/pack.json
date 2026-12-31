@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "a0980a2"
+  "commit": "25a85a3"
  },
  "files": [
   {
@@ -902,6 +902,15 @@
    }
   },
   {
+   "path": "scripts/dealer.js",
+   "mediaType": "text/javascript",
+   "bytes": 2725,
+   "sha256": "708ba5d9278932d3193ba37ad1a436d572009e2747c97c498ed953d9a6c5d30b",
+   "annotations": {
+    "order": 246
+   }
+  },
+  {
    "path": "scripts/deck.js",
    "mediaType": "text/javascript",
    "bytes": 12914,
@@ -1096,7 +1105,7 @@
    "bytes": 15728,
    "sha256": "75ff4f6f849fa5d8b045448bc1e36e475b1df5238d5c31412b182d33d9755025",
    "annotations": {
-    "order": 248
+    "order": 249
    }
   },
   {
@@ -1345,10 +1354,10 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 244152,
-   "sha256": "3eee1a9ecf9bacfff0c9502a53f4a064bf1b404197d7f1dd6a5ed7d536c592a3",
+   "bytes": 241430,
+   "sha256": "8b1c29d487c345d29191ee8ae2a3abc4c984cf7125d052b061272627e45e65bb",
    "annotations": {
-    "order": 250
+    "order": 251
    }
   },
   {
@@ -1411,7 +1420,7 @@
    "bytes": 9310,
    "sha256": "ce9b271436710d76ed39bd584ebc3cf8dbfe5a1c44d534d0834335b30479a69e",
    "annotations": {
-    "order": 246
+    "order": 247
    }
   },
   {
@@ -1546,7 +1555,7 @@
    "bytes": 10425,
    "sha256": "7142fde9f844f9170ee97e872212b6e4b8c93172f51dd11f77b7f52e89351e3f",
    "annotations": {
-    "order": 247
+    "order": 248
    }
   },
   {
@@ -1690,7 +1699,7 @@
    "bytes": 17249,
    "sha256": "376bb9b585cdc6ca0710c9f1b509da0f9ca033fd3d7cde7f0ee00c5d045c7488",
    "annotations": {
-    "order": 249
+    "order": 250
    }
   },
   {
@@ -2128,8 +2137,8 @@
   {
    "path": "scripts/speech.js",
    "mediaType": "text/javascript",
-   "bytes": 3671,
-   "sha256": "7630a705ab49d17674603a25c37e148a4c04c03875f205ece5d35eb49fac3961",
+   "bytes": 4168,
+   "sha256": "cb9488b9a185020cc2bf5facc037e7142683465411a41cfd294d5f01e3188acb",
    "annotations": {
     "order": 243
    }
@@ -2272,8 +2281,8 @@
   {
    "path": "scripts/together.js",
    "mediaType": "text/javascript",
-   "bytes": 72878,
-   "sha256": "a2570c582f5eb65712607101a9c69c4f945340f51c59d9ff160d12b69ac73ca1",
+   "bytes": 73158,
+   "sha256": "a1712c51b5494a6cd7e5fe7b8e60a26d2daa5fc9597943d8398113dd1e5fa6fa",
    "annotations": {
     "order": 93
    }
