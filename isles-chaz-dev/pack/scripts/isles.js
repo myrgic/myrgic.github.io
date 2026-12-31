@@ -2722,8 +2722,7 @@ const ISLES = (() => {
       return under(dt, moved);
     }
     STREAM.tick(A.R);
-    if (canFill()) fillIn();
-    else if (tidying.length) tidying.shift()();
+    LAYING.tick();
     ARRIVAL.tick(dt);
     HOURS.tick(dt, aim());
     WATERS.tick(dt);
@@ -4648,176 +4647,8 @@ const ISLES = (() => {
   const { hush, drop, gather, lay, leaveHome, comeHome } = HOUSEHOLD;
   // looks: what friends who are over look like. Whoever lives here and looks the same steps aside for them, but not somebody an agent thinks for just now
   let looks = new Set();
-  // ---- what somebody made (made.js) comes and goes while everything runs
-  let sea = 0;
-  // whatever they were about, they are done with it
-  const calm = b => {
-    if (b.talk) {
-      const c = b.talk;
-      c.a.talk = c.b.talk = null;
-    }
-    b.path = b.then = b.job = b.fishing = null;
-    b.seat = b.look = undefined;
-  };
-  // the land laid out anew. Nobody is left standing in the water, and no boat on land
-  // ours, and those on islands that players raised
-  const houses = () => {
-    A.st.props = A.st.props.filter(p => !p.house);
-    for (const h of INDOORS.HOUSES(I)) {
-      const q = A.place(h.name, h.x, h.z, h.size, h.yaw);
-      if (q) q.fixed = q.house = 1;
-    }
-  };
-  // f lays the sea out anew: what stands on the islands that players raised, whoever is there and the boats beside them go along with those that come to lie elsewhere. but: the id of one that is seen to otherwise. Before `again`
-  const carry = (f, but) => {
-    HELM.home("The sea was laid out anew.");
-    // (while I am in a realm, what stands on the isles is what was kept, and so is where I left them)
-    const st = A.st,
-      K = AWAY.on ? AWAY.kept : null,
-      { herd, props } = K || st,
-      left = K && { x: K.at[0], z: K.at[1] },
-      over = N.visiting(),
-      was = I.L.filter(i => i.made || i.old).map(({ id, x, z, r }) => ({ id, x, z, r })),
-      on = o =>
-        was
-          .map(i => [Math.hypot(o.x - i.x, o.z - i.z) - i.r, i])
-          .filter(q => q[0] < 60)
-          .sort((a, b) => a[0] - b[0])
-          .map(q => q[1])[0],
-      // (what a host has lying about comes from the host. I am there myself, though)
-      all = [
-        left || st.me,
-        ...(over ? [boat] : [boat, ...fleet, ...props.filter(p => !p.fixed), ...herd]),
-        ...(WYRM.b && !WYRM.up ? [WYRM.b] : []),
-      ].map(o => [o, on(o)]);
-    f();
-    for (const [o, i] of all) {
-      const to = i && i.id !== but && I.L.find(q => q.id === i.id),
-        dx = to ? to.x - i.x : 0,
-        dz = to ? to.z - i.z : 0;
-      if (!dx && !dz) continue;
-      if (herd.includes(o)) calm(o);
-      o.x += dx;
-      o.z += dz;
-    }
-    if (left) K.at = [left.x, left.z];
-  };
-  // the same for my boats alone, while the picture is still or again of another sea than mine: f puts the save right, and they lie where it says. The one I took last as well, if I haven't moved it since I left home (`left`)
-  let left = null;
-  const moored = f => {
-    const still = left && !g.aboard && boat.x === left[0] && boat.z === left[1],
-      L = still ? [boat, ...fleet] : fleet;
-    S.fleet = L.map(o => [o.x, o.z, o.yaw, o.kind]);
-    // (where it is over there says nothing about my own sea)
-    S.boat = null;
-    f();
-    L.forEach((o, k) => ([o.x, o.z] = S.fleet[k]));
-    if (still) left = [boat.x, boat.z];
-    S.fleet = fleet.map(o => [o.x, o.z, o.yaw, o.kind]);
-    S.boat = [boat.x, boat.z, boat.yaw, boat.kind];
-  };
-  let owed = false;
-  const again = () => {
-    HELM.home("The sea was laid out anew.");
-    // (while I am in a realm its land is the one that is up: the isles are laid out when I am back)
-    if (AWAY.on) return void (owed = true);
-    owed = false;
-    STREAM.stop(A.R);
-    const st = A.st,
-      m = st.me,
-      was = st.arena;
-    // (the engine makes land again when it has another name)
-    B3_ARENAS.A["isles" + ++sea] = B3_ARENAS.A.isles;
-    // (land has risen where I swim: then I stand on it, and am not left in a river or a pond of it)
-    // (on one of ours the ground says whether I swim there: a bay reaches far in)
-    if (SWIM.on && (I.h(m.x, m.z) > SEA - 0.9 || (q => q && q.made && !q.cut)(I.at(m.x, m.z, 0.95)))) SWIM.out();
-    SWIM.again();
-    const up = adrift() || g.riding !== null;
-    if (!up) {
-      const i = I.at(m.x, m.z, 1.8);
-      if (!i) [m.x, m.z] = root(homeIsle());
-      // (a friend may have changed the land under my feet: out of the water, and from where there is no way off)
-      else if (
-        !onDock(i, m.x, m.z) &&
-        (I.h(m.x, m.z) < SEA || (i.map && i.map.lost.includes(i.map.cellAt(m.x - i.x, m.z - i.z))))
-      )
-        [m.x, m.z] = root(i);
-    }
-    for (const b of st.herd)
-      if (!N.visiting() && !I.L.includes(b.isle)) {
-        b.isle = b.guest ? HOME : homeOf(b);
-        calm(b);
-        [b.x, b.z] = some(b, b.isle, 0.5);
-      }
-    // (the engine sets everybody down where there is ground: not whoever swims)
-    const swims = SWIM.on && [m.x, m.y, m.z];
-    if (!N.visiting()) FLEET.lay();
-    A.enter("isles" + sea, st.tod);
-    if (swims) [m.x, m.y, m.z] = swims;
-    houses();
-    if (g.crew.length && !g.aboard && !SWIM.on) disembark([m.x, m.z], I.at(m.x, m.z, 1.8) || HOME);
-    if (was !== "isles") delete B3_ARENAS.A[was];
-    A.replant();
-    // (those I left at home lie in my own sea, whatever is there in this one)
-    for (const o of N.visiting() ? [boat] : [boat, ...fleet])
-      if (!fits(o.x, o.z, o.kind)) {
-        const q = moor(o.kind, HOME, overBy(o.kind));
-        [o.x, o.z, o.yaw, o.v] = [q.x, q.z, q.yaw, 0];
-      }
-    g.isle = I.at(m.x, m.z, 1.8) || HOME;
-    if (g.line) stow();
-    unsign();
-    WILD.flock();
-    SHELLS.again();
-    spot();
-    where();
-  };
-  // The rest of the isles is there (stream.js): it goes in place of the rough shapes. Whoever stands on land that was there already isn't moved, and all others are set down on what they stand on now
-  const fillIn = () => {
-    const st = A.st,
-      was = st.arena,
-      there = I.L.filter(STREAM.near),
-      firm = b => (b === st.me && adrift()) || there.some(i => Math.hypot(b.x - i.x, b.z - i.z) < i.r * 1.5),
-      at = [st.me, ...st.herd].filter(firm).map(b => [b, b.x, b.y, b.z]),
-      full = STREAM.take();
-    B3_ARENAS.A["isles" + ++sea] = Object.assign((...q) => B3_ARENAS.A.isles(...q), { made: full });
-    A.enter("isles" + sea, st.tod);
-    for (const [b, x, y, z] of at) Object.assign(b, { x, y, z });
-    if (was !== "isles") delete B3_ARENAS.A[was];
-    tidying.push(
-      () => {
-        houses();
-        A.replant();
-      },
-      () => {
-        for (const o of N.visiting() ? [boat] : [boat, ...fleet])
-          if (!(g.aboard && o === ship()) && !(HELM.out && o === boat) && !fits(o.x, o.z, o.kind)) {
-            const q = moor(o.kind, HOME, overBy(o.kind));
-            [o.x, o.z, o.yaw, o.v] = [q.x, q.z, q.yaw, 0];
-          }
-      },
-      () => WILD.flock(),
-      () => SHELLS.again(),
-    );
-  };
-  const tidying = []; // (what is left to do then, one of them to a picture)
-  // (not while somebody is in the middle of something that hangs on what stands about them)
-  const canFill = () =>
-    STREAM.arrived &&
-    !DOING.is("table sled surf away indoors carry studio", "jam race board") &&
-    !(A.st.me.uv || A.st.me.up > 0.5);
-  // behind a curtain, for the land takes a moment
-  const behind = f => {
-    $("book").close();
-    $("veil").classList.add("on");
-    setTimeout(() => {
-      try {
-        f();
-      } finally {
-        setTimeout(() => $("veil").classList.remove("on"), 160);
-      }
-    }, 560);
-  };
+  // ---- the land laid out anew while everything runs: laying.js. Whoever makes islands and people, and what becomes of them: maker.js
+  const { calm, houses, again, behind } = LAYING;
   // what a place is called, for whoever only knows its short name
   const isleName = id =>
     ({
@@ -4830,254 +4661,6 @@ const ISLES = (() => {
       stair: "the Long Stair",
       dream: "a dream",
     })[id] || (I.L.find(i => i.id === id) || { name: "an island" }).name;
-  // onto an island, and the boat I took last comes along
-  const land1 = id => {
-    const i = I.L.find(i => i.id === id),
-      m = A.st.me;
-    if (!i || adrift() || N.visiting()) return;
-    setDown(i);
-  };
-  const setDown = i => {
-    HELM.home("Whoever plays here has taken the boat.");
-    const m = A.st.me;
-    stow();
-    if (m.act) rest(m);
-    [m.x, m.z] = root(i);
-    A.settleIn(m);
-    m.yaw = m.want = Math.atan2(-i.dx, -i.dz);
-    A.st.yaw = m.yaw + Math.PI;
-    A.st.vis = 0;
-    g.isle = i;
-    const q = moor(boat.kind, i, overBy(boat.kind));
-    [boat.x, boat.z, boat.yaw, boat.v] = [q.x, q.z, q.yaw, 0];
-    boat.live = {};
-    where();
-  };
-  // out of the boat and onto that island with everybody in it, for land that has risen beside her
-  const stepOff = i => {
-    const m = A.st.me;
-    if (!g.aboard) return;
-    DECK.back();
-    stow();
-    g.aboard = false;
-    g.riding = null;
-    m.deck = null;
-    m.act = "";
-    m.actK = 0;
-    boat.v = 0;
-    A.st.zoom /= g.zk;
-    [m.x, m.z] = root(i);
-    g.isle = i;
-    disembark([m.x, m.z], i);
-  };
-  // somebody of ours goes to live on that island, or back to where they always lived
-  const moveIn = (n, i) => {
-    if (!S.moved) S.moved = {};
-    if (i) S.moved[n] = i.id;
-    else delete S.moved[n];
-    const b = A.st.herd.find(b => b.name === n && !b.guest),
-      m = A.st.me;
-    if (b && i && i === g.isle && !adrift()) {
-      calm(b);
-      b.act = "";
-      b.actK = 0;
-      b.isle = i;
-      b.x = m.x + Math.sin(m.yaw + 0.7) * 12;
-      b.z = m.z + Math.cos(m.yaw + 0.7) * 12;
-      A.settleIn(b);
-      face(b, m);
-      b.hold = 3;
-      A.strike(b, "wave");
-      say(b, "So this is it! I like it here already.");
-    }
-    if (i) {
-      log(cap(name(n)) + " moved to " + i.name + ".");
-      toast("They live here now.", icon(n), cap(name(n)) + " moved in");
-      if (i.id === S.home) EVENING.did("neighbour");
-    } else log(cap(name(n)) + " moved back.");
-    keep();
-  };
-  let arrived = false;
-  const maker = {
-    homeIsle,
-    rooms: L => (S.rooms = L),
-    settleAt: id => {
-      S.home = id || undefined;
-      EVENING.chose(id);
-      keep();
-    },
-    // over at a friend's: the island that is home there ("" where it is Hearth Isle), once, on the way in. If they make another one home later, nobody is snatched away
-    landAt: id => {
-      if (!N.visiting() || arrived) return;
-      arrived = true;
-      const i = I.L.find(i => i.id === id);
-      if (i && !adrift()) setDown(i);
-    },
-    get api() {
-      return A;
-    },
-    get S() {
-      return S;
-    },
-    words: W,
-    isles: I,
-    el,
-    cap,
-    pic,
-    face: inTurn,
-    icon,
-    chart,
-    show: t => show(t),
-    keep,
-    again,
-    carry,
-    moored,
-    portrait: (d, px, turn, now, near) => portrait(d.name, px, turn, d, now, near),
-    shut: () => $("book").close(),
-    be: n => be(n),
-    here: () => g.isle,
-    me: () => A.st.me,
-    busy: () => adrift() && !(g.aboard && g.riding === null && !N.on() && EVENING.raising()),
-    go: id => behind(() => land1(id)),
-    // something has happened on these isles: in the journal, and said
-    told: t => {
-      log(t);
-      toast(t);
-    },
-    // is whoever plays only walking about, so that the land may be made anew about them?
-    idle: () =>
-      !(
-        adrift() ||
-        settling() ||
-        DOING.is("table game title evening arrival indoors carry photo uses green studio") ||
-        N.visiting() ||
-        !!g.line ||
-        !$("chat").hidden ||
-        $("book").open
-      ),
-    // an island is new, other than it was, or gone. was, now: as they are kept; f: lays it down; then I am on it, if it is there
-    // (stay: somebody else does it, and I am not taken there. A function that says, once the curtain is down, whether it may still be)
-    move: (was, now, f, stay) =>
-      behind(() => {
-        if (N.visiting()) return; // (then it is laid down on coming home)
-        if (stay && !stay()) return;
-        if (stay) TOUR.stop();
-        const old = was && I.L.find(i => i.id === was.id),
-          on = old ? A.st.props.filter(p => !p.fixed && I.at(p.x, p.z) === old) : [],
-          who = old ? A.st.herd.filter(b => b.isle === old) : [];
-        carry(f, was && was.id);
-        if (!was && now) stepOff(I.L.find(i => i.id === now.id));
-        // (what stands there and whoever is there go with it; on land that is smaller now, nearer to the middle)
-        if (now) {
-          who.forEach(calm);
-          const { map } = I.L.find(i => i.id === now.id) || {};
-          for (const p of [...on, ...who]) {
-            const dx = p.x - was.x,
-              dz = p.z - was.z;
-            // (where there is a river now, or a wall, to the nearest place that will do)
-            if (map) {
-              const [x, z] = map.near(dx, dz, who.includes(p));
-              [p.x, p.z] = [now.x + x, now.z + z];
-              continue;
-            }
-            for (let k = 1; k >= 0; k -= 0.1) {
-              p.x = now.x + dx * k;
-              p.z = now.z + dz * k;
-              if (I.h(p.x, p.z) > SEA + 0.5) break;
-            }
-          }
-        } else {
-          A.st.props = A.st.props.filter(p => !on.includes(p));
-          if (was && S.home === was.id) delete S.home;
-          if (was && S.moved) for (const n in S.moved) if (S.moved[n] === was.id) delete S.moved[n];
-          if (was && S.rooms) S.rooms = S.rooms.filter(r => r.isle !== was.id);
-        }
-        again();
-        if (now && !stay) {
-          land1(now.id);
-          if (!was) {
-            log("Raised an island and called it " + now.name + ".");
-            wish(now.name + ", the first day");
-            toast("Nobody has ever stood here before.", null, "Welcome to " + now.name);
-            if (EVENING.on && !S.home) S.home = now.id;
-            EVENING.did("raise");
-          }
-        }
-        keep();
-      }),
-    // somebody is changed, and has another id: whatever was theirs goes over to it
-    swap: (was, id) => {
-      EIDOLONS.gone(was, id);
-      const other = q => q.split("+").map(n => (n === was ? id : n));
-      for (const k of Object.keys(S.bonds))
-        if (k.split("+").includes(was)) {
-          S.bonds[other(k).sort().join("+")] = S.bonds[k];
-          delete S.bonds[k];
-        }
-      for (const f of Object.values(S.fish)) if (f.by === was) f.by = id;
-      SAVE.swap(was, id);
-      out(was);
-      if (S.me === was) as(id);
-    },
-    // somebody moves in, or shows how they look now
-    arrive: (id, isNew) => {
-      // (while I am somewhere else they wait at home, and moved sees to them)
-      if (!AWAY.on) gather();
-      const b = !AWAY.on && A.st.herd.find(b => b.name === id),
-        m = A.st.me;
-      if (b && !adrift()) {
-        b.isle = g.isle;
-        b.x = m.x + Math.sin(m.yaw + 0.7) * 12;
-        b.z = m.z + Math.cos(m.yaw + 0.7) * 12;
-        A.settleIn(b);
-        face(b, m);
-        b.hold = 3;
-        A.strike(b, "wave");
-        say(b, MADE.says(id)[0] || (isNew ? "Hello! Is this where I live?" : "How do I look?"));
-      }
-      if (isNew) {
-        log(cap(name(id)) + " moved in.");
-        toast("They live here now.", icon(id), cap(name(id)) + " moved in");
-        if (S.home && W.homes[id] === S.home) EVENING.did("neighbour");
-      }
-      keep();
-      $("book").close();
-    },
-    goodbye: id => {
-      EIDOLONS.gone(id);
-      out(id);
-      for (const k of Object.keys(S.bonds)) if (k.split("+").includes(id)) delete S.bonds[k];
-      for (const f of Object.values(S.fish)) if (f.by === id) delete f.by;
-      if (S.me === id) {
-        out("vroku");
-        as("vroku");
-      }
-      log(cap(name(id)) + " moved away.");
-    },
-  };
-  // whoever is called that is gone from the isles, and from the boat
-  const out = n => {
-      for (const b of A.st.herd.concat(AWAY.on ? AWAY.kept.herd : [])) if (!b.guest && b.name === n) drop(b);
-      const o = g.crew.find(o => o.name === n);
-      if (!o) return;
-      hush(o);
-      g.crew.splice(g.crew.indexOf(o), 1);
-      g.banter = null;
-      for (const q of g.crew) q.talk = null;
-    },
-    // I am somebody else, just where I am
-    as = n => {
-      const m = A.st.me,
-        b = A.being(n, m.x, m.z);
-      b.yaw = b.want = m.yaw;
-      b.y = m.y;
-      b.r = 1.8;
-      b.live = {};
-      hush(m);
-      S.me = n;
-      delete S.meant;
-      A.st.me = b;
-    };
   // ---- while you were away
   const { back } = MEANWHILE; // (meanwhile.js)
   // which version this is: a release by its number, and anything else as what it was built from (build in area/pack.js)
@@ -5191,12 +4774,45 @@ const ISLES = (() => {
         return boat;
       },
     });
+    launch(LAYING, {
+      boat,
+      fleet,
+      HOME,
+      onDock,
+      root,
+      some,
+      homeIsle,
+      fits,
+      moor,
+      overBy,
+      disembark,
+      unsign,
+      spot,
+      where,
+    });
+    launch(MAKER, {
+      boat,
+      toast,
+      homeIsle,
+      root,
+      moor,
+      overBy,
+      disembark,
+      where,
+      rest,
+      face,
+      pic,
+      inTurn,
+      icon,
+      portrait,
+      be,
+    });
     launch(HOUSEHOLD, {
       homeIsle,
       some,
       root,
-      left: () => (left = [boat.x, boat.z]),
-      ashore: () => (arrived = false),
+      left: LAYING.leave,
+      ashore: MAKER.ashore,
       due: () => (hourT = 0),
     });
     launch(MEANWHILE, {
@@ -5209,7 +4825,7 @@ const ISLES = (() => {
       found,
       day,
       isl,
-      moveIn,
+      moveIn: MAKER.moveIn,
       HOUR,
     });
     launch(SEACHART, {
@@ -5254,13 +4870,13 @@ const ISLES = (() => {
     LOG.write("game", "Started, " + v.short, { seed: CHANCE.seed });
     ALBUM.open();
     bootTrace?.begin("isles.made.load");
-    MADE.load(maker);
+    MADE.load(MAKER.hand);
     bootTrace?.end("isles.made.load");
     if (typeof S.home !== "string") delete S.home;
     if (!S.moved || typeof S.moved !== "object") delete S.moved;
     // (whoever has a part of it looks that through. The packs have to be in before: a critter whose kind isn't here is put aside)
     SAVE.mend();
-    launch(LEND, { ...maker, S, toast }).catch(() => {}); // (without them the packs just aren't told of)
+    launch(LEND, { ...MAKER.hand, S, toast }).catch(() => {}); // (without them the packs just aren't told of)
     // (whoever was somebody out of a pack, before that one came to live here, is them still)
     for (const k of ["me", "meant"]) if (S[k]) S[k] = PACKS.known(S[k]);
     for (const n in S.moved || {})
@@ -5298,7 +4914,6 @@ const ISLES = (() => {
     A.enter("isles", g.tod);
     bootTrace?.end("isles.land.enter");
     bootTrace?.begin("isles.props.houses");
-    sea = 0;
     for (const p of [
       ["fs_stool", BOARD.AT[0], BOARD.AT[1], 0.1, 0],
       ["crafts", ...I.from(I.L[5], PLAN.loose.CRAFTS), 0.62, 0.6],
@@ -6556,12 +6171,12 @@ const ISLES = (() => {
         readied = "";
         $("where").dataset.t = "";
         where();
-        if (owed && !AWAY.on) again();
+        if (LAYING.owed && !AWAY.on) again();
       },
       // the land up here again
       back: () => {
         A.st.tod = g.tod = TOD();
-        A.enter(sea ? "isles" + sea : "isles", g.tod);
+        A.enter(LAYING.name, g.tod);
       },
       company: () => N.visiting() || N.people.size > 0,
       shells: CARDS.purse,
@@ -6710,7 +6325,7 @@ const ISLES = (() => {
       busy: () => adrift() || DOING.is("table game carry"),
       names: () => Object.fromEntries(Object.entries(W.names).filter(q => !W.npc.includes(q[0]))),
       here: () => (AWAY.on ? AWAY.name : (I.at(A.st.me.x, A.st.me.z, 1.7) || { name: "the sea" }).name),
-      go: id => maker.go(id),
+      go: id => MAKER.go(id),
       stand: (x, z) => {
         const i = I.at(x, z, 1.7),
           m = A.st.me;
@@ -6800,7 +6415,7 @@ const ISLES = (() => {
       touch: HANDS.phone,
       version: v.short,
       dots: n => ($("dots").value = S.dots = n),
-      whole: () => !STREAM.part && !tidying.length,
+      whole: () => LAYING.whole,
     });
     bootTrace?.end("isles.ui.save");
     bootTrace?.end("isles.start");
@@ -7090,7 +6705,7 @@ const ISLES = (() => {
     be,
     gift,
     before: () => PACKS.before(),
-    portrait: maker.portrait,
+    portrait: (...q) => MAKER.hand.portrait(...q),
     land: a => {
       const p = AWAY.place(a.name);
       if (p) {

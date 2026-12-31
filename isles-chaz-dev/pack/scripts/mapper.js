@@ -167,7 +167,7 @@ const MAPPER = (() => {
     return [g, u, t].join();
   };
 
-  // H: maker in isles.js; q: the island; ends: buttons for the foot of the page; names: GROWS in made.js
+  // H: MAKER.hand (maker.js); q: the island; ends: buttons for the foot of the page; names: GROWS in made.js
   const page = (p, { H, q, out, ends, names, raise }) => {
     const { el } = H;
     wide(q);

@@ -3,7 +3,7 @@
 //   HOUSEHOLD.drop(b)          somebody goes from the picture. HOUSEHOLD.hush(b): what they are saying goes
 //   HOUSEHOLD.leaveHome()      my things and my company are put by. HOUSEHOLD.lay(L): what a friend has out is laid down here, again whenever it changes
 //   HOUSEHOLD.comeHome()       and all of mine is back
-// For isles.js: HOUSEHOLD.start({g, ...}) before the first of them. Where my boat lay when I left (left), whether I was set down at a friend's yet (ashore) and when the hour is looked at next (due) are kept there.
+// For isles.js: HOUSEHOLD.start({g, ...}) before the first of them. It is handed whom to tell where my boat lay when I left (left: laying.js), that I haven't been set down at a friend's yet (ashore: maker.js) and that the hour is to be looked at (due: isles.js).
 "use strict";
 const HOUSEHOLD = (() => {
   const W = WORDS,
