@@ -82,7 +82,7 @@ const OLDSAVES = (() => {
     if (q.wide > 2) return q;
     q.wide = 3;
     const P = WAS,
-      k = PLAN.SPREAD,
+      k = 1.5, // (how much wider Hearth became)
       marks = [[0, 0], [9, 9], [0, 146], ...["GARDEN", "PATCH", "CART", "HOME", "COTTAGE", "VAN", "TABLE", "BOARD", "STALL", "TREE"].map(n => P[n].map(v => v / k)), ...P.THINGS.map(v => v.map(n => n / k))]; // prettier-ignore
     for (const p of Array.isArray(q.put) ? q.put : []) {
       if (!Array.isArray(p) || !Number.isFinite(p[1]) || !Number.isFinite(p[2])) continue;
@@ -284,6 +284,38 @@ const OLDSAVES = (() => {
     q.wide = 7;
     const LAY = { palm: [-714, -316], pine: [564, -744], ember: [878, 281], frost: [-1101, 225], marsh: [-153, -880], high: [1127, -285], gold: [-810, -1155], loose: [372, 888], lantern: [-531, 714] }, // prettier-ignore
       K = PLAN.K,
+      // (where things stood on them then)
+      THERE = {
+        palm: { WRECK: [-60, 40], SHADE: [44, -46], BALL: [34, 26] },
+        pine: { CAMP: [72, -60], RANGE: [-52, -14] },
+        ember: { RING: [-92, 0], PILE: [60, 86] },
+        lantern: { ARCH: [-12, 0], WAS: [-63, 20] },
+        loose: {
+          MILL: [-34, -62],
+          BENCH: [4, -42],
+          NUT: [-66, 34],
+          SHOP: [-10, 52],
+          CRAFTS: [22, 64],
+          TUB: [26, -62],
+          CHESS: [70, 90],
+          TOWER: [90, 110],
+          DECKS: [80, 120],
+          RIVET: [30, -40],
+        },
+        marsh: { HUT: [-12, -62] },
+        frost: { POND: [32, -46], HILL: [-54, -42], IGLOO: [-16, 56], SPRING: [-78, 32], HOOP: [40, 72] },
+        high: {
+          SHOP: [-54, -32],
+          SHED: [-6, -80],
+          HOUSE: [46, -34],
+          TOWER: [78, -58],
+          LOUNGE: [-40, 74],
+          HEAP: [86, 30],
+          BED: [14, 24],
+          LADY: [4, 46],
+        },
+        gold: { STAGE: [-34, -42], ECHO: [44, -26], DOOR: [58, -44], DIE: [-66, 30], CAT: [-6, -20] },
+      },
       L = Object.entries(LAY).map(([id, [x, z]]) => ({
         x,
         z,
@@ -295,11 +327,11 @@ const OLDSAVES = (() => {
       const o = !gone.has(p) && L.find(o => o.i && Math.hypot(p[1] - o.x, p[2] - o.z) < 240);
       if (!o) continue;
       gone.add(p);
-      const [P, W] = [PLAN[o.i.id], PLAN.WAS[o.i.id]],
+      const [P, W] = [PLAN[o.i.id], THERE[o.i.id]],
         own = ["marsh", "frost", "high", "gold"].includes(o.i.id),
         flat = v => (own ? [v[0], v[1]] : [o.i.dx * v[0] + o.i.dz * v[1], o.i.dz * v[0] - o.i.dx * v[1]]),
         [a, b] = [p[1] - o.x, p[2] - o.z],
-        marks = Object.keys(W).filter(n => Array.isArray(W[n]) && typeof W[n][0] === "number" && P[n]).map(n => [flat(W[n]), flat(P[n])]), // prettier-ignore
+        marks = Object.keys(W).filter(n => P[n]).map(n => [flat(W[n]), flat(P[n])]), // prettier-ignore
         m = marks.map(m => [Math.hypot(a - m[0][0], b - m[0][1]), m]).sort((s, t) => s[0] - t[0])[0];
       let [x, z] = m && m[0] < 30 ? [m[1][1][0] + a - m[1][0][0], m[1][1][1] + b - m[1][0][1]] : [a * o.k, b * o.k];
       // (where there was land and is water now: to the nearest that is dry)

@@ -4877,7 +4877,7 @@ const ISLES = (() => {
       ["log", 17, 13, 0.9, 0.9],
       ["log", -18, 10, 0.9, -0.8],
       ["fs_stool", TABLE.x, TABLE.z, 0.2, 0],
-      // (benches, a well, a pond: land2.js, PLAN)
+      // (benches, a well, a pond: `props` in the island's pack)
       ...I.L.flatMap(i =>
         PLAN[i.id] ? PLAN[i.id].props.map(([n, u, v, k, w]) => [n, ...B3_MORE.spotOn(i, [u, v]), k, w]) : [],
       ),
@@ -5609,7 +5609,7 @@ const ISLES = (() => {
     });
     launch(GAZE);
     // (what stands here for everybody to use: the camp fire so far)
-    launch(EIGENFORM, { inside: () => INDOORS.inside, away: () => AWAY.on }, STACK.packs("things"));
+    launch(EIGENFORM, { inside: () => INDOORS.inside, away: () => AWAY.on }, STACK.packs("stock"));
     launch(SEAT, {
       N,
       table: TABLE,

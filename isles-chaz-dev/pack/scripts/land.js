@@ -19,7 +19,7 @@ const B3_ISLES = (() => {
   ];
   // a place on an island, from its middle: [toward the water, across]
   const placeOn = (i, [u, v]) => [i.x + i.dx * u + i.dz * v, i.z + i.dz * u - i.dx * v];
-  // (they have been made wider twice, and lie farther apart since. How they lay before, for what somebody had put out on them: oldsaves.js, widen. [x, z, how wide], and what stood there: [then], [now])
+  // (they have been made wider twice, and lie farther apart since. How they lay before, for what somebody had put out on them: oldsaves.js, widen. [x, z, how wide], and what stood there: [then], [now]. APART2 and WIDE move none of our ten any more, for their packs say where they lie: they are for old saves)
   const APART2 = 1.5,
     WIDE = 1.9,
     OUT = 1.35,
@@ -84,166 +84,12 @@ const B3_ISLES = (() => {
     { POLES, GARDEN, LINE } = PLAN.hearth;
   /** @type {Isle[]} */
   const L = [
-    {
-      id: "hearth",
-      name: "Hearth Isle",
-      x: 0,
-      z: 0,
-      r: PLAN.hearth.r,
-      p: 0.4,
-      dock: 0,
-      sand: 0xf0dca4,
-      land: 0x86cc60,
-      num: 0,
-      spots: [
-        [0.53, -2.21, "Home is where the fire is. Behind the house, where nobody sweeps."],
-        [0.86, -1.58, "Turn your back on the boat and walk till your feet get sandy."],
-      ],
-    },
-    {
-      id: "palm",
-      name: "Palm Cay",
-      x: -476,
-      z: -211,
-      r: PLAN.palm.r,
-      p: 2.1,
-      dock: 1.2,
-      sand: 0xf8e6b4,
-      land: 0xeedc9c,
-      num: 1,
-      spots: [
-        [0.5, 3.6, "Where the coconuts fall and nobody minds."],
-        [0.62, 5.4, "Ask the tallest palm. It won't answer, but dig anyway."],
-      ],
-    },
-    {
-      id: "pine",
-      name: "Pinewood",
-      x: 376,
-      z: -496,
-      r: PLAN.pine.r,
-      p: 3.7,
-      dock: 5.6,
-      sand: 0xd8c49c,
-      land: 0x5c9c58,
-      num: 0,
-      spots: [
-        [0.12, 0, "As high as the pines go, and then look down."],
-        [0.58, 2.2, "In among the pines, where it is always a bit Sunday."],
-      ],
-    },
-    {
-      id: "ember",
-      name: "Ember Rock",
-      x: 585,
-      z: 187,
-      r: PLAN.ember.r,
-      p: 5.2,
-      dock: 4.4,
-      sand: 0x6c5a58,
-      land: 0x4c3e42,
-      num: 2,
-      spots: [
-        [0.66, 1.0, "Warm underfoot, and warmer the wrong way."],
-        [0.7, 2.9, "In the lee of the smoking hill."],
-      ],
-    },
-    {
-      id: "lantern",
-      name: "Lantern Reef",
-      x: -354,
-      z: 476,
-      r: PLAN.lantern.r,
-      p: 1.3,
-      dock: 2.6,
-      sand: 0xe4d8f0,
-      land: 0x5a9a98,
-      num: 0,
-      spots: [
-        [0.3, 4.6, "Where the lamps grew by themselves."],
-        [0.6, 0.6, "Follow the glow until your shoes light up."],
-      ],
-    },
-    {
-      id: "loose",
-      name: "Loose End",
-      x: 248,
-      z: 592,
-      r: PLAN.loose.r,
-      p: 0.9,
-      dock: 3.53,
-      sand: 0xecc8a0,
-      land: 0x74b888,
-      num: 0,
-      spots: [
-        [0.6, 0.9, "Under the big one. No, the REALLY big one."],
-        [0.66, 4.0, "Righty tighty, lefty loosey, three steps and dig."],
-      ],
-    },
-    {
-      id: "marsh",
-      name: "Soggy Bottom",
-      x: -102,
-      z: -587,
-      r: PLAN.marsh.r,
-      p: 2.8,
-      dock: 0,
-      sand: 0xc8b890,
-      land: 0x7ca054,
-      num: 0,
-      spots: [
-        [0.55, 5.5, "Behind the reeds, where the frogs keep their voices down."],
-        [0.6, 0.35, "Dig where it squelches least. That's here. Just."],
-      ],
-    },
-    {
-      id: "frost",
-      name: "Cold Comfort",
-      x: -734,
-      z: 150,
-      r: PLAN.frost.r,
-      p: 4.4,
-      dock: 1.45,
-      sand: 0xdce4f0,
-      land: 0xf2f6ff,
-      num: 0,
-      spots: [
-        [0.55, 5.0, "Under the snow. Yes, all of it is under the snow. This bit."],
-        [0.6, 2.4, "Behind the hill, where the wind can't find you either."],
-      ],
-    },
-    {
-      id: "high",
-      name: "High Tide",
-      x: 751,
-      z: -190,
-      r: PLAN.high.r,
-      p: 0.4,
-      dock: 4.97,
-      sand: 0xf0dcb4,
-      land: 0x6cb454,
-      num: 0,
-      spots: [
-        [0.78, 5.3, "By the big lamp. The other side of the big lamp."],
-        [0.72, 1.9, "Where Mossy lay down once, for a year."],
-      ],
-    },
-    {
-      id: "gold",
-      name: "Thunderhead",
-      x: -540,
-      z: -770,
-      r: PLAN.gold.r,
-      p: 1.3,
-      dock: 0.62,
-      sand: 0xf8d880,
-      land: 0x8a86f4,
-      num: 0,
-      spots: [
-        [0.72, 3.4, "Behind the stage, where the cables go. Mind the cables."],
-        [0.7, 5.0, "Where the lightning likes it best. She says it's safe."],
-      ],
-    },
+    // (our ten: builtin/ID/pack.json. sand, land: its colours; p: how its shore wavers)
+    ...HOMES.map(({ there, look, ...i }) => ({
+      ...i,
+      sand: parseInt(i.sand.slice(1), 16),
+      land: parseInt(i.land.slice(1), 16),
+    })),
     // ---- beyond the chart: what the old ones left (oldland.js, lost.js). old: nobody lives there, nobody goes there by himself, and nothing is asked for from there; like: whose fish and whose fruit they have
     ...(typeof OLDLAND === "undefined"
       ? []
@@ -256,22 +102,19 @@ const B3_ISLES = (() => {
   // on Loose End, from its middle: [toward the water, across]
   const { MILL, BENCH, NUT } = PLAN.loose,
     HUB = 25;
-  // They lay close together once, with hardly any water between them, and are written down as they lay then: APART2 is how much farther it is now from each to Hearth, and OUT for those beyond the chart
+  // They lay close together once, with hardly any water between them, and have gone further out three times. How they lay first: for old saves (oldsaves.js), and so is what follows from it. was: that; then: how they lay when they were APART2 as far from Hearth (OUT, for those beyond the chart), and how wide they were
+  const FIRST = { hearth: [0, 0], palm: [-476, -211], pine: [376, -496], ember: [585, 187], lantern: [-354, 476], loose: [248, 592], marsh: [-102, -587], frost: [-734, 150], high: [751, -190], gold: [-540, -770] }; // prettier-ignore
   for (const i of L) {
-    const k = i.old ? OUT : APART2;
-    i.was = [i.x, i.z];
-    i.x = Math.round(i.x * k);
-    i.z = Math.round(i.z * k);
-    // (and where they lay before the sea was as wide as it is, and how wide they were: for old saves, isles.js)
-    i.then = [i.x, i.z, i.old ? Math.round(i.r / OLDLAND.BIG.k) : i.id === "hearth" ? i.r : Math.round(i.r / PLAN.K)];
+    const [x, z] = FIRST[i.id] || [i.x, i.z],
+      k = i.old ? OUT : APART2;
+    i.was = [x, z];
+    i.then = [Math.round(x * k), Math.round(z * k), i.old ? Math.round(i.r / OLDLAND.BIG.k) : i.id === "hearth" ? i.r : Math.round(i.r / PLAN.K)]; // prettier-ignore
+    if (!i.old) continue;
     // (the lost ones have grown, and lie further out for it)
-    const out = {
-      crown: [100, -3460], ears: [-1300, -3080], stair: [1310, -2980],
-      palm: [-830, -410], pine: [750, -730], ember: [830, 460], frost: [-1080, 270], marsh: [-10, -950], high: [1360, -70], gold: [-730, -1150], loose: [320, 1060], lantern: [-500, 870],
-    }[i.id]; // prettier-ignore
-    // (WIDE: and how much sea there is on top of that. A crossing is to be a crossing)
-    if (out) [i.x, i.z] = out.map(v => Math.round(v * (i.old ? 1.5 : WIDE)));
-    if (i.old) i.home = i.z;
+    [i.x, i.z] = { crown: [100, -3460], ears: [-1300, -3080], stair: [1310, -2980] }[i.id].map(v =>
+      Math.round(v * 1.5),
+    );
+    i.home = i.z;
   }
   for (const i of L) {
     i.dx = Math.sin(i.dock);

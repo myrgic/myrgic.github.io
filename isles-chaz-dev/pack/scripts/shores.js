@@ -1,5 +1,5 @@
 // How the land lies on the nine islands people live on, but for Hearth. Each is its own idea and has its own function; none is a round with something at the back (docs/ISLAND_STUDY.md, "No two alike"). All of it from the middle of the island, as [u: toward the water before its stage, v: across that].
-//   place   where things stand (over PLAN, land2.js): a name: [u, v]; props, signs, folk, ways as the plan has them; leave out what stays
+// (What stands where on them, and the ways, is in each one's pack: builtin/ID/pack.json, PLAN in land2.js.)
 //   s(u, v)       how far inside the shore, in units; below 0 out in the water
 //   y(u, v, s, q) how high it is. q: {flat: as the island was before, noise}
 //   ways    what is cut into the land: {p: [[u, v, height], ...], w, under, high}
@@ -53,14 +53,6 @@ const SHORES = (() => {
     // ---- Palm Cay: a ring of sand, and the sea inside it. One comes in between two stones that lean toward each other
     palm: {
       dock: 1.2,
-      place: {
-        WRECK: [-62, 122], SHADE: [-198, -52], BALL: [-178, 40],
-        props: [["w_surfboard", -70, -206, 1.1, 0.4], ["w_deckchair", -190, -84, 1, 1.0], ["w_hammock", -218, 4, 1.15, 0.9], ["w_castle", 30, 186, 0.62, 0.3], ["w_drums", -150, 8, 0.85, 2.2]],
-        signs: [["The wreck", -94, 142], ["The ball", -160, 62]],
-        ways: [[[-122, 0], [-160, 4], [-196, -40]], [[-140, 6], [-160, 70], [-120, 140], [-60, 172]], [[-160, 4], [-150, -90], [-90, -170], [0, -186]]],
-        clear: [[-62, 122, 28], [-198, -52, 20], [-178, 40, 25], [30, 186, 10], [-70, -206, 8], [-190, -84, 8], [-150, 8, 9]],
-        folk: [[-158, -26], [-190, 84]],
-      },
       s: (u, v) => {
         const r = hypot(u * 0.97, v),
           a = abs(atan2(v, u)),
@@ -84,14 +76,6 @@ const SHORES = (() => {
     // ---- Pinewood: one mountain with a wood on it, that goes up in steps to where the light comes down
     pine: {
       dock: 5.6,
-      place: {
-        CAMP: [70, -96], RANGE: [104, 160], BEAM: [-66, 6],
-        props: [["w_telescope", -62, -22, 1, 2.0], ["w_bench", 40, 30, 0.95, 2.6], ["w_mushroom", 60, 66, 1.2, 0], ["w_mushroom", 42, 86, 0.96, 1], ["w_mushroom", 76, 88, 0.84, 2], ["w_mushroom", 40, 58, 1.08, 3], ["w_gnome", 58, 78, 0.5, 0.8]],
-        signs: [["The camp", 74, -58], ["Archery", 92, 138]],
-        ways: [[[130, 0], [84, 0], [60, 14], [36, 34]], [[84, 0], [78, -40], [72, -78]], [[84, 0], [92, 60], [100, 128]]],
-        clear: [[70, -96, 26], [104, 160, 14], [104, 130, 18], [104, 104, 20], [104, 76, 20], [104, 48, 20], [58, 74, 28], [-66, 6, 16]],
-        folk: [[52, -30], [92, -66], [84, 120]],
-      },
       s: (u, v) => 205 * (1 - hypot((u + 14) / 158, (v + 6) / 232)) * 0.86 + rag(u, v, 1.4) + 10 * sin(v / 31 + 1),
       y: (u, v, s) => {
         const low = s > 0 ? beach(s) + 3.4 * sm(26, 56, s) : beach(s),
@@ -122,7 +106,6 @@ const SHORES = (() => {
     ember: {
       dock: 4.4,
       TOP: 96,
-      place: { ways: [[[150, 0], [122, 10], [98, 62], [66, 112]], [[122, 10], [60, 106], [-10, 124], [-76, 98], [-112, 24]]] },
       s: (u, v) => {
         const d = 200 * (1 - hypot((u + 6) / 192, (v + 4) / 168)) + 12 * sin(atan2(v, u) * 4 + 0.6);
         // (a tongue where it runs into the sea, and another, older one)
@@ -149,7 +132,6 @@ const SHORES = (() => {
     // ---- Cold Comfort: a hollow in a glacier. Ice stands round it on three sides and goes straight down into the water behind
     frost: {
       dock: 1.45,
-      place: {},
       s: (u, v) => {
         const a = atan2(v, u),
           r = hypot(u, v),
@@ -189,7 +171,6 @@ const SHORES = (() => {
     // ---- Soggy Bottom: hardly an island. Hummocks in water to the knee, trees that stand in it, and boards from one to the next
     marsh: {
       dock: 0,
-      place: {},
       LUMPS: [[-128, 64, 30], [-150, -24, 26], [-104, -104, 34], [-30, -150, 28], [44, -140, 33], [116, -112, 24], [-60, 140, 33], [22, 150, 27], [92, 122, 32], [-196, 30, 21], [-172, -96, 20], [-20, -212, 22], [-128, 138, 20], [30, 214, 23], [160, 150, 19], [150, -168, 20]],
       s(u, v) {
         return max(94 + 9 * sin(atan2(v, u) * 5) - hypot(u, v), round(this.LUMPS, u, v)) + rag(u, v, 0.9);
@@ -217,7 +198,6 @@ const SHORES = (() => {
     // ---- High Tide: somebody has made the whole hill into fields, one over the other, with walls between them
     high: {
       dock: 4.97,
-      place: {},
       STEP: [[46, 9], [-40, 9], [-92, 9], [-146, 10], [-182, 10]],
       s: (u, v) => min(172 - abs(v + 6 * sin(u / 40)), 178 - u + 10 * sin(v / 34), u + 226 - 14 * cos(v / 50)) * 0.9 + rag(u, v, 1.1) - 62 * sm(60, 190, abs(v)) ** 2 * (0.4 + 0.6 * sm(-40, 150, u)) - 40 * sm(110, 175, abs(v)) * sm(-120, -220, u),
       y(u, v, s) {
@@ -243,7 +223,6 @@ const SHORES = (() => {
     // ---- Thunderhead: it was struck, and came apart along the crack
     gold: {
       dock: 0.62,
-      place: {},
       CRACK: [[-46, -260], [-128, -150], [-96, -84], [-132, -30], [-100, 26], [-134, 84], [-98, 150], [-150, 262]],
       s(u, v) {
         const a = atan2(v, u) / TAU + 0.5,
@@ -276,15 +255,6 @@ const SHORES = (() => {
     // ---- Loose End: it has come to pieces, and somebody has put boards down
     loose: {
       dock: 3.53,
-      place: {
-        // (each on a piece of its own)
-        SHOP: [2, 152], CRAFTS: [42, 168], CHESS: [142, 148], TOWER: [188, 198], DECKS: [192, 134], RIVET: [48, -140], MILL: [-28, -172], BENCH: [26, -146], TUB: [44, -186], NUT: [-122, 128],
-        props: [["w_telescope", -150, 152, 1, 0.4], ["w_clock", 62, -26, 0.95, 1.2], ["w_gramophone", 30, -166, 0.68, 0.9]],
-        signs: [["The workshop", 40, 128], ["The mill", 6, -124], ["Chess", 106, 176]],
-        ways: [[[84, 0], [30, 0], [22, 50]], [[30, 0], [20, -50]], [[30, 0], [-22, -6]], [[22, 104], [16, 128]], [[14, -104], [10, -140]], [[94, 158], [112, 156]], [[12, -132], [40, -138]]],
-        clear: [[142, 148, 44], [188, 198, 27], [160, 206, 22], [192, 134, 24], [48, -140, 19], [2, 152, 38], [42, 168, 11], [-28, -172, 26], [26, -146, 15], [44, -186, 13], [-122, 128, 26], [30, 8, 16]],
-        folk: [[48, 26], [-2, -138], [14, 30], [110, 170]],
-      },
       BITS: [[30, 0, 64], [14, 160, 60], [6, -164, 66], [-128, 134, 46], [-150, -22, 74], [160, 162, 68], [-60, -92, 13], [-46, 88, 14], [122, -96, 15], [-196, 74, 12]],
       s(u, v) {
         const a = atan2(v, u);
@@ -317,14 +287,6 @@ const SHORES = (() => {
     // ---- Lantern Reef: what is left above water of a ring round something very deep
     lantern: {
       dock: 2.6,
-      place: {
-        ARCH: [-92, 0], WAS: [-118, 108],
-        props: [["w_lilypond", -112, -104, 1.7, 0], ["w_bench", -92, -122, 0.95, -0.6], ["w_snowglobe", -148, 40, 0.83, 0.4]],
-        signs: [["The bells", -66, 40], ["The still water", -96, -80]],
-        ways: [[[-46, 0], [-86, 0]], [[-60, 4], [-84, 50], [-100, 82]], [[-60, -4], [-84, -56], [-100, -84]]],
-        clear: [[-92, 0, 20], [-118, 108, 48], [-112, -104, 20], [-148, 40, 13]],
-        folk: [[-66, 26], [-150, -40], [-60, -60]],
-      },
       s: (u, v) => min(206 - hypot(u, v), hypot(u - 112, v * 0.94) - 158) + rag(u, v, 0.7),
       y: (u, v, s) => {
         const r = hypot(u - 112, v * 0.94);
@@ -372,23 +334,10 @@ const SHORES = (() => {
   };
   for (const [id, S] of Object.entries(ALL)) settle(id, S);
 
-  // ---- the plan (land2.js) as it is on these: some speak of it as [u, v], some as [x, z]
-  const plan = (PLAN, FOLK) => {
-    for (const [id, S] of Object.entries(ALL)) {
-      const P = PLAN[id],
-        own = ["marsh", "frost", "high", "gold"].includes(id),
-        to = own ? S.at : q => q.slice(),
-        N = S.place,
-        named = q => [q[0], ...to(q.slice(1, 3)), ...q.slice(3)];
-      for (const [k, v] of Object.entries(N))
-        if (k === "folk") FOLK[id] = v.map(S.at);
-        else if (k === "ways") P.ways = v.map(L => L.map(to));
-        else if (k === "props" || k === "signs") P[k] = v.map(named);
-        else if (k === "clear") P.clear = v.map(to);
-        else P[k] = [...to(v), ...(P[k] || []).slice(2)];
-      // what has to be level
-      S.level = P.clear.map(q => (own ? [...S.uv(q[0], q[1]), q[2]] : q));
-    }
+  // ---- the plan (land2.js), some of it as [u, v] and some as [x, z]: whatever is kept clear there has to be level
+  const plan = PLAN => {
+    for (const [id, S] of Object.entries(ALL))
+      S.level = PLAN[id].clear.map(q => (PLAN[id].uv ? q : [...S.uv(q[0], q[1]), q[2]]));
   };
 
   // ---- lands that aren't the nine's: an island out of a pack names one (`lay`, made.js), and lies like that instead of in a round. It is written there as data (`ground`), and lands.js makes a table like those above of it, and besides:
