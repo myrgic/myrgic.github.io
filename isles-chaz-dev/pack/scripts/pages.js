@@ -1,5 +1,5 @@
 // Pages of the book that are about something no script has to itself yet: the fish and what lay on the sea floor, the album, the diary, who might live on my island, and the roadmap. Each of them puts what it shows into p. Once fishing or the album has a script of its own, its page goes there.
-// What Settings and What's new are is in isles.js still, and most others are with what they are about (BAG.page, FRIENDS.page).
+// Settings is settings.js, What's new is in isles.js still, and most others are with what they are about (BAG.page, FRIENDS.page).
 // For isles.js: PAGES.start({el, pic, ...}) before the book is opened: how a page is built, and what these ask or do. S is asked for each time, for the save may be another one by then.
 "use strict";
 const PAGES = (() => {
