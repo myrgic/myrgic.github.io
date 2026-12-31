@@ -171,7 +171,7 @@ const SEAT = (() => {
     b.seat = undefined;
     b.hurry = false;
     CARDS.minds.up(b.name);
-    if (b.act) H.rest(b);
+    if (b.act) GETABOUT.rest(b);
   };
   const release = b => {
     b.held = false;
@@ -203,7 +203,7 @@ const SEAT = (() => {
   const end = i => ({ x: i.x + i.dx * (i.end - 6), z: i.z + i.dz * (i.end - 6), isle: i }),
     ground = p => H.isles.at(p.x, p.z, 1.7),
     places = b => {
-      const boarding = H.boatShore(b);
+      const boarding = BOARDING.boatShore(b);
       return {
         home: { x: H.homeOf(b).x + 12, z: H.homeOf(b).z + 12, isle: H.homeOf(b), near: 14 },
         // (what stands there to be used: uses.js, eigenform.js)
@@ -448,7 +448,7 @@ const SEAT = (() => {
         else H.send(b, [dock.x, dock.z], cross);
         return;
       }
-      const to = t.who ? H.beside(b, { x: p.x, z: p.z, isle: i }) || [p.x, p.z] : [p.x, p.z];
+      const to = t.who ? GETABOUT.beside(b, { x: p.x, z: p.z, isle: i }) || [p.x, p.z] : [p.x, p.z];
       H.send(b, to);
     };
     const there = t => {
@@ -690,7 +690,7 @@ const SEAT = (() => {
                 : "")
           : can.includes("sail") && !HELM.shut(b)
             ? "Boat: do board to take it out by yourself. Whoever plays can call it back at any time."
-            : H.boatOffer(b);
+            : BOARDING.boatOffer(b);
       if (boat) o.push(boat);
       const not = CAN.filter(k => !can.includes(k));
       if (not.length) o.push("Not allowed just now: " + not.join(", ") + ".");
@@ -819,7 +819,7 @@ const SEAT = (() => {
                     note(X.happened, "You are ashore at " + q(b.isle.name) + ": " + text);
                   },
                 })
-              : H.boatAct(b, what);
+              : BOARDING.boatAct(b, what);
           if (r.ok) {
             if (what === "board" && aboard(b)) MINDING.boarded(id);
             JAM.seatLeave(b);
@@ -890,7 +890,7 @@ const SEAT = (() => {
             k = id.length % 2 ? 1 : -1;
           H.send(b, [i.x + i.dx * u + i.dz * k * 2.4, i.z + i.dz * u - i.dx * k * 2.4], () => {
             b.look = b.yaw = b.want = Math.atan2(i.dz * k, -i.dx * k);
-            H.cast(b);
+            FISHING.cast(b);
             if (!b.fishing) return note(X.happened, "There is no water within reach of your line there.");
             ROD.told(
               b.fishing,
@@ -1269,9 +1269,9 @@ const SEAT = (() => {
     live: (b, dt) => {
       if (JAM.seatPlaying(b)) return JAM.live(b, dt);
       if (USES.holds(b)) return USES.live(b, dt);
-      if (H.walk(b, dt)) return;
-      H.idle(b, dt);
-      if (MOOD.SOON.includes(b.act) && !b.stop && (b.t -= dt) < 0) H.rest(b);
+      if (GETABOUT.walk(b, dt)) return;
+      GETABOUT.idle(b, dt);
+      if (MOOD.SOON.includes(b.act) && !b.stop && (b.t -= dt) < 0) GETABOUT.rest(b);
     },
     tick: dt => {
       clock += dt;

@@ -269,7 +269,7 @@ const WINTER = (() => {
           if (Math.random() < 0.5) H.say(o, H.fresh(H.words.lines.snowhit));
         } else {
           H.say(o, o.guest ? H.pick(o.guest.say) : H.fresh(H.words.lines.snowhit));
-          H.face(o, b.by);
+          GETABOUT.face(o, b.by);
           if (o.act === "sleep") o.stop = true;
           // (nobody who fishes puts the rod down for it, nor does the owl)
           if (!o.guest && !o.fishing && owed.length < 3 && (b.by === A.st.me || Math.random() < 0.6)) {
@@ -318,8 +318,8 @@ const WINTER = (() => {
       m = A.st.me;
     A.strike(m, "cheer");
     SOUND.chime();
-    if (t) H.toast("It's under Create. There's another here tomorrow.", null, t.name + "!");
-    else H.toast(H.pick(H.words.presents), null, "A present");
+    if (t) SPEECH.toast("It's under Create. There's another here tomorrow.", null, t.name + "!");
+    else SPEECH.toast(H.pick(H.words.presents), null, "A present");
     H.log(t ? "Opened a present: " + t.name.toLowerCase() + "." : "Opened a present under the tree.");
     H.wish("A present under the tree");
     H.keep();

@@ -9,7 +9,7 @@ const BOARDING = (() => {
     { ship, hull, taker, WHEELS } = SAILING;
   const { land, onDock, open, rest, root } = GETABOUT;
   const { R0, SHIPS, boat, byMe, take, toHull } = SHIPYARD;
-  let H, A, HOME, bond, cap, chatter, dist, g, keep, lineOf, log, name, one, rnd, say, stow, toast, topic, wish; // prettier-ignore
+  let H, A, HOME, bond, cap, dist, g, keep, log, name, one, rnd, say, stow, wish; // prettier-ignore
   const near4 = (m, k = boat.kind) =>
     N.people.size
       ? []
@@ -75,7 +75,7 @@ const BOARDING = (() => {
     if (PHOTO.on) PHOTO.shut(); // (or it would give back how near it was ashore)
     A.st.zoom *= g.zk = SHIPS[boat.kind].zoom;
     if (SAVE.first("sail")) {
-      toast("Point where you want to go. Pull up near any shore to get off.", null, "Off we go");
+      SPEECH.toast("Point where you want to go. Pull up near any shore to get off.", null, "Off we go");
     }
   };
   // a seat in a friend's boat
@@ -86,7 +86,7 @@ const BOARDING = (() => {
   };
   const joined = who => {
     log("Out in the boat with " + who + ".");
-    toast("You can fish while they steer.", null, "In " + who + "'s boat");
+    SPEECH.toast("You can fish while they steer.", null, "In " + who + "'s boat");
   };
   const joinGranted = (p, pending = false) => {
     const m = A.st.me;
@@ -207,7 +207,11 @@ const BOARDING = (() => {
       boat.from = b.isle;
       taker(b, boat, 0);
       log(cap(name(b.name)) + " took the boat out.");
-      toast("Call it back from where it lay, whenever you want it.", null, cap(name(b.name)) + " is out in your boat");
+      SPEECH.toast(
+        "Call it back from where it lay, whenever you want it.",
+        null,
+        cap(name(b.name)) + " is out in your boat",
+      );
       keep();
     },
     // (l: what helm.js knows of it, on: is somebody in it. Those who come along: whoever is in it or on another island than it was taken from)
@@ -241,7 +245,7 @@ const BOARDING = (() => {
   const touchdown = (i, from) => {
     if (i !== from && SAVE.first("on_" + i.id)) {
       log("First time on " + i.name + ".");
-      toast("Put something out here and see who comes.", null, i.name);
+      SPEECH.toast("Put something out here and see who comes.", null, i.name);
       wish("Landfall on " + i.name);
     }
   };
@@ -438,7 +442,7 @@ const BOARDING = (() => {
       o.mut -= dt;
       if (o.mut < 0) {
         o.mut = rnd(20, 44);
-        say(o, lineOf(o, "boat"));
+        say(o, SPEECH.lineOf(o, "boat"));
         if (!a && Math.random() < 0.6) {
           o.act = "cheer";
           o.actK = 0.1;
@@ -450,20 +454,20 @@ const BOARDING = (() => {
     // two of the crew get talking
     if (g.banter) {
       const c = g.banter;
-      chatter(c, dt);
+      DAILY.chatter(c, dt);
       if (!c.a.talk) {
         g.banter = null;
         g.chatT = rnd(24, 50);
       }
     } else if (g.crew.filter(b => !b.held).length > 1 && (g.chatT -= dt) < 0) {
       const [p, q] = g.crew.filter(b => !b.held).sort(() => Math.random() - 0.5);
-      g.banter = p.talk = q.talk = { ...topic(p, q), k: 0, t: 0.4 };
+      g.banter = p.talk = q.talk = { ...DAILY.topic(p, q), k: 0, t: 0.4 };
     }
   };
   return {
     start: h => {
       H = h;
-      ({ A, HOME, bond, cap, chatter, dist, g, keep, lineOf, log, name, one, rnd, say, stow, toast, topic, wish } = h); // prettier-ignore
+      ({ A, HOME, bond, cap, dist, g, keep, log, name, one, rnd, say, stow, wish } = h); // prettier-ignore
     },
     near4,
     names,

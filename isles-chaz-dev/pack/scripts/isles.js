@@ -189,7 +189,7 @@ const ISLES = (() => {
     S.log.length = Math.min(S.log.length, 60);
   };
   // ---- what is going on
-  const { SHIPS, R0, afloat, boat, fleet, fits, take, toHull, overBy, moor, cleared } = SHIPYARD; // (the boats there are: ships.js)
+  const { SHIPS, R0, afloat, boat, fleet, fits, toHull, overBy, moor, cleared } = SHIPYARD; // (the boats there are: ships.js)
   const RING = PLAN.ember.RING; // (on Ember Rock, from its middle: toward the water, across)
   const g = {
     aboard: false,
@@ -1942,6 +1942,10 @@ const ISLES = (() => {
         get S() {
           return S;
         },
+        // (the time in the game, asked for anew as well)
+        get T() {
+          return T;
+        },
         api: A,
         A,
         g,
@@ -1949,6 +1953,8 @@ const ISLES = (() => {
         sea: SEA,
         words: W,
         ships: SHIPS,
+        HOME,
+        dist,
         rnd,
         one,
         el,
@@ -1981,99 +1987,39 @@ const ISLES = (() => {
     launch(AIM, { cam: () => last });
     launch(KEYS, { press, stir: () => (quiet = 0) });
     launch(GETABOUT);
-    launch(DRAWN, {
-      dark,
-      get T() {
-        return T;
-      },
-    });
-    launch(EMBERS, {
-      dark,
-      get T() {
-        return T;
-      },
-    });
-    launch(SAILING, {
-      dist,
-      get T() {
-        return T;
-      },
-    });
+    launch(DRAWN);
+    launch(EMBERS);
+    launch(SAILING);
     launch(BOARDING, {
-      HOME,
       bond,
-      chatter,
-      dist,
-      lineOf,
-      toast,
-      topic,
-      get T() {
-        return T;
-      },
     });
     launch(DAILY, {
-      HOME,
-      dist,
       bond,
-      cast,
       hearts,
-      line,
       pairOf,
       seat,
-      get T() {
-        return T;
-      },
     });
-    launch(VISITORS, {
-      dist,
-    });
+    launch(VISITORS);
     launch(OFFERS, {
-      HOME,
-      dist,
-      near4,
-      names,
-      dig,
-      fishing,
-      ashore,
-      alight,
-      overboard,
-      join,
-      board,
       hello,
       through,
-      TABLE,
       atTable: DEALER.near,
       crowd,
-      water,
     });
     launch(FISHING, {
       ease1,
-      dist,
       lies,
-      taker,
-      hands,
-      get T() {
-        return T;
-      },
     });
     launch(LAYING, {
-      HOME,
       homeIsle,
-      disembark,
       unsign,
-      spot,
       where,
     });
     launch(MAKER, {
-      toast,
       homeIsle,
-      leaveBoat,
-      disembark,
       where,
       pic,
       inTurn,
-      icon,
-      portrait,
       be,
     });
     launch(HOUSEHOLD, {
@@ -2094,12 +2040,9 @@ const ISLES = (() => {
       isl,
       moveIn: MAKER.moveIn,
       HOUR,
-      boat,
-      fleet,
       hearts,
       over,
       pairOf,
-      putOn,
       set,
       sight,
       stuck,
@@ -2118,7 +2061,6 @@ const ISLES = (() => {
     });
     launch(FIRST, {
       be,
-      calm,
       home: HOME,
       inTurn,
       openSlot,
@@ -2131,14 +2073,11 @@ const ISLES = (() => {
     launch(SETTINGS, {
       ago,
       be,
-      everybody,
       fresh,
       homeward,
       inTurn,
       moreIsles,
-      myName,
       openSlot,
-      padKind,
       pick: oneOf,
       toAgents,
       version,
@@ -2155,7 +2094,6 @@ const ISLES = (() => {
       },
     });
     launch(SEACHART, {
-      fleet,
       get boat() {
         return boat;
       },
@@ -2363,7 +2301,6 @@ const ISLES = (() => {
     }
     bootTrace?.begin("isles.systems.start");
     launch(WYRM, {
-      met,
       pick: fresh1,
       settle: m => {
         rest(m);
@@ -2549,14 +2486,11 @@ const ISLES = (() => {
       if (e.pointerType === "mouse") A.cv.classList.toggle("over", !!pointed(e));
     });
     launch(DEALER, {
-      HOME,
-      dist,
       last: () => last,
     });
     const done = t => ($("getup").firstChild.textContent = t);
     launch(CARDTABLE, {
       done,
-      icon,
       has: n => !!A.kindOf(n),
       pick: one,
       speak: SPEECH.aside,
@@ -2606,7 +2540,6 @@ const ISLES = (() => {
       },
     });
     launch(SEEK, {
-      toast,
       pick: one,
       speak: SPEECH.aside,
       isle: () => g.isle,
@@ -2707,7 +2640,6 @@ const ISLES = (() => {
       done,
       speak: SPEECH.aside,
       pick: one,
-      vessel,
       seat: SHIPS.rowboat.helm,
       cam: () => last,
       me: () => A.st.me.name,
@@ -2744,8 +2676,6 @@ const ISLES = (() => {
       },
     });
     launch(GLASS, {
-      rest,
-      hands,
       friends: () => crowd().map(p => p.b),
       click: () => SOUND.tap(),
       can: () =>
@@ -2754,7 +2684,6 @@ const ISLES = (() => {
       sights: () => I.L.map(i => [i.name, i.x, i.z, i.r]),
     });
     launch(SCREEN, {
-      S,
       decks: PLAN.loose.DECKS,
       sizes: () => (A.replant(), keep()),
       toast: (t, w) => toast(t, null, w),
@@ -2770,7 +2699,6 @@ const ISLES = (() => {
       strike: fishing,
     });
     launch(MIRROR, {
-      S,
       // who is to be seen in it: me, or everybody there is
       people: me =>
         me
@@ -2789,11 +2717,16 @@ const ISLES = (() => {
       busy: () => !!g.line || CARRY.on || (g.aboard && !DECK.at),
       say: t => toast(t, null, "Headset"),
       // what is being said, by the game and by whoever is there
-      heard: () => [...["toast", "words"].map($).filter(e => e && !e.hidden && e.checkVisibility && e.checkVisibility({ opacityProperty: true })).map(e => e.innerText.replace(/\s+/g, " ").trim()), ...g.says.slice(-2).map(s => s.el.textContent)].filter(Boolean), // prettier-ignore
-      aimed,
+      heard: () =>
+        [
+          ...["toast", "words"]
+            .map($)
+            .filter(e => e && !e.hidden && e.checkVisibility && e.checkVisibility({ opacityProperty: true }))
+            .map(e => e.innerText.replace(/\s+/g, " ").trim()),
+          ...g.says.slice(-2).map(s => s.el.textContent),
+        ].filter(Boolean),
       takeUp,
       press,
-      S,
       // (what a hand is at: the nearest there is to do within its reach)
       reached: p => {
         let best = null,
@@ -2812,10 +2745,8 @@ const ISLES = (() => {
       offers: () => [...OFFERS.every.map(q => [q[0], () => takeUp(q)]), VOICE.row()].filter(Boolean), // prettier-ignore
     });
     launch(VIEW, {
-      S,
       say: t => toast(t, null, "View"),
       act: () => press("act"),
-      aimed,
       busy: () => $("book").open || choosing() || UI.titled,
       // (is it for the player to see from where he likes just now?)
       can: () => HEADSET.on ? !(UI.titled || STUDIO.on) : !(DOING.is("title arrival tour dragon swim studio counter boats surf sled ferry") || elsewhere()), // prettier-ignore
@@ -2826,7 +2757,6 @@ const ISLES = (() => {
       carrier: () => (g.aboard || g.riding !== null ? ship() : HEADSET.on ? (FERRY.on && FERRY.hull) || (WYRM.up && WYRM.b) || ((SLED.on || SURF.on) && A.st.me) || null : null), // prettier-ignore
     });
     launch(PHOTO, {
-      rest,
       busy: () => DOING.is("table", "race board") || $("book").open,
       fits: (x, z) =>
         I.h(x, z) > SEA + 0.5 && !A.blocked(Object.assign({}, A.st.me, { x: 1e6, z: 1e6, y: undefined }), x, z),
@@ -2848,7 +2778,6 @@ const ISLES = (() => {
         };
       },
       album: () => (PHOTO.shut(), show("album")),
-      hands,
       canWalk: () => !g.aboard && !WYRM.up && !SWIM.on && !g.line,
       click: () => SOUND.tap(),
       tock: () => SOUND.tone(880, "chimes", 0.5),
@@ -2906,13 +2835,9 @@ const ISLES = (() => {
         keep();
       },
     });
-    launch(VOICE, { S, toast: (t, w) => toast(t, null, w) });
+    launch(VOICE, { toast: (t, w) => toast(t, null, w) });
     launch(N, {
-      boat,
-      hush,
-      drop,
       greet,
-      met,
       only: L => {
         // (while I am somewhere else, once I am back: moved)
         looks = L;
@@ -2922,9 +2847,6 @@ const ISLES = (() => {
       follow,
       through,
       tod: () => TOD(),
-      lay,
-      leaveHome,
-      comeHome,
       put: putOut,
       boardGuest: (p, grant) => {
         if (
@@ -2991,7 +2913,6 @@ const ISLES = (() => {
         b.spot = spot || null;
         taker(b, o, seat - 1, line);
       },
-      vessel,
     });
     launch(GAZE);
     // (what stands here for everybody to use: the camp fire so far)
@@ -2999,23 +2920,11 @@ const ISLES = (() => {
     launch(SEAT, {
       N,
       table: TABLE,
-      walk,
-      idle,
-      rest,
-      cast,
-      beside,
       clean: N.clean,
       visiting: N.visiting,
       changed: id => EIDOLONS.changed(id),
-      boatOffer,
-      boatAct,
-      boatShore,
     });
     launch(HELM, {
-      boat,
-      lend,
-      embark,
-      bring,
       shore: b => !!ashore(b, boat),
       // (or why it can't stay out any longer)
       stays: () =>
@@ -3099,7 +3008,6 @@ const ISLES = (() => {
       },
     });
     launch(STROLL, {
-      ray,
       // how high the ground is there, or the sea over it; null: nothing at all
       floor: (x, z, from) => {
         const y = A.high(x, z, from);
@@ -3180,7 +3088,6 @@ const ISLES = (() => {
     });
     launch(PURR, {
       name,
-      say,
       bond,
       visiting: N.visiting,
       hail: N.hello,
@@ -3471,7 +3378,6 @@ const ISLES = (() => {
       pic,
       sight,
       face: inTurn,
-      portrait,
       shells: CARDS.purse,
       things: () => W.things.filter(t => S.have[t.id]),
       // why nothing can be put out just now
@@ -3611,17 +3517,13 @@ const ISLES = (() => {
     });
     launch(WINTER, {
       fresh: fresh1,
-      face,
       ember: I.L.find(i => i.id === "ember"),
-      S,
-      toast,
       pick: one,
       away: () => N.visiting(),
     });
     launch(DECORATOR, { toast });
     launch(INDOORS, {
       alone: () => !N.people.size,
-      S,
       toast,
       pick: one,
       fish: (n, p, yaw, k) => {
@@ -3710,7 +3612,6 @@ const ISLES = (() => {
       here: () => PANEL.host.here(),
       things: () => W.things,
       nameOf: b => (b.guest ? b.guest.name : W.names[b.name] || (LOCALS.names && LOCALS.names[b.name]) || b.name),
-      calm,
       // (at once: nobody wants to watch the sun go round for it)
       clock: h => {
         g.at = h;
@@ -3719,8 +3620,8 @@ const ISLES = (() => {
         if (h !== null) HOURS.set(h);
       },
     });
-    launch(DECK, { place });
-    launch(RIG, { boat });
+    launch(DECK);
+    launch(RIG);
     launch(ABOARD);
     launch(ROOMS, {
       kept: () => S.rooms,

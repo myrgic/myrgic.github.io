@@ -141,7 +141,7 @@ const SEACHART = (() => {
     // (those that lie together are drawn side by side)
     const lie = [{ x: HOME.x + BOATS.WHO[0], z: HOME.z + BOATS.WHO[1] }];
     if (!TOGETHER.visiting())
-      for (const o of [H.boat, ...H.fleet]) {
+      for (const o of [H.boat, ...SHIPYARD.fleet]) {
         const q = { x: o.x, z: o.z };
         for (let k = 0; k < 6 && lie.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 118 * big); k++) q.x += 122 * big;
         lie.push(q);

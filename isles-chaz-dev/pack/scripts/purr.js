@@ -110,7 +110,8 @@ const PURR = (() => {
       H.heart(m, b);
       // (into the hand: a push from the side away from whoever strokes it)
       if (b.act !== "sleep") GRIP.knock(b, { x: 2 * b.x - m.x, z: 2 * b.z - m.z }, 2.2);
-      if (job.n === 2 && b.act !== "sleep" && !H.visiting()) H.say(b, SAYS[Math.floor(Math.random() * SAYS.length)]);
+      if (job.n === 2 && b.act !== "sleep" && !H.visiting())
+        SPEECH.say(b, SAYS[Math.floor(Math.random() * SAYS.length)]);
     }
   };
   const word = b => (tame(b) ? ["Pet " + H.name(b.name), () => pat(b)] : null);

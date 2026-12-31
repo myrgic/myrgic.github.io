@@ -88,7 +88,7 @@ const BAG = (() => {
           id = n + s;
         if (!turned.has(id)) {
           if (turned.size > 90) turned.clear();
-          turned.set(id, H.portrait(n, 160, -0.5 + (s / TURNS) * Math.PI * 2));
+          turned.set(id, ICONS.portrait(n, 160, -0.5 + (s / TURNS) * Math.PI * 2));
         }
         im.src = turned.get(id);
       },

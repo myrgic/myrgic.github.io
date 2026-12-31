@@ -12,7 +12,8 @@ const LAYING = (() => {
     $ = i => document.getElementById(i);
   const { onDock, root, some } = GETABOUT;
   const { boat, fleet, fits, moor, overBy } = SHIPYARD;
-  let H, A, g, HOME, ship, adrift, stow, homeIsle, homeOf, disembark, unsign, spot, where;
+  const { disembark } = BOARDING;
+  let H, A, g, HOME, ship, adrift, stow, homeIsle, homeOf, unsign, where;
   let sea = 0, // (how often it was laid out: the engine makes land again when it has another name)
     left = null, // (where the boat I took last lay when I left home)
     owed = false;
@@ -134,7 +135,7 @@ const LAYING = (() => {
     unsign();
     WILD.flock();
     SHELLS.again();
-    spot();
+    FISHING.spot();
     where();
   };
   // The rest of the isles is there (stream.js): it goes in place of the rough shapes. Whoever stands on land that was there already isn't moved, and all others are set down on what they stand on now
@@ -185,7 +186,7 @@ const LAYING = (() => {
   return {
     start(h) {
       H = h;
-      ({ api: A, g, HOME, ship, adrift, stow, homeIsle, homeOf, disembark, unsign, spot, where } = h);
+      ({ api: A, g, HOME, ship, adrift, stow, homeIsle, homeOf, unsign, where } = h);
       sea = 0;
     },
     // I leave home, and the boat stays where she is

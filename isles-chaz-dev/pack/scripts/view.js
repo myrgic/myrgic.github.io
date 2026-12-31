@@ -110,7 +110,7 @@ const VIEW = (() => {
   const aim = () => {
     const p = A.st.pitch,
       a = A.st.yaw;
-    return on && !worn && H.holds() ? H.aimed(head().at, [-Math.sin(a) * Math.cos(p), -Math.sin(p), -Math.cos(a) * Math.cos(p)]) : null; // prettier-ignore
+    return on && !worn && H.holds() ? AIM.aimed(head().at, [-Math.sin(a) * Math.cos(p), -Math.sin(p), -Math.cos(a) * Math.cos(p)]) : null; // prettier-ignore
   };
   const point = dt => {
     if ((aimT -= dt) > 0 || !dot) return;

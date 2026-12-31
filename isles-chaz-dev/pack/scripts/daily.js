@@ -11,7 +11,7 @@ const DAILY = (() => {
     TAU = Math.PI * 2,
     { told, fresh1, lineOf } = SPEECH;
   const { beside, face, idle, open, pose, rest, root, send, some, walk } = GETABOUT;
-  let H, A, HOME, adrift, bond, cast, dark, dist, free, g, hearts, line, one, pairOf, rnd, say, seat; // prettier-ignore
+  let H, A, HOME, adrift, bond, dark, dist, free, g, hearts, one, pairOf, rnd, say, seat; // prettier-ignore
   // a place by a fire, a towel: the first that nobody has, or is on the way to
   const spotFor = (b, i, k) =>
     I.SPOTS(i).find(
@@ -194,7 +194,7 @@ const DAILY = (() => {
       send(b, [i.x + i.dx * u + i.dz * q * 2.4, i.z + i.dz * u - i.dx * q * 2.4], () => {
         b.look = b.yaw = b.want = Math.atan2(i.dz * q, -i.dx * q);
         b.t = rnd(70, 170);
-        cast(b);
+        FISHING.cast(b);
       });
     } else {
       const L = A.st.herd.filter(
@@ -270,7 +270,7 @@ const DAILY = (() => {
   const friend = (b, dt) => {
     A.settle(b, dt);
     A.leaping(b, dt);
-    if (b.fishing) line(b.fishing, dt);
+    if (b.fishing) FISHING.line(b.fishing, dt);
     if (b.talk) {
       if (b.talk.a === b) chatter(b.talk, dt);
       idle(b, dt);
@@ -312,7 +312,7 @@ const DAILY = (() => {
   return {
     start(h) {
       H = h;
-      ({ A, HOME, adrift, bond, cast, dark, dist, free, g, hearts, line, one, pairOf, rnd, say, seat } = h); // prettier-ignore
+      ({ A, HOME, adrift, bond, dark, dist, free, g, hearts, one, pairOf, rnd, say, seat } = h); // prettier-ignore
     },
     chatter,
     friend,

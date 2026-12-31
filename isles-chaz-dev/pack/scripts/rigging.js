@@ -77,7 +77,7 @@ const RIG = (() => {
     Q.side += (clamp(s * 2.4, -1, 1) * (0.45 + 0.5 * k) * (0.35 + 0.65 * drawn) - Q.side) * (1 - Math.exp(-dt * 2.4));
     Q.luff += ((1 - drawn) * 0.46 + hard * 0.07 + 0.045 * k - Q.luff) * (1 - Math.exp(-dt * 3));
     Q.ph = (Q.ph + dt * (4.2 + 4.4 * k + 5 * (1 - drawn))) % (Math.PI * 200);
-    if (o === H.boat && (o.set || 0) > 0.6) {
+    if (o === SHIPYARD.boat && (o.set || 0) > 0.6) {
       // (one hears it when it fills, and when it doesn't)
       if (Q.f > 0.8 && Q.was) ((Q.was = 0), SOUND.canvas(1));
       if (Q.f < 0.45) Q.was = 1;

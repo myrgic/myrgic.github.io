@@ -431,7 +431,7 @@ const HEADSET = (() => {
             const c = V.dot(V.norm(V.sub(t.p, from)), to);
             if (c > near1) ((near1 = c), (hit = { tag: t, word: t.textContent, t: far(t.p) }));
           }
-        const o = !hit && H.aimed(from, to);
+        const o = !hit && AIM.aimed(from, to);
         if (o) {
           const w = o.on;
           hit = { offer: o, word: o[0], t: far(w.deck ? [w.deck[12], w.deck[13] + (w.size || 9) / 2, w.deck[14]] : [w.x, (w.y || 0) + (w.up || 0) + (w.size || 9) / 2, w.z]) }; // prettier-ignore

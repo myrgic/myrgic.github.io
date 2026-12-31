@@ -206,7 +206,7 @@ const DECK = (() => {
   };
   const rnd = (a, b = 0) => b + Math.random() * (a - b);
   const set = (b, o, L, line) => {
-    H.place(b, L.x, L.z, L.yaw - o.yaw, o, L.y);
+    SAILING.place(b, L.x, L.z, L.yaw - o.yaw, o, L.y);
     if (line) b.yaw = b.want = L.yaw;
     b.x = b.deck[12];
     b.y = b.deck[13];

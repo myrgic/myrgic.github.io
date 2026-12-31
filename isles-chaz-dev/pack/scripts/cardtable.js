@@ -243,7 +243,7 @@ const CARDTABLE = (() => {
       for (const [c, n] of Object.entries(COURT))
         if (n === who && FACE.has(c)) (A.R.drop(FACE.get(c).m), FACE.delete(c));
     };
-    i.src = H.icon(who, 88);
+    i.src = ICONS.icon(who, 88);
   };
   const COL = new Map(),
     col = h => {

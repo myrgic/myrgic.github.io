@@ -19,7 +19,9 @@ const FISHING = (() => {
     { gift } = VISITORS;
   const { open, rest, pose, onDock } = GETABOUT;
   const { SHIPS, boat } = SHIPYARD;
-  let H, A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, lies, ship, taker, ripple, hands, thing, dark;
+  const { hands } = DRAWN;
+  const { taker } = SAILING;
+  let H, A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, lies, ship, ripple, thing, dark;
   const water = (b, yaws) => {
     for (const a of yaws)
       for (const d of [15, 19, 24]) {
@@ -416,27 +418,7 @@ const FISHING = (() => {
   return {
     start: q => {
       H = q;
-      ({
-        A,
-        g,
-        ease1,
-        rnd,
-        one,
-        cap,
-        name,
-        dist,
-        log,
-        wish,
-        keep,
-        free,
-        lies,
-        ship,
-        taker,
-        ripple,
-        hands,
-        thing,
-        dark,
-      } = q);
+      ({ A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, lies, ship, ripple, thing, dark } = q);
     },
     water,
     cast,

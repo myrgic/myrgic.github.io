@@ -11,30 +11,10 @@ const OFFERS = (() => {
     $ = i => document.getElementById(i);
   const { onDock, land } = GETABOUT;
   const { toHull, byMe, boat } = SHIPYARD;
-  let H,
-    A,
-    g,
-    name,
-    ship,
-    show,
-    adrift,
-    HOME,
-    dist,
-    near4,
-    names,
-    dig,
-    fishing,
-    ashore,
-    alight,
-    overboard,
-    join,
-    board,
-    hello,
-    through,
-    TABLE,
-    atTable,
-    crowd,
-    water;
+  const { TABLE } = DEALER;
+  const { dig, fishing, water } = FISHING;
+  const { near4, names, ashore, alight, overboard, join, board } = BOARDING;
+  let H, A, g, name, ship, show, adrift, HOME, dist, hello, through, atTable, crowd;
   // (an offer that is about somebody, a boat or the dragon: a click on them takes it up as well)
   const about = (b, q) => Object.assign(q, { on: b });
   // (the spyglass goes last of all, behind whatever else there is to do)
@@ -444,31 +424,7 @@ const OFFERS = (() => {
   return {
     start(h) {
       H = h;
-      ({
-        api: A,
-        g,
-        name,
-        ship,
-        show,
-        adrift,
-        HOME,
-        dist,
-        near4,
-        names,
-        dig,
-        fishing,
-        ashore,
-        alight,
-        overboard,
-        join,
-        board,
-        hello,
-        through,
-        TABLE,
-        atTable,
-        crowd,
-        water,
-      } = h);
+      ({ api: A, g, name, ship, show, adrift, HOME, dist, hello, through, atTable, crowd } = h);
       hold();
     },
     pressed,

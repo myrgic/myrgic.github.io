@@ -5,7 +5,9 @@ const SETTINGS = (() => {
   const W = WORDS,
     N = TOGETHER,
     $ = id => document.getElementById(id);
-  let H, A, ago, be, cap, el, everybody, fresh, homeward, inTurn, keep, moreIsles, myName, name, openSlot, padKind, pick, show, toAgents, version; // prettier-ignore
+  const { padKind } = KEYS;
+  const { everybody, myName } = FIRST;
+  let H, A, ago, be, cap, el, fresh, homeward, inTurn, keep, moreIsles, name, openSlot, pick, show, toAgents, version; // prettier-ignore
   const part = (t, ...k) => el("section", "", el("h3", "", t), ...k),
     rows = (...k) => el("div", "set", ...k.flat());
   // a key held down presses again and again, some only after a second: on what asks "Sure?" none of that counts, or it would say yes by itself
@@ -654,7 +656,7 @@ const SETTINGS = (() => {
   return {
     start(h) {
       H = h;
-      ({ A, ago, be, cap, el, everybody, fresh, homeward, inTurn, keep, moreIsles, myName, name, openSlot, padKind, pick, show, toAgents, version } = h); // prettier-ignore
+      ({ A, ago, be, cap, el, fresh, homeward, inTurn, keep, moreIsles, name, openSlot, pick, show, toAgents, version } = h); // prettier-ignore
     },
     TABS,
     PAGE,

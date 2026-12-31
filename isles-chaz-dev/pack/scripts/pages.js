@@ -5,6 +5,7 @@
 const PAGES = (() => {
   const W = WORDS,
     I = B3_ISLES;
+  const { boat, fleet } = SHIPYARD;
   let H,
     el,
     pic,
@@ -21,12 +22,9 @@ const PAGES = (() => {
     HOUR,
     g,
     keep,
-    boat,
-    fleet,
     hearts,
     over,
     pairOf,
-    putOn,
     set,
     sight,
     stuck,
@@ -72,12 +70,9 @@ const PAGES = (() => {
         HOUR,
         g,
         keep,
-        boat,
-        fleet,
         hearts,
         over,
         pairOf,
-        putOn,
         set,
         sight,
         stuck,
@@ -422,7 +417,7 @@ const PAGES = (() => {
         return;
       }
       const off = adrift(),
-        on = off ? 0 : putOn(g.isle);
+        on = off ? 0 : VISITORS.putOn(g.isle);
       p.append(
         el(
           "p",

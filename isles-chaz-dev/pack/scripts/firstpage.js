@@ -6,7 +6,7 @@ const FIRST = (() => {
     N = TOGETHER,
     $ = id => document.getElementById(id);
   const { face } = GETABOUT;
-  let H, A, be, calm, cap, el, inTurn, keep, name, openSlot, reload, say, settling, show; // prettier-ignore
+  let H, A, be, cap, el, inTurn, keep, name, openSlot, reload, say, settling, show; // prettier-ignore
   // ---- the first evening: what you are called, and who you are. However the page is closed, what is picked on it holds
   let picked = null;
   const settled = () => {
@@ -37,7 +37,7 @@ const FIRST = (() => {
     welcome = who => {
       const m = A.st.me;
       if (who) {
-        calm(who);
+        LAYING.calm(who);
         who.act = "";
         who.actK = 0;
         who.x = m.x + Math.sin(m.yaw + 0.5) * 11;
@@ -136,7 +136,7 @@ const FIRST = (() => {
   return {
     start: h => {
       H = h;
-      ({ A, be, calm, cap, el, inTurn, keep, name, openSlot, reload, say, settling, show } = h);
+      ({ A, be, cap, el, inTurn, keep, name, openSlot, reload, say, settling, show } = h);
     },
     page,
     settled,

@@ -522,8 +522,8 @@ const TOGETHER = (() => {
     TAG.gone(i);
     p.el.remove();
     if (role === "host") CARDS.left(i);
-    H.hush(p.b);
-    H.hush(p.mate);
+    HOUSEHOLD.hush(p.b);
+    HOUSEHOLD.hush(p.mate);
     if (!quiet) H.toast("Their boat is a dot on the water already.", p.who + " went home");
   };
   const opened = l => {
@@ -613,7 +613,7 @@ const TOGETHER = (() => {
   };
   // a visitor's own isles are put by while away, and brought out again after
   const away = () => {
-      H.leaveHome();
+      HOUSEHOLD.leaveHome();
       role = "visitor";
       CARDS.reset();
       ROOMS.reset();
@@ -642,7 +642,7 @@ const TOGETHER = (() => {
       LANDS.over();
       MADE.home(!was);
       if (was) {
-        H.comeHome();
+        HOUSEHOLD.comeHome();
         CARDS.reset();
         ROOMS.reset();
         leave();
@@ -934,7 +934,7 @@ const TOGETHER = (() => {
   // the host's islands and characters. Land takes a moment to lay out, so not more often than every few seconds, whatever is sent
   const lays = () => {
     if (!laid || AWAY.on) return;
-    H.lay(laid);
+    HOUSEHOLD.lay(laid);
     laid = null;
   };
   const settle = (dt = 0) => {
@@ -992,7 +992,7 @@ const TOGETHER = (() => {
   const goes = (p, id) => {
     p.place = id;
     if (p.b) {
-      H.hush(p.b);
+      HOUSEHOLD.hush(p.b);
       p.b.live = {};
       [p.b.x, p.b.y, p.b.z] = [p.q.x, p.q.y, p.q.z];
     }
@@ -1016,7 +1016,7 @@ const TOGETHER = (() => {
     if (!p.b || p.b.name !== m.n) {
       const b = A.being(m.n, q.x, q.z);
       if (!b) return;
-      if (p.b) H.hush(p.b);
+      if (p.b) HOUSEHOLD.hush(p.b);
       b.live = {};
       b.y = q.y;
       b.yaw = q.w;
@@ -1059,11 +1059,11 @@ const TOGETHER = (() => {
       const n = m.s[5];
       if (!somebody(n)) {
         if (p.mate) {
-          H.hush(p.mate);
+          HOUSEHOLD.hush(p.mate);
           p.mate = null;
         }
       } else if (!p.mate || p.mate.name !== n) {
-        H.hush(p.mate);
+        HOUSEHOLD.hush(p.mate);
         p.mate = A.being(n, q.x, q.z);
         p.mate.live = {};
       }
@@ -1087,7 +1087,7 @@ const TOGETHER = (() => {
       if (!q || !(guest || somebody(e[1]))) continue;
       let b = herd.get(e[0]);
       if (b && b.name !== e[1]) {
-        H.drop(b);
+        HOUSEHOLD.drop(b);
         b = null;
       }
       if (!b) {
@@ -1120,7 +1120,7 @@ const TOGETHER = (() => {
     for (const [i, b] of herd)
       if (!seen.has(i)) {
         unsign(b);
-        H.drop(b);
+        HOUSEHOLD.drop(b);
         herd.delete(i);
       }
   };
@@ -1199,7 +1199,7 @@ const TOGETHER = (() => {
     }
   };
   const boat = i => {
-    if (i === myId) return H.boat;
+    if (i === myId) return SHIPYARD.boat;
     const p = people.get(i);
     return p && p.ship.to ? p.ship : null;
   };
@@ -1282,14 +1282,14 @@ const TOGETHER = (() => {
           follow(b, b.q, dt);
         }
         if (b.guest && !AWAY.on && !H.g.aboard && !SWIM.on && Math.hypot(b.x - A.st.me.x, b.z - A.st.me.z) < 40)
-          H.met(b);
+          VISITORS.met(b);
       }
     else H.only(new Set([...people.values()].map(p => p.b && p.b.name)));
     if ((sendT -= dt) < 0) {
       sendT = EVERY;
       const g = H.g,
         m = A.st.me,
-        s = H.boat;
+        s = SHIPYARD.boat;
       all(
         {
           t: "p",
@@ -1425,7 +1425,7 @@ const TOGETHER = (() => {
     for (const p of people.values()) {
       const far = A.afar(H.ships[p.ship.kind].room ? 2200 : 800);
       if (!AWAY.on && p.ship.to && Math.hypot(p.ship.x - m.x, p.ship.z - m.z) < far) {
-        const t = Object.assign(H.vessel("boat" + p.id, p.ship), { far });
+        const t = Object.assign(DRAWN.vessel("boat" + p.id, p.ship), { far });
         s.mons.push(t);
         BOATS.gear(s, out, t, p.ship);
       }
@@ -1458,7 +1458,7 @@ const TOGETHER = (() => {
   const hostSeats = () => H.g.crew.length + [...people.values()].filter(p => p.on === 0 || p.boardUntil > clock).length;
   // friends have the first seats (berth), and those one is kept for as well; my own company the others. Whoever sits well stays there, and the crow's nest is taken last
   const placeCrew = () => {
-    const S = H.ships[H.boat.kind].seats,
+    const S = H.ships[SHIPYARD.boat.kind].seats,
       high = i => S[i][4] > 40,
       free = S.map((s, i) => i)
         .slice(hostSeats() - H.g.crew.length)
@@ -1485,11 +1485,11 @@ const TOGETHER = (() => {
     return (
       !!v &&
       v.e === hostBoardEpoch &&
-      v.k === H.boat.kind &&
+      v.k === SHIPYARD.boat.kind &&
       hostCaptains() &&
       (!AWAY.on || CABIN.aboard) &&
-      Math.abs(H.boat.v) < 12 &&
-      Math.hypot(v.x - H.boat.x, v.z - H.boat.z) < 12
+      Math.abs(SHIPYARD.boat.v) < 12 &&
+      Math.hypot(v.x - SHIPYARD.boat.x, v.z - SHIPYARD.boat.z) < 12
     );
   };
   const guestNear = p =>
@@ -1499,7 +1499,7 @@ const TOGETHER = (() => {
     !p.ferry &&
     !p.wyrm?.q?.[8] &&
     clock - p.at <= DOZES &&
-    Math.hypot(p.q.x - H.boat.x, p.q.z - H.boat.z) < 24 + H.ships[H.boat.kind].long;
+    Math.hypot(p.q.x - SHIPYARD.boat.x, p.q.z - SHIPYARD.boat.z) < 24 + H.ships[SHIPYARD.boat.kind].long;
   const consumeHost = (p, m) => {
     const q = placeIn(m.q);
     return (
@@ -1513,18 +1513,18 @@ const TOGETHER = (() => {
       !m.w &&
       somebody(m.n) &&
       !!q &&
-      Math.hypot(q.x - H.boat.x, q.z - H.boat.z) < 24 + H.ships[H.boat.kind].long
+      Math.hypot(q.x - SHIPYARD.boat.x, q.z - SHIPYARD.boat.z) < 24 + H.ships[SHIPYARD.boat.kind].long
     );
   };
   const grantHost = (p, n) => {
-    if (!hostCaptains() || (AWAY.on && !CABIN.aboard) || !guestNear(p) || p.on >= 0 || Math.abs(H.boat.v) >= 12)
+    if (!hostCaptains() || (AWAY.on && !CABIN.aboard) || !guestNear(p) || p.on >= 0 || Math.abs(SHIPYARD.boat.v) >= 12)
       return false;
     if (p.boardUntil > clock && vesselStill(p)) return p.boardNonce === n;
     clearBoard(p);
-    while (hostSeats() >= H.ships[H.boat.kind].seats.length) if (!H.room()) return false;
+    while (hostSeats() >= H.ships[SHIPYARD.boat.kind].seats.length) if (!H.room()) return false;
     p.boardUntil = clock + 15;
     p.boardNonce = n;
-    p.boardVessel = { e: hostBoardEpoch, k: H.boat.kind, x: H.boat.x, z: H.boat.z };
+    p.boardVessel = { e: hostBoardEpoch, k: SHIPYARD.boat.kind, x: SHIPYARD.boat.x, z: SHIPYARD.boat.z };
     return true;
   };
   const askSeat = p => {
@@ -1555,7 +1555,10 @@ const TOGETHER = (() => {
   const berth = (id, on) => {
     const L = [...people.values()].filter(p => p.on === on && p.id !== on).map(p => p.id);
     if (H.g.riding === on) L.push(myId);
-    return Math.max(0, Math.min(H.ships[(boat(on) || H.boat).kind].seats.length - 1, L.filter(i => i < id).length));
+    return Math.max(
+      0,
+      Math.min(H.ships[(boat(on) || SHIPYARD.boat).kind].seats.length - 1, L.filter(i => i < id).length),
+    );
   };
   const aboard = i => [...people.values()].some(p => p.id !== i && p.on === i);
 

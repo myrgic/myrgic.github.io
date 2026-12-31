@@ -563,7 +563,7 @@ const REGATTA = (() => {
         const o = r.o,
           b = r.b,
           at = H.hull(o);
-        s.mons.push(H.vessel("race" + r.lane, o));
+        s.mons.push(DRAWN.vessel("race" + r.lane, o));
         b.act = X.phase === "done" && r.glad ? "cheer" : X.phase === "row" || X.phase === "done" ? "row" : "bench";
         b.ways = { reach: 0, glad: 0, low: 0, look: 0, lean: 0, clock: (((o.ph % TAU) + TAU) % TAU) / 2.6, bare: 1 };
         b.actK = 1;

@@ -51,14 +51,14 @@ const HELM = (() => {
       return lone;
     },
     // why it can't be taken out alone, or ""
-    shut: o => H.lend(o),
+    shut: o => BOARDING.lend(o),
     borrow: (o, { may: ok, tell }) => {
-      const why = H.lend(o);
+      const why = BOARDING.lend(o);
       if (why) return { ok: false, text: why };
-      const { x, z, yaw } = lone || H.boat;
+      const { x, z, yaw } = lone || SHIPYARD.boat;
       lone = { b: o, x, z, yaw, isle: (lone || { isle: o.isle.id }).isle, may: ok, who: new Map(lone ? lone.who : []) };
       lone.who.set(o, tell);
-      H.embark(o);
+      BOARDING.embark(o);
       return { ok: true, text: "You are in the boat, alone. Go to an island, and leave boat at a shore." };
     },
     home: why => {
@@ -67,7 +67,7 @@ const HELM = (() => {
         on = outside();
       if (b === l.b) drop(why || CALLED);
       lone = null;
-      for (const o of H.bring(l, on)) l.who.get(o)(why || CALLED);
+      for (const o of BOARDING.bring(l, on)) l.who.get(o)(why || CALLED);
     },
     take: (o, { to, run, may: ok = () => true, end: f }) => {
       const no = text => ({ ok: false, text }),

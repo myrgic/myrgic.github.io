@@ -39,7 +39,7 @@ const STROLL = (() => {
 
   // where a press meets the ground, the sea or a wall: {x, z}, or null for the sky
   const ground = (x, y) => {
-    const ray = H.ray(x, y);
+    const ray = AIM.ray(x, y);
     if (!ray) return null;
     const [eye, dir] = ray,
       // (the walls that are anywhere near the way of it)
@@ -81,7 +81,7 @@ const STROLL = (() => {
     if (!H.may()) return false;
     // (somebody who was pressed, and not somebody far behind the ground that was)
     const p = ground(e.clientX, e.clientY),
-      [eye] = H.ray(e.clientX, e.clientY) || [[0, 0, 0]],
+      [eye] = AIM.ray(e.clientX, e.clientY) || [[0, 0, 0]],
       off = o => Math.hypot(o.x - eye[0], o.z - eye[2]),
       q = H.over(e);
     if (q && off(q) < (p ? Math.min(FAR, off(p) + 20 + (q === H.boat() ? ISLES.ships[q.kind].long / 2 : 0)) : FAR)) return go({ at: () => (H.here(q) ? { x: q.x, z: q.z } : null), near: q === H.boat() ? 6 : 7 + (q.guest ? q.r : 0), who: q !== H.boat() }); // prettier-ignore

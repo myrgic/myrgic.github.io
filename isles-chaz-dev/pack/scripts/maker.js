@@ -13,30 +13,10 @@ const MAKER = (() => {
     $ = i => document.getElementById(i);
   const { root, rest, face } = GETABOUT;
   const { boat, moor, overBy } = SHIPYARD;
-  let H,
-    A,
-    g,
-    el,
-    cap,
-    name,
-    say,
-    log,
-    wish,
-    show,
-    keep,
-    stow,
-    leaveBoat,
-    adrift,
-    settling,
-    toast,
-    homeIsle,
-    disembark,
-    where,
-    pic,
-    inTurn,
-    icon,
-    portrait,
-    be;
+  const { icon, portrait } = ICONS;
+  const { leaveBoat, disembark } = BOARDING;
+  const { toast } = SPEECH;
+  let H, A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling, homeIsle, where, pic, inTurn, be;
   let maker,
     arrived = false; // (was I set down on the island that is home at a friend's?)
   // onto an island, and the boat I took last comes along
@@ -292,17 +272,12 @@ const MAKER = (() => {
         show,
         keep,
         stow,
-        leaveBoat,
         adrift,
         settling,
-        toast,
         homeIsle,
-        disembark,
         where,
         pic,
         inTurn,
-        icon,
-        portrait,
         be,
       } = h);
       maker = hand();
