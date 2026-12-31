@@ -185,7 +185,8 @@ const VIEW = (() => {
       there = worn || !cam || Math.hypot(cam.eye[0] - q0[0], cam.eye[1] - q0[1], cam.eye[2] - q0[2]) < size(m) * 0.55;
     if (there) {
       s.all = s.mons;
-      s.cut = null;
+      // (in a house one is within its walls: they stay, roof and all, and what they hide isn't drawn, src/b3dgl.js)
+      if (s.cut) s.cut = Object.assign({ within: true }, s.cut);
       s.mons = s.mons.filter(q => q.who !== "hat" + m.id);
     }
     if (!me || !me.pose) return;

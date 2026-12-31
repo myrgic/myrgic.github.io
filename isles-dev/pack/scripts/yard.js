@@ -123,7 +123,7 @@ const YARD = (() => {
           continue;
         }
         // let go: as fast as the hand went, and a little for the wrist
-        n.v = h ? mul(h.v, HEADSET.unit * 1.45) : [0, 0, 0];
+        n.v = h ? mul(h.fling, HEADSET.unit * 1.45) : [0, 0, 0];
         n.w = len(n.v) * 0.3;
         n.by = null;
         n.rest = n.won = false;

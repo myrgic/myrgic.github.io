@@ -2615,6 +2615,12 @@ const ISLES = (() => {
       // (side: 0 the left one, 1 the right; else the middle between them)
       return side === undefined ? [0, 1, 2].map(a => (o[0][a] + o[1][a]) / 2) : o[side];
     };
+  // which hand the rod is in, for whoever has a headset on: the one that threw it out, as long as it is out
+  let rodSide = null;
+  const rodIn = () => {
+    if (!rodSide || rodSide[0] !== g.line || !HEADSET.hand(rodSide[1])) rodSide = [g.line, HEADSET.used];
+    return rodSide[1];
+  };
   // the rod, the line, the float, and what hangs on it
   const tackle = (s, m, L, out) => {
     const V = A.b3,
@@ -2638,9 +2644,16 @@ const ISLES = (() => {
               : p === "bite"
                 ? 0.95 + 0.1 * Math.sin(t * 26)
                 : 0.8 + 0.02 * Math.sin(T * 1.1);
-    const R = V.mm(V.trs(h, yaw, [k, k, k], tip), V.trs([0, -2.2, 0], 0, [1, 1, 1]));
+    // (with a headset on it is in one's own fist, along the thumb, and goes wherever that goes)
+    const own = b === A.st.me && HEADSET.on && !GAZE.on ? HEADSET.fist(rodIn()) : null,
+      basis = q => {
+        const x = V.norm(V.cross(q.t, q.f)),
+          z = V.cross(x, q.t);
+        return new Float32Array([...V.mul(x, k), 0, ...V.mul(q.t, k), 0, ...V.mul(z, k), 0, ...q.at, 1]);
+      };
+    const R = V.mm(own ? basis(own) : V.trs(h, yaw, [k, k, k], tip), V.trs([0, -2.2, 0], 0, [1, 1, 1]));
     // (put down while he holds up what was on it)
-    const down = p === "show" && b === A.st.me;
+    const down = p === "show" && b === A.st.me && !own;
     if (!down) s.mons.push(thing("rod" + b.id, "rod", R));
     const top = V.at(R, [0, 26.6, 0]),
       far = [L.at[0], SEA + 0.25, L.at[1]];
@@ -2690,11 +2703,15 @@ const ISLES = (() => {
         ripple(far);
       }
     } else if (p === "reel" || p === "show") {
-      const hold = [
-          b.x + Math.sin(yaw) * b.size * 0.42,
-          (b.deck ? m.M[13] : b.y) + b.size * (b.deck ? 0.62 : 0.62),
-          b.z + Math.cos(yaw) * b.size * 0.42,
-        ],
+      // (what was caught comes to one's other hand)
+      const other = own && HEADSET.fist(rodIn() === "right" ? "left" : "right"),
+        hold = other
+          ? [other.at[0], other.at[1] - 3.4, other.at[2]]
+          : [
+              b.x + Math.sin(yaw) * b.size * 0.42,
+              (b.deck ? m.M[13] : b.y) + b.size * (b.deck ? 0.62 : 0.62),
+              b.z + Math.cos(yaw) * b.size * 0.42,
+            ],
         q = p === "show" ? 1 : Math.max(0, Math.min(1, (t - 0.7) / 1)),
         e = q * q * (3 - 2 * q);
       if (p === "reel" && t < 0.75 && (!L.rt || T - L.rt > 0.16)) {
@@ -4412,11 +4429,11 @@ const ISLES = (() => {
             pick(
               "Winter",
               [
-                ["0", "In season"],
+                ["0", "Off"],
+                ["2", "In midwinter"],
                 ["1", "All year"],
-                ["-1", "Never"],
               ],
-              String(S.winter || 0),
+              String(S.winter > 0 ? S.winter : 0),
               v => {
                 S.winter = +v;
                 keep();
@@ -4459,6 +4476,7 @@ const ISLES = (() => {
                   pick("You are this tall", [["", "Measure me"], ...[150, 160, 170, 180, 190, 200].map(v => [String(v), v + " cm"])], String(S.vrTall || ""), v => ((S.vrTall = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
                   pick("Match me by", [["", "My height"], ["arms", "My arms"]], S.vrBy || "", v => ((S.vrBy = v), keep(), HEADSET.measure())), // prettier-ignore
                   pick("How large you feel", [["0.6", "Much smaller"], ["0.7", "Smaller"], ["", "As it comes"], ["1", "Larger"], ["1.15", "Much larger"]], String(S.vrSize || ""), v => ((S.vrSize = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
+                  pick("Lines out of your hands", [["", "When you point"], ["at", "Only at things"], ["all", "Always"]], S.vrLine || "", v => ((S.vrLine = v), keep())), // prettier-ignore
                   pick("On the monitor", [["", "Smoothed"], ["off", "Nothing new"]], S.vrShow || "", v => ((S.vrShow = v), keep())), // prettier-ignore
                   pick("Body trackers", [["", "Off"], ["1", "On"]], String(S.vrBody || ""), v => ((S.vrBody = +v || 0), keep())), // prettier-ignore
                   pick("Sharpness in there", [["", "By itself"], ["1", "Full"], ["0.8", "80%"], ["0.65", "65%"]], String(S.vrFine || ""), v => ((S.vrFine = +v || 0), keep())), // prettier-ignore
@@ -6662,6 +6680,8 @@ const ISLES = (() => {
     });
     HEADSET.start({
       api: A,
+      line: () => g.line,
+      rod: () => g.line && rodIn(),
       holds: () => eyeOf === "view",
       busy: () => !!g.line || CARRY.on || (g.aboard && !DECK.at),
       say: t => toast(t, null, "Headset"),

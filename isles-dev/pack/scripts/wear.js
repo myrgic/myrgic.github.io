@@ -63,6 +63,71 @@ const WEAR = (() => {
     KNOWN.set(name, o);
     return o;
   };
+  const C0 = (A, u, r) => add(A, mul(u, r));
+  // Where an elbow goes. Shoulder and hand leave it one freedom: to swing about the line between them. By where the hand is it hangs under an arm held out, behind one that hangs, outside of one that is raised or bent across the chest (`lies`); and from there it swings to where the wrist is easiest: palm down it lifts outward, palm up it goes in under the arm. So a few places round that line are tried, and the one with the least twist in the forearm, the least bend in the wrist, and nothing in the ribs, is taken. Rince, 2026-12-31: before, it only ever pointed down
+  const lies = (s, u) => {
+    const low = sm(0.4, 0.95, -u[1]),
+      high = sm(0.25, 0.9, u[1]),
+      over = sm(0, 0.8, -u[0] * s) * (1 - low),
+      back = sm(0.15, 0.7, -u[2]) * (1 - low * 0.5),
+      mid = Math.max(0, 1 - low - high - over - back);
+    let v = [0, 0, 0];
+    for (const [w, d] of [
+      [mid, [s * 0.5, -1, -0.2]],
+      [low, [s * 0.4, 0, -1]],
+      [high, [s, -0.35, 0.3]],
+      [over, [s * 0.7, -0.75, 0.35]],
+      [back, [s * 0.9, 0.35, -0.3]],
+    ])
+      v = add(v, mul(norm(d), w));
+    return beside(v, u, [s, -0.4, -0.5]);
+  };
+  const elbow = (s, u, x, y, C, f, t, keep, A) => {
+    const p0 = lies(s, u),
+      p1 = cross(u, p0),
+      at = a => add(mul(p0, Math.cos(a)), mul(p1, Math.sin(a))),
+      was = keep["e" + s],
+      cost = a => {
+        const p = at(a),
+          B = add(A, add(mul(u, x), mul(p, y))),
+          d1 = norm(sub(B, A)),
+          d2 = norm(sub(C, B)),
+          n = norm(cross(d1, d2)),
+          // (where the thumb is when nothing is twisted)
+          T0 = mul(cross(d2, n), -1),
+          to = sub(t, mul(d2, dot(t, d2))),
+          sure = sm(0.2, 0.6, len(to)),
+          twist = Math.atan2(dot(to, cross(d2, T0)), dot(to, T0)) * sure,
+          bend = Math.acos(clamp(dot(f, d2), -1, 1)),
+          // (as far as the elbow is inside of the shoulder, in lengths of what it can swing)
+          ribs = Math.max(0, (A[0] - B[0]) * s) / (y + 1e-3);
+        return a * a * 0.6 + twist * twist * 0.85 + bend * bend * 0.3 + ribs * ribs * 1.5 + (was === undefined ? 0 : (a - was) ** 2 * 0.15); // prettier-ignore
+      };
+    let best = 0,
+      least = 1e9;
+    const N = 12,
+      D = 1.9 / N;
+    for (let i = -N; i <= N; i++) {
+      const c = cost(i * D);
+      if (c < least) ((least = c), (best = i));
+    }
+    // (between two of them)
+    const l = cost((best - 1) * D),
+      r = cost((best + 1) * D),
+      q = l + r - 2 * least,
+      a = (best + (q > 1e-6 ? clamp((l - r) / (2 * q), -0.5, 0.5) : 0)) * D;
+    // (an elbow has weight: it follows, and never flicks over from one side to the other)
+    let v = at(a);
+    const old = keep["p" + s] && beside(keep["p" + s], u, v);
+    if (old) {
+      const w = Math.acos(clamp(dot(old, v), -1, 1)),
+        k = w > 1e-4 ? Math.min(w * 0.3, 0.13) / w : 1;
+      v = beside(add(mul(old, 1 - k), mul(v, k)), u, old);
+    }
+    keep["p" + s] = v;
+    keep["e" + s] = Math.atan2(dot(v, p1), dot(v, p0));
+    return v;
+  };
   // an arm: [upper, lower, hand], each {m, o}. A: its shoulder; P: the palm, f, t: fingers and thumb, all in the measure of the model
   const arm = (o, s, A, h, keep) => {
     const a = o.I.arms[s],
@@ -100,8 +165,7 @@ const WEAR = (() => {
       r = clamp(far, Math.abs(L1 - L2) + 0.02, L1 + L2),
       x = (L1 * L1 + r * r - L2 * L2) / (2 * r),
       y = Math.sqrt(Math.max(0, L1 * L1 - x * x)),
-      // where an elbow goes: down, out and a little back, and away from where the fingers point
-      pole = beside(add([s * 0.42, -1, -0.38], mul(f, -0.55)), u, [s, -0.4, -0.5]),
+      pole = elbow(s, u, x, y, C0(A, u, r), f, t, keep, A),
       B = add(A, add(mul(u, x), mul(pole, y))),
       C = add(A, mul(u, r)),
       d1 = norm(sub(B, A)),

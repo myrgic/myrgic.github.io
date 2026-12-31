@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "5c95558"
+  "commit": "015ed8c"
  },
  "files": [
   {
@@ -138,10 +138,17 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-better-map/better-map.webp",
+   "path": "news/2026-12-27-engrams/engrams-2.webp",
    "mediaType": "image/webp",
-   "bytes": 18892,
-   "sha256": "569b8d4128ba59cd654d2aa0bfd335b4d5443b4acdc93a45da0a59634f98defc",
+   "bytes": 34584,
+   "sha256": "c58b19b638b840309fec713dfcdc79a3cb1c84f8e56a155f7b0aa06070c60a97",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-engrams/engrams.webp",
+   "mediaType": "image/webp",
+   "bytes": 62322,
+   "sha256": "2ed7195bc6bd9d7cfd2db4bfdf692e5e144b2f44e040f7d019a09fe229b358e9",
    "annotations": {}
   },
   {
@@ -149,20 +156,6 @@
    "mediaType": "image/webp",
    "bytes": 51302,
    "sha256": "6425fcf629ce3e774b7d4c8e33868ca2a94fad0665a08c0d14d9960488c03bbd",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-a-tidier-developer-mode/a-tidier-developer-mode.webp",
-   "mediaType": "image/webp",
-   "bytes": 111912,
-   "sha256": "aef254b5947acb5837de5a86f8b57e3fb204de68434c239cceeac5b14f3da7b6",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-cog-on-greenhorn-isle/cog-on-greenhorn-isle.webp",
-   "mediaType": "image/webp",
-   "bytes": 46150,
-   "sha256": "c6da4238daac4df96a1ba878980061a257fa0055e60f7a0cd4d457b3ff7d7231",
    "annotations": {}
   },
   {
@@ -639,6 +632,13 @@
    "mediaType": "image/webp",
    "bytes": 62304,
    "sha256": "78838a938bf70f5bca5465770f17278e6b56a9540e574724abe87f4ec9845b56",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-hands-that-do-it/hands-that-do-it.webp",
+   "mediaType": "image/webp",
+   "bytes": 67526,
+   "sha256": "a5fdd8d3860c77727c3dfcfd26bd59324637afd1db9660a5b9e8df091581346e",
    "annotations": {}
   },
   {
@@ -1370,8 +1370,8 @@
   {
    "path": "scripts/headset.js",
    "mediaType": "text/javascript",
-   "bytes": 43722,
-   "sha256": "41acf6d6a20b3fa5e6f92a32e47be77f6a5340c018a2f149236bb281fac26daa",
+   "bytes": 46952,
+   "sha256": "a1af6c5dc977b6e792254222e60b657d16206bb27aef438c807536fb20163435",
    "annotations": {
     "order": 205
    }
@@ -1424,8 +1424,8 @@
   {
    "path": "scripts/indoors.js",
    "mediaType": "text/javascript",
-   "bytes": 52507,
-   "sha256": "12e6ff08d5608d9bc334e7520d0e4fbdf5651647316476c16fd0adf307e64ea2",
+   "bytes": 53831,
+   "sha256": "d20e4dd71086e62dc88756fbce7ab464e5f132cefa84fcdd457478dc392ab9aa",
    "annotations": {
     "order": 74
    }
@@ -1442,8 +1442,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 290537,
-   "sha256": "50b6e4680c18bd86f7908011fbe1b853e81408886d3986f364d044b2d3809ea8",
+   "bytes": 291736,
+   "sha256": "212bbc26dab72f69f5740410b99ea7e768e81451a44d2c8da674db58b57db9b4",
    "annotations": {
     "order": 240
    }
@@ -2414,8 +2414,8 @@
   {
    "path": "scripts/view.js",
    "mediaType": "text/javascript",
-   "bytes": 12916,
-   "sha256": "fca5909fd0cb1a872b97f2c725c904aecf85ba60c6dc6e1442678eb0b87e96c6",
+   "bytes": 13078,
+   "sha256": "914731e6a866839041e84483068a7c6cfb99839672b073112b4fa80b5017f18e",
    "annotations": {
     "order": 199
    }
@@ -2459,8 +2459,8 @@
   {
    "path": "scripts/wear.js",
    "mediaType": "text/javascript",
-   "bytes": 12947,
-   "sha256": "3c88da3414176e9d31101dee32e3099b5623334510508382f1109ccd43bf02d6",
+   "bytes": 15886,
+   "sha256": "c83a103cc915bf996983af05351bc3d4d3f702636afa142e2fc6827cb792d1af",
    "annotations": {
     "order": 198
    }
@@ -2495,8 +2495,8 @@
   {
    "path": "scripts/winter.js",
    "mediaType": "text/javascript",
-   "bytes": 12977,
-   "sha256": "d23cb5e3bf58b7a1b1507f077de93de811c957c0388290edbff824daab473453",
+   "bytes": 15170,
+   "sha256": "b412d19514f7c516fb1d0fe2e6d5d0b121349b8e18fa241962e92e9f1f512ac8",
    "annotations": {
     "order": 76
    }
@@ -2504,8 +2504,8 @@
   {
    "path": "scripts/yard.js",
    "mediaType": "text/javascript",
-   "bytes": 8901,
-   "sha256": "96216cd9256d27aa69e56b6a90defbf05ae7d501a872e93c7ccab33fd7cfc4a3",
+   "bytes": 8905,
+   "sha256": "cea5bb7cc7237dda4896240233e3b5a27749836b742be77f3c5bdecdb8db57d3",
    "annotations": {
     "order": 201
    }
@@ -2569,8 +2569,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 124684,
-   "sha256": "42a2650d96ba090483c507986b05c583c1b4f836858c0dadfcfee943b6b0bca3",
+   "bytes": 125426,
+   "sha256": "9de55303246477b2b6263e3d1c17959dc6852e19ae1d7064ace641e6dd103587",
    "annotations": {}
   },
   {
