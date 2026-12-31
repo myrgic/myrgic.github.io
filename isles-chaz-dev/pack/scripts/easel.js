@@ -1,7 +1,7 @@
 // The easel: where a body is drawn, from in front and from the side, and stands there solid while one draws. It is the studio's own stage, poses and undo (studio.js) with other pages: `kit` is what the studio is given. What is drawn is a model like any other (shape.js), with the outlines under "drawn" (sculpt.js), so it is kept, sent and loaded as all of them are. made.js opens it. A body saved by the shape modeler's page can be brought in as well: `from`.
 "use strict";
 const EASEL = (() => {
-  const S0 = typeof SCULPT === "undefined" ? require("./sculpt.js").SCULPT : SCULPT,
+  const S0 = typeof SCULPT === "undefined" ? require("../body/sculpt.js").SCULPT : SCULPT,
     P0 = S0.PARTS,
     clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
     r2 = v => Math.round(v * 100) / 100,

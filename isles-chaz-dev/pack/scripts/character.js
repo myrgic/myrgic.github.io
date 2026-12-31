@@ -18,7 +18,7 @@
 // What is called something else is named. A whole piece beside these is kept as well (`more`, KEEPS letters at most), so that it is there again when the file goes back to the newer game it came from; a word this game doesn't know, for a hat or a size, is not.
 "use strict";
 const CHARACTER = (() => {
-  const F = typeof FORMS === "undefined" ? require("./forms.js").FORMS : FORMS,
+  const F = typeof FORMS === "undefined" ? require("./studio/forms.js").FORMS : FORMS,
     W = typeof WORN === "undefined" ? require("./worn.js").WORN : WORN;
   const KIND = "character/2",
     OLD = "character/1",

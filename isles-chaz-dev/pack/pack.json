@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "6eb5ef1"
+  "commit": "dee5cdb"
  },
  "files": [
   {
@@ -710,8 +710,8 @@
   {
    "path": "scripts/character.js",
    "mediaType": "text/javascript",
-   "bytes": 11005,
-   "sha256": "ad4f74b393d23141a9bcdab92304b6a1b310db49fa42cc320db013c8ae9eb209",
+   "bytes": 11012,
+   "sha256": "042c13448a021a67ebaa178bf8342d40bed8680c655ba4f1926e97d16676e005",
    "annotations": {
     "order": 84
    }
@@ -917,8 +917,8 @@
   {
    "path": "scripts/easel.js",
    "mediaType": "text/javascript",
-   "bytes": 38654,
-   "sha256": "32082423a6ab30720129f60b5caabefc91c80c5888ab045fba1fd1e5dee69d4a",
+   "bytes": 38660,
+   "sha256": "0eb5ead0e2dc7207b9a7570c279935b6a81f3469d875292a3991ef9f5b889e10",
    "annotations": {
     "order": 176
    }
@@ -1718,8 +1718,8 @@
   {
    "path": "scripts/pieces.js",
    "mediaType": "text/javascript",
-   "bytes": 6562,
-   "sha256": "711c11481ea898c37ab76fa02943ad94357c4bbf0e4bd572ad0765f65f4fcc7a",
+   "bytes": 6568,
+   "sha256": "be160e0137f2458021adf0a6c272207d65066d77e6eb9e97a815ce539c328687",
    "annotations": {
     "order": 83
    }
@@ -1988,8 +1988,8 @@
   {
    "path": "scripts/shape.js",
    "mediaType": "text/javascript",
-   "bytes": 78448,
-   "sha256": "b1a46d2ac47bff3ea5b96b8670b648aa6012dc0f81c51ab4292991bdc09d1e44",
+   "bytes": 78449,
+   "sha256": "a63b6df40205fe3fe72b4c0fbd1777cdbc841c9808b3798d176340701ce956a1",
    "annotations": {
     "order": 79
    }
@@ -2429,8 +2429,8 @@
   {
    "path": "scripts/worn.js",
    "mediaType": "text/javascript",
-   "bytes": 10387,
-   "sha256": "d63145736974b84e958961f481d4f93c267382718558a81293c6ed7390ecfe60",
+   "bytes": 10394,
+   "sha256": "fa9281e1e5b416fbe2c8185619b9bd634945c290d31ddf6e1bb3b7c36c258728",
    "annotations": {
     "order": 81
    }

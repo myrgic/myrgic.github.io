@@ -3,7 +3,7 @@
 const SHAPES = (() => {
   const S0 = typeof SCULPT === "undefined" ? require("./sculpt.js").SCULPT : SCULPT,
     // (asked for only when somebody drawn wears something: worn.js and forms.js come after this one)
-    worn = () => (typeof WORN === "undefined" ? require("./worn.js").WORN : WORN);
+    worn = () => (typeof WORN === "undefined" ? require("../worn.js").WORN : WORN);
   // ---- how much there may be. A friend's page draws what I bring, so this is what it can cost them
   const MOST = {
       bytes: 24000,

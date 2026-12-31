@@ -1,7 +1,7 @@
 // The studio's hair, hats, ears, tails and the like on a body that was drawn: the same words and the same shapes (PARTS and `build` in forms.js), moved and stretched till they fit the head and the back that somebody drew. A model has them as `wear`, {hat: "witch", back: "long"}: only the words are kept, and whoever draws the character works the shapes out anew, so that a hat still fits after the head was drawn larger. shape.js asks for them (`build`), the easel has the pages for choosing them. Nothing here knows the page: node can use it too. Author: Chaz's side.
 "use strict";
 const WORN = (() => {
-  const F = () => (typeof FORMS === "undefined" ? require("./forms.js").FORMS : FORMS);
+  const F = () => (typeof FORMS === "undefined" ? require("./studio/forms.js").FORMS : FORMS);
   // what can be put on, and as which of the joints of the studio's models it comes. The rest of a studio character (a beard, a jacket, trousers) is painted into its body and can't be taken off it
   const HAIR = ["fringe", "back", "braid"],
     KEYS = [...HAIR, "hat", "ears", "horns", "glasses", "tail", "wings", "back2"],
