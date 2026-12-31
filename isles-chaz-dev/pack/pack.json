@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "9ef6b73"
+  "commit": "a2ccff8"
  },
  "files": [
   {
@@ -1974,8 +1974,8 @@
   {
    "path": "scripts/seek.js",
    "mediaType": "text/javascript",
-   "bytes": 6520,
-   "sha256": "e4a8f8c24bd2ddb7e2e07e137710a68471ae1a9132481444910d9dad8908170a",
+   "bytes": 6595,
+   "sha256": "110950ccdb83aa708d69f3e8de20140e7ddbb9e7962e6dd7d6d33a78a9411104",
    "annotations": {
     "order": 134
    }
