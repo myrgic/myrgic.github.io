@@ -692,15 +692,22 @@ const FEET = (() => {
     const BUTTONS = ["act", "fish", "deck", "call"],
       offers = () =>
         BUTTONS.map($)
-          .filter(e => !e.hidden)
+          // (a board or a race hides these, and leaves them there)
+          .filter(e => !e.hidden && !DOING.is("chess race board"))
           .map(e => ({ e, t: e.id === "call" ? "Call the dragon" : e.dataset.t }))
           // (and what is folded up behind the first of them: folds.js)
-          .concat(FOLDS.behind())
+          .concat(DOING.is("chess race board") ? [] : FOLDS.behind())
           .concat(asks() ? crossings() : [])
           // (its button lies in the picture of the spyglass, and not among these)
           .concat(GLASS.on ? [{ t: "Put away", e: { click: GLASS.shut } }] : [])
           // (and so does the one at the chess board)
-          .concat(CHESS.on ? [{ t: "Get up", e: { click: CHESS.up } }] : []);
+          .concat(CHESS.on ? [{ t: "Get up", e: { click: CHESS.up } }] : [])
+          // (nor those of a race, the bulletin board and the camera: they are only on the screen)
+          .concat(REGATTA.on ? [{ t: "Leave the race", e: { click: REGATTA.up } }] : [])
+          .concat(BOARD.on ? [{ t: "Leave the board", e: { click: BOARD.up } }] : [])
+          .concat(PHOTO.on ? [{ t: "Put the camera away", e: { click: PHOTO.shut } }] : [])
+          .concat(COUNTER.on ? [{ t: "Leave the shop", e: { click: COUNTER.close } }] : [])
+          .concat(BOATS.on ? [{ t: "Leave the boatyard", e: { click: BOATS.done } }] : []);
     // Captain Bill's page of islands (ferry.js), each as something to do: for as long as he is in reach
     const asks = () => $("book").open && $("page").dataset.tab === "ferry",
       // (a race or a game hides the buttons, and leaves them there: nobody goes off in the middle of one)
@@ -722,6 +729,15 @@ const FEET = (() => {
       bugs: "in a critter battle. Finish it first, or give it up: critters, with look, says how.",
       chess: "at the chess board. " + q("Get up") + " first.",
       cards: "at the card table. Get up first: cards, with up.",
+      race: "in a rowing race, which isn't rowed by words. " + q("Leave the race") + " first.",
+      board: "reading the bulletin board. " + q("Leave the board") + " first.",
+      counter: "at the counter, where nothing is bought by words. " + q("Leave the shop") + " first.",
+      boats: "having the boat done up, which isn't done by words. " + q("Leave the boatyard") + " first.",
+      // (the games on foot: what ends them is among the buttons, and not at every moment)
+      surf: "on the surfboard. " + q("That's enough") + " first.",
+      sled: "on the sledge. " + q("That's enough") + " first, before you push off or once you are down.",
+      stones: "stacking stones. " + q("Not now") + " or " + q("Leave it standing") + " first.",
+      archery: "at the bow. " + q("Put it down") + " first.",
     };
     const afoot = () => !g.aboard && !WYRM.up && !g.line && !FERRY.on;
     const MOODS = MOOD.ALL,
@@ -917,6 +933,9 @@ const FEET = (() => {
               ok: false,
               text: "You are " + HOLDS[at],
             });
+          // (with the camera in one's hands one walks; with it on a stand, nobody does)
+          if (PHOTO.on && !PHOTO.walks)
+            return ok({ ok: false, text: "You are behind the camera. " + q("Put the camera away") + " first." });
           if (!f.at()) return ok({ ok: false, text: "They are gone." });
           const e = document.querySelector("dialog[open]");
           // (a routine goes on beside whatever the player has open)

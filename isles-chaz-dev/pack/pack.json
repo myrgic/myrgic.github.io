@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "faeaf96"
+  "commit": "a2e9a81"
  },
  "files": [
   {
@@ -984,8 +984,8 @@
   {
    "path": "scripts/feet.js",
    "mediaType": "text/javascript",
-   "bytes": 50323,
-   "sha256": "6bd8a253e9fc7dc51a7d48412e1a580563cd123e08d9291ab063a31e52051271",
+   "bytes": 52060,
+   "sha256": "c18fe01f3c35833b026308db247c26d3761c173bbc0731c574db456f2fb4c1bf",
    "annotations": {
     "order": 247
    }
