@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "b50f293"
+  "commit": "7886f90"
  },
  "files": [
   {
@@ -1534,8 +1534,8 @@
   {
    "path": "scripts/looms.js",
    "mediaType": "text/javascript",
-   "bytes": 14428,
-   "sha256": "553e81ab35cc71202cf6839b6c19bfb9b98aeebb16359e5c30b2c313ff30bb5a",
+   "bytes": 14519,
+   "sha256": "bfff0488491c33bc0e53f87c577d0b0bcfb37383568c7f2c72db140937d51520",
    "annotations": {
     "order": 156
    }
@@ -1984,8 +1984,8 @@
   {
    "path": "scripts/residents.js",
    "mediaType": "text/javascript",
-   "bytes": 5064,
-   "sha256": "b5bd9b8dbd8d7a548b06f12f7e07063c5f1b86bedba4754426d7eb61110fa367",
+   "bytes": 5369,
+   "sha256": "501297b902ad34be9917d49627dff7a2b7b0ddd226040ae76d179842de8d748e",
    "annotations": {
     "order": 68
    }
@@ -2825,15 +2825,15 @@
   {
    "path": "text/residents/bobobson.json",
    "mediaType": "application/json",
-   "bytes": 535,
-   "sha256": "b1e80072251965f3261469ffac980c8f1415110c5a81d2eb53e8ba5b8e1b77fa",
+   "bytes": 552,
+   "sha256": "742c93f3a256d73c42af39845ca311396218c58c4a3d6bfdb7500fe5f5bc7054",
    "annotations": {}
   },
   {
    "path": "text/residents/cog.json",
    "mediaType": "application/json",
-   "bytes": 1039,
-   "sha256": "16cf81ab2d28e1293fcf8822a0d18ca9df554100d85da4853487e15c80e4d3ff",
+   "bytes": 1056,
+   "sha256": "370b2878fdf6581735f147f3c8154ed4249cf4adcb884cc7e804563816438791",
    "annotations": {}
   },
   {
@@ -2874,15 +2874,15 @@
   {
    "path": "text/residents/rince.json",
    "mediaType": "application/json",
-   "bytes": 593,
-   "sha256": "87336e5bc993d799853c996d128f0fdc387c1d4507fd39e35030d6c93e1b8e1e",
+   "bytes": 610,
+   "sha256": "5bd5a1575162ebb7fcf8cfb6ded92ad505f56a7ac39c7247c45267bf82edde43",
    "annotations": {}
   },
   {
    "path": "text/residents/rook.json",
    "mediaType": "application/json",
-   "bytes": 3470,
-   "sha256": "36f6f94f61ac4ddba09f7d12647d9661dfe1f45a66756f70081515e913ebdcba",
+   "bytes": 3487,
+   "sha256": "97c0d636e70dc4e10a3fe3e2d817df410d6f9b1d38c667574a6ea61086d29ccd",
    "annotations": {}
   },
   {
@@ -2902,22 +2902,22 @@
   {
    "path": "text/residents/storm.json",
    "mediaType": "application/json",
-   "bytes": 1020,
-   "sha256": "8a55b251bdd3f5d279d613433e9e0ac085ca6f1c3db6f7677784b89322560c89",
+   "bytes": 1047,
+   "sha256": "5bd474a850cd58f53a3c78126e7f469ed8f0a661cd2b7079fca960d6b19ca72f",
    "annotations": {}
   },
   {
    "path": "text/residents/vroku.json",
    "mediaType": "application/json",
-   "bytes": 616,
-   "sha256": "429b9f5b08ad73a7acf923a3446d43707305a2f3bfa9eac874e451afa35d8938",
+   "bytes": 643,
+   "sha256": "b2a1e4630d6abea68b5a3c83e9eac7173ccf375fbe7c2b94c36f7c30039cd57d",
    "annotations": {}
   },
   {
    "path": "text/residents/wingnut.json",
    "mediaType": "application/json",
-   "bytes": 2585,
-   "sha256": "b36d727d25263ddebe46a9c4f633b8241910db01c98765f531a8304d2e46f400",
+   "bytes": 2613,
+   "sha256": "18ba5571a87772c7ad2749df694da5c98aefd67e19ed6b48a65af1c616b72112",
    "annotations": {}
   },
   {

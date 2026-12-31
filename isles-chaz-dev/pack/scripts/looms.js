@@ -1,20 +1,15 @@
 // Clouds that look like somebody. Large, dirty ones, by themselves in the sky and nothing to do with the storm: a heap of cloud with a head leaning out of it, that one may or may not see. Now and then lightning goes off inside, and for as long as that lasts whoever it is can be made out, in their own colours.
-// Everything about one follows from who it is. SET says who there is and which colour their lightning has; without a colour it is the strongest one they have on them. Their looks come from the game itself: it takes a picture of their head, `heap` blows its outline up into cloud, and src/b3dcloud.js lays the picture into it when it is lit (S.clouds.looms). So anybody can be one: a new character is a line in SET, or no line at all.
+// Everything about one follows from who it is. SET says who there is and which colour their lightning has; without a colour it is the strongest one they have on them. Their looks come from the game itself: it takes a picture of their head, `heap` blows its outline up into cloud, and src/b3dcloud.js lays the picture into it when it is lit (S.clouds.looms). So anybody can be one: a new character is a `cloud` in their who.js, or none at all.
 // Where they are and who they are goes by the clock, so everybody sees the same. isles.js calls start, tick, scene. For a script and the console (`loom`): LOOMS.show(who, colour), LOOMS.flash(). Author: wingnut.
 "use strict";
 const LOOMS = (() => {
   const TAU = Math.PI * 2,
-    // who: [the colour of their lightning, red green blue, up to 2]
-    SET = {
-      vroku: [0.3, 0.66, 1.8],
-      rince: null,
-      wingnut: [1.75, 0.8, 0.25],
-      rook: null,
-      cog: null,
-      slow: null,
-      bobobson: null,
-      storm: [1.25, 0.6, 1.8], // (over Thunderhead: storm.js)
-    },
+    // who: [the colour of their lightning, red green blue, up to 2], or null. Each says so in their own folder (cloud), and in which place, for who is up there goes by the clock and has to be the same for everybody
+    SET = Object.fromEntries(
+      Object.entries(RESIDENTS.each("cloud"))
+        .sort((a, b) => a[1][0] - b[1][0])
+        .map(([id, [, colour]]) => [id, colour]),
+    ),
     // so many places in the sky for them, and how long one stays (seconds)
     PLACES = 4,
     LONG = 1500,
