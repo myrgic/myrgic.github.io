@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "976f379"
+  "commit": "031fcef"
  },
  "files": [
   {
@@ -2524,8 +2524,8 @@
   {
    "path": "text/builtin/lantern.json",
    "mediaType": "application/json",
-   "bytes": 1728,
-   "sha256": "bac99295094fbc7f1738d274df64a38f7d45ab39b8ddaa7cbe7128f5681f1793",
+   "bytes": 1751,
+   "sha256": "e8b8a28bcc008a3e7c687977a723b9224423f9aeb30bcfb240f6f9463f496d04",
    "annotations": {}
   },
   {
