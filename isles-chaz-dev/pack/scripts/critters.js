@@ -162,7 +162,7 @@ const CRITTERS = (() => {
   // ---- kinds from somewhere else
   // a pack's own word for something is pack:word everywhere else. Within it, its own go before ours
   const full = (pack, k, own) => (typeof k === "string" && !k.includes(":") && has(own, k) ? pack + ":" + k : k);
-  // book: {moves: {word: move}, kinds: {word: kind}, wild: {place: [from, to]}}, as in bugdata.js. What is wrong with it, in words: all of it, not only the first.
+  // book: {moves: {word: move}, kinds: {word: kind}, wild: {place: [from, to]}}, as BUGDATA has them. What is wrong with it, in words: all of it, not only the first.
   // A kind looks like `model`, a shape that is there, or has one of its own: in HD_MONS as pack:word before it is added, and among `shapes` (words) if it is only on its way there
   const check = (pack, book, shapes = []) => {
     const bad = [],

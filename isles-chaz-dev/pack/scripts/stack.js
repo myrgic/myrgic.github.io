@@ -13,6 +13,7 @@ const STACK = (() => {
   const ALL = [
       { layer: "stock", pack: FISH_PACK },
       { layer: "stock", pack: VISITORS_PACK },
+      { layer: "stock", pack: CRITTERS_PACK },
       { layer: "things", pack: HEARTH_PACK },
       { layer: "resident", who: WINGNUT },
       { layer: "resident", who: ROOK },

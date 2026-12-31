@@ -1,4 +1,4 @@
-// Rince City Online: what the arcade machine on Loose End plays. A game in the game, large, wet and lit up, with levels, loot, a chat that never stops and a queue. In here are the land, the people and the picture (everybody in it is a sprite: sprites.js); how one fights, what one is asked to do and what one finds is mmo.js. The way in and out is away.js's, the critters are bugdata.js's, the models tools/blender/rincecity.py's. Kept in S.city. Author: wingnut.
+// Rince City Online: what the arcade machine on Loose End plays. A game in the game, large, wet and lit up, with levels, loot, a chat that never stops and a queue. In here are the land, the people and the picture (everybody in it is a sprite: sprites.js); how one fights, what one is asked to do and what one finds is mmo.js. The way in and out is away.js's, the critters are builtin/critters/pack.json's, the models tools/blender/rincecity.py's. Kept in S.city. Author: wingnut.
 "use strict";
 const CITY = (() => {
   Object.assign(HD_MONS, HD_CITY);
