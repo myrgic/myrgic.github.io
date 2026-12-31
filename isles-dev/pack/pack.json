@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "b7e8115"
+  "commit": "79de9bc"
  },
  "files": [
   {
@@ -226,27 +226,6 @@
    "mediaType": "image/webp",
    "bytes": 112716,
    "sha256": "21ac716985800bbb69409c45bf4c45a1603a49f5326a886a0242829044b2e3c0",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-rook-moves-in/rook-moves-in-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 67788,
-   "sha256": "13e1b2d5ba0c8cfccac363aad51293271ffe0a0b30412bf49c87c6e063d7597d",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-rook-moves-in/rook-moves-in-3.webp",
-   "mediaType": "image/webp",
-   "bytes": 74872,
-   "sha256": "cfcc4139c30f5816e025f8f936d6df80340eda4205ffb5d2cf8865fe8a0ef3c1",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-rook-moves-in/rook-moves-in.webp",
-   "mediaType": "image/webp",
-   "bytes": 58672,
-   "sha256": "83b95ef8e38d18c9f80051c3c12af079827852a1210a2820bc2d3725ab3c9f5b",
    "annotations": {}
   },
   {
@@ -665,15 +644,15 @@
   {
    "path": "news/2026-12-31-a-proper-body-in-vr/a-proper-body-in-vr.webp",
    "mediaType": "image/webp",
-   "bytes": 67766,
-   "sha256": "cdcb081a6ebfe932c7788ec75ed323c66dba2b5dea0cf0ead106591104e57350",
+   "bytes": 199066,
+   "sha256": "55cca1d5fa56774167006709781fe61c29282c3dc9fc624562be3924c705af87",
    "annotations": {}
   },
   {
    "path": "news/2026-12-31-something-under-loose-end/something-under-loose-end.webp",
    "mediaType": "image/webp",
-   "bytes": 30706,
-   "sha256": "efff2217be5b706759cb66bf99a6ae12f8edd0480753383323488898f9c93a9b",
+   "bytes": 95630,
+   "sha256": "58fc5e04bf9c0caf256706586ec7347a2f623407f44a39bd121e636cca1b37a6",
    "annotations": {}
   },
   {
@@ -2562,8 +2541,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 120861,
-   "sha256": "a6d675dfe912de5c35a1fe36ce4f4cd9336ea960ca0c3f97992d41d7d0abcd43",
+   "bytes": 120292,
+   "sha256": "1c8066d9a781317f9c9e94fc4642c2cbe2be5081b9fbe7073bdfe9d9ff8347cc",
    "annotations": {}
   },
   {
