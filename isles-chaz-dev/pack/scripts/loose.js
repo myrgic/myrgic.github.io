@@ -1,5 +1,6 @@
 // Loose End, and who lives there: what Wingnut did to it, Rook's tower and his decks, and the third stool. The island itself, and where things stand on it, is builtin/loose/pack.json (`ground`, and PLAN.loose), who the two are residents/wingnut and residents/rook, the chess board chess.js.
 //   The big nut    can be given a turn. Wingnut comes running.
+//                  Under it something knocks. Once it has given, there is a gap at its foot and a ladder: down to the workshop below (places/workshop.js).
 //   What they tell comes a piece at a time, the better one knows them (TOLD): "Ask about the island", "Ask what he's working on".
 //   Rook's tower   grows better from the foot up, as he does; at its door hang his list and the note he has left himself (NOTES: another every day).
 //   The decks      drum and bass. The next one comes in on the phrase, eight bars, when whoever plays says so; how near to it, is what counts.
@@ -16,6 +17,12 @@ const LOOSE = (() => {
     PHRASE = 64, // steps: eight bars
     LAMP = [6.4, 7.6], // (Rivet's, from the middle of that corner)
     MANY = 27, // (what Wingnut mended in one night, and Rivet counted)
+    // (where it gave: on the side toward the middle of the island, where one comes from)
+    GAP = P => {
+      const [u, v] = P.NUT,
+        l = Math.hypot(u, v);
+      return [u - (u / l) * 11.5, v - (v / l) * 11.5];
+    },
     clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
     isle = id => B3_ISLES.L.find(i => i.id === id),
     at = (i, q) => B3_ISLES.from(i, q);
@@ -81,6 +88,8 @@ const LOOSE = (() => {
     T = 0,
     mixes = null, // the decks, while they play: {t, n: steps so far, from: the step at which this phrase began, tune, row, said}
     runs = null, // Wingnut, on their way: {b, t}
+    knocks = 4, // until something knocks again
+    crack = null, // the gap at the foot of the nut
     here = null; // where things are: worked out once an island lies where it lies
   const mine = () => {
     const S = H.S,
@@ -100,7 +109,7 @@ const LOOSE = (() => {
     if (!i) return (here = null);
     if (here && here.k === k) return here;
     const P = PLAN.loose;
-    here = { k, i, nut: at(i, P.NUT), tower: at(i, P.TOWER), decks: at(i, P.DECKS), rivet: at(i, P.RIVET), pawn: r ? at(r, PLAN.lantern.WAS) : null }; // prettier-ignore
+    here = { k, i, nut: at(i, P.NUT), gap: at(i, GAP(P)), tower: at(i, P.TOWER), decks: at(i, P.DECKS), rivet: at(i, P.RIVET), pawn: r ? at(r, PLAN.lantern.WAS) : null }; // prettier-ignore
     return here;
   };
   const far = q => Math.hypot(q[0] - A.st.me.x, q[1] - A.st.me.z),
@@ -494,10 +503,51 @@ const LOOSE = (() => {
     if (k === 0 && n > X.from + 1) SOUND.tone(880, "chimes", 0.3);
   };
 
+  // ---- what is under the nut
+  // may one go down? Once it has given, for whoever stands at it, and not while Wingnut is still running
+  const gap = () => {
+    const p = H && !AWAY.on && places();
+    return !!p && !runs && mine().turned > 0 && Math.min(far(p.nut), far(p.gap)) < 17;
+  };
+  // where that is, for whoever points at it
+  const hole = () => {
+    const [x, z] = places().gap;
+    return { x, y: B3_ISLES.h(x, z), z, size: 8, spot: true };
+  };
+  const knocking = dt => {
+    const p = places();
+    if (AWAY.on || INDOORS.inside || mixes || far(p.nut) > 55) return;
+    const was = knocks;
+    knocks -= dt;
+    // (three, and then a while of nothing)
+    for (const t of [0.9, 0.5, 0]) if (was > t && knocks <= t) SOUND.knock(0.9 * (1 - far(p.nut) / 70));
+    if (knocks <= 0) knocks = 8 + (T % 5);
+  };
+  const cracked = () => {
+    if (crack) return crack;
+    const M = new B3Mesh(),
+      wood = hex(0x9a6844);
+    M.seed = b3.rnd(11);
+    const rim = [];
+    for (let k = 0; k < 14; k++) rim.push([(k / 14) * TAU, 1 + (M.seed() - 0.5) * 0.24]);
+    const ring = (r, y, k) => [Math.sin(rim[k % 14][0]) * r * rim[k % 14][1] * 1.25, y, Math.cos(rim[k % 14][0]) * r * rim[k % 14][1]]; // prettier-ignore
+    for (let k = 0; k < 14; k++) {
+      // earth thrown up, the dark, and a light a long way down it
+      M.quad(ring(4.8, -0.5, k), ring(4.8, -0.5, k + 1), ring(3.7, 0.95, k + 1), ring(3.7, 0.95, k), hex(k % 2 ? 0x8c6448 : 0x7c5840)); // prettier-ignore
+      M.quad(ring(3.7, 0.95, k), ring(3.7, 0.95, k + 1), ring(3, 0.55, k + 1), ring(3, 0.55, k), hex(0x4c3428));
+      M.quad(ring(3, 0.55, k), ring(3, 0.55, k + 1), ring(1.5, 0.45, k + 1), ring(1.5, 0.45, k), [hex(0x140e10), hex(0x140e10), hex(0x5c3818), hex(0x5c3818)], 1); // prettier-ignore
+      M.tri(ring(1.5, 0.45, k), ring(1.5, 0.45, k + 1), [0, 0.42, 0], [hex(0x5c3818), hex(0x5c3818), hex(0xd88c38)], 1);
+    }
+    for (const q of [-1.3, 1.3]) M.box(q, 0.2, 2.1, 0.55, 6, 0.55, wood);
+    for (const y of [2.2, 4.4]) M.box(0, y, 2.1, 3, 0.45, 0.45, wood);
+    return (crack = A.R.mesh(new Float32Array(M.v)));
+  };
+
   // ---- a step, and what can be done
   const tick = dt => {
     T += dt;
     if (!places()) return;
+    knocking(dt);
     if (runs) (A.st.herd.includes(runs.b) && !runs.b.held) ? running(dt) : (runs = null); // prettier-ignore
     if (mixes) play(dt);
   };
@@ -567,6 +617,13 @@ const LOOSE = (() => {
     const w = T % 5.2,
       blink = w < 0.18 || (w > 0.36 && w < 0.54) ? 1.8 : 0.25;
     out.lamp([p.tower[0], B3_ISLES.h(...p.tower) + 92, p.tower[1]], 90, [0.4, 1.1, 1.4], blink);
+    if (mine().turned) {
+      const [x, z] = p.gap,
+        y = B3_ISLES.h(x, z);
+      s.world = s.world.slice();
+      s.world.push({ m: cracked(), M: A.b3.trs([x, y, z], Math.atan2(p.nut[0] - x, p.nut[1] - z)) });
+      out.lamp([x, y + 3, z], 22, [1.4, 0.95, 0.45], 0.55 + 0.1 * Math.sin(T * 7));
+    }
     if (!mixes) return;
     // how far the phrase has got: from blue to gold, and quicker toward its end
     const k = ((mixes.t / STEP - mixes.from) % PHRASE) / PHRASE,
@@ -584,8 +641,10 @@ const LOOSE = (() => {
         if (by) c.append(el("small", "", by));
         p.append(c);
       };
-    if (k === "rivet") card("On the third stool", "For whoever finds it", LETTER, "Rivet");
-    else if (k === "night")
+    if (k === "rivet") {
+      card("On the third stool", "For whoever finds it", LETTER, "Rivet");
+      if (WORKSHOP.known) p.append(el("p", "", "Somebody has topped up the oil in the lamp."));
+    } else if (k === "night")
       card("Twenty-seven brass tags", "The long night", [
         "One for each thing Wingnut mended between midnight and seven in the evening, without once sitting down.",
         "Underneath, in very neat writing: “Counted by Rivet. Solid work. You'd make a good builder.”",
@@ -624,6 +683,8 @@ const LOOSE = (() => {
     // (nor between the stones in Rivet's corner)
     paved: (x, z) => !!here && Math.hypot(x - here.rivet[0], z - here.rivet[1]) < 9,
     tick,
+    gap,
+    hole,
     offer,
     scene,
     page,

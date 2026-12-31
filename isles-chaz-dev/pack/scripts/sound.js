@@ -648,6 +648,13 @@ const SOUND = (() => {
     ease(N.wind.g, 0.01, dt);
     ease(N.wind.f, 300 + 60 * Math.sin(T * 0.9), dt);
   };
+  // under the big nut: next to nothing. A little air, down the thread
+  const hollow = dt => {
+    for (const n of ["swell", "wash", "wash2", "fire", "rain", "rain2"]) ease(N[n].g, 0, dt);
+    ease(N.rumble.g, 0.03, dt);
+    ease(N.wind.g, 0.012, dt);
+    ease(N.wind.f, 260 + 40 * Math.sin(T * 0.4), dt);
+  };
   const tick = dt => {
     T += dt;
     if (!C || !N || (C.state === "suspended" && !C.startRendering)) return;
@@ -667,7 +674,9 @@ const SOUND = (() => {
             ? strand(dt)
             : AWAY.id === "cabin"
               ? berth(dt)
-              : below(dt, g);
+              : AWAY.id === "workshop"
+                ? hollow(dt)
+                : below(dt, g);
     // how near the water: 1 at its edge, less inland, and out at sea more of the swell than of the wash
     let shore = 1e9;
     for (const i of I.L) shore = Math.min(shore, Math.abs(I.out(i, m.x, m.z) - 1) * i.r);

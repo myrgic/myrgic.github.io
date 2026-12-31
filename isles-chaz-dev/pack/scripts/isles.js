@@ -2748,9 +2748,10 @@ const ISLES = (() => {
     if (SURF.on) return;
     if (AWAY.on) {
       const e = $("where"),
-        q = AWAY.sub();
-      if (e.dataset.t === q) return;
-      e.dataset.t = q;
+        q = AWAY.sub(),
+        t = AWAY.id + " " + q;
+      if (e.dataset.t === t) return;
+      e.dataset.t = t;
       e.replaceChildren(AWAY.name, el("small", "", q));
       UI.land(AWAY.name, q);
       LOG.write("place", AWAY.name + (q ? ", " + q : ""));
@@ -3012,6 +3013,7 @@ const ISLES = (() => {
     screen: p => SCREEN.page(p),
     memory: (p, q) => STORM.page(p, q),
     kept: (p, q) => LOOSE.page(p, q),
+    workshop: (p, q) => WORKSHOP.page(p, q),
     garden: p => BAG.page("garden", p),
     hats: p => BAG.page("hats", p),
     league: p => BAG.page("league", p),
@@ -3119,43 +3121,45 @@ const ISLES = (() => {
                     ? "The Briny Dash"
                     : t === "memory"
                       ? "What Storm remembers"
-                      : t === "kept"
-                        ? "Loose End"
-                        : t === "rooms"
-                          ? "Rooms"
-                          : t === "decor"
-                            ? "Decorate"
-                            : t === "music"
-                              ? "Music"
-                              : MAKE[t]
-                                ? "Create"
-                                : t === "first"
-                                  ? "Welcome to Myrgic Isles"
-                                  : t === "roadmap"
-                                    ? "Roadmap"
-                                    : t === "news"
-                                      ? "What's new"
-                                      : t === "packs"
-                                        ? "Packs"
-                                        : t === "neighbour"
-                                          ? "Neighbours"
-                                          : t === "eidolon"
-                                            ? "Eidolons"
-                                            : t === "letin"
-                                              ? "Let an agent in"
-                                              : t === "past"
-                                                ? "Log"
-                                                : t === "plotroom"
-                                                  ? "Plotting room"
-                                                  : t === "feedback"
-                                                    ? "Feedback"
-                                                    : t === "figures"
-                                                      ? "Figures"
-                                                      : t === "engram"
-                                                        ? "Engram"
-                                                        : t === "share"
-                                                          ? SHARE.title()
-                                                          : "Settings";
+                      : t === "workshop"
+                        ? WORKSHOP.NAME
+                        : t === "kept"
+                          ? "Loose End"
+                          : t === "rooms"
+                            ? "Rooms"
+                            : t === "decor"
+                              ? "Decorate"
+                              : t === "music"
+                                ? "Music"
+                                : MAKE[t]
+                                  ? "Create"
+                                  : t === "first"
+                                    ? "Welcome to Myrgic Isles"
+                                    : t === "roadmap"
+                                      ? "Roadmap"
+                                      : t === "news"
+                                        ? "What's new"
+                                        : t === "packs"
+                                          ? "Packs"
+                                          : t === "neighbour"
+                                            ? "Neighbours"
+                                            : t === "eidolon"
+                                              ? "Eidolons"
+                                              : t === "letin"
+                                                ? "Let an agent in"
+                                                : t === "past"
+                                                  ? "Log"
+                                                  : t === "plotroom"
+                                                    ? "Plotting room"
+                                                    : t === "feedback"
+                                                      ? "Feedback"
+                                                      : t === "figures"
+                                                        ? "Figures"
+                                                        : t === "engram"
+                                                          ? "Engram"
+                                                          : t === "share"
+                                                            ? SHARE.title()
+                                                            : "Settings";
     tabs.replaceChildren(
       ...(TABS[t] || MAKE[t] || BAGS[t] || MEET[t]
         ? Object.entries([TABS, MAKE, BAGS, MEET].find(q => q[t])).map(([k, word]) => {
@@ -4938,6 +4942,7 @@ const ISLES = (() => {
     $("purse").onclick = () => show("team");
     launch(AWAY, {
       portrait,
+      shut: () => $("book").close(),
       face: (n, px) => inTurn(n, px),
       fresh: fresh1,
       behind,

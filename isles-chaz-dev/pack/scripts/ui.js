@@ -116,6 +116,7 @@ const UI = (() => {
     const e = $("arrive");
     $("arrived").textContent = name;
     $("arrivedAt").textContent = small;
+    $("arrivedAt").hidden = !small;
     e.hidden = false;
     pop(e);
     bannerT = 3.4;

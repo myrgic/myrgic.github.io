@@ -220,7 +220,11 @@ const OFFERS = (() => {
             on: { x: g.dig.x, y: land(g.dig.x, g.dig.z), z: g.dig.z, spot: true, size: 6 },
           }),
         );
-      if (free && AWAY.at()) acts.push([AWAY.at()[0], () => through()]);
+      if (free && AWAY.at()) {
+        const [t, p] = AWAY.at();
+        // (a way in that says where it is can be pointed at)
+        acts.push(Object.assign([t, () => through()], p.mark ? { on: p.mark() } : {}));
+      }
       if (talk && (facing || MOMENTS.with(f))) acts.push(talk);
       if (w) acts.push(about(WYRM.b, w));
       if (free) {
