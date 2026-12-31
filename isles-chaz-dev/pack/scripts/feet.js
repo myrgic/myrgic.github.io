@@ -674,7 +674,9 @@ const FEET = (() => {
           .map(e => ({ e, t: e.id === "call" ? "Call the dragon" : e.dataset.t }))
           // (and what is folded up behind the first of them: folds.js)
           .concat(FOLDS.behind())
-          .concat(asks() ? crossings() : []);
+          .concat(asks() ? crossings() : [])
+          // (its button lies in the picture of the spyglass, and not among these)
+          .concat(GLASS.on ? [{ t: "Put away", e: { click: GLASS.shut } }] : []);
     // Captain Bill's page of islands (ferry.js), each as something to do: for as long as he is in reach
     const asks = () => $("book").open && $("page").dataset.tab === "ferry",
       // (a race or a game hides the buttons, and leaves them there: nobody goes off in the middle of one)
@@ -883,6 +885,8 @@ const FEET = (() => {
           const e = document.querySelector("dialog[open]");
           // (a routine goes on beside whatever the player has open)
           if (e && !own) e.close();
+          // (with it held to the eye, what steers turns the spyglass)
+          if (GLASS.on) GLASS.shut();
           // (how it ended is told once: as the answer, or later if nobody waits for that any more)
           let told = false;
           const tell = r => {
@@ -977,6 +981,7 @@ const FEET = (() => {
         if (USES.on) USES.state.how !== "air" && USES.up();
         else if ([...MOODS, "bench", "table"].includes(m.act)) m.stop = true;
         if (g.line && !hooked()) ISLES.fishing();
+        if (GLASS.on) GLASS.shut();
       },
       act: what => {
         let s = String(what).trim().toLowerCase();
