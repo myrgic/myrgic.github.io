@@ -85,7 +85,7 @@ const B3_ISLES = (() => {
   /** @type {Isle[]} */
   const L = [
     // (our ten: builtin/ID/pack.json. sand, land: its colours; p: how its shore wavers)
-    ...HOMES.map(({ there, look, ...i }) => ({
+    ...HOMES.map(({ there, look, ground, own, ...i }) => ({
       ...i,
       sand: parseInt(i.sand.slice(1), 16),
       land: parseInt(i.land.slice(1), 16),
@@ -345,9 +345,7 @@ const B3_ISLES = (() => {
       i.core = q.core;
       i.core0 = q.core0 || q.core;
       if (i.grid) continue;
-      i.top = { palm: 60, pine: 96, ember: 76, frost: 96, marsh: 58, high: 88, gold: 110, loose: 78, lantern: 74 }[
-        i.id
-      ];
+      i.top = q.shape.tall;
     }
   // a crooked bridge of planks from one place to another, with a rope on either side. w: half as wide
   // whatever is wrong with the land out of a pack, the rest of the isles is there all the same: what of it was built till then stays. (Those of ours may well say so out loud)
@@ -1742,7 +1740,7 @@ const B3_ISLES = (() => {
             M.rock(x + u, z + v, s, s * 1.6, H(0xa8a49c), { y: f(x + u, z + v) });
         } else if (i.id === "ember") {
           // (the floor of the crater is level at 31.4, and what lies at just that height shows through in rays. No more than 2 above it, or nobody could walk there: `footing` in area/area.js)
-          M.ground(0, i.core * 0.145, 5, 26, () => OLDLAND.LAND.ember.shape.TOP + 0.2, H(0xff7a22), {
+          M.ground(0, i.core * 0.145, 5, 26, () => OLDLAND.LAND.ember.shape.crater + 0.2, H(0xff7a22), {
             kind: 4,
             x: i.x,
             z: i.z,

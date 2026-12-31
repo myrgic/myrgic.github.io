@@ -233,34 +233,7 @@ const OLDLAND = (() => {
       spans: [],
       falls: [{ at: [-86, -8, 31], to: [-92, 26, 15], w: 5 }],
     },
-    // ---- and four that were flat and are not any more. What stood on them stands where it stood (core: as large as they were): the new land is outside of that. flat: how it lay before (land.js)
-    // a reef that was once a mountain: half a ring of rock with a gate in it, and a pool behind the gate
-    palm: {
-      r: 165,
-      core: 120,
-      rock: 0xd8b88c,
-      base: (x, z, flat) => {
-        const r = Math.hypot(x, z),
-          a = Math.atan2(x, z),
-          n = rough(x, z),
-          ends = sm(-2.95, -2.6, a) * sm(-0.34, -0.72, a),
-          wall = sm(94 + 5 * n, 104 + 5 * n, r) * sm(150 + 7 * n, 137 + 7 * n, r) * ends;
-        let y = flat(x, z);
-        y += (33 + 8 * Math.sin(a * 3 + 1) + 4 * n - y) * wall;
-        const u = z - 15 - 5 * Math.sin(x / 26),
-          gate = x < -78 ? sm(17, 10, Math.abs(u)) : 0,
-          pool = sm(27 + 4 * n, 17, Math.hypot(x + 80, z - 17));
-        return y + (-9 - y) * Math.max(gate, pool * 0.72);
-      },
-      ways: [
-        { p: [P(-2.95, 88, 3), ...winding(-2.78, -1.98, 98, 101, 4, 24), P(-1.88, 112, 30), P(-1.83, 122, 35)], w: 6 },
-        { p: winding(-1.83, -1.7, 122, 122, 35, 36), w: 7 },
-        { p: [...winding(-1.2, -0.72, 122, 121, 36, 30), P(-0.56, 116, 21), P(-0.42, 108, 11), P(-0.28, 100, 3.5)], w: 6 }, // prettier-ignore
-        { p: [P(-0.95, 84, 3), P(-0.96, 100, 3.4), P(-0.96, 128, 3.6), P(-0.95, 152, 2.6)], w: 8, under: [0.7, 2.6], high: 20 }, // prettier-ignore
-      ],
-      spans: [{ from: [...P(-1.72, 122, 36)], to: [...P(-1.18, 122, 36)], w: 7, thick: 10, bow: 6 }],
-      falls: [],
-    },
+
     // The hill behind the village: two steps, great stones at its back that are seen from any other island, a way up to where one can look at all of it, a way through to a beach nobody sees from the bay. South of `edge` the ground is squares of a map (hearthgrid.js), and this leaves it alone
     hearth: {
       r: 372,
@@ -298,213 +271,7 @@ const OLDLAND = (() => {
         [286, 96, 13, 10, 17, 1.5, 0, -2], [300, 82, 7, 5, 8, 0.6, 0, -2], [-244, -96, 12, 9, 13, 1.2, 0, -3], [96, 98, 7, 6, 8, 0.4, 0, -2], [84, 106, 4, 3, 4, 2, 0, -2],
       ], // prettier-ignore
     },
-    // a mountain behind the wood, its back to the sea
-    pine: {
-      r: 205,
-      core: 165,
-      rock: 0x948c88,
-      base: (x, z, flat, d) => {
-        const n = rough(x, z),
-          q = Math.hypot(x - 92, z - 92) + 9 * n;
-        let y = flat(x, z);
-        y = Math.max(y, y * sm(100, 70, q) + 0, y + (13 - y) * sm(98, 76, q) * (y < 13 ? 1 : 0), 12 + 27 * sm(75, 63, q) - 60 * sm(76, 96, q)); // prettier-ignore
-        y = Math.max(y, q < 60 ? 39 + 36 * sm(47, 34, q) : -99);
-        return y + (-11 - y) * sm(0.93, 1.03, d);
-      },
-      ways: [
-        { p: [[22, 16, 24], [36, 36, 20], [34, 62, 16.5], ...spiral([92, 92], -2.0, 1.8, 67, 66, 16, 39)], w: 6.5 }, // prettier-ignore
-        { p: [...spiral([92, 92], 1.8, 2.3, 66, 45, 39, 43), ...spiral([92, 92], 2.3, 5.9, 43, 41, 43.5, 68), at([92, 92], 6.15, 22, 75)], w: 6 }, // prettier-ignore
-        { p: [[4, 112, 9], [24, 110, 12.5], [48, 105, 14], [82, 100, 15], [114, 84, 14], [142, 62, 11], [160, 36, 7]], w: 8.5, under: [1.0, 5.45], high: 21 }, // prettier-ignore
-        {
-          p: [
-            [74, -15, 9],
-            [118, 4, 7],
-            [160, 36, 7],
-          ],
-          w: 6,
-        },
-      ],
-      spans: [],
-      falls: [{ at: [110, 150, 37], to: [119, 178, -2], w: 9 }],
-    },
-    // what is left of a much larger crater, round the back of the one that is still at it
-    ember: {
-      r: 178,
-      core: 135,
-      rock: 0x6a5860,
-      base: (x, z, flat, d) => {
-        const r = Math.hypot(x, z),
-          a = (Math.atan2(x, z) + TAU) % TAU,
-          n = rough(x, z),
-          wall =
-            sm(117 + 5 * n, 128 + 5 * n, r) * sm(170 + 5 * n, 157 + 5 * n, r) * sm(1.72, 2.05, a) * sm(4.2, 3.92, a);
-        const y = flat(x, z);
-        return y + (50 + 11 * Math.sin(a * 4) + 6 * n - y) * wall;
-      },
-      ways: [
-        { p: [P(4.3, 112, 4.5), ...winding(4.15, 2.95, 119, 121, 6, 34), P(2.82, 132, 42), P(2.74, 143, 49)], w: 6.5 },
-        { p: winding(2.74, 2.12, 143, 143, 49, 52), w: 8 },
-        { p: winding(2.74, 3.85, 143, 143, 49, 54), w: 8 },
-        { p: [P(2.3, 104, 5), P(2.3, 122, 5), P(2.28, 150, 5), P(2.26, 170, 3)], w: 9, under: [0.75, 2.6], high: 22 }, // prettier-ignore
-      ],
-      spans: [],
-      falls: [],
-    },
-    // a mountain of ice, and the way through it that the melt has made
-    frost: {
-      r: 170,
-      core: 135,
-      rock: 0xa8d0f0,
-      ice: 1.55, // (how much brighter than stone)
-      base: (x, z, flat, d) => {
-        const n = rough(x, z),
-          q = Math.hypot(x + 100, z + 118) + 8 * n;
-        let y = flat(x, z);
-        y = Math.max(y, q < 100 ? 6 + 34 * sm(70, 58, q) - 60 * sm(72, 92, q) : -99);
-        y = Math.max(y, q < 60 ? 40 + 38 * sm(45, 32, q) : -99);
-        return y + (-11 - y) * sm(0.99, 1.12, d) * (q < 72 ? 0 : 1);
-      },
-      ways: [
-        { p: [[-35, -45, 5], [-46, -80, 6], [-38, -112, 9], ...spiral([-100, -118], 1.6, 5.1, 62, 61, 10, 40)], w: 6.5 }, // prettier-ignore
-        { p: [...spiral([-100, -118], 5.1, 5.55, 61, 43, 40, 44), ...spiral([-100, -118], 5.55, 9.1, 41, 39, 44.5, 71), at([-100, -118], 9.35, 20, 78)], w: 6 }, // prettier-ignore
-        { p: [[-66, -58, 4], [-76, -82, 4.6], [-92, -112, 5], [-106, -144, 4], [-116, -172, 2]], w: 8.5, under: [0.9, 3.6], high: 22 }, // prettier-ignore
-      ],
-      spans: [],
-      falls: [],
-    },
-    // ---- and the other five
-    // a wet hollow with a mossy bank round the back of it, and a creek one can row up
-    marsh: {
-      r: 178,
-      core: 140,
-      rock: 0x76805c,
-      base: (x, z, flat) => {
-        const r = Math.hypot(x, z),
-          a = (Math.atan2(x, z) + TAU) % TAU,
-          n = rough(x, z),
-          bank =
-            sm(104 + 6 * n, 128 + 6 * n, r) * sm(170 + 6 * n, 150 + 6 * n, r) * sm(1.75, 2.2, a) * sm(4.75, 4.3, a);
-        let y = flat(x, z);
-        y += (30 + 6 * Math.sin(a * 5) + 4 * n - y) * bank;
-        const creek = x > 58 ? sm(15, 8, Math.abs(z - 46 - 7 * Math.sin(x / 22))) * sm(56, 70, x) : 0;
-        return y + (-7 - y) * creek;
-      },
-      ways: [
-        { p: [P(4.62, 116, 4.5), P(4.5, 128, 9), ...winding(4.4, 3.6, 138, 138, 14, 32), ...winding(3.5, 2.5, 138, 138, 33, 34), ...winding(2.4, 1.9, 138, 132, 30, 7)], w: 7 }, // prettier-ignore
-        { p: [P(3.05, 96, 4), P(3.05, 116, 4), P(3.0, 142, 4), P(2.96, 170, 2.5)], w: 9, under: [0.6, 2.5], high: 19 }, // prettier-ignore
-      ],
-      spans: [],
-      falls: [],
-    },
-    // two tables of rock, and the bridge that is left of what was between them
-    high: {
-      r: 178,
-      core: 145,
-      rock: 0xc8b08c,
-      base: (x, z, flat, d) => {
-        const n = rough(x, z),
-          y = Math.max(flat(x, z), hump(Math.hypot(x - 88, z - 116) + 8 * n, 6, 58, 36, 36, 64), hump(Math.hypot(x + 6, z - 146) + 6 * n, 6, 24, 46, 8, 46)); // prettier-ignore
-        return y + (-11 - y) * sm(1.0, 1.12, d);
-      },
-      ways: [
-        { p: [[26, 70, 4], [36, 92, 8], ...spiral([88, 116], -1.75, 1.9, 56, 55, 11, 36)], w: 6.5 },
-        { p: [...spiral([88, 116], 1.9, 2.3, 55, 38, 36, 39), ...spiral([88, 116], 2.3, 5.4, 36, 34, 40, 60), at([88, 116], 5.7, 16, 64)], w: 6 }, // prettier-ignore
-        { p: [at([88, 116], 5.05, 37, 57), at([88, 116], 4.98, 48, 52)], w: 7 },
-        { p: [[24, 104, 8], [50, 108, 9], [84, 112, 9], [118, 104, 8], [150, 90, 4]], w: 8.5, under: [0.6, 3.6], high: 20 }, // prettier-ignore
-      ],
-      spans: [{ from: [42, 128, 50.5], to: [2, 143, 46], w: 7.5, thick: 11, bow: 3 }],
-      falls: [{ at: [112, 166, 34], to: [118, 190, -2], w: 8 }],
-    },
-    // a peak that the lightning split, and it has been back since
-    gold: {
-      r: 184,
-      core: 140,
-      rock: 0x5e5474,
-      base: (x, z, flat, d) => {
-        const n = rough(x, z),
-          y = Math.max(flat(x, z), hump(Math.hypot(x + 104, z + 104) + 9 * n, 6, 58, 42, 34, 86), hump(Math.hypot(x + 14, z + 142) + 7 * n, 6, 36, 40, 20, 70)); // prettier-ignore
-        return y + (-11 - y) * sm(1.0, 1.12, d);
-      },
-      ways: [
-        { p: [[-86, -20, 5], [-108, -42, 9], ...spiral([-104, -104], 0.05, -3.5, 58, 56, 11, 42)], w: 6.5 },
-        { p: [...spiral([-104, -104], -3.5, -3.95, 56, 38, 42, 45), ...spiral([-104, -104], -3.95, -8.3, 36, 32, 46, 79), at([-104, -104], -8.6, 14, 85)], w: 6 }, // prettier-ignore
-        { p: [at([-104, -104], -4.65, 33, 53), at([-104, -104], -4.75, 46, 56)], w: 7 },
-        {
-          p: [
-            [-34, -136, 61],
-            [-14, -142, 69],
-          ],
-          w: 8,
-        },
-        { p: [[-70, -66, 5], [-84, -78, 7], [-104, -100, 9], [-124, -126, 7], [-138, -144, 4], [-154, -160, 1.5]], w: 8.5, under: [0.35, 4.45], high: 22 }, // prettier-ignore
-      ],
-      spans: [{ from: [-62, -112, 56], to: [-30, -135, 61], w: 7, thick: 11, bow: 3 }],
-      falls: [],
-    },
-    // a hill that has come loose from itself: a crack goes right through it
-    loose: {
-      r: 172,
-      core: 135,
-      rock: 0xb98a5c,
-      base: (x, z, flat, d) => {
-        const n = rough(x, z);
-        let y = Math.max(flat(x, z), hump(Math.hypot((x - 66) * 0.86, z - 112) + 8 * n, 5, 52, 34, 34, 56));
-        const c = (x - 62) * 0.94 + (z - 112) * 0.34 + 4 * Math.sin(z / 9);
-        y += (3 - y) * sm(12, 7.5, Math.abs(c)) * (z > 48 ? 1 : 0);
-        return y + (-11 - y) * sm(1.0, 1.12, d);
-      },
-      ways: [
-        { p: [[12, 66, 4], [10, 84, 7], ...spiral([62, 112], -2.05, -0.62, 56, 52, 9, 27), at([62, 112], -0.72, 34, 38), at([62, 112], -1.3, 24, 52), [44, 112, 55]], w: 6.5 }, // prettier-ignore
-        {
-          p: [
-            [44, 112, 55],
-            [48, 108, 55],
-          ],
-          w: 7,
-        },
-        {
-          p: [
-            [76, 120, 55],
-            [92, 122, 54],
-            [104, 108, 44],
-            [112, 90, 34],
-            [118, 70, 20],
-            [112, 50, 6],
-          ],
-          w: 6.5,
-        },
-      ],
-      spans: [{ from: [47, 109, 55], to: [77, 119, 55], w: 6.5, thick: 8, bow: 3 }],
-      falls: [],
-    },
-    // a hill with nothing in it but light
-    lantern: {
-      r: 174,
-      core: 130,
-      rock: 0x7a74a0,
-      base: (x, z, flat, d) => {
-        const n = rough(x, z),
-          y = Math.max(flat(x, z), hump(Math.hypot(x - 118, (z - 14) * 0.9) + 7 * n, 5, 46, 34, 28, 54), hump(Math.hypot(x - 92, z - 112) + 5 * n, 4, 18, 36, 7, 36)); // prettier-ignore
-        return y + (-11 - y) * sm(1.0, 1.12, d);
-      },
-      ways: [
-        {
-          p: [
-            [94, -66, 4],
-            [104, -52, 5.5],
-            ...spiral([118, 14], 3.35, 4.18, 52, 50, 7, 30),
-            ...spiral([118, 14], 4.3, 5.9, 50, 48, 30.5, 33),
-          ],
-          w: 6.5,
-        },
-        { p: [...spiral([118, 14], 5.9, 6.5, 48, 33, 33, 37), ...spiral([118, 14], 6.5, 9.2, 29, 26, 38, 51), at([118, 14], 9.5, 12, 54)], w: 6 }, // prettier-ignore
-        { p: [at([118, 14], 5.9, 47, 33), [98, 66, 34.5]], w: 7 },
-        { p: [[60, 14, 4], [76, 12, 4.4], [104, 12, 5], [128, 16, 5], [152, 28, 3.6], [168, 36, 2]], w: 11, under: [0.3, 4.1], high: 21 }, // prettier-ignore
-      ],
-      spans: [{ from: [97, 64, 34.5], to: [93, 106, 36], w: 6.5, thick: 9, bow: 3 }],
-      falls: [],
-      glow: [[0.6, 1.5, 1.4], [1.3, 0.7, 1.6], [0.5, 0.9, 1.7]], // prettier-ignore
-    },
+    // (the nine others come out of their packs, by way of SHORES.ALL: below, where it says what grows)
   };
   // (round a middle of its own)
   function at([x, z], a, r, y) {
@@ -563,22 +330,20 @@ const OLDLAND = (() => {
     I.spans = I.spans.map(q => Object.assign({}, q, { from: to(q.from), to: to(q.to), w: q.w * way, thick: q.thick * 2.1, bow: q.bow * 1.6 })); // prettier-ignore
     I.falls = I.falls.map(q => Object.assign({}, q, { at: to(q.at), to: to(q.to), w: q.w * 2 }));
   }
-  // The nine others lie as shores.js says, each in its own way
-  // (I: what is known of it besides, k: how much larger it is than it was)
+  // The nine others lie as SHORES.ALL says, each in its own way
+  // (I: what is known of it besides, k: how much larger it is than it was, as far as what stood on it goes)
   const shaped = (id, I, N, k) => {
     const line = L => L.map(N.at),
       raw = (u, v, flat, s = N.s(u, v)) => N.y(u, v, s, { flat });
-    I.core0 = I.core;
-    I.core *= k;
-    I.r = Math.round(I.r * k);
+    I.core0 = I.core / k;
     I.reach = I.r * 1.62;
     I.cell = 5;
     I.shape = N;
-    I.worn = id === "pine" || id === "ember" || id === "palm";
-    I.blocks = { pine: 90, gold: 46, ember: 26 }[id] || 0;
-    I.lush = ["palm", "pine", "high", "marsh"].includes(id);
+    I.worn = !!N.worn;
+    I.blocks = N.blocks || 0;
+    I.lush = !!N.lush;
     // (what has to be level is as high as its middle is)
-    const even = ["marsh", "frost"].includes(id) ? [] : N.level.map(q => [...q, null]);
+    const even = N.uneven ? [] : N.level.map(q => [...q, null]);
     I.base = (x, z, flat) => {
       const [u, v] = N.uv(x, z);
       let y = raw(u, v, flat(x, z), (I.deep = N.s(u, v)));
@@ -594,19 +359,15 @@ const OLDLAND = (() => {
     I.spans = (N.spans || []).map(q => Object.assign({}, q, { from: N.at(q.from), to: N.at(q.to) }));
     I.falls = (N.falls || []).map(q => Object.assign({}, q, { at: N.at(q.at), to: N.at(q.to) }));
     Object.assign(GROWS_MORE, { [id]: N.grow });
+    GROWS[id] = N.look;
     return (LAND[id] = I);
   };
-  for (const [id, N] of Object.entries(SHORES.ALL)) shaped(id, LAND[id], N, PLAN.K);
   // An island out of a pack that lies like one of SHORES.LENT. id: the island's; the land is made once, and again only if it is to lie like another one
   const lay = (id, N) => {
     if (LAND[id] && LAND[id].shape === N) return LAND[id];
     for (const m of [nets, shores]) m.delete(id);
     flat.set(id, () => 0);
-    const I = shaped(id, { r: N.r, core: N.r, rock: N.rock, green: N.green }, N, 1);
-    GROWS[id] = N.look;
-    I.blocks = N.blocks || 0;
-    I.lush = !!N.lush;
-    return I;
+    return shaped(id, { r: N.r, core: N.r, rock: N.rock, green: N.green }, N, 1);
   };
   // (what land.js tells of those that were there before: how they lay, and how far out a place is)
   const flat = new Map(),
@@ -776,19 +537,11 @@ const OLDLAND = (() => {
   // ---- what grows there. K: the kinds of land.js, one: (x, z) of the world -> whether something may stand there
   const GROWS = {
     hearth: { palm: 34, leafy: 16, pine: 0, bush: 26, tuft: 160, flower: 60, leaf: [0x4fa348, 0x7cc454], tip: 0xc8e88c, dots: [0xff8aa8, 0xffe070] }, // prettier-ignore
-    marsh: { palm: 0, leafy: 16, pine: 0, bush: 30, tuft: 150, flower: 24, leaf: [0x6c8c3c, 0x98ac4c], tip: 0xd0d878, dots: [0xffffff, 0xf4d860] }, // prettier-ignore
-    high: { palm: 14, leafy: 6, pine: 0, bush: 26, tuft: 130, flower: 40, leaf: [0x4ca84c, 0x84d058], tip: 0xd8f090, dots: [0xb088f0, 0xffd860] }, // prettier-ignore
-    gold: { palm: 0, leafy: 12, pine: 0, bush: 20, tuft: 110, flower: 30, leaf: [0xd088b0, 0xe8a8c4], tip: 0xc8a8f0, dots: [0xffe070, 0xffffff] }, // prettier-ignore
-    loose: { palm: 0, leafy: 14, pine: 0, bush: 26, tuft: 130, flower: 26, leaf: [0xd8902c, 0xf0b840], tip: 0xf0d878, dots: [0xff7a4c, 0xffffff] }, // prettier-ignore
-    lantern: { palm: 0, leafy: 0, pine: 0, bush: 0, tuft: 130, flower: 40, leaf: [0x4c8c94, 0x74a8c0], tip: 0xb8a8f0, dots: [0x8cf0e0, 0xd8a0ff], bare: true }, // prettier-ignore
-    palm: { palm: 14, leafy: 0, pine: 0, bush: 14, tuft: 90, flower: 26, leaf: [0x4c9c4c, 0x84c454], tip: 0xe0e890, dots: [0xff8a6c, 0xffd860] }, // prettier-ignore
-    pine: { palm: 0, leafy: 10, pine: 34, bush: 34, tuft: 130, flower: 30, leaf: [0x2c7450, 0x5ca464], tip: 0xa8d890, dots: [0xffffff, 0xf0c0ff] }, // prettier-ignore
-    ember: { palm: 0, leafy: 0, pine: 0, bush: 0, tuft: 70, flower: 0, leaf: [0x7a6a50, 0x9a7a50], tip: 0xd89050, dots: [0xffb060, 0xffb060], bare: true }, // prettier-ignore
-    frost: { palm: 0, leafy: 0, pine: 16, bush: 0, tuft: 40, flower: 0, leaf: [0xc8dcec, 0xe8f4fc], tip: 0xffffff, dots: [0xffffff, 0xffffff], bare: true }, // prettier-ignore
     crown: { palm: 42, leafy: 30, pine: 0, bush: 60, tuft: 300, flower: 120, leaf: [0x3f9a4c, 0x74c04c], tip: 0xd8e880, dots: [0xff8a6c, 0xffd860] }, // prettier-ignore
     ears: { palm: 0, leafy: 24, pine: 54, bush: 50, tuft: 300, flower: 90, leaf: [0x3a8c5c, 0x5cb47c], tip: 0xa8e0a0, dots: [0xb8a0ff, 0xffffff] }, // prettier-ignore
     stair: { palm: 32, leafy: 22, pine: 14, bush: 55, tuft: 320, flower: 120, leaf: [0x8aa83c, 0xb8c850], tip: 0xf0e08c, dots: [0xff9c5c, 0xfff0a0] }, // prettier-ignore
   };
+  for (const [id, N] of Object.entries(SHORES.ALL)) shaped(id, { r: N.r, core: N.core, rock: N.rock, ice: N.ice, glow: N.glow }, N, PLAN.K); // prettier-ignore
   // One worn block of stone: nearly a box, with every edge gone round. (x, y, z): the middle of its foot; a, b: half as wide and as deep as it is; h: how high; yaw, and how far it leans back
   const block = (M, x, y, z, a, b, h, yaw, lean, tone, moss, r) => {
     const U = 10,

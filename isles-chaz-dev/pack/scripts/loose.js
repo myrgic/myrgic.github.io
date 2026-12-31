@@ -1,4 +1,4 @@
-// Loose End, and who lives there: what Wingnut did to it, Rook's tower and his decks, and the third stool. The island itself is `loose` in shores.js, where things stand builtin/loose/pack.json (PLAN.loose), who the two are residents/wingnut and residents/rook, the chess board chess.js.
+// Loose End, and who lives there: what Wingnut did to it, Rook's tower and his decks, and the third stool. The island itself, and where things stand on it, is builtin/loose/pack.json (`ground`, and PLAN.loose), who the two are residents/wingnut and residents/rook, the chess board chess.js.
 //   The big nut    can be given a turn. Wingnut comes running.
 //   What they tell comes a piece at a time, the better one knows them (TOLD): "Ask about the island", "Ask what he's working on".
 //   Rook's tower   grows better from the foot up, as he does; at its door hang his list and the note he has left himself (NOTES: another every day).

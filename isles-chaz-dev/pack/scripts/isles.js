@@ -2095,7 +2095,7 @@ const ISLES = (() => {
     {
       const i = I.L.find(i => i.id === "ember");
       if (dist(i, st.me) < A.afar(1500)) {
-        const y = SHORES.ALL.ember.TOP - 1.5;
+        const y = SHORES.ALL.ember.crater - 1.5;
         if (dist(i, st.me) < A.afar(900))
           out.lamp([i.x, y + 6, i.z], 46, [1.5, 0.55, 0.16], (dark() ? 1.7 : 0.5) * (0.88 + 0.12 * Math.sin(T * 2.3)));
         for (let k = 0; k < 26; k++) {
