@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "7886f90"
+  "commit": "8d83310"
  },
  "files": [
   {
@@ -1984,8 +1984,8 @@
   {
    "path": "scripts/residents.js",
    "mediaType": "text/javascript",
-   "bytes": 5369,
-   "sha256": "501297b902ad34be9917d49627dff7a2b7b0ddd226040ae76d179842de8d748e",
+   "bytes": 5524,
+   "sha256": "b90a781df06b05471335b186c17f956d2c9108dccd8fcac6161e5a9307ac020f",
    "annotations": {
     "order": 68
    }
@@ -2832,8 +2832,8 @@
   {
    "path": "text/residents/cog.json",
    "mediaType": "application/json",
-   "bytes": 1056,
-   "sha256": "370b2878fdf6581735f147f3c8154ed4249cf4adcb884cc7e804563816438791",
+   "bytes": 1315,
+   "sha256": "4009fff5721b5137357a0862667630266a46740867ac60f97857b30eb58dcdb7",
    "annotations": {}
   },
   {
@@ -2853,8 +2853,8 @@
   {
    "path": "text/residents/duke.json",
    "mediaType": "application/json",
-   "bytes": 1328,
-   "sha256": "8bd0256328ab5306eeda53c51e9c9f8cbb307ee900df4ca6a65f36bbba4ee41f",
+   "bytes": 1561,
+   "sha256": "208dc4c155664915894fe6c1324df1e40666626c576bb25da112349f61376ac4",
    "annotations": {}
   },
   {
@@ -2888,8 +2888,8 @@
   {
    "path": "text/residents/slow.json",
    "mediaType": "application/json",
-   "bytes": 1127,
-   "sha256": "379fa1627699a80598138912a13d2a45bb3f47a174d1628765076ef786132f7e",
+   "bytes": 1243,
+   "sha256": "582126fad1578eb06d85aa55c968de4f0b5520574c7ad7470eb0153643e345a1",
    "annotations": {}
   },
   {
@@ -2916,8 +2916,8 @@
   {
    "path": "text/residents/wingnut.json",
    "mediaType": "application/json",
-   "bytes": 2613,
-   "sha256": "18ba5571a87772c7ad2749df694da5c98aefd67e19ed6b48a65af1c616b72112",
+   "bytes": 2827,
+   "sha256": "d38ee76c8bfede23f1d52597b8cd6bfb5eb61d138b50bba9c92f4770a9f78a9d",
    "annotations": {}
   },
   {
@@ -2930,8 +2930,8 @@
   {
    "path": "text/words.json",
    "mediaType": "application/json",
-   "bytes": 32887,
-   "sha256": "fef1086dda3b921f1eea41e2af3eb6fa57217b45b633c60ea5eafbe8363d46cb",
+   "bytes": 32109,
+   "sha256": "6c938fbd239721f3068818aabd81e0c7a937a95726cfde3a12e972831a6691cb",
    "annotations": {}
   }
  ]

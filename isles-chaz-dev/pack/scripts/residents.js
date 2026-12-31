@@ -3,7 +3,7 @@
 //              hue: the colour their name stands on, plays: their instrument by the fire, cards: how they play (cards.js), rows: how they row (regatta.js), city: what they are called in Rince City, leaves: what they aren't asked to, "seek" (hide and seek) or "row",
 //              battle: {on: what they play on, team: their critters and how far each has come, say: before and after}, at the table (bugs.js), cup: the same without on, and in: which cup of the league they come for, as: what they are called there, if that is another name (league.js),
 //              court: which card of the pack has their picture (cardtable.js), hat: how it sits on them, [up, back, how large] (more.js), floats: they leave no footprints, foot: the print they do leave, if it is no sole (stride.js), statue: [which place in the ring under the sea, how they stand there] (deep.js), cloud: [which place among those who can be seen in a cloud, the colour of their lightning or null] (looms.js), idle: they only stand about in Rince City (mmo.js), asides: lines in which they let on what they are (WORDS.asides),
-//              says, between: what they say of their own accord, for those without a pack, and what they have with one other (WORDS.between)}
+//              says, between: what they say of their own accord, for those without a pack, and what they have with one other, in the folder of who begins (WORDS.between), asidesWith: the same for asides (WORDS.asides.between)}
 //   pack.json  a pack like any that a player loads (packs.js; packs/isles/README.md, "Packs of data"): their island, critters, fish. The character in it with the resident's own id is the resident: its looks, height, lines and island are theirs
 //   boot.json  their pictures for the small island that is seen while the game loads, by their id. tools/isles-boot.js writes it, and the page has it from there when it is built (area/pack.js)
 //   there.json who they are in a world of its own (engram.js), by its id, such as greenhorn: {tall, model: a shape as shape.js has them}. It may be left out: then they go as they are, in the place's hat
@@ -21,6 +21,7 @@ const RESIDENTS = (() => {
     if (who.npc) WORDS.npc.push(who.id);
     if (who.between) WORDS.between.push(...who.between);
     if (who.asides) WORDS.asides.says[who.id] = who.asides;
+    if (who.asidesWith) WORDS.asides.between.push(...who.asidesWith);
     if (who.battle) {
       // (easiest first)
       const T = BUGDATA.table,
