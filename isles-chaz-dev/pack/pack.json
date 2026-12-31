@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "328d737"
+  "commit": "642236c"
  },
  "files": [
   {
@@ -611,8 +611,8 @@
   {
    "path": "scripts/boats.js",
    "mediaType": "text/javascript",
-   "bytes": 41127,
-   "sha256": "9e213d3bc94886c28ddfa1b7680a5a732473969b1d1b2532c565cded6fc19d55",
+   "bytes": 41103,
+   "sha256": "392fb5fe7df88e6662148eedc411def4230b4c5794eab15ea41f39378805129f",
    "annotations": {
     "order": 178
    }
@@ -647,8 +647,8 @@
   {
    "path": "scripts/cabin.js",
    "mediaType": "text/javascript",
-   "bytes": 16673,
-   "sha256": "00b57be6c89e1201226e217f93e74d59ae0543f60e8e4bf478c070b39a27b424",
+   "bytes": 16649,
+   "sha256": "b311a9873912bc96341b1887dc60fe146eb7311400eec4c4d260cbaae31fa354",
    "annotations": {
     "order": 193
    }
@@ -2204,8 +2204,8 @@
   {
    "path": "scripts/swim.js",
    "mediaType": "text/javascript",
-   "bytes": 47701,
-   "sha256": "07f8d140f28ce531f8c07f900199d777841a8702dcf69a3b6e50cee74bf4d2a4",
+   "bytes": 47881,
+   "sha256": "9f374f7bf2a54de3a0b2abd94fd2807add669e228d80b6975bebf4babe21c101",
    "annotations": {
     "order": 227
    }

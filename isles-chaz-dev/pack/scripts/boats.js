@@ -123,7 +123,7 @@ const BOATS = (() => {
         ["storm", "Weather coming", 180, ["#5c6884", "#2c3048", "#a88c84", "#f084b4", "#c8d4ec", "#f084b4", "#c8d0e0"]],
         ["night", "Black and gold", 260, ["#34303c", "#1c1a24", "#8c6448", "#f0b850", "#f0b850", "#f0b850", "#f8cc60"]],
         ["neon", "Neon", 320, ["#2c2448", "#14101f", "#4c4470", "#f03ca8", "#3cf0e0", "#3cf0e0", "#f03ca8"], "Somewhere it's always night, and the signs are on. They'd know this pink.", () => !!H.S.city], // prettier-ignore
-        ["gilt", "All of it gold", 900, ["#f0b850", "#a06830", "#e8c078", "#fff0b8", "#fff8dc", "#fff8dc", "#ffe08c"], "I'd need to see gold to match it. Bring up three chests from the sea floor.", () => ((H.S.sunk || {}).got || []).length > 2], // prettier-ignore
+        ["gilt", "All of it gold", 900, ["#f0b850", "#a06830", "#e8c078", "#fff0b8", "#fff8dc", "#fff8dc", "#ffe08c"], "I'd need to see gold to match it. Bring up three chests from the sea floor.", () => SWIM.opened > 2], // prettier-ignore
       ],
     },
     {

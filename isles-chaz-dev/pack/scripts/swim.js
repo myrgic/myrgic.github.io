@@ -1185,6 +1185,10 @@ const SWIM = (() => {
     get have() {
       return mine().have;
     },
+    // how many chests have ever been opened (got is only those of this tide)
+    get opened() {
+      return Object.values(mine().have).reduce((n, k) => n + (+k || 0), 0);
+    },
     place: () => (on ? [r2(on.y), r2(on.tip), r2(on.roll), r2(on.beat % 1e5)] : 0),
     seen: q =>
       Array.isArray(q) && LIM.every(([a, b], i) => typeof q[i] === "number" && q[i] >= a && q[i] <= b)
