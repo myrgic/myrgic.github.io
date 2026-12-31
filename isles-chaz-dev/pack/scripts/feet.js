@@ -314,6 +314,17 @@ const FEET = (() => {
         [0, -3],
       ].some(([a, c]) => depth(x + a, z + c) < I.SEA - 1.3 && A.high(x + a, z + c, 10) < I.SEA);
     };
+    // the brim of a landing stage: boards with nothing but water a step beside them, where whoever runs goes over
+    const brim = (x, z) => {
+      const over = (x, z) => depth(x, z) < I.SEA;
+      if (SWIM.on || AWAY.on || !over(x, z) || A.high(x, z, 10) < I.SEA) return false;
+      return [
+        [2, 0],
+        [-2, 0],
+        [0, 2],
+        [0, -2],
+      ].some(([a, c]) => over(x + a, z + c) && A.high(x + a, z + c, 10) < I.SEA);
+    };
     // whoever is on foot and stood at y a step from here: how high they stand here, or null if they don't get here by walking. MOVE (src/b3dmove.js) says what they step up, and where they stop before an edge
     // (swims: whether they may go into deep water, from where one wades and never off boards. There they are at WET)
     const WET = -1,
@@ -322,8 +333,13 @@ const FEET = (() => {
         const m = me(),
           h = A.high(x, z, y);
         // (-1.2: nothing at all is there)
+        // (who fell in between the boards and a boat is where nobody swims to: from there they may get out, as in swim.js)
         if (deep(x, z) && h < Math.max(I.h(x, z) + 1.4, -1.1))
-          return (swims || SWIM.on) && y < 0.5 && SWIM.free(x, z) ? WET : null;
+          return (swims || SWIM.on) &&
+            y < 0.5 &&
+            (SWIM.free(x, z) || (SWIM.on && far(m, { x, z }) < 16 && !SWIM.free(m.x, m.z)))
+            ? WET
+            : null;
         // (whoever swims gets out from where they are, though it is too shallow there and full of rocks for anybody to walk in)
         if (SWIM.on && !AWAY.on && I.h(x, z) < I.SEA - 0.5 && far(m, { x, z }) < 12 && SWIM.free(x, z)) return WET;
         // (down from what they stand on, a stool or a chair, is further than down a path)
@@ -350,7 +366,7 @@ const FEET = (() => {
         for (let i = 1; i < n; i++) {
           const x = a.x + ((b.x - a.x) * i) / n,
             z = a.z + ((b.z - a.z) * i) / n;
-          if (deep(x, z) !== wet || slippery(x, z) || (y = tread(x, z, y)) === null) return false;
+          if (deep(x, z) !== wet || slippery(x, z) || brim(x, z) || (y = tread(x, z, y)) === null) return false;
         }
         return true;
       };
@@ -429,7 +445,7 @@ const FEET = (() => {
         t.look =
           t.mode === "sea"
             ? route(o, t.at(), Math.min(20, Math.max(6, cell)), wide, shoal)
-            : route({ x: o.x, z: o.z, y: SWIM.on ? WET : o.y }, to, 1.5, 60, null, (x, z) => (deep(x, z) ? 3 : slippery(x, z) ? (t.swims ? 2 : 6) : 1), treads(t.swims)); // prettier-ignore
+            : route({ x: o.x, z: o.z, y: SWIM.on ? WET : o.y }, to, 1.5, 60, null, (x, z) => (brim(x, z) ? 6 : deep(x, z) ? 3 : slippery(x, z) ? (t.swims ? 2 : 6) : 1), treads(t.swims)); // prettier-ignore
       t.to = to;
       t.from = far(o, to);
       t.planned = clock;
@@ -475,6 +491,7 @@ const FEET = (() => {
         else t.best = 1e9;
         return still;
       }
+      if (!sea && me().mv && me().mv.grab) return still;
       if (t.look) search(t);
       else if (!t.way || (far(goal, t.to) > 5 && clock - t.planned > 1)) {
         plan(t, o);
@@ -495,6 +512,16 @@ const FEET = (() => {
         // (whoever it is was still walking when the way was worked out: on after them, and no waiting)
         if (far(goal, t.to) > 5) {
           t.way = null;
+          return still;
+        }
+        // (in the water with no way on, as between the boards and a boat: up to the top, and out by the hands where there is an edge)
+        if (swims && !t.gently && clock - (t.rose || (t.rose = clock)) < 4) {
+          rising = clock;
+          SWIM.lift(1);
+          if (SWIM.edge()) {
+            SWIM.climb();
+            t.way = null;
+          }
           return still;
         }
         // (a long way at sea is found piece by piece: on from here, as long as that brings her nearer)
@@ -534,10 +561,16 @@ const FEET = (() => {
 
     // a moment has gone by, whoever keeps the time
     let clock = 0,
+      rising = 0,
       ear = 0,
       mood = null; // {act, t: how long it still lasts}
     const tick = dt => {
       clock += dt;
+      // (nobody is on the way up any more)
+      if (rising && clock - rising > 0.2) {
+        rising = 0;
+        SWIM.lift(0);
+      }
       // (on somebody else's isles, through a portal or as somebody else, what was said before is not meant any more)
       const w = here();
       if (w !== where && where) {
