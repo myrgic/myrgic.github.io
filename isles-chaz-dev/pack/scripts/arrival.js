@@ -100,7 +100,7 @@ const ARRIVAL = (() => {
       let y = LOW;
       for (const i of H.isles.L) {
         const d = Math.hypot(x - i.x, z - i.z) - i.r;
-        if (d < 40) y = Math.max(y, HIGH, H.top(i) + 16);
+        if (d < 40) y = Math.max(y, HIGH, ISLENAMES.top(i) + 16);
       }
       for (const o of H.fleet())
         if (Math.hypot(x - o.x, z - o.z) < 60) y = Math.max(y, o.kind === "rowboat" ? LOW : 150);
@@ -169,7 +169,7 @@ const ARRIVAL = (() => {
         R.forEach((p, j) => {
           if (Math.hypot(p[0] - i.x, p[1] - i.z) < Math.hypot(R[k][0] - i.x, R[k][1] - i.z)) k = j;
         });
-        return { id: i.id, name: i.name, text: WORDS[i.id], at: [i.x, H.top(i) * 0.4, i.z], t: (k * STEP) / v };
+        return { id: i.id, name: i.name, text: WORDS[i.id], at: [i.x, ISLENAMES.top(i) * 0.4, i.z], t: (k * STEP) / v };
       }),
       secs = (long + BRAKE) / v;
     stops.push({

@@ -13,7 +13,7 @@ const LAYING = (() => {
   const { onDock, root, some } = GETABOUT;
   const { boat, fleet, fits, moor, overBy } = SHIPYARD;
   const { disembark } = BOARDING;
-  let H, A, g, HOME, ship, adrift, stow, homeIsle, homeOf, unsign, where;
+  let H, A, g, HOME, ship, adrift, stow, homeIsle, homeOf, where;
   let sea = 0, // (how often it was laid out: the engine makes land again when it has another name)
     left = null, // (where the boat I took last lay when I left home)
     owed = false;
@@ -132,7 +132,7 @@ const LAYING = (() => {
       }
     g.isle = I.at(m.x, m.z, 1.8) || HOME;
     if (g.line) stow();
-    unsign();
+    ISLENAMES.clear();
     WILD.flock();
     SHELLS.again();
     FISHING.spot();
@@ -186,7 +186,7 @@ const LAYING = (() => {
   return {
     start(h) {
       H = h;
-      ({ api: A, g, HOME, ship, adrift, stow, homeIsle, homeOf, unsign, where } = h);
+      ({ api: A, g, HOME, ship, adrift, stow, homeIsle, homeOf, where } = h);
       sea = 0;
     },
     // I leave home, and the boat stays where she is
