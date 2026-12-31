@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "8f61139"
+  "commit": "fd9b031"
  },
  "files": [
   {
@@ -635,17 +635,17 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-31-rivet-is-back/rivet-is-back.webp",
+   "mediaType": "image/webp",
+   "bytes": 74144,
+   "sha256": "966f1864f1326de2758c086d24aedd36dc9773f642377eb1fd2da4fc764a6488",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-31-something-under-loose-end/something-under-loose-end.webp",
    "mediaType": "image/webp",
    "bytes": 95630,
    "sha256": "58fc5e04bf9c0caf256706586ec7347a2f623407f44a39bd121e636cca1b37a6",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-the-third-stool/the-third-stool.webp",
-   "mediaType": "image/webp",
-   "bytes": 74144,
-   "sha256": "966f1864f1326de2758c086d24aedd36dc9773f642377eb1fd2da4fc764a6488",
    "annotations": {}
   },
   {
@@ -2534,8 +2534,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 122321,
-   "sha256": "64b29c92b1d3ca28304f7a3a3a9734a089a277add3d6107fcdd9fbdb5161d9d6",
+   "bytes": 122640,
+   "sha256": "885e5f4ae5ef2ac1f7ff2f123482eb8fcc0c0933ddd07f83f2b37814e48ffa54",
    "annotations": {}
   },
   {
