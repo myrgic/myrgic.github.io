@@ -19,7 +19,7 @@ const BOT = (() => {
     WHO = str(
       "leave it out or name the current character ID to use the player's own body. Or somebody of the player's who lives here, such as cog: then it is that body, as far as the player allows",
     ),
-    OWN = ["look", "see", "wait", "reflex", "go", "do", "say", "stop", "cards", "critters", "land"], // (the words a seat has too, that the player's body knows)
+    OWN = ["look", "see", "wait", "reflex", "go", "do", "say", "stop", "cards", "critters", "osc", "land"], // (the words a seat has too, that the player's body knows)
     BY_NAME = ["start", "isles", "eidolon", "draw"];
   let H = null,
     A = null,
@@ -328,6 +328,10 @@ const BOT = (() => {
       }
       const r = CARDS.playerBot(a.what, a.shells);
       return { text: r.text, isError: !r.ok, status: r.status };
+    },
+    osc: a => {
+      const r = OSC.script(H.api.st.me, a.messages);
+      return r.ok ? yes(r.text) : no(r.text);
     },
     critters: async a => {
       const what = a.what.trim().toLowerCase(),

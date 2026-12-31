@@ -183,6 +183,7 @@ const YARD = (() => {
       n.v = [0, 0, 0];
       return true;
     },
+    holds: side => nuts.some(n => n.by === side),
     // is a hand about something that it could take or strike? For whoever wants no menu in the way
     about: p => near1() && (nuts.some(n => n.p && !n.by && len(sub(n.p, p)) < 4.2) || bells.some(b => b.p && len(sub(b.p, p)) < 6)), // prettier-ignore
     offer: o => {

@@ -9,7 +9,7 @@ const SEAT = (() => {
     ASKED = ["go", "do", "say"],
     MORE = ["land", "sail"], // (not allowed unless somebody has said so)
     CAN = [...ASKED, ...MORE],
-    ALSO = { cards: "do", critters: "do" }, // (who may do things may do these as well)
+    ALSO = { cards: "do", critters: "do", osc: "do" }, // (who may do things may do these as well)
     PLAYS = ["look", "sit", "bet", "hit", "stand", "double", "split", "up"],
     MOODS = ["wave", "cheer", "dance", "laugh", "flex", "sit", "think", "sleep"],
     ACTIONS = [...MOODS, "jump", "fish", "use", "join music", "leave music", "board", "leave boat"],
@@ -112,6 +112,12 @@ const SEAT = (() => {
       'Critters of your own. look says which you have, which wild ones are about, how a battle stands, and what you can do just now, one line each: catch one that is near (go there first), battle somebody at the round table or whoever plays here, a move, a swap. Do one of those with the words before the brackets, such as "catch 3" or "move nudge". It answers when there is something for you to decide, or how it went.',
       { what: str("look, or one of the things it says you can do") },
       ["what"],
+    ),
+    tool(
+      "osc",
+      "Move your body by hand: head, hands, fingers and feet, as VRChat's OSC has it. One message a line: an address, its numbers, and @ with the seconds from now if it isn't at once. /isles/hand/right/position x y z (or left) and /isles/hand/right/rotation x y z; /tracking/trackers/head/rotation x y z; /avatar/parameters/GestureRight n (or GestureLeft: 0 rest, 1 fist, 2 open, 3 point, 4 victory, 5 rock and roll, 6 hand gun, 7 thumbs up); /isles/fingers/right five numbers, thumb to little finger, 0 straight to 1 closed; /isles/face happy; /isles/reset to be as you are by yourself. Metres, x to your right, y up, z ahead, from between your feet, as if your eyes were 1.6 up; a shoulder is about 0.2 1.35 0. Degrees: x tips down, y turns right, z rolls; a hand with nothing turned is flat, fingers ahead, back up, and with -90 0 0 its fingers point up and its palm ahead. Hands glide from one place to the next. Such as:\n/isles/hand/right/position 0.3 1.5 0.35\n/isles/hand/right/rotation -90 0 0\n/avatar/parameters/GestureRight 4\n/isles/reset @4",
+      { messages: str("the lines, 60 at most") },
+      ["messages"],
     ),
     tool(
       "land",
@@ -933,9 +939,15 @@ const SEAT = (() => {
         if (r.did) write("did", r.did);
         return r;
       },
+      osc: ({ messages }) => {
+        const r = OSC.script(X.b, messages);
+        if (r.ok) write("did", "Moves by hand");
+        return r;
+      },
       stop: () => {
         R.stop();
         over(false, "Stopped.");
+        OSC.forget(X.b);
         if (!aboard(X.b)) still(X.b);
         else if (HELM.b === X.b) {
           HELM.leave(X.b, "Stopped.");
@@ -960,7 +972,12 @@ const SEAT = (() => {
       if (!allowed().includes(n))
         return no(
           "You are not allowed to " +
-            ({ cards: "play cards", critters: "do anything with critters", land: "change the land" }[n] || n) +
+            ({
+              cards: "play cards",
+              critters: "do anything with critters",
+              land: "change the land",
+              osc: "move by hand",
+            }[n] || n) +
             " just now.",
         );
       if (["go", "do", "cards"].includes(n) && MINDING.busy(id))

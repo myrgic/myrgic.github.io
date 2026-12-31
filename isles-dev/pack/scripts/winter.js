@@ -417,5 +417,19 @@ const WINTER = (() => {
         );
       }
   };
-  return { on, build, start, tick, offer, throws, takes, scene, wind, TREE, prints, balls };
+  return {
+    on,
+    build,
+    start,
+    tick,
+    offer,
+    throws,
+    takes,
+    holds: side => !!inHand[side],
+    scene,
+    wind,
+    TREE,
+    prints,
+    balls,
+  };
 })();

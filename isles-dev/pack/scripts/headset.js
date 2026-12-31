@@ -195,6 +195,19 @@ const HEADSET = (() => {
   };
   let tracked = null,
     steps = null; // {lean, feet}: what my body does for them, on the isles
+  // what my fingers do, as they are on the controller
+  const bent = {},
+    fingers = (side, g) => {
+      const q = i => (g && g.buttons[i]) || {},
+        // (the thumb rests on the stick, on A or B, or on the plate beside them)
+        thumb = [2, 3, 4, 5, 6].some(i => q(i).touched || q(i).pressed),
+        G = GESTURE.of({ grip: q(1).value || 0, trigger: q(0).value || 0, on: q(0).touched || q(0).pressed, thumb }),
+        holds = !!g && (q(1).value || 0) > 0.35 && full(side);
+      bent[side] = GESTURE.ease(bent[side], GESTURE.curl(G.id, G.w, holds), gapNow);
+      return { curl: bent[side], gesture: holds ? 0 : G.id };
+    },
+    // is there something in that hand?
+    full = side => CLASP.holds(side) || YARD.holds(side) || WINTER.holds(side) || (H.line() && side === H.rod());
   const facing = {}, // which way my body is
     // how far a hand is closed: by the grip, and a little by the trigger
     gripped = g =>
@@ -237,6 +250,7 @@ const HEADSET = (() => {
         f: [-k[4], -k[5], -k[6]],
         t: [-k[8], -k[9], -k[10]],
         fist: gripped(pads[side]),
+        ...fingers(side, pads[side]),
       };
       {
         // (how fast it goes, in metres a second of the room: a ship that turns under one doesn't count)
@@ -288,7 +302,7 @@ const HEADSET = (() => {
         const b = base(),
           on = p => place([p[0], p[1] + up1(), p[2]], b),
           H1 = {};
-        for (const s in turns) { const q = turns[s]; H1[s] = { p: on(q.room), f: way(q.f), t: way(q.t), fist: q.fist }; } // prettier-ignore
+        for (const s in turns) { const q = turns[s]; H1[s] = { p: on(q.room), f: way(q.f), t: way(q.t), fist: q.fist, curl: q.curl }; } // prettier-ignore
         return { eye: on(room), basis: basis0.map(way), hands: H1 };
       };
     {
@@ -298,6 +312,8 @@ const HEADSET = (() => {
       WEAR.faces(facing, q.basis, q.eye, q.hands, gapNow, unit);
       told[7] = [turned(facing.yaw - m.yaw), large(), ...q.basis[2], ...q.basis[1]].concat(...[1, -1].map(s => (q.hands[s] ? [...q.hands[s].f, ...q.hands[s].t, q.hands[s].fist] : [0, 0, 0, 0, 0, 0, 0]))).map(v => +v.toFixed(2)); // prettier-ignore
       told[8] = q.eye.map((v, i) => +((v - feet[i]) / n).toFixed(3));
+      told[9] = [1, -1].flatMap(s => (turns[s] ? turns[s].curl.map(v => +v.toFixed(2)) : [0.3, 0.3, 0.3, 0.3, 0.3]));
+      told[10] = [1, -1].map(s => (turns[s] ? turns[s].gesture : 0));
     }
     VIEW.lay(() => {
       const q = whole();
@@ -902,13 +918,13 @@ const HEADSET = (() => {
     // (what was said about one's height has changed)
     measure: () => S && ((sized = false), (still = 0)),
     // ---- for friends: [how far the head is turned from the body, how far it is bent down, the left hand, the right one], each hand from the feet in heights of the body; and what came of somebody else's, held to what a body can do
-    place: () => (tells ? Array.from({ length: 9 }, (_, i) => (Array.isArray(tells[i]) ? tells[i].map(v => +v.toFixed(i === 7 ? 2 : 3)) : i < 2 ? +tells[i].toFixed(2) : 0)) : undefined), // prettier-ignore
+    place: () => ((tells || OSC.place()) ? Array.from({ length: 11 }, (_, i, L = tells || OSC.place()) => (Array.isArray(L[i]) ? L[i].map(v => +v.toFixed(i === 7 || i === 9 ? 2 : 3)) : i < 2 ? +L[i].toFixed(2) : 0)) : undefined), // prettier-ignore
     seen: q => {
       if (!Array.isArray(q)) return null;
       const ok = (v, a) => typeof v === "number" && isFinite(v) && Math.abs(v) <= a;
       if (!ok(q[0], 7) || !ok(q[1], 2)) return null;
       const row = (v, n, a) => (Array.isArray(v) && v.length === n && v.every(x => ok(x, a)) ? v : null);
-      return [q[0], q[1], ...[2, 3].map(i => (Array.isArray(q[i]) && [0, 1, 2].every(j => ok(q[i][j], 2.5)) ? q[i].slice(0, 3) : null)), row(q[4], 6, 1.1), row(q[5], 6, 2.5), row(q[6], 6, 2.5), row(q[7], 22, 7), row(q[8], 3, 2.5)]; // prettier-ignore
+      return [q[0], q[1], ...[2, 3].map(i => (Array.isArray(q[i]) && [0, 1, 2].every(j => ok(q[i][j], 2.5)) ? q[i].slice(0, 3) : null)), row(q[4], 6, 1.1), row(q[5], 6, 2.5), row(q[6], 6, 2.5), row(q[7], 22, 7), row(q[8], 3, 2.5), row(q[9], 10, 1), row(q[10], 2, 7)]; // prettier-ignore
     },
     // a friend's hips and feet, on what is about to be drawn of them
     stand: (m, b, q) => {
@@ -927,8 +943,12 @@ const HEADSET = (() => {
           back = V.norm(e.slice(2, 5)),
           right = V.norm(V.cross(V.len(V.cross(e.slice(5, 8), back)) > 0.05 ? e.slice(5, 8) : [0, 1, 0.01], back)),
           hands = {};
-        for (const [s, i] of [[1, 2], [-1, 3]]) { const j = s > 0 ? 8 : 15; if (w[i] && V.len(e.slice(j, j + 3)) > 0.1) hands[s] = { p: V.add(at, V.mul(out(w[i]), z)), f: V.norm(e.slice(j, j + 3)), t: V.norm(e.slice(j + 3, j + 6)), fist: clamp(e[j + 6], 0, 1) }; } // prettier-ignore
-        if (WEAR.on(m, { k: b.k * clamp(e[1], 0.4, 1.6), eye: V.add(at, V.mul(w[8], z)), basis: [right, V.cross(back, right), back], yaw: b.yaw + e[0], floor: at[1], hands, legs: !b.act, steps, keep: b })) return; // prettier-ignore
+        for (const [s, i] of [[1, 2], [-1, 3]]) { const j = s > 0 ? 8 : 15; if (w[i] && V.len(e.slice(j, j + 3)) > 0.1) hands[s] = { p: V.add(at, V.mul(out(w[i]), z)), f: V.norm(e.slice(j, j + 3)), t: V.norm(e.slice(j + 3, j + 6)), fist: clamp(e[j + 6], 0, 1), curl: w[9] ? w[9].slice(s > 0 ? 0 : 5, s > 0 ? 5 : 10) : undefined }; } // prettier-ignore
+        if (WEAR.on(m, { k: b.k * clamp(e[1], 0.4, 1.6), eye: V.add(at, V.mul(w[8], z)), basis: [right, V.cross(back, right), back], yaw: b.yaw + e[0], floor: at[1], hands, legs: !b.act, steps, keep: b })) {
+          const look = q[10] && GESTURE.face(q[10][0], q[10][1]);
+          if (look && !b.act) m.pose = Object.assign({}, m.pose, { look });
+          return;
+        } // prettier-ignore
       }
       if (steps) TRACKERS.stand(m, steps);
     },
@@ -943,7 +963,7 @@ const HEADSET = (() => {
       w[1] += (q[1] - w[1]) * k;
       const a = b.yaw + clamp(turned(w[0]), -1.05, 1.05);
       b.sees = [f[0] + Math.sin(a) * Math.cos(w[1]) * 40, f[1] + s * 0.84 - Math.sin(w[1]) * 40, f[2] + Math.cos(a) * Math.cos(w[1]) * 40]; // prettier-ignore
-      for (const i of [7, 8]) {
+      for (const i of [7, 8, 9]) {
         if (!q[i]) w[i] = null;
         else if (!w[i]) w[i] = q[i].slice();
         else for (let j = 0; j < q[i].length; j++) w[i][j] += (i === 7 && !j ? turned(q[i][j] - w[i][j]) : q[i][j] - w[i][j]) * k; // prettier-ignore

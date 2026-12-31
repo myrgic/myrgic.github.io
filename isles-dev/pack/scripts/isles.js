@@ -3059,6 +3059,7 @@ const ISLES = (() => {
     WAKE.scene(s, out);
     STRIDE.scene(s, out);
     ABYSS.scene(s, out);
+    OSC.scene(s);
     if (GAZE.on) GAZE.scene(s);
     else VIEW.scene(s, cam);
     if (!SWIM.under && !INDOORS.inside) SWELL.scene(s, out);
@@ -3536,6 +3537,7 @@ const ISLES = (() => {
     // (before the hands: they go where the instrument has them in this same picture)
     JAM.tick(dt, moved);
     N.limbs();
+    OSC.tick(dt);
     GRIP.tick(dt, moved);
     PHOTO.gaze();
     MOMENTS.tick(dt, moved);
@@ -4478,6 +4480,7 @@ const ISLES = (() => {
                   pick("How large you feel", [["0.6", "Much smaller"], ["0.7", "Smaller"], ["", "As it comes"], ["1", "Larger"], ["1.15", "Much larger"]], String(S.vrSize || ""), v => ((S.vrSize = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
                   pick("Lines out of your hands", [["", "When you point"], ["at", "Only at things"], ["all", "Always"]], S.vrLine || "", v => ((S.vrLine = v), keep())), // prettier-ignore
                   pick("On the monitor", [["", "Nothing"], ["on", "What I see"]], S.vrShow === "on" ? "on" : "", v => ((S.vrShow = v), keep())), // prettier-ignore
+                  pick("Other programs (OSC)", [["", "Off"], ["1", "On"]], String(S.osc || ""), v => ((S.osc = +v || 0), keep())), // prettier-ignore
                   pick("Body trackers", [["", "Off"], ["1", "On"]], String(S.vrBody || ""), v => ((S.vrBody = +v || 0), keep())), // prettier-ignore
                   pick("Sharpness in there", [["", "By itself"], ["1", "Full"], ["0.8", "80%"], ["0.65", "65%"]], String(S.vrFine || ""), v => ((S.vrFine = +v || 0), keep())), // prettier-ignore
                   pick("Glow and blur in there", [["", "Off"], ["1", "On"]], String(S.vrGlow || ""), v => ((S.vrGlow = +v || 0), keep())), // prettier-ignore
@@ -6651,6 +6654,7 @@ const ISLES = (() => {
       sizes: () => (A.replant(), keep()),
       toast: (t, w) => toast(t, null, w),
     });
+    OSC.start({ api: A, S, say: (b, t) => say(b, t), crew: () => g.crew });
     YARD.start({ api: A, isles: I, toast: (t, w) => toast(t, null, w) });
     CLASP.start({
       api: A,

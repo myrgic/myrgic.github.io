@@ -152,6 +152,12 @@ const TOOLS = [
     ["what"],
   ),
   tool(
+    "osc",
+    "Move your body by hand: head, hands, fingers and feet, as VRChat's OSC has it. One message a line: an address, its numbers, and @ with the seconds from now if it isn't at once. /isles/hand/right/position x y z (or left) and /isles/hand/right/rotation x y z; /tracking/trackers/head/rotation x y z; /avatar/parameters/GestureRight n (or GestureLeft: 0 rest, 1 fist, 2 open, 3 point, 4 victory, 5 rock and roll, 6 hand gun, 7 thumbs up); /isles/fingers/right five numbers, thumb to little finger, 0 straight to 1 closed; /isles/face happy; /isles/reset to be as you are by yourself. Metres, x to your right, y up, z ahead, from between your feet, as if your eyes were 1.6 up; a shoulder is about 0.2 1.35 0. Degrees: x tips down, y turns right, z rolls; a hand with nothing turned is flat, fingers ahead, back up, and with -90 0 0 its fingers point up and its palm ahead. Hands glide from one place to the next. Such as:\n/isles/hand/right/position 0.3 1.5 0.35\n/isles/hand/right/rotation -90 0 0\n/avatar/parameters/GestureRight 4\n/isles/reset @4",
+    { messages: str("the lines, 60 at most") },
+    ["messages"],
+  ),
+  tool(
     "land",
     "The land you stand on, if whoever plays lets you change it. look shows it as letters on a grid, about you or about from. draw puts something on a plan of your own that nobody else sees: with says what, from and to are the ends of a line, or the corners if box is true; draw as often as you like (steps go up a cliff one level high, 12 tiles of them at most in one go). build has the plan made for everybody, and drop throws it away. Keep ways, doorways and landing stages clear, and ask before you change what somebody has made.",
     {

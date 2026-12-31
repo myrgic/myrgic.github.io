@@ -1,5 +1,5 @@
 // The body of whoever has a headset on, as they see it, as a mirror shows it and as friends do. It is not the body everybody else has with hands pulled about: from the hips up nothing of it moves by itself. The head is where the headset is and turned as that is; the body hangs from it, upright, and faces where head and hands do; each arm is worked out anew from its shoulder to the hand that holds the controller; and only the legs still walk, swim or sit.
-//   WEAR.on(m, q)  m: as it is about to be drawn (name, pose, M). q: {k: how large a unit of the model is, eye, basis: [right, up, back] of the head, yaw: where the body faces, floor, own: do his arms stay as they were, hands: {1: left, -1: right, each {p: the middle of the palm, f: where flat fingers would point, t: where the thumb does, fist: 0 to 1}}, legs: may they bend to the floor, steps: hips and feet, from trackers.js}
+//   WEAR.on(m, q)  m: as it is about to be drawn (name, pose, M). q: {k: how large a unit of the model is, eye, basis: [right, up, back] of the head, yaw: where the body faces, floor, own: do his arms stay as they were, hands: {1: left, -1: right, each {p: the middle of the palm, f: where flat fingers would point, t: where the thumb does, fist: 0 to 1, curl: how far each finger is closed, from the thumb to the little one, or nothing and all of them go by fist}}, legs: may they bend to the floor, steps: hips and feet, from trackers.js}
 //   WEAR.faces(state, basis, eye, hands, dt)  which way that body turns
 //   WEAR.eye(name) how high its own eyes are, in the units of the model, and how far they are before the middle
 // How others do it, and what was taken from that: docs/VR_MARK2.md. An arm is longer when it has to be (each bone along itself, never askew), its elbow is never straight (b3Fold's rule, src/b3dbody.js, with its own numbers), and half the turn of a hand is in the forearm. The hand is one piece from the wrist on (b3Wrists, src/b3dgl.js). Author: wingnut.
@@ -59,7 +59,7 @@ const WEAR = (() => {
       if (!k && r[5] === "leg") k = "leg";
       kin[i] = k || (r[1] >= 0 ? kin[r[1]] : "");
     });
-    const o = { D, R, I, neck, eye: look, wrists, kin, body: monPose(name, { ph: 0, amp: 0, run: 0, t: 36, id: 0, still: 1, yaw: 0, air: 0 }).L[0] }; // prettier-ignore
+    const o = { D, R, I, neck, eye: look, wrists, digits: b3Digits(M), kin, body: monPose(name, { ph: 0, amp: 0, run: 0, t: 36, id: 0, still: 1, yaw: 0, air: 0 }).L[0] }; // prettier-ignore
     KNOWN.set(name, o);
     return o;
   };
@@ -235,7 +235,7 @@ const WEAR = (() => {
     kin.forEach((v, j) => (v === "" || v === "leg" || (q.own && /^(arm|low)/.test(v))) && j && rides(j));
     L[0] = Object.assign({}, old[0], body);
     if (I.head > 0) put("head", I.head, { m: skull, o: sub(neck, mv(skull, o.neck)) });
-    const pose = (me.pose = Object.assign({}, me.pose, { L, hands: {} }));
+    const pose = (me.pose = Object.assign({}, me.pose, { L, hands: {}, digits: {} }));
     // hips and feet: those of whoever has trackers, and else his own, which stay on the floor when one ducks
     if (q.steps) TRACKERS.stand(me, q.steps);
     else if (q.legs && foot[1] < q.floor - 0.05 * k && I.bends) {
@@ -273,7 +273,7 @@ const WEAR = (() => {
       }
       // (without a controller an arm hangs, and its elbow is a little bent)
       const rest = { p: add(A, [s * 0.5, -len(sub(a.H, a.S)) * 0.93, 0.6]), f: [s * 0.1, -1, 0.12], t: [-s * 0.25, 0, 1], fist: 0 }, // prettier-ignore
-        g = h ? { p: into(h.p), f: own(h.f), t: own(h.t), fist: h.fist || 0 } : rest,
+        g = h ? { p: into(h.p), f: own(h.f), t: own(h.t), fist: h.fist || 0, curl: h.curl } : rest,
         [Q1, Q2, Q3, w] = arm(o, s, A, g, keep);
       const f1 = along(old[a.i], Q1),
         f2 = along(old[a.e], Q2);
@@ -286,6 +286,21 @@ const WEAR = (() => {
       if (!Q3) continue;
       pose.hands[s] = Q3;
       me.pose.hands = pose.hands;
+      // each finger by itself, those that there are (b3Digits)
+      {
+        const C = g.curl || [0.75, 1, 1, 1, 1].map(v => v * g.fist),
+          D = {};
+        for (const d of o.digits)
+          if (d.side === s) {
+            // (a hand in one piece goes by its middle; one with fewer fingers by the ones it has)
+            const c = clamp(C[d.k], 0, 1),
+              // (a thumb that is held up while the rest is shut is meant to be seen, and most of them are short)
+              up = d.k ? 0 : (1 - c) * Math.min(C[2], C[3], C[4]),
+              m = d.k ? B3B.rot([(d.k - 2.4) * -0.11 * (1 - c), 0, -s * (0.1 + 1.5 * c)]) : B3B.rot([0.25 * c, -s * (1.15 * c - 0.15 * up), 0]).map(v => v * (1 + 0.45 * up)); // prettier-ignore
+            D[d.k] = { m: mm(Q3.m, m), o: sub(at(Q3, d.at), mv(mm(Q3.m, m), d.at)) };
+          }
+        me.pose.digits = Object.assign({}, me.pose.digits, { [s]: D });
+      }
       // what it holds and its fingers go with the hand; and they close about whatever is held
       kin.forEach((v, j) => {
         if (v !== "low" + s || j === a.e) return;
