@@ -273,7 +273,7 @@ const STORM = (() => {
     if (A.st.me.act !== "dance") A.strike(A.st.me, "dance");
   };
   const eye = () => {
-    if (!show || show.t < 0.2 || MOMENTS.with(A.st.me)) return null;
+    if (!show || show.t < 0.2 || MOMENTS.on) return null;
     const [x, z] = at(P.STAGE),
       y = A.high(x, z),
       w = innerWidth < innerHeight,

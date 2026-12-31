@@ -1347,7 +1347,7 @@ const GREEN = (() => {
     c.to = c.to.map((v, i) => v + (to[i] - v) * e);
   };
   const eye = () =>
-    X && X.fire && !MOMENTS.with(A.st.me) && X.t > 0
+    X && X.fire && !MOMENTS.on && X.t > 0
       ? {
           eye: [Math.sin(X.cam.a) * X.cam.r, ground(0, 0) + X.cam.h, Math.cos(X.cam.a) * X.cam.r],
           to: X.cam.to,

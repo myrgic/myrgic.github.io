@@ -10,7 +10,7 @@
 "use strict";
 const SHARE = (() => {
   const GAME = "https://myrgic.com/isles/",
-    MOST = 8e6, // (letters in a file that comes: as in packs.js)
+    MOST = 24e6, // (letters in a file that comes: as in packs.js, `file`, and in area/sw.js)
     touch = HANDS.phone,
     $ = i => document.getElementById(i),
     enc = encodeURIComponent;

@@ -616,7 +616,8 @@ const PHOTO = (() => {
       if (s.cam && Math.abs(roll) > 0.001) s.cam = Object.assign({}, s.cam, { roll });
       // (one doesn't see oneself through it)
       if (Z.who > 1 || !Z.mode) {
-        const no = Z.who === 2 || (!Z.mode && Z.who < 2) ? [m] : [m, ...H.bodies()],
+        // (in my hands there is no such choice: what was chosen for the stand waits till it is back there)
+        const no = Z.who === 2 || !Z.mode ? [m] : [m, ...H.bodies()],
           is = new Set(no.map(b => b.id + b.name));
         s.mons = s.mons.filter(q => !is.has(q.who + q.name));
       }

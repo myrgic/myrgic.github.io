@@ -129,7 +129,9 @@ const PATCH = (() => {
       bits(x, y + 5, z, rgb(S(b[0])[6][0]), 9);
       SOUND.card();
     }
-    rows[Math.floor(i / N)] = null;
+    // (drawn anew, and what was drawn of it before let go then)
+    const q = rows[Math.floor(i / N)];
+    if (q) q.key += "?";
     return 1;
   };
   const jar = by => {
