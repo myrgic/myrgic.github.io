@@ -255,13 +255,7 @@ const SHARE = (() => {
     row.nextElementSibling.setAttribute("role", "status");
     row.nextElementSibling.textContent = t;
   };
-  const save = (blob, name) => {
-    const a = H.el("a", "");
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
-  };
+  const { save } = PRESS;
   const file = async (name, text, title) => {
     const f = fileOf(name, text);
     if (f && (await menu({ files: [f], title }))) return;

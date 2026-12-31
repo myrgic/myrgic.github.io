@@ -95,22 +95,11 @@ const PANEL = (() => {
         return b;
       }),
     );
-    save.onclick = () => {
-      const a = el("a", "");
-      a.href = URL.createObjectURL(new Blob([file(entries(chosen))], { type: "text/plain" }));
-      a.download = "isles-log.txt";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    };
-    wipe.onclick = async () => {
-      if (!wipe.dataset.sure) {
-        wipe.dataset.sure = 1;
-        wipe.textContent = "Sure? All of it goes";
-        return;
-      }
+    save.onclick = () => PRESS.save(file(entries(chosen)), "isles-log.txt", "text/plain");
+    PRESS.twice(wipe, "Sure? All of it goes", async () => {
       await LOG.clear();
       H.show("past");
-    };
+    });
     fill();
     p.append(
       el(

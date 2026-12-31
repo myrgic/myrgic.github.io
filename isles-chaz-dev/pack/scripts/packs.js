@@ -831,13 +831,7 @@ const PACKS = (() => {
         about: "Always on. Load a changed copy, and yours is played with instead.",
       })),
     ];
-    const save = q => {
-      const a = el("a", "");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(q, null, 2) + "\n"], { type: "application/json" }));
-      a.download = q.id + ".json";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
-    };
+    const save = q => PRESS.save(JSON.stringify(q, null, 2) + "\n", q.id + ".json");
     // (there is one of that id already: read or not, or brought by another tab since. Nothing of a player's makes way for these)
     const taken = id => [...have, ...odd.map(q => q.raw), ...kept()].some(q => idOf(q) === id);
     // (a pack that says it isn't to be handed on has no such button)
@@ -886,17 +880,13 @@ const PACKS = (() => {
       });
     // asked twice before it goes
     const away = (name, f) => {
-      const b = act("Remove", () => {
-        if (b.dataset.sure) {
+      const b = act("Remove"),
+        gone = () => {
           f();
           say.replaceChildren();
           draw("");
-          return;
-        }
-        b.dataset.sure = 1;
-        b.textContent = "Sure?";
-        b.setAttribute("aria-label", "Sure? Remove " + name);
-      });
+        };
+      PRESS.twice(b, "Sure?", gone, "Sure? Remove " + name);
       b.setAttribute("aria-label", "Remove: " + name);
       return b;
     };

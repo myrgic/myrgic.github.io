@@ -448,10 +448,7 @@ const MADE = (() => {
   const know = (q, again) => {
     if (Object.hasOwn(HD_MONS, q.id) && !again) return;
     const { G, D } = dress(q);
-    HD_MONS[q.id] = D;
-    MON_M[q.id] = { D, front: G.front, parts: G.parts };
-    MON_FACE[q.id] = G.face;
-    MON_STANCE[q.id] = D.stance;
+    MODELS.built(q.id, G, D);
   };
   // the same for one who isn't kept yet: {name: whose shape, pal, ink, key}
   let drafts = 0,
@@ -463,16 +460,11 @@ const MADE = (() => {
       name = "draft_" + (own ? "own" + (G.no = G.no || ++owns) : q.body + "_" + q.head);
     // (while one of somebody's own is being changed each step is another shape: the one before is let go)
     if (own && name !== sketch) {
-      if (sketch) for (const o of [HD_MONS, MON_M, MON_FACE, MON_STANCE]) delete o[sketch];
+      if (sketch) MODELS.drop(sketch);
       if (sketch) A.forget(sketch);
       sketch = name;
     }
-    if (!Object.hasOwn(HD_MONS, name)) {
-      HD_MONS[name] = G.D;
-      MON_M[name] = { D: G.D, front: G.front, parts: G.parts };
-      MON_FACE[name] = G.face;
-      MON_STANCE[name] = G.D.stance;
-    }
+    if (!Object.hasOwn(HD_MONS, name)) MODELS.built(name, G);
     const at = e => {
       const f = i => rgb(D.pal[i]),
         c = Array.isArray(e) ? f(e[0]).map((v, i) => v + (f(e[1])[i] - v) * e[2]) : f(e);
@@ -1061,16 +1053,7 @@ const MADE = (() => {
     return b;
   };
   // asked twice before anything goes
-  const sure = (t, f) => {
-    const b = act(t, () => {
-      if (b.dataset.sure) f();
-      else {
-        b.dataset.sure = 1;
-        b.textContent = "Sure? It can't be undone";
-      }
-    });
-    return b;
-  };
+  const sure = (t, f) => PRESS.twice(act(t), "Sure? It can't be undone", f);
   const off = p => {
     if (!N().visiting()) return false;
     p.append(
@@ -1309,13 +1292,7 @@ const MADE = (() => {
   };
   const filed = q => q.name.replace(/[^\w]+/g, "-").toLowerCase() || "somebody",
     send = q => SHARE.file(filed(q), pack(q), q.name || "Somebody");
-  const save = q => {
-    const a = H.el("a", "");
-    a.href = URL.createObjectURL(new Blob([pack(q)], { type: "application/json" }));
-    a.download = filed(q) + ".json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
-  };
+  const save = q => PRESS.save(pack(q), filed(q) + ".json");
   // whoever is in `at` is worked on: in the studio if they are of parts, else on the page
   let found = () => {}; // (takes the tiles for missing parts out of the studio again)
   const begin = () => {

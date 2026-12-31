@@ -305,14 +305,9 @@ const FLEET = (() => {
       },
       f = chart().fleet;
     if (f) {
-      const out = act("Leave it", () => {
-        if (out.dataset.sure) {
-          join(null);
-          H.show("lands");
-        } else {
-          out.dataset.sure = 1;
-          out.textContent = "Sure? Their islands stay on your chart";
-        }
+      const out = PRESS.twice(act("Leave it"), "Sure? Their islands stay on your chart", () => {
+        join(null);
+        H.show("lands");
       });
       return [
         el("h3", "", "Your fleet: " + f.name),
@@ -402,13 +397,9 @@ const FLEET = (() => {
         if (e.out) row.append(act("Go there", () => H.go(e.isle.id)));
         const b = act(e.out ? "Put away" : "Put in the sea", () => again(() => (e.out = e.out ? 0 : 1)));
         b.disabled = !e.out && n >= MOST.out;
-        const off = act("Take off the chart", () => {
-          if (off.dataset.sure) again(() => (chart().L = L.filter(q => q !== e)));
-          else {
-            off.dataset.sure = 1;
-            off.textContent = "Sure? It comes back when you next meet";
-          }
-        });
+        const off = PRESS.twice(act("Take off the chart"), "Sure? It comes back when you next meet", () =>
+          again(() => (chart().L = L.filter(q => q !== e))),
+        );
         row.append(b, off);
         return el(
           "div",

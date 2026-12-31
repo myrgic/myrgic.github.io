@@ -1,13 +1,7 @@
 // The lost isles: what stands on them, and what it wants. On each, five stones that sing (C D E G A) and four carvings at four heights, each with a sign and as many dots as its place in the song. Sung right, a round door rolls away somewhere in the rock, and behind it lies a thing that belongs in the middle of the Hollow Crown. Nobody explains any of it. How the land lies: oldland.js; how the stones were cut: tools/blender/ancients.py; why it is like this: docs/ISLAND_STUDY.md. land.js calls build, isles.js the rest. In the save: S.lost {seen, open, got, set, done}. Author: wingnut.
 "use strict";
 const LOST = (() => {
-  if (typeof HD_ANCIENTS !== "undefined") {
-    Object.assign(HD_MONS, HD_ANCIENTS);
-    for (const n in HD_ANCIENTS) {
-      MON_FACE[n] = HD_ANCIENTS[n].face;
-      MON_STANCE[n] = HD_ANCIENTS[n].stance;
-    }
-  }
+  if (typeof HD_ANCIENTS !== "undefined") MODELS.add(HD_ANCIENTS);
   const { add, mix, mul } = b3,
     TAU = Math.PI * 2,
     clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),

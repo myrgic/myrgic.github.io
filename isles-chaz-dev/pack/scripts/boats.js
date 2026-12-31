@@ -2,11 +2,7 @@
 // The models are tools/blender/animals.py (the boats) and boats.py (all else). A look is {slot: id}, one for each boat, in S.yard.look; friends are told it as a line of letters (`code`). isles.js calls start, paint, gear, scene, tick, drive, eye; land.js calls pier; counter.js sells the boats. Author: wingnut
 "use strict";
 const BOATS = (() => {
-  Object.assign(HD_MONS, HD_BOATS);
-  for (const n in HD_BOATS) {
-    MON_FACE[n] = HD_BOATS[n].face;
-    MON_STANCE[n] = HD_BOATS[n].stance;
-  }
+  MODELS.add(HD_BOATS);
   const TAU = Math.PI * 2,
     clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
     $ = id => document.getElementById(id);

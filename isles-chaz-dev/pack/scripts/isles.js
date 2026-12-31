@@ -3946,11 +3946,7 @@ const ISLES = (() => {
       file.append(inp);
       save.onclick = () => {
         keep();
-        const a = el("a", "");
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: "application/json" }));
-        a.download = "isles.json";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        PRESS.save(JSON.stringify(S), "isles.json");
       };
       inp.onchange = async () => {
         try {

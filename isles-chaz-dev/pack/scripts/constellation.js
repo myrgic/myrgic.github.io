@@ -358,15 +358,10 @@ const CONSTELLATION = (() => {
     const packs = packRows();
     if (packs.length) L.push(el("h3", "", "Packs in " + now.name), ...packs);
     const out = el("button", "", "Leave it");
-    out.onclick = () => {
-      if (out.dataset.sure) {
-        leave();
-        draw(true);
-      } else {
-        out.dataset.sure = 1;
-        out.textContent = "Sure? You need its link to come back";
-      }
-    };
+    PRESS.twice(out, "Sure? You need its link to come back", () => {
+      leave();
+      draw(true);
+    });
     L.push(el("div", "row", out));
     return L;
   };

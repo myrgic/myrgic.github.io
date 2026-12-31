@@ -331,9 +331,7 @@ const CRITTERS = (() => {
       q.learns = q.learns.map(([lv, v]) => [lv, full(pack, v, moves)]);
       if (q.grows) q.grows = [full(pack, q.grows[0], kinds), q.grows[1]];
       if (o.model !== undefined) {
-        HD_MONS[k] = Object.assign({}, HD_MONS[o.model], o.pal ? { pal: o.pal.slice() } : null);
-        MON_FACE[k] = MON_FACE[o.model];
-        MON_STANCE[k] = MON_STANCE[o.model];
+        MODELS.like(k, o.model, o.pal ? { pal: o.pal.slice() } : null);
       }
       // (made anew when one is met, for the colours may be others now)
       delete HD_MONS[k + "_shiny"];

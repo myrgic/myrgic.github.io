@@ -1,13 +1,7 @@
 // High Tide, the island where Mossy grows weed, and so can you. By hand, and all of it to be seen: a bed is dug, something is put in it, it wants water, topping and now and then somebody shooed off it, it is snipped when the ring closes, carried to the shed in armfuls, hung on the lines, and put in jars. A jar is sold over Mossy's counter or sat down with, with whichever piece you like best, and whoever is near. A strain is a palette and a few numbers: to add one, add it to STRAINS. Kept in S.green: {know, beds, hung, arms, jars, own, use, sow, xp, met, best}. The models are tools/blender/green.py. Author: wingnut.
 "use strict";
 const GREEN = (() => {
-  for (const L of [HD_GREEN]) {
-    Object.assign(HD_MONS, L);
-    for (const n in L) {
-      MON_FACE[n] = L[n].face;
-      MON_STANCE[n] = L[n].stance;
-    }
-  }
+  MODELS.add(HD_GREEN);
   HD_MONS.d_brownie = HD_GREEN.s_brownie;
   const TAU = Math.PI * 2,
     // from the middle of High Tide, plainly by x and z

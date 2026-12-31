@@ -3,11 +3,7 @@
 // In the save: S.chess {level: how hard Rook tries (0 to 3), won, lost, drawn, kept: a game one got up from}. Author: wingnut.
 "use strict";
 const CHESS = (() => {
-  Object.assign(HD_MONS, HD_CHESS);
-  for (const n in HD_CHESS) {
-    MON_FACE[n] = HD_CHESS[n].face;
-    MON_STANCE[n] = HD_CHESS[n].stance;
-  }
+  MODELS.add(HD_CHESS);
   const C = CHESSRULES,
     ROOK = -1,
     SQ = 6,

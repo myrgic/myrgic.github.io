@@ -1,13 +1,7 @@
 // What came to the isles with Soggy Bottom and Cold Comfort: snow and steam over there, ice to slide on, pads to jump from, trees to shake, what lies about to be picked up, hats, and what a good meal does for one. What is sold and cooked is market.js, the cups league.js. Kept in S.more: {day, shaken, tide, got, pantry, buff, hats, wear, been, tick}. Author: wingnut.
 "use strict";
 const MORE = (() => {
-  for (const L of [HD_LIFE, HD_WARES, HD_REALMS]) {
-    Object.assign(HD_MONS, L);
-    for (const n in L) {
-      MON_FACE[n] = L[n].face;
-      MON_STANCE[n] = L[n].stance;
-    }
-  }
+  for (const L of [HD_LIFE, HD_WARES, HD_REALMS]) MODELS.add(L);
   const TAU = Math.PI * 2,
     TIDE = 3 * 3600e3,
     // what lies about, and where

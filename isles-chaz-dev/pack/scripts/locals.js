@@ -1,11 +1,7 @@
 // Who lives on the islands (tools/blender/locals.py): one or two to an island, where they stand, what they say, what they like to be given, and the one thing one can do with them there. They are friends like the others: bonds are kept as for anybody (isles.js, bond), and Mossy, Nettle and Madam Tuppence are counted among them. To add one: a model, a line in L, and if it is something new to do, an entry in DO. Kept in S.locals: {who: {met, day, gave, won, h}}.
 "use strict";
 const LOCALS = (() => {
-  Object.assign(HD_MONS, HD_LOCALS);
-  for (const n in HD_LOCALS) {
-    MON_FACE[n] = HD_LOCALS[n].face;
-    MON_STANCE[n] = HD_LOCALS[n].stance;
-  }
+  MODELS.add(HD_LOCALS);
   const TAU = Math.PI * 2,
     // isle, at: from its middle; size; likes: what is in one's bag; do: in DO
     L = {

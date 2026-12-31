@@ -1,11 +1,7 @@
 // Bugs: found about the islands, caught under a jar, and set against each other on the round table with everybody standing round. All of it is seen from where the bugs are: a lens held close, the table as wide as a field (tabletop.js), and whoever leans over it as tall as a church and quite out of focus. The bugs themselves and their moves are builtin/critters/pack.json, who brings them is bugdata.js; their models tools/blender/bugs.py. isles.js calls start, tick, stage, scene, offer, key. Kept in S.bugs: {team, box, seen, got, won}, a bug being {id, k: kind, lv, xp, m: its moves}: critters.js. Author: wingnut.
 "use strict";
 const BUGS = (() => {
-  Object.assign(HD_MONS, HD_BUGS);
-  for (const n in HD_BUGS) {
-    MON_FACE[n] = HD_BUGS[n].face;
-    MON_STANCE[n] = HD_BUGS[n].stance;
-  }
+  MODELS.add(HD_BUGS);
   const { bugs: D, moves: MV, natures: NT } = BUGDATA,
     TAU = Math.PI * 2,
     { add, sub, mul, mix, len, norm } = b3,
@@ -68,15 +64,13 @@ const BUGS = (() => {
       if (!m.s) return m.k;
       const n = m.k + "_shiny";
       if (!HD_MONS[n]) {
-        HD_MONS[n] = Object.assign({}, HD_MONS[m.k], {
+        MODELS.like(n, m.k, {
           // (a shape out of a pack may have such colours of its own: meshes.js)
           pal: HD_MONS[m.k].odd || HD_MONS[m.k].pal.map(c => other(c, D[m.k].turn || 150)),
         });
         // (one with a shape written out in a pack has nothing packed to open again: made.js, know)
         const M = monModel(m.k);
         if (M) MON_M[n] = Object.assign({}, M, { D: HD_MONS[n] });
-        MON_FACE[n] = MON_FACE[m.k];
-        MON_STANCE[n] = MON_STANCE[m.k];
       }
       return n;
     },
