@@ -18,27 +18,8 @@ const FISHING = (() => {
     { icon } = ICONS,
     { gift } = VISITORS;
   const { open, rest, pose, onDock } = GETABOUT;
-  let H,
-    A,
-    g,
-    ease1,
-    SHIPS,
-    rnd,
-    one,
-    cap,
-    name,
-    dist,
-    log,
-    wish,
-    keep,
-    free,
-    lies,
-    ship,
-    taker,
-    ripple,
-    hands,
-    thing,
-    dark;
+  const { SHIPS, boat } = SHIPYARD;
+  let H, A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, lies, ship, taker, ripple, hands, thing, dark;
   const water = (b, yaws) => {
     for (const a of yaws)
       for (const d of [15, 19, 24]) {
@@ -276,7 +257,7 @@ const FISHING = (() => {
     }
     if (g.aboard) {
       const o = ship();
-      if (o === H.boat) o.v *= 0.2;
+      if (o === boat) o.v *= 0.2;
       let q = DECK.cast();
       if (!q) {
         taker(m, o, g.riding === null ? -1 : N.berth(), true);
@@ -439,7 +420,6 @@ const FISHING = (() => {
         A,
         g,
         ease1,
-        SHIPS,
         rnd,
         one,
         cap,

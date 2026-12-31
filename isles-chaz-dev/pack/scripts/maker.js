@@ -12,10 +12,10 @@ const MAKER = (() => {
     SEA = I.SEA,
     $ = i => document.getElementById(i);
   const { root, rest, face } = GETABOUT;
+  const { boat, moor, overBy } = SHIPYARD;
   let H,
     A,
     g,
-    boat,
     el,
     cap,
     name,
@@ -30,8 +30,6 @@ const MAKER = (() => {
     settling,
     toast,
     homeIsle,
-    moor,
-    overBy,
     disembark,
     where,
     pic,
@@ -285,7 +283,6 @@ const MAKER = (() => {
       ({
         api: A,
         g,
-        boat,
         el,
         cap,
         name,
@@ -300,8 +297,6 @@ const MAKER = (() => {
         settling,
         toast,
         homeIsle,
-        moor,
-        overBy,
         disembark,
         where,
         pic,

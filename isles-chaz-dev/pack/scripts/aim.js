@@ -3,7 +3,8 @@
 "use strict";
 const AIM = (() => {
   const $ = id => document.getElementById(id);
-  let H, A, SHIPS;
+  const { SHIPS } = SHIPYARD;
+  let H, A;
   // where over somebody, or a boat, a mark can stand on the glass
   const over1 = b => {
     const E = H.cam(),
@@ -106,7 +107,7 @@ const AIM = (() => {
   return {
     start: h => {
       H = h;
-      ({ A, ships: SHIPS } = h);
+      ({ A } = h);
     },
     over1,
     elsewhere,

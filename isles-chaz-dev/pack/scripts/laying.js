@@ -11,24 +11,8 @@ const LAYING = (() => {
     SEA = I.SEA,
     $ = i => document.getElementById(i);
   const { onDock, root, some } = GETABOUT;
-  let H,
-    A,
-    g,
-    boat,
-    fleet,
-    HOME,
-    ship,
-    adrift,
-    stow,
-    homeIsle,
-    homeOf,
-    fits,
-    moor,
-    overBy,
-    disembark,
-    unsign,
-    spot,
-    where;
+  const { boat, fleet, fits, moor, overBy } = SHIPYARD;
+  let H, A, g, HOME, ship, adrift, stow, homeIsle, homeOf, disembark, unsign, spot, where;
   let sea = 0, // (how often it was laid out: the engine makes land again when it has another name)
     left = null, // (where the boat I took last lay when I left home)
     owed = false;
@@ -201,25 +185,7 @@ const LAYING = (() => {
   return {
     start(h) {
       H = h;
-      ({
-        api: A,
-        g,
-        boat,
-        fleet,
-        HOME,
-        ship,
-        adrift,
-        stow,
-        homeIsle,
-        homeOf,
-        fits,
-        moor,
-        overBy,
-        disembark,
-        unsign,
-        spot,
-        where,
-      } = h);
+      ({ api: A, g, HOME, ship, adrift, stow, homeIsle, homeOf, disembark, unsign, spot, where } = h);
       sea = 0;
     },
     // I leave home, and the boat stays where she is

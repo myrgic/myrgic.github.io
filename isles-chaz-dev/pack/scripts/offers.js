@@ -10,6 +10,7 @@ const OFFERS = (() => {
   const N = TOGETHER,
     $ = i => document.getElementById(i);
   const { onDock, land } = GETABOUT;
+  const { toHull, byMe, boat } = SHIPYARD;
   let H,
     A,
     g,
@@ -19,8 +20,6 @@ const OFFERS = (() => {
     adrift,
     HOME,
     dist,
-    toHull,
-    byMe,
     near4,
     names,
     dig,
@@ -79,7 +78,7 @@ const OFFERS = (() => {
     if (WYRM.up) return { act: w, fish: ["Breathe fire", WYRM.fire], deck: RINGS.offer() };
     if (SWIM.on) {
       const waits = g.crew.length && !HELM.out;
-      const c = waits ? (toHull(H.boat, m) < 20 ? H.boat : null) : byMe(m);
+      const c = waits ? (toHull(boat, m) < 20 ? boat : null) : byMe(m);
       const p = SWIM.top && !waits && N.seat();
       return {
         act:
@@ -245,11 +244,11 @@ const OFFERS = (() => {
         }
         // (beside where it lay)
         const lent = HELM.lent;
-        if (lent && dist(lent, m) < 45 && dist(lent, H.boat) > 45) acts.push(["Call the boat back", () => HELM.home()]);
+        if (lent && dist(lent, m) < 45 && dist(lent, boat) > 45) acts.push(["Call the boat back", () => HELM.home()]);
         if (byMe(m))
           acts.push(
             about(byMe(m), [
-              HELM.out && byMe(m) === H.boat
+              HELM.out && byMe(m) === boat
                 ? "Get in with " + name(HELM.out.name)
                 : ((k, C) =>
                     (k === "rowboat" ? "Row out" : "Sail " + BOATS.called(k)) +
@@ -454,8 +453,6 @@ const OFFERS = (() => {
         adrift,
         HOME,
         dist,
-        toHull,
-        byMe,
         near4,
         names,
         dig,

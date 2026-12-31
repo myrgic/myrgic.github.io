@@ -189,229 +189,7 @@ const ISLES = (() => {
     S.log.length = Math.min(S.log.length, 60);
   };
   // ---- what is going on
-  // long, wide: half her size; room: how much open water she wants about her; draught: how deep she lies; helm and seats: [across, along, the way they look, how, how high]
-  const SHIPS = {
-    rowboat: {
-      name: "the rowboat",
-      long: 12,
-      wide: 5,
-      room: 0,
-      draught: 1.75,
-      go: [26, 39],
-      turn: 1.5,
-      zoom: 1.6,
-      cast: 15,
-      aft: 10,
-      lamps: [[2.4, 7.6, -13.2]],
-      helm: [0, 2.4, Math.PI, "bench", 1.75],
-      seats: [
-        [0, -7.4, 0, "bench", 1.75],
-        [0, 7.2, 0, "", 2.3],
-      ],
-    },
-    // (one sail, and whoever has the tiller sits in the stern)
-    skiff: {
-      name: "the skiff",
-      long: 18,
-      wide: 6.4,
-      room: 0,
-      draught: 2.1,
-      go: [38, 58],
-      turn: 1.25,
-      zoom: 1.95,
-      cast: 17,
-      aft: 15,
-      lamps: [[2, 11, -19]],
-      helm: [0, -10.6, 0, "bench", 2.1],
-      seats: [
-        [0, 1.4, 0, "bench", 1.8],
-        [2.6, 7.5, 0.2, "", 2.6],
-        [-2.8, -4.4, -0.2, "", 2.4],
-      ],
-    },
-    // (nobody has her, and nobody goes aboard: she patrols an island, patrol.js. The places to sit are there because every boat has them)
-    benchy: {
-      name: "the tugboat",
-      long: 29,
-      wide: 14.5,
-      room: 0,
-      draught: 5.2,
-      go: [32, 44],
-      turn: 0.8,
-      zoom: 2.4,
-      cast: 20,
-      aft: 26,
-      lamps: [[0, 34, -4.5]],
-      helm: [0, -4, 0, "", 13],
-      seats: [[0, 12, 0, "", 12]],
-    },
-    sloop: {
-      name: "the sloop",
-      long: 34,
-      wide: 11.5,
-      room: 16,
-      draught: 4.6,
-      go: [48, 74],
-      turn: 0.8,
-      zoom: 2.7,
-      cast: 24,
-      aft: 32,
-      lamps: [
-        [8, 26, -34.7],
-        [-8, 26, -34.7],
-        [0, 15, -11],
-      ],
-      helm: [0, -23.6, 0, "helm", 17.5],
-      seats: [
-        [-3.4, 16.5, 0.3, "", 7.5],
-        [3.6, -7, -0.5, "", 7.5],
-        [0, 11.7, 0, "", 65.6],
-      ],
-    },
-    brigantine: {
-      name: "the brigantine",
-      long: 46,
-      wide: 13,
-      room: 22,
-      draught: 4.9,
-      go: [43, 66],
-      turn: 0.62,
-      zoom: 3.2,
-      cast: 26,
-      aft: 43,
-      lamps: [
-        [9, 26, -45.7],
-        [-9, 26, -45.7],
-        [0, 15, -15.5],
-      ],
-      helm: [0, -30, 0, "helm", 17.5],
-      seats: [
-        [-3.6, 9.5, 0.3, "", 7.5],
-        [4, -11.5, -0.5, "", 7.5],
-        [0, -4.2, 0, "", 71.6],
-        [0, 38, 0, "", 7.5],
-        [-7, -29, -0.4, "", 17.5],
-      ],
-    },
-    galleon: {
-      name: "the galleon",
-      long: 61,
-      wide: 16,
-      room: 29,
-      draught: 5.2,
-      go: [46, 72],
-      turn: 0.46,
-      zoom: 3.9,
-      cast: 30,
-      aft: 57,
-      lamps: [
-        [11, 26, -59.5],
-        [-11, 26, -59.5],
-        [0, 15, -22.5],
-      ],
-      helm: [0, -38, 0, "helm", 17.5],
-      seats: [
-        [-4.4, 14, 0.3, "", 7.5],
-        [5, -9, -0.5, "", 7.5],
-        [0, -16.2, 0, "", 69.6],
-        [0, 50, 0, "", 7.5],
-        [-9, -37, -0.4, "", 17.5],
-        [6, 26, 0.6, "", 7.5],
-      ],
-    },
-  };
-  // How large each is on the isles, where somebody is 17 high. What is aboard (helm, seats, lamps, deck.js) stays in the ship's own measure and goes with her; how long and wide she is, how deep and how much water she wants are in the isles'
-  for (const [n, k] of Object.entries({
-    rowboat: 1.25,
-    skiff: 1.4,
-    benchy: 1.15,
-    sloop: 1.5,
-    brigantine: 1.75,
-    galleon: 1.9,
-  })) {
-    const q = SHIPS[n];
-    q.size = k;
-    for (const v of ["long", "wide", "room", "draught", "aft"]) q[v] *= k;
-    q.cast += q.wide * (1 - 1 / k);
-    q.zoom *= k ** 0.7;
-    q.go = q.go.map(v => v * k ** 0.4);
-    q.turn *= k ** -0.3;
-  }
-  const R0 = k => !SHIPS[k].room; // (an open boat, that no one walks about in)
-  const afloat = (kind, x, z, yaw) => ({ kind, x, z, yaw, v: 0, tr: 0, live: {} });
-  // boat: the one I took last. fleet: my others, where I left them
-  const fleet = [],
-    boat = { kind: "rowboat", x: 0, z: 0, yaw: 0, v: 0, tr: 0, live: {} },
-    fits = (x, z, k) => {
-      const R = SHIPS[k].room;
-      if (!deep(x, z)) return false;
-      if (!R) return true;
-      for (let j = 0; j < 10; j++)
-        if (I.h(x + Math.sin(j * 0.628) * R, z + Math.cos(j * 0.628) * R) > -4.2) return false;
-      if (BOATS.inTheWay(x, z, SHIPS[k].wide + 1)) return false;
-      return !I.L.some(i => {
-        const u = (x - i.x) * i.dx + (z - i.z) * i.dz,
-          v = (x - i.x) * i.dz - (z - i.z) * i.dx;
-        return u > (i.quay || i.r * 0.84) && u < i.end + 6 + R * 0.45 && Math.abs(v) < I.dockHalf(i, u) + 1 + R * 0.6;
-      });
-    };
-  const take = o => {
-    const i = fleet.indexOf(o);
-    if (i < 0) return;
-    fleet[i] = afloat(boat.kind, boat.x, boat.z, boat.yaw);
-    Object.assign(boat, o, { v: 0, tr: 0 });
-  };
-  // how far a hull is, and the nearest of mine within a stride
-  const toHull = (o, m) => {
-    const q = SHIPS[o.kind],
-      s = Math.sin(o.yaw),
-      c = Math.cos(o.yaw),
-      x = m.x - o.x,
-      z = m.z - o.z,
-      u = Math.max(-q.long * 0.8, Math.min(q.long * 0.8, x * s + z * c));
-    return Math.hypot(x - s * u, z - c * u) - q.wide;
-  };
-  const byMe = m =>
-    [boat, ...(N.visiting() ? [] : fleet)]
-      .map(o => [toHull(o, m), o])
-      .filter(q => q[0] < 20)
-      .sort((a, b) => a[0] - b[0])
-      .map(q => q[1])[0] || null;
-  // which side of a landing stage is mine, and how far over: the other one is Captain Bill's (ferry.js), and a ship lies across, so by half her length and more
-  const overBy = k => (SHIPS[k].room ? SHIPS[k].long * 1.5 + 10 : 15);
-  // each of my others at its mooring: the sloop off the end of the stage at home, the brigantine at Pinewood, for whoever gets there
-  // (side: how far over from the landing stage her middle lies. She lies across, so a large one by half her length and a little at the least, or she would close the way in)
-  const moor = (k, i, side) => {
-    const Q = SHIPS[k],
-      off = Q.room ? Math.max(Math.abs(side), Q.long * 1.5 + 8) : Math.abs(side),
-      // (on the other side, where this one is too shallow for her)
-      at = v => {
-        for (let u = i.end + Math.max(14, Q.wide + 2); u < i.end + 60; u += 2) {
-          const x = i.x + i.dx * u - i.dz * v,
-            z = i.z + i.dz * u + i.dx * v;
-          if (fits(x, z, k)) return [x, z];
-        }
-        return null;
-      },
-      a = Math.sign(side) || 1,
-      [x, z] = at(a * off) ||
-        at(-a * off) ||
-        at(side) || [i.x + i.dx * (i.end + 60) - i.dz * side, i.z + i.dz * (i.end + 60) + i.dx * side];
-    return afloat(k, x, z, Math.atan2(i.dx, i.dz) + Math.PI / 2);
-  };
-  // (a large one whose hull lies over a landing stage or across the way in to it, as they came to lie when they grew: to one side, there)
-  const cleared = o => {
-    const i =
-      SHIPS[o.kind].room &&
-      I.L.find(i => {
-        for (let u = i.end - 6; u < i.end + 64; u += 4)
-          if (toHull(o, { x: i.x + i.dx * u, z: i.z + i.dz * u }) < 2) return true;
-        return false;
-      });
-    if (!i) return o;
-    const q = moor(o.kind, i, (o.z - i.z) * i.dx - (o.x - i.x) * i.dz < 0 ? -1 : 1);
-    return fits(q.x, q.z, q.kind) ? q : o;
-  };
+  const { SHIPS, R0, afloat, boat, fleet, fits, take, toHull, overBy, moor, cleared } = SHIPYARD; // (the boats there are: ships.js)
   const RING = PLAN.ember.RING; // (on Ember Rock, from its middle: toward the water, across)
   const g = {
     aboard: false,
@@ -722,99 +500,7 @@ const ISLES = (() => {
   };
   // (little pictures of whoever and whatever there is: icons.js)
   const { icon, portrait, clear } = ICONS;
-  // a boat, and its oars if it has them: they keep time with the one who rows (`row` in src/hd2dmon.js)
-  // whatever f has drawn is gone, dot by dot, before the place where it stops being drawn at all
-  const dusk = (s, far, f) => {
-    const n = s.mons.length;
-    f();
-    for (let k = n; k < s.mons.length; k++) if (!s.mons[k].far) s.mons[k].far = far;
-  };
-  const vessel = (who, o) =>
-    BOATS.paint(
-      BOATS.trim(
-        Object.assign(
-          thing(
-            who,
-            o.kind,
-            hull(o),
-            o.live,
-            { soft: 0.8 },
-            o.kind === "rowboat"
-              ? [(o.ph === undefined ? T * 2.6 : o.ph) % TAU, o.ph === undefined ? Math.min(1, Math.abs(o.v) / 8) : 1]
-              : [0, 0],
-          ),
-          { whole: R0(o.kind), wet: ABOARD.wet(o) },
-        ),
-        o,
-      ),
-      o,
-    );
-  // (what surely isn't in the picture keeps its pose for four of them: A.maybe. Not what has springs: its pose is worked on further)
-  // (a few of them in each picture and never all in the same one, or every fourth would be late)
-  const POSED = new Map();
-  let turn = 0;
-  const thing = (who, n, M, live, o, [ph, amp] = [0, 0]) => {
-    const K = A.kindOf(n),
-      was = live ? null : POSED.get(who),
-      p =
-        was && was.n === n && was.t > T - 0.2 && was.t <= T && (turn + was.k) % 4 && !A.maybe(M[12], M[13], M[14])
-          ? was.p
-          : A.monPose(n, { ph, amp: Math.max(0, amp), fold: amp < 0, run: 0, t: T * 60, id: 0, yaw: 0, fine: 1 });
-    if (live) A.alive(live, n, p, M, Object.assign({ air: 1 }, o));
-    else if (!was) {
-      if (POSED.size > 500) POSED.clear();
-      POSED.set(who, { n, p, t: T, k: POSED.size });
-    } else if (was.p !== p) ((was.n = n), (was.p = p), (was.t = T));
-    return {
-      who,
-      name: n,
-      pose: p,
-      M,
-      pal: K.pal,
-      palKey: n,
-      flash: [1, 1, 1, 0],
-      ink: K.ink,
-      tint: null,
-      shut: false,
-    };
-  };
-  // where his hands are: the far end of what he has at the end of each arm
-  const GRASPS = new Map(),
-    hands = (m, side) => {
-      let H = GRASPS.get(m.name);
-      if (!H) {
-        const D = HD_MONS[m.name],
-          P = monModel(m.name).parts;
-        GRASPS.set(
-          m.name,
-          (H = [1, -1].map(q => {
-            let i = -1;
-            D.rig.forEach((r, k) => {
-              if (/^(arm|elbow|fingers)$/.test(r[5]) && r[2] * q > 0) i = k;
-            });
-            if (i < 0) return [0, [q * D.rig[0][3] * 0.12, D.rig[0][3] * 1.25, D.rig[0][3] * 0.3]]; // (whose hands are in his pockets holds it all the same)
-            const p = P[i].p;
-            let lo = 1e9;
-            for (let v = 1; v < p.length; v += 3) lo = Math.min(lo, p[v]);
-            const c = [0, 0, 0];
-            let n = 0;
-            for (let v = 0; v < p.length; v += 3)
-              if (p[v + 1] < lo + 1.6) {
-                for (let a = 0; a < 3; a++) c[a] += p[v + a];
-                n++;
-              }
-            return [i, c.map(v => v / n)];
-          })),
-        );
-      }
-      const o = H.map(([i, c]) => {
-        const w = m.pose.L[i],
-          q = [0, 1, 2].map(a => w.m[a * 3] * c[0] + w.m[a * 3 + 1] * c[1] + w.m[a * 3 + 2] * c[2] + w.o[a]);
-        return A.b3.at(m.M, q);
-      });
-      // (side: 0 the left one, 1 the right; else the middle between them)
-      return side === undefined ? [0, 1, 2].map(a => (o[0][a] + o[1][a]) / 2) : o[side];
-    };
+  const { dusk, hands, thing, vessel } = DRAWN; // (drawn.js)
   // a word that goes up and is gone
   const float = (t, x, y, z, c = "") => {
     const e = el("div", ("tag up " + c).trim(), t);
@@ -838,7 +524,7 @@ const ISLES = (() => {
     const V = A.b3,
       out = new B3FX.Out(DOTS),
       st = A.st;
-    turn++;
+    DRAWN.next();
     out.most = 60; // (which of them there is room for is seen to at the end: pour)
     last = s.cam;
     // (whoever makes somebody sees them, and the sea)
@@ -871,84 +557,8 @@ const ISLES = (() => {
           .slice(0, 8)
           .map(i => [i.x, i.z, i.r, i.p]),
       });
-    for (const o of [boat, ...(N.visiting() ? [] : fleet)])
-      if (dist(o, st.me) < A.afar(SHIPS[o.kind].room ? 2200 : 800)) {
-        const t = Object.assign(vessel(o === boat ? "boat" : "boat_" + o.kind, o), {
-          far: A.afar(SHIPS[o.kind].room ? 2200 : 800),
-        });
-        s.mons.push(t);
-        BOATS.gear(s, out, t, o);
-        if (dark() && dist(o, st.me) < 900)
-          for (const q of SHIPS[o.kind].lamps)
-            out.lamp(V.at(hull(o), RIG.lamp(o, q)), R0(o.kind) ? 28 : 32, BOATS.glow(o), R0(o.kind) ? 0.6 : 0.42);
-      }
-    // Ember Rock: light from the crater, sparks and smoke over it
-    {
-      const i = I.L.find(i => i.id === "ember");
-      if (dist(i, st.me) < A.afar(1500)) {
-        const y = SHORES.ALL.ember.crater - 1.5;
-        if (dist(i, st.me) < A.afar(900))
-          out.lamp([i.x, y + 6, i.z], 46, [1.5, 0.55, 0.16], (dark() ? 1.7 : 0.5) * (0.88 + 0.12 * Math.sin(T * 2.3)));
-        for (let k = 0; k < 26; k++) {
-          const q = (T * (0.1 + (k % 5) * 0.022) + k * 0.381) % 1,
-            a = k * 2.4 + T * 0.25;
-          out.dot(
-            [i.x + Math.cos(a) * (2 + q * 7) + q * 6, y + q * (18 + (k % 4) * 6), i.z + Math.sin(a) * (2 + q * 7)],
-            0.55 * (1 - q * 0.6),
-            [1, 0.62 - 0.3 * q, 0.2],
-            (1 - q) * (dark() ? 1 : 0.7),
-            { s: 0, add: 1 },
-          );
-        }
-        for (let k = 0; k < 9; k++) {
-          const q = (T * 0.055 + k / 9) % 1;
-          out.dot(
-            [i.x + q * 26 + Math.sin(k * 2.1 + T * 0.3) * 2, y + 3 + q * 34, i.z + q * 6 + Math.cos(k * 1.7) * 2],
-            3 + q * 10,
-            dark() ? [0.34, 0.26, 0.3] : [0.5, 0.45, 0.46],
-            0.42 * Math.sin(q * Math.PI),
-            { s: 0 },
-          );
-        }
-      }
-    }
-    // the camp fire in Pinewood, and what the arch on Lantern Reef gives off
-    for (const [id, at, y, c, far] of [
-      ["pine", I.CAMP, 4, [1.3, 0.68, 0.28], 26],
-      ["lantern", I.ARCH, 13, [0.62, 0.5, 1.15], 40],
-    ]) {
-      const i = I.L.find(i => i.id === id),
-        [x, z] = I.from(i, at);
-      if (dark() && Math.hypot(x - st.me.x, z - st.me.z) < 400)
-        out.lamp(
-          [x, I.h(x, z) + y, z],
-          far,
-          c,
-          0.9 + 0.12 * Math.sin(T * (id === "pine" ? 9 : 0.8)) * Math.sin(T * 5.3),
-        );
-    }
-    // now and then a star falls
-    if (HOURS.stars > 0.5) {
-      const n = Math.floor(T / 11),
-        q = (T / 11 - n) * 11,
-        w = v => (((Math.sin(n * 12.9898 + v * 78.233) * 43758.5453) % 1) + 1) % 1;
-      if (q < 0.9 && w(1) < 0.7) {
-        const a = w(2) * TAU,
-          e = 0.5 + w(3) * 0.4,
-          c = [Math.cos(a) * 330, 330 * e, Math.sin(a) * 330];
-        for (let k = 0; k < 16; k++) {
-          const u = q * 150 - k * 3.2;
-          if (u > 0)
-            out.dot(
-              [st.me.x + c[0] - Math.sin(a) * u, c[1] - u * 0.35, st.me.z + c[2] + Math.cos(a) * u],
-              2.6 * (1 - k / 18),
-              [0.9, 0.95, 1],
-              (1 - k / 16) * Math.sin((q / 0.9) * Math.PI),
-              { s: 0, add: 1 },
-            );
-        }
-      }
-    }
+    DRAWN.boats(s, out);
+    EMBERS.scene(s, out);
     if (!SWIM.under) {
       WEATHER.scene(s, out);
       WATERS.scene(s, out);
@@ -2388,10 +1998,19 @@ const ISLES = (() => {
     launch(AIM, { cam: () => last });
     launch(KEYS, { press, stir: () => (quiet = 0) });
     launch(GETABOUT);
+    launch(DRAWN, {
+      dark,
+      get T() {
+        return T;
+      },
+    });
+    launch(EMBERS, {
+      dark,
+      get T() {
+        return T;
+      },
+    });
     launch(SAILING, {
-      boat,
-      fleet,
-      fits,
       dist,
       get T() {
         return T;
@@ -2399,15 +2018,10 @@ const ISLES = (() => {
     });
     launch(BOARDING, {
       HOME,
-      R0,
-      boat,
       bond,
-      byMe,
       chatter,
       dist,
       lineOf,
-      take,
-      toHull,
       toast,
       topic,
       get T() {
@@ -2433,8 +2047,6 @@ const ISLES = (() => {
     launch(OFFERS, {
       HOME,
       dist,
-      toHull,
-      byMe,
       near4,
       names,
       dig,
@@ -2450,13 +2062,9 @@ const ISLES = (() => {
       atTable: DEALER.near,
       crowd,
       water,
-      get boat() {
-        return boat;
-      },
     });
     launch(FISHING, {
       ease1,
-      SHIPS,
       dist,
       lies,
       taker,
@@ -2464,29 +2072,18 @@ const ISLES = (() => {
       get T() {
         return T;
       },
-      get boat() {
-        return boat;
-      },
     });
     launch(LAYING, {
-      boat,
-      fleet,
       HOME,
       homeIsle,
-      fits,
-      moor,
-      overBy,
       disembark,
       unsign,
       spot,
       where,
     });
     launch(MAKER, {
-      boat,
       toast,
       homeIsle,
-      moor,
-      overBy,
       leaveBoat,
       disembark,
       where,
