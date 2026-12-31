@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "c3543e3"
+  "commit": "b7e8115"
  },
  "files": [
   {
@@ -219,13 +219,6 @@
    "mediaType": "image/webp",
    "bytes": 46566,
    "sha256": "200febaacad935674dfd3e428c292bbe87a52904e8e7242dabd605bc9decf016",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-on-a-steam-deck/on-a-steam-deck.webp",
-   "mediaType": "image/webp",
-   "bytes": 97822,
-   "sha256": "a8f28799f66da6ab9a4ab3b82318d879b536c839a96375d5030be43f8d44e453",
    "annotations": {}
   },
   {
@@ -667,6 +660,20 @@
    "mediaType": "image/webp",
    "bytes": 46098,
    "sha256": "be78f7799bc34989d1f37fb20d4b736624bd2483dfc7c9fc5c671e2541029193",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-a-proper-body-in-vr/a-proper-body-in-vr.webp",
+   "mediaType": "image/webp",
+   "bytes": 67766,
+   "sha256": "cdcb081a6ebfe932c7788ec75ed323c66dba2b5dea0cf0ead106591104e57350",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-something-under-loose-end/something-under-loose-end.webp",
+   "mediaType": "image/webp",
+   "bytes": 30706,
+   "sha256": "efff2217be5b706759cb66bf99a6ae12f8edd0480753383323488898f9c93a9b",
    "annotations": {}
   },
   {
@@ -1572,8 +1579,8 @@
   {
    "path": "scripts/loose.js",
    "mediaType": "text/javascript",
-   "bytes": 29490,
-   "sha256": "aaf5870337849299108ee15282bf27e3fab96bef8dfcc6e9351bc211e93e4c3e",
+   "bytes": 31854,
+   "sha256": "db058365df618bac6aace19a7da3ce536aa2478caef7243c54ddbe46c304fd5e",
    "annotations": {
     "order": 143
    }
@@ -2555,8 +2562,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 119672,
-   "sha256": "7bae7f8aced7d616be16baca3408d67764b41b7e2308d0c9ba1b225eb29bad2c",
+   "bytes": 120861,
+   "sha256": "a6d675dfe912de5c35a1fe36ce4f4cd9336ea960ca0c3f97992d41d7d0abcd43",
    "annotations": {}
   },
   {
@@ -2597,8 +2604,8 @@
   {
    "path": "text/residents/rook.json",
    "mediaType": "application/json",
-   "bytes": 3470,
-   "sha256": "36f6f94f61ac4ddba09f7d12647d9661dfe1f45a66756f70081515e913ebdcba",
+   "bytes": 4239,
+   "sha256": "212e87d7efec4a1e891b36e264561e654c109018a78e9a758fa9e53a5c12fed5",
    "annotations": {}
   },
   {
@@ -2618,8 +2625,8 @@
   {
    "path": "text/residents/wingnut.json",
    "mediaType": "application/json",
-   "bytes": 2585,
-   "sha256": "b36d727d25263ddebe46a9c4f633b8241910db01c98765f531a8304d2e46f400",
+   "bytes": 4872,
+   "sha256": "11f3c798e8269ef1b1d53136da621fdad987b574dfb2cb225b3bb966b61e6b83",
    "annotations": {}
   },
   {
@@ -2632,8 +2639,8 @@
   {
    "path": "text/words.json",
    "mediaType": "application/json",
-   "bytes": 44016,
-   "sha256": "fd9d4afb84a6c9539ce17017b4627c42f3bb305a72360580aa4093c6eddc9879",
+   "bytes": 53075,
+   "sha256": "2d4b5dff1ffe143a0b0d7d4ebd64fa497a7d283650b68573dad08d51327fa77a",
    "annotations": {}
   }
  ]

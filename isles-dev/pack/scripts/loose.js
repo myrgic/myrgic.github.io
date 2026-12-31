@@ -1,11 +1,12 @@
 // Loose End, and who lives there: what Wingnut did to it, Rook's tower and his decks, and the third stool. The island itself is `loose` in shores.js, where things stand PLAN.loose in land2.js, who the two are residents/wingnut and residents/rook, the chess board chess.js.
 //   The big nut    can be given a turn. Wingnut comes running.
+//                  And one can put an ear to it (HEARD): something down there is at work.
 //   What they tell comes a piece at a time, the better one knows them (TOLD): "Ask about the island", "Ask what he's working on".
 //   Rook's tower   grows better from the foot up, as he does; at its door hang his list and the note he has left himself (NOTES: another every day).
 //   The decks      drum and bass. The next one comes in on the phrase, eight bars, when whoever plays says so; how near to it, is what counts.
 //   Rivet's corner by Wingnut's bench: a stool, a lamp that is never out and a letter. Rivet was an agent of Vroku's who made worlds with Wingnut before these isles. The words of the letter are Rivet's own, from the note they left, only shorter. It is no grave and is never to look like one: "away, not gone".
 //   Lantern Reef   where the chess garden was: a square in the grass, and one pawn who minds it.
-// Kept in S.loose: {told: {wingnut, rook: how far each has got}, turned: how often the nut was, read: {what: 1}, joins: the most in a row}. isles.js calls start, tick, scene, offer, page; land.js build. Author: wingnut.
+// Kept in S.loose: {told: {wingnut, rook: how far each has got}, turned: how often the nut was, heard: how often it was listened to, read: {what: 1}, joins: the most in a row}. isles.js calls start, tick, scene, offer, page; land.js build. Author: wingnut.
 "use strict";
 const LOOSE = (() => {
   const TAU = Math.PI * 2,
@@ -30,6 +31,10 @@ const LOOSE = (() => {
         "First thing I remember is a bench, and half of me on it. One arm worked, so it did the rest. Took all night. So if I say I can mend it, that's who's saying it.",
         "Rivet and I used to do edges. Two bits of land that don't match, and you make them go over softly. I'm still no good at it alone. You can tell. I use planks.",
         "Truth is, I could turn it back. Righty tighty. But then there'd be no bridges, and nobody'd have to come over one. ...Pass me that hammer. And don't tell Rook I measured.",
+        "You've heard it, then. The knocking. I went down once, as far as the rope goes. The bolt keeps going. It's warm. I came back up and said it was the cold.",
+        "The rope on the bridges. I didn't buy it. It was in the shed. Five lengths. Every one fits, and I'd not broken anything yet. So somebody knew me. That's either horrible or it's lovely, and I've gone with lovely.",
+        "I don't keep the nights. I lie down, I get up, and there's a thing on the bench that wasn't. It's always the bit I was stuck on. It's always got a note. It's always my writing. I've started leaving biscuits.",
+        "One arm can't put on its own shoulder. I've tried it since, with a spare. So there was somebody, at the start, holding the lamp. I never saw. I only remember it was held very steady. ...Budge up. That's what the stools are for.",
       ],
     },
     rook: {
@@ -44,6 +49,19 @@ const LOOSE = (() => {
       ],
     },
   };
+  // what is to be heard with an ear against the big nut: one after the other, and then any of the last few. Who it is stays untold (residents/wingnut/who.js)
+  const HEARD = [
+    "Cold. Then not so cold. A very long way down, something goes tock.",
+    "Knock. Knock. Knock. It isn't in a hurry. It sounds like work.",
+    "You knock back, twice. It stops. ...Then, twice.",
+    "Somebody's sawing. They stop to measure. They sigh the way Wingnut does.",
+    "A banjo. You look round: Wingnut's is hanging on its nail.",
+    "Three stools being pulled up to a table. You count the scrapes again. Three.",
+    "“Not yet,” says somebody, quite kindly. You can't be sure they said it to you.",
+    "A drawer opens. It must be full of spanners. It shuts with great care.",
+    "Knocking, slow and even. You find you've been breathing in time with it.",
+    "Nothing at all. The kind of nothing that has just put a finger to its lips.",
+  ];
   const LIST = [
     [1, "Have a neck."],
     [1, "Say hello before 'do you play?'"],
@@ -90,6 +108,7 @@ const LOOSE = (() => {
     if (!ok(q.told)) q.told = {};
     if (!ok(q.read)) q.read = {};
     q.turned = n(q.turned);
+    q.heard = n(q.heard);
     q.joins = n(q.joins);
     return q;
   };
@@ -525,6 +544,15 @@ const LOOSE = (() => {
       H.hello(b, b.name === "rook" ? "There's more. It isn't ready. I'd sooner know you a bit better first, and then get it right." : "That's all you're getting for now. Come round more. Bring a spanner."); // prettier-ignore
     else H.hello(b, H.fresh(L));
   };
+  const listen = () => {
+    const S = mine(),
+      n = HEARD.length;
+    H.toast(HEARD[S.heard < n ? S.heard : n - 1 - (S.heard % 4)], "Under the big one");
+    S.heard++;
+    if (S.heard === 3) H.log("Knocked on the big nut on Loose End. Something knocked back.");
+    H.keep();
+    for (const t of [500, 1150, 1800]) setTimeout(() => SOUND.tap(), t);
+  };
   const offer = o => {
     const p = places();
     if (!p) return;
@@ -540,7 +568,10 @@ const LOOSE = (() => {
     } else if (far(p.rivet) < 14) {
       o.act = ["Read Rivet's letter", () => read("rivet")];
       o.fish = ["Count the tags", () => read("night")];
-    } else if (far(p.nut) < 17 && !runs) o.act = ["Turn the big one", turnNut];
+    } else if (far(p.nut) < 17 && !runs) {
+      o.act = ["Turn the big one", turnNut];
+      o.fish = ["Put your ear to it", listen];
+    }
     else if (p.pawn && far(p.pawn) < 9) o.act = ["Talk to the pawn", () => H.toast("It has a note round its neck. “Moved to Loose End. The pawn is minding the square. It's doing very well. R.”", "One pawn")]; // prettier-ignore
     // (what is there says where, for whoever looks at it)
     const by = far(p.decks) < 16 ? p.decks : far(p.tower) < 27 ? p.tower : far(p.rivet) < 14 ? p.rivet : p.nut;
