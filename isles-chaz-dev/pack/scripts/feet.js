@@ -537,6 +537,20 @@ const FEET = (() => {
         }
         // (what was shut to somebody who follows is open again: once more from here)
         if (t.follow && t.shut && t.shut.every(p => p.till <= clock)) t.shut = t.way = null;
+        // (waded out so far that there is no way back on foot, as from a sand bar: whoever stands in the water and wants to get somewhere on this island swims)
+        if (
+          t.mode === "land" &&
+          !t.swims &&
+          !AWAY.on &&
+          g.isle &&
+          d >= t.near + 8 &&
+          I.h(o.x, o.z) < I.SEA - 0.8 &&
+          far(goal, g.isle) < Math.max(g.isle.r, g.isle.end) + 20
+        ) {
+          t.swims = true;
+          t.way = null;
+          return still;
+        }
         if (t.follow || (sea && Math.abs(ISLES.boat.v) > 6)) return still;
         over(
           d < t.near + 8,
@@ -692,11 +706,11 @@ const FEET = (() => {
     const BUTTONS = ["act", "fish", "deck", "call"],
       offers = () =>
         BUTTONS.map($)
-          // (a board or a race hides these, and leaves them there)
-          .filter(e => !e.hidden && !DOING.is("chess race board"))
+          // (whatever goes on at a table, but for music, hides these and leaves them there: doing.js)
+          .filter(e => !e.hidden && !DOING.is("table", "jam"))
           .map(e => ({ e, t: e.id === "call" ? "Call the dragon" : e.dataset.t }))
           // (and what is folded up behind the first of them: folds.js)
-          .concat(DOING.is("chess race board") ? [] : FOLDS.behind())
+          .concat(DOING.is("table", "jam") ? [] : FOLDS.behind())
           .concat(asks() ? crossings() : [])
           // (its button lies in the picture of the spyglass, and not among these)
           .concat(GLASS.on ? [{ t: "Put away", e: { click: GLASS.shut } }] : [])
@@ -737,7 +751,7 @@ const FEET = (() => {
       surf: "on the surfboard. " + q("That's enough") + " first.",
       sled: "on the sledge. " + q("That's enough") + " first, before you push off or once you are down.",
       stones: "stacking stones. " + q("Not now") + " or " + q("Leave it standing") + " first.",
-      archery: "at the bow. " + q("Put it down") + " first.",
+      archery: "at the bow. " + q("Put it down") + " first, once the arrow is off the string.",
     };
     const afoot = () => !g.aboard && !WYRM.up && !g.line && !FERRY.on;
     const MOODS = MOOD.ALL,
