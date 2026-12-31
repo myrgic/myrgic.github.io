@@ -136,12 +136,14 @@ const OFFERS = (() => {
       const f = A.st.herd
         .filter(b => b.inn && b.act !== "sleep" && dist(b, m) < 14)
         .sort((a, b) => dist(a, m) - dist(b, m))[0];
-      const talk = f ? about(f, ["Talk to " + name(f.name), () => hello(f)]) : null;
+      const talk = f ? about(f, PURR.word(f) || ["Talk to " + name(f.name), () => hello(f)]) : null;
       o.act = INDOORS.offer() || talk;
       o.fish = DECORATOR.offer();
     } else {
       const near = A.st.herd
-          .filter(b => (MOMENTS.with(b) || dist(b, m) < (b.guest ? 19 + b.r : 17)) && !(b.act === "sleep"))
+          .filter(
+            b => (MOMENTS.with(b) || dist(b, m) < (b.guest ? 19 + b.r : 17)) && (b.act !== "sleep" || PURR.tame(b)),
+          )
           .sort((a, b) => dist(a, m) - dist(b, m)),
         f = near[0],
         free = !g.line;
@@ -164,7 +166,9 @@ const OFFERS = (() => {
           const [t, f, ...k] = MARKET.wants(b) || [b.guest ? "Say hello" : "Talk to " + name(b.name), () => hello(b)];
           return about(b, [t, () => (EVENING.did("talk"), f()), ...k]);
         },
-        talk = f && free ? word(f) : null;
+        // (an animal is stroked first, and spoken to second)
+        pet = b => PURR.tame(b) && about(b, PURR.word(b)),
+        talk = f && free ? pet(f) || word(f) : null;
       if (GREEN.on || GREEN.state.cut) {
         GREEN.offer(o);
         return o;
@@ -266,9 +270,10 @@ const OFFERS = (() => {
           );
         if (boats) ask(FERRY, true);
         if (talk && !acts.includes(talk)) acts.push(talk);
+        if (talk && pet(f) && f.act !== "sleep") acts.push(word(f));
         if (FRIENDS.near()) acts.push(FRIENDS.near());
         for (const b of near.slice(1, 3)) {
-          const q = word(b);
+          const q = pet(b) || word(b);
           acts.push(b.guest ? about(b, ["Say hello to " + b.guest.name, q[1]]) : q);
         }
         ask(YARD);

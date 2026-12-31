@@ -261,6 +261,23 @@ const PACKS = (() => {
         if (!MESHES.isRef(whose + ":" + word) || (whose === pack.id && !made.includes(word)))
           no(at + "patrol.shape", "has to be one of the pack's shapes: " + (list(made) || "it has none"));
       }
+      // (who keeps her from landing: characters of this pack, by the names they go by in the game)
+      if (rest.patrol && typeof rest.patrol === "object" && (has(rest.patrol, "tries") || has(rest.patrol, "by"))) {
+        const { tries, by } = rest.patrol,
+          // (one that is kept has them already as the game calls them)
+          known = w => "c_" + short(pack.id + ":" + w),
+          mine = Array.isArray(o.characters) ? o.characters.map(c => c && c.id) : [],
+          who = Array.isArray(by) ? by.map(w => (mine.includes(w) ? known(w) : w)) : [];
+        if (!Number.isInteger(tries) || tries < 1 || tries > 6) no(at + "patrol.tries", "has to be 1 to 6");
+        if (
+          !Array.isArray(by) ||
+          !by.length ||
+          by.length > MOST.characters ||
+          !who.every(w => mine.map(known).includes(w))
+        )
+          no(at + "patrol.by", "has to be a list of characters of the pack");
+        else rest.patrol = { ...rest.patrol, by: who };
+      }
       const c = MADE.cleanIsle(Object.assign(rest, { id: "i_" + short(id), n: undefined }));
       if (!c)
         return no(
@@ -286,6 +303,7 @@ const PACKS = (() => {
         if (PIECES.missing(q.look).length) return no(at + "made", "is wanted with parts out of a pack: save them in the game"); // prettier-ignore
         q.model = FORMS.build(FORMS.clean(q.look));
       }
+      if (has(q, "pet") && typeof q.pet !== "boolean") no(at + "pet", "has to be true or false");
       const lives = has(q, "lives") ? q.lives : "hearth";
       // (or one of another pack, which may be there or not: "its id:the island's")
       if (!isles.includes(lives) && !ours.isles.includes(lives) && !ELSEWHERE.test(lives))
@@ -1014,11 +1032,11 @@ One JSON file, UTF-8, ${MOST.bytes} letters at most. It holds data and no code. 
 Everything in a list has an "id" of its own there: keep that as well, for saves know things by it.
 Our islands: ${ours.isles.join(", ")}. Hours: ${HOURS.join(", ")}.
 
-AN ISLAND  {"id", "name", "x", "z": from ${-I.edge} to ${I.edge} (Hearth Isle is at 0, 0; one that lies in the way drifts to open water), "r": 30 to ${MADE.WIDEST}, "look": ${Object.keys(MADE.LOOKS).join(", ")}, "hill": flat, low, high, peak (or "ground": a land of its own, below), "sand", "land": "#rrggbb", "grow": {${Object.keys(MADE.GROWS).join(", ")}: 1 or 2}, "raft": 1 for the raft to Greenhorn Isle at its landing stage, "patrol": {"boat": ${PATROL.BOATS.join(", ")}, "out": 0 to 200, so much farther off} for a boat that goes round and round it, and with "shape": a word out of "shapes" (below) she looks like that}
+AN ISLAND  {"id", "name", "x", "z": from ${-I.edge} to ${I.edge} (Hearth Isle is at 0, 0; one that lies in the way drifts to open water), "r": 30 to ${MADE.WIDEST}, "look": ${Object.keys(MADE.LOOKS).join(", ")}, "hill": flat, low, high, peak (or "ground": a land of its own, below), "sand", "land": "#rrggbb", "grow": {${Object.keys(MADE.GROWS).join(", ")}: 1 or 2}, "raft": 1 for the raft to Greenhorn Isle at its landing stage, "patrol": {"boat": ${PATROL.BOATS.join(", ")}, "out": 0 to 200, so much farther off} for a boat that goes round and round it, and with "shape": a word out of "shapes" (below) she looks like that, and with "tries": 1 to 6 and "by": [characters of the pack who live there] she tries to land so many times a round, and they come down to the beach and keep her off}
   "grow" with "cabin": 1, 2 or 3 (a cabin, a cottage, a hut) puts a house on it, and "room" furnishes that: {"look": {${Object.keys(DECOR.PARTS).join(", ")}: "#rrggbb"}, "things": [[kind, x, z, size, turn, "#rrggbb", "#rrggbb"], ...]}, x and z from the middle of the room with the door at +z, turn 0, 1.5708, 3.1416 or 4.7124. The easy way: furnish a house in the game and press Copy this room. Kinds: ${Object.keys(DECOR.KINDS).join(", ")}.
 ${LANDS.guide()}
 
-A CHARACTER  {"isles": "character/2", "id", "name", "lives": an island of ours or of the pack, or "another-pack:its-island" (while that one isn't there they are on Hearth Isle), "tall": 8 to 26, "quirk": ${Object.keys(W.likes).join(", ")}, "says": up to 6 lines, "body": {"by": "ours", "body", "head": ${MADE.bodies().join(", ")} (a head may be a visitor's too)}, "paint": {"b0": "#rrggbb"} (b: a colour of the body's, h: of the head's)}
+A CHARACTER  {"isles": "character/2", "id", "name", "lives": an island of ours or of the pack, or "another-pack:its-island" (while that one isn't there they are on Hearth Isle), "tall": 8 to 26, "quirk": ${Object.keys(W.likes).join(", ")}, "says": up to 6 lines, "pet": true for an animal that may be stroked, "body": {"by": "ours", "body", "head": ${MADE.bodies().join(", ")} (a head may be a visitor's too)}, "paint": {"b0": "#rrggbb"} (b: a colour of the body's, h: of the head's)}
   With a shape of its own: "body": {"by": "shapes", "stand", "walk", "outline", "parts"}, "colours", "face": {"eyes", "mouth", "marks"}, each as the guide under Create, Characters, Load one has it, and "standin": {"body", "head"} of ours, for a game that can't show it.
   Or as the game saves one (Save as a file): all that is in the file, with an "id" and "lives" beside it.
 

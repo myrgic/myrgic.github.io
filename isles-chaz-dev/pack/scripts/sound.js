@@ -264,6 +264,27 @@ const SOUND = (() => {
     note(620, 1.35, v, { bend: 2.6, soft: 0.2 });
     puff(2600, 1.5, 0.9, v * 0.8);
   };
+  // a small steamer's whistle, twice: three notes at once, and the steam with them
+  const toot = (x, z) => {
+    const v = 0.05 * (0.25 + far(x, z, 420));
+    for (const [at, long] of [
+      [0, 0.22],
+      [0.34, 0.8],
+    ]) {
+      for (const hz of [523, 659, 784]) note(hz, long, v * 0.6, { at, soft: 0.05 });
+      puff(2400, 1.2, long, v * 0.6, "bandpass", null, at);
+    }
+  };
+  // a cat that is being stroked: in, and out a little lower, each a row of small beats
+  const purr = (x, z) => {
+    const v = 0.3 * (0.2 + far(x, z, 60));
+    for (let k = 0; k < 24; k++) {
+      const at = k * 0.043 + (k > 11 ? 0.06 : 0),
+        w = Math.sin((((k % 12) + 1) / 13) * Math.PI);
+      note(k > 11 ? 58 : 66, 0.045, v * w, { type: "triangle", at });
+      puff(k > 11 ? 260 : 330, 1.1, 0.035, v * w * 0.5, "bandpass", null, at);
+    }
+  };
   const boom = (x, z) => {
     const v = 0.25 + far(x, z, 420);
     note(95, 0.8, 0.34 * v, { bend: 0.45 });
@@ -815,6 +836,8 @@ const SOUND = (() => {
     buzz: safe(buzz),
     door: safe(door),
     boom: safe(boom),
+    toot: safe(toot),
+    purr: safe(purr),
     thunder: safe(thunder, "air"),
     fathom: safe(fathom),
     maw: safe(maw),

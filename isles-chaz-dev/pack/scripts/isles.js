@@ -2801,6 +2801,7 @@ const ISLES = (() => {
     // (before the hands: they go where the instrument has them in this same picture)
     JAM.tick(dt, moved);
     N.limbs();
+    PURR.tick(dt, moved);
     GRIP.tick(dt, moved);
     PHOTO.gaze();
     MOMENTS.tick(dt, moved);
@@ -5788,6 +5789,15 @@ const ISLES = (() => {
         bond(A.st.me, b, 1);
         if (!b.act) b.look = Math.atan2(A.st.me.x - b.x, A.st.me.z - b.z);
       },
+    });
+    launch(PURR, {
+      name,
+      say,
+      bond,
+      visiting: N.visiting,
+      hail: N.hello,
+      heart: (a, b) => g.hearts.push({ a, b, t: 0 }),
+      busy: () => !!g.line || g.aboard || SWIM.on || WYRM.up,
     });
     launch(CARRY, {
       reach: (q, k) => b3Foot(q.q) * k,

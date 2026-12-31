@@ -164,6 +164,8 @@ const MADE = (() => {
         .slice(0, MOST.says)
         .map(t => text(t, 90))
         .filter(Boolean),
+      // (an animal that may be stroked: purr.js)
+      ...(q.pet === true ? { pet: true } : null),
       ...(mesh ? { mesh } : null),
       ...(own && own.model
         ? {
@@ -2121,6 +2123,7 @@ const MADE = (() => {
     reside,
     knows: id => typeof id === "string" && (folk.has(id) || strange.has(id)),
     called: id => (who(id) || {}).name,
+    tame: id => !!(who(id) || {}).pet,
     says: id => (who(id) || { says: spoken.get(id) || [] }).says,
     // for whoever builds without the page
     plot,
