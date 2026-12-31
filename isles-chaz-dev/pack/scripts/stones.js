@@ -1,4 +1,4 @@
-// Stacking stones, with Basalt on Ember Rock. A stone hangs over the pile and goes to and fro; let go, and it lies where it falls. What stands above any stone has to have its middle over that stone, or the pile comes down there: so a stone that hangs over on one side can be made good by the next. isles.js calls start, tick, drive, scene, eye, offer. In the save: S.stones {best, pile: what was left standing}. Author: wingnut.
+// Stacking stones, with Basalt on Ember Rock. A stone hangs over the pile and goes to and fro; let go, and it lies where it falls. What stands above any stone has to have its middle over that stone, or the pile comes down there: so a stone that hangs over on one side can be made good by the next. It signs in with plays.js, which says what is called when. In the save: S.stones {best, pile: what was left standing}. Author: wingnut.
 "use strict";
 const STONES = (() => {
   const { mix } = b3,
@@ -392,3 +392,4 @@ const STONES = (() => {
     },
   };
 })();
+PLAYS.add("stones", STONES);

@@ -188,20 +188,8 @@ const OFFERS = (() => {
         return o;
       }
       if (STUDIO.on || COUNTER.on || BOATS.on || LOST.showing) return o;
-      if (SLED.on) {
-        SLED.offer(o);
-        return o;
-      }
-      if (STONES.on) {
-        STONES.offer(o);
-        return o;
-      }
-      if (SURF.on) {
-        SURF.offer(o);
-        return o;
-      }
-      if (ARCHERY.on) {
-        ARCHERY.offer(o);
+      if (PLAYS.on) {
+        PLAYS.on.offer(o);
         return o;
       }
       if (USES.on) {

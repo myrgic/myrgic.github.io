@@ -731,10 +731,6 @@ const ISLES = (() => {
     game: {
       seek: () => SEEK.on,
       tag: () => TAG.on,
-      archery: () => ARCHERY.on,
-      sled: () => SLED.on,
-      stones: () => STONES.on,
-      surf: () => SURF.on,
     },
     also: {
       away: () => AWAY.on,
@@ -1223,10 +1219,7 @@ const ISLES = (() => {
     for (const o of g.crew) s.mons.push(A.bodyOf(o));
     WYRM.scene(s, out);
     // (after whoever is over is in the picture: they hold things as well)
-    dusk(s, A.afar(600) - 90, () => ARCHERY.scene(s, out));
-    SURF.scene(s, out);
-    STONES.scene(s, out);
-    SLED.scene(s, out);
+    PLAYS.scene(s, out, (far, f) => dusk(s, A.afar(far) - 90, f));
     for (const L of [g.line, ...st.herd.map(b => b.fishing), ...lines])
       if (L) {
         const m = s.mons.find(m => m.who === L.b.id);
@@ -1399,7 +1392,7 @@ const ISLES = (() => {
       if (AWAY.on || g.aboard || WYRM.up || FERRY.on || (!SWIM.on && stuck()))
         return toast(stuck() || "Go ashore first.");
       // (these go on wherever one is put, and one would shoot from the doorstep)
-      if ([ARCHERY, SLED, STONES, SURF].some(q => q.on)) return toast("Finish what you're doing first.");
+      if (PLAYS.on) return toast("Finish what you're doing first.");
       if (JAM.on) JAM.quit();
       if (SWIM.on) SWIM.out();
       const m = A.st.me,
@@ -1833,10 +1826,7 @@ const ISLES = (() => {
     CHESS.tick(dt);
     USES.tick(dt);
     TAG.tick(dt);
-    ARCHERY.tick(dt);
-    SURF.tick(dt);
-    STONES.tick(dt);
-    SLED.tick(dt);
+    PLAYS.tick(dt); // (archery, surfing, stones, the sled: plays.js)
     STUDIO.tick(dt);
     STORM.tick(dt);
     LOOSE.tick(dt);
@@ -1916,10 +1906,7 @@ const ISLES = (() => {
     ["cards", () => CARDTABLE.eye()],
     ["chess", () => CHESS.eye()],
     ["use", () => USES.eye()],
-    ["bow", () => ARCHERY.eye()],
-    ["surf", () => SURF.eye()],
-    ["stones", () => STONES.eye()],
-    ["sled", () => SLED.eye()],
+    ...PLAYS.eyes(),
     ["circle", () => GREEN.eye()],
     ["ferry", () => FERRY.eye()],
     ["storm", () => STORM.eye()],
@@ -1938,18 +1925,15 @@ const ISLES = (() => {
     const on = Math.hypot(dx, dz) > 0.12,
       m = A.st.me;
     // (through a door to somewhere else: whatever was being played is over, and he stays where he has come to)
-    if (AWAY.on) for (const q of [SURF, SLED, STONES, ARCHERY]) if (q.on) q.stop(true);
+    if (AWAY.on) PLAYS.leave();
     if (STUDIO.drive()) return true;
     if (COUNTER.drive(dx, dz, dt)) return true;
     if (BOATS.drive(dx)) return true;
     if (LOST.showing) return true;
-    if (SURF.drive(dx, dz, dt)) return true;
-    if (STONES.drive(dx, dz, dt)) return true;
-    if (SLED.drive(dx, dz, dt)) return true;
+    if (PLAYS.drive(dx, dz, dt)) return true;
     if (DOING.is("table", "jam") || (SEEK.on && SEEK.state.t < 0)) return true;
     if (USES.on && USES.drive(dx, dz, dt)) return true;
     if (TAG.drive(dt)) return true;
-    if (ARCHERY.drive(dx, dz, dt)) return true;
     if (GLASS.on) {
       if (on) GLASS.pan(dx, dz, dt);
       return true;
@@ -4058,10 +4042,7 @@ const ISLES = (() => {
     more.today = () => MORE.today();
     GUIDE.start(more);
     USES.start(more);
-    ARCHERY.start(more);
-    SURF.start(more);
-    STONES.start(more);
-    SLED.start(more);
+    PLAYS.start(more);
     STUDIO.start(more);
     GAMES.start(
       Object.assign(Object.create(more), {
