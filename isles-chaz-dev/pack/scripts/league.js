@@ -29,16 +29,6 @@ const LEAGUE = (() => {
           ],
           ["Snff. SNFF.", "*becomes a ball about it*"],
         ],
-        [
-          "bobobson",
-          "Bobobson",
-          [
-            ["clobber", 7],
-            ["rollo", 7],
-            ["snootle", 8],
-          ],
-          ["BOBOBSON TRAINED.", "BOBOBSON TRAIN MORE."],
-        ],
       ],
     ],
     [
@@ -139,16 +129,6 @@ const LEAGUE = (() => {
           ],
           ["*can't reach the table. Manages*", "*tries to shake hands*"],
         ],
-        [
-          "rince",
-          "Rince",
-          [
-            ["cinderbug", 27],
-            ["boing", 27],
-            ["magmite", 28],
-          ],
-          ["Mine are FAST and also ON FIRE.", "That was the best one yet!"],
-        ],
       ],
     ],
     [
@@ -194,7 +174,6 @@ const LEAGUE = (() => {
       170,
       "h_wizard",
       [
-        ["duke", "the Duke", [["majestic", 0]], ["One has hired a coach.", "One has fired a coach."]],
         [
           "horror",
           "Something",
@@ -204,16 +183,6 @@ const LEAGUE = (() => {
             ["tentapede", 34],
           ],
           ["", "“"],
-        ],
-        [
-          "vroku",
-          "Vroku",
-          [
-            ["nyarlathomoth", 34],
-            ["drakefly", 35],
-            ["seraphly", 35],
-          ],
-          ["These came to me in a dream. They were a bit rude.", "Heh. Told them you'd be good."],
         ],
       ],
     ],
@@ -257,18 +226,12 @@ const LEAGUE = (() => {
       ],
     ],
   ];
-  // (the Duke's own, dearly bought)
-  CUPS[6][4][0][2] = [
-    ["flutterby", 32],
-    ["baronet", 33],
-    ["lampsy", 33],
-  ];
-  CUPS[6][4][1][3] = ["*it has been sitting there for some time*", "*it was never sitting there*"];
+  CUPS[6][4][0][3] = ["*it has been sitting there for some time*", "*it was never sitting there*"];
   // (whoever has a folder of their own says there which cup they come for. Within a cup the strongest are last)
   for (const [id, q] of Object.entries(RESIDENTS.each("cup"))) {
     const L = CUPS.find(c => c[0] === q.in)[4],
       n = L.findIndex(r => r[2][0][1] > q.team[0][1]);
-    L.splice(n < 0 ? L.length : n, 0, [id, WORDS.names[id], q.team, q.say]);
+    L.splice(n < 0 ? L.length : n, 0, [id, q.as || WORDS.names[id], q.team, q.say]);
   }
   let H = null,
     A = null;

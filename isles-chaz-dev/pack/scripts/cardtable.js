@@ -55,14 +55,10 @@ const CARDTABLE = (() => {
     },
     // who is on the court cards
     COURT = {
-      "K♠": "duke",
-      "K♥": "vroku",
-      "K♦": "rince",
       ...Object.fromEntries(Object.entries(RESIDENTS.each("court")).map(([id, c]) => [c, id])),
       "Q♥": "fox",
       "Q♦": "owl",
       "Q♣": "stag",
-      "J♠": "bobobson",
       "J♥": "raccoon",
       "J♣": "bear",
     },

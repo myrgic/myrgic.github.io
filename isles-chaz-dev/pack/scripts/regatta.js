@@ -11,12 +11,7 @@ const REGATTA = (() => {
     BEAT = 1.12,
     // how well they keep time, how strong they are, and how much of it they keep for the end
     CREW = {
-      rince: [0.8, 1.02, 0.1],
-      vroku: [0.8, 1, 0.12],
-      bobobson: [0.68, 1.07, 0],
-      duke: [0.84, 0.93, 0.05],
       ...RESIDENTS.each("rows"),
-      storm: [0.9, 1.0, 0.2],
     };
   let H = null,
     A = null,

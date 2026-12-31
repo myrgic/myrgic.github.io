@@ -544,12 +544,7 @@ const ABYSS = (() => {
         );
       return greys.get(n);
     };
-  const WHO = [
-    ["duke", "think"],
-    ["rince", "wave"],
-    ["bobobson", "flex"],
-    ["vroku", "cheer"],
-  ];
+  const WHO = [];
   for (const [id, [n, act]] of Object.entries(RESIDENTS.each("statue"))) WHO.splice(n, 0, [id, act]);
   const scene = (s, o) => {
     const on = SWIM.on;

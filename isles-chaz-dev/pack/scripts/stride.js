@@ -3,7 +3,7 @@
 "use strict";
 const STRIDE = (() => {
   // whose foot is what (a made character: by what it wears). None: a sole. Cog floats
-  const FEET = { vroku: "paw", rince: "claw", duke: "bird" },
+  const FEET = RESIDENTS.each("foot"),
     SHAPE = { sole: 26, paw: 27, claw: 28, bird: 29 },
     // how long a print stays, how dark it is and of what colour
     KEEP = { sand: [46, 0.62, [0.42, 0.29, 0.15]], shore: [26, 0.68, [0.27, 0.21, 0.14]], snow: [110, 0.78, [0.36, 0.52, 0.8]], grass: [6, 0.3, [0.08, 0.2, 0.06]], wet: [11, 0.45, [0.08, 0.1, 0.15]] }, // prettier-ignore

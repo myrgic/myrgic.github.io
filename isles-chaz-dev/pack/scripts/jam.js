@@ -636,7 +636,7 @@ const JAM = (() => {
 
   // ---- those who live here: they come over and play along. Only on the page they live on
   const WALK = new Map(); // by name: {J, x, z, there, t}
-  const LIKES = { bobobson: "drums", rince: "lute", vroku: "gurdy", duke: "fiddle", storm: "horn", bill: "squeezebox", hern: "fiddle", tico: "banjo", mort: "gurdy", sol: "whistle", pip: "chimes", tyto: "horn", bjorn: "drums", juniper: "lute", fennel: "chimes", ...RESIDENTS.each("plays") }; // prettier-ignore
+  const LIKES = { bill: "squeezebox", hern: "fiddle", tico: "banjo", mort: "gurdy", sol: "whistle", pip: "chimes", tyto: "horn", bjorn: "drums", juniper: "lute", fennel: "chimes", ...RESIDENTS.each("plays") }; // prettier-ignore
   const place = (J, n) => {
     // round the fire, or in a line to both sides of who began
     const m = folk([...J.crew.keys()].find(id => typeof id === "number")) || A.st.me,

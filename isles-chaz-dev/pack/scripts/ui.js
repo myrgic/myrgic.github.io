@@ -5,12 +5,7 @@ const UI = (() => {
     still = matchMedia("(prefers-reduced-motion:reduce)"),
     // whose name stands on what colour, dark enough for white letters
     HUES = {
-      vroku: "#0b6fc4",
-      rince: "#b34d17",
-      bobobson: "#33333d",
-      duke: "#13734c",
       ...RESIDENTS.each("hue"),
-      storm: "#c2407c",
       echo: "#2c62b0",
     };
   let H = null,
