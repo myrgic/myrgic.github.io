@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "015ed8c"
+  "commit": "c074424"
  },
  "files": [
   {
@@ -1370,8 +1370,8 @@
   {
    "path": "scripts/headset.js",
    "mediaType": "text/javascript",
-   "bytes": 46952,
-   "sha256": "a1af6c5dc977b6e792254222e60b657d16206bb27aef438c807536fb20163435",
+   "bytes": 47244,
+   "sha256": "70f271551230b3725117e2895855e247afa9f753d3d756711759576f3da30ed1",
    "annotations": {
     "order": 205
    }
@@ -1442,8 +1442,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 291736,
-   "sha256": "212bbc26dab72f69f5740410b99ea7e768e81451a44d2c8da674db58b57db9b4",
+   "bytes": 291748,
+   "sha256": "7c34cc829844257c3e270a56be20769a492f0b703599d64b74dbe6e5638b52bf",
    "annotations": {
     "order": 240
    }
@@ -2569,8 +2569,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 125426,
-   "sha256": "9de55303246477b2b6263e3d1c17959dc6852e19ae1d7064ace641e6dd103587",
+   "bytes": 125517,
+   "sha256": "a8d6136d7b82574700bf3bca4b07d51ba42299408dac5058cead48a72b4069f1",
    "annotations": {}
   },
   {

@@ -4477,7 +4477,7 @@ const ISLES = (() => {
                   pick("Match me by", [["", "My height"], ["arms", "My arms"]], S.vrBy || "", v => ((S.vrBy = v), keep(), HEADSET.measure())), // prettier-ignore
                   pick("How large you feel", [["0.6", "Much smaller"], ["0.7", "Smaller"], ["", "As it comes"], ["1", "Larger"], ["1.15", "Much larger"]], String(S.vrSize || ""), v => ((S.vrSize = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
                   pick("Lines out of your hands", [["", "When you point"], ["at", "Only at things"], ["all", "Always"]], S.vrLine || "", v => ((S.vrLine = v), keep())), // prettier-ignore
-                  pick("On the monitor", [["", "Smoothed"], ["off", "Nothing new"]], S.vrShow || "", v => ((S.vrShow = v), keep())), // prettier-ignore
+                  pick("On the monitor", [["", "Nothing"], ["on", "What I see"]], S.vrShow === "on" ? "on" : "", v => ((S.vrShow = v), keep())), // prettier-ignore
                   pick("Body trackers", [["", "Off"], ["1", "On"]], String(S.vrBody || ""), v => ((S.vrBody = +v || 0), keep())), // prettier-ignore
                   pick("Sharpness in there", [["", "By itself"], ["1", "Full"], ["0.8", "80%"], ["0.65", "65%"]], String(S.vrFine || ""), v => ((S.vrFine = +v || 0), keep())), // prettier-ignore
                   pick("Glow and blur in there", [["", "Off"], ["1", "On"]], String(S.vrGlow || ""), v => ((S.vrGlow = +v || 0), keep())), // prettier-ignore

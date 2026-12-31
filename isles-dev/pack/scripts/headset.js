@@ -600,8 +600,11 @@ const HEADSET = (() => {
       return cv;
     };
   // What whoever stands by sees on the monitor: the picture of one eye, turned back by as much as the head trembles, level, and only its middle, so that there is some to spare all round. Nothing is drawn twice for it (S.cam.into.show, src/b3dgl.js)
+  // Nothing of it unless it is asked for (Settings, On the monitor): then the last picture would stand there as if the game had stopped, so a word is there instead
   const onlook = ([r, u, k], P) => {
-    if (H.S.vrShow === "off") return null;
+    const shown = H.S.vrShow === "on";
+    document.body.classList.toggle("visored", !shown);
+    if (!shown) return null;
     const w = 1 - Math.exp(-pace * 5);
     if (!calm || V.dot(calm, k) < 0.75) calm = k.slice();
     calm = V.norm(V.mix(calm, k, w));
@@ -813,6 +816,7 @@ const HEADSET = (() => {
     held.clear();
     S = pose = null;
     A.st.eyes3 = null;
+    document.body.classList.remove("visored");
     if (!H.S.detail) A.R.more(had);
     A.stick.x = A.stick.y = 0;
     A.st.pitch = 0.1;
