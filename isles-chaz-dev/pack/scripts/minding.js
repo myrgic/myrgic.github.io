@@ -23,7 +23,22 @@ const MINDING = (() => {
     A = null,
     going = null;
   const fighting = id => !!(peer.has(id) && peer.get(id).fighters),
-    offerTo = id => [...peer.values()].find(p => !p.fighters && p.ids[1] === id);
+    offerTo = id => [...peer.values()].find(p => !p.fighters && p.ids[1] === id),
+    aboard = id => H.g.crew.some(b => b.name === id && b.held);
+  // A seat on deck cannot use critters. Keep it addressable so a question is answered,
+  // rather than silently lost, but never open a battle for it there.
+  const refuse = (id, from) => {
+      const no = { a: "no", why: "busy" };
+      if (from === null) setTimeout(() => BUGS.heard(ME + id, no));
+      else H.N.to(from, { t: "duel", mind: id, ...no });
+    },
+    declineAboard = (id, x) => {
+      if (!x || !x.asked) return;
+      x.asked = false;
+      // (a number may now belong to another friend)
+      if (x.with === null || x.p === friend(x.with)) refuse(id, x.with);
+      H.nudge(id, "You boarded the boat, so the battle request was declined.");
+    };
   const nature = t => (NT[t] ? NT[t].name : "no nature"),
     line = m => nm(m) + ", " + nature(D[m.k].t) + ", level " + m.lv;
 
@@ -74,6 +89,11 @@ const MINDING = (() => {
     tell = (id, m, from = null) => {
       const x = X(id);
       if (m.a === "ask") {
+        if (aboard(id)) {
+          if (x.asked && x.with === from && (from === null || x.p === friend(from))) declineAboard(id, x);
+          else refuse(id, from);
+          return;
+        }
         // (they have asked, and are waiting for the answer already)
         if (x.asked && x.with === from) return;
         // (one at a time, and from one friend no more than a few in a minute. BUGS is still busy asking, so the answer comes a moment later)
@@ -87,9 +107,7 @@ const MINDING = (() => {
           x.asked ||
           (from !== null && x.asks.filter(q => q.from === from).length >= MANY)
         ) {
-          const no = { a: "no", why: "busy" };
-          if (from === null) setTimeout(() => BUGS.heard(ME + id, no));
-          else H.N.to(from, { t: "duel", mind: id, ...no });
+          refuse(id, from);
           return;
         }
         x.asks.push({ t: now, from });
@@ -238,7 +256,8 @@ const MINDING = (() => {
       const x = at.get(id);
       return !!(x && (x.asked || x.waits || x.on));
     },
-    available = b => b && H.sits(b.name) && KEEPERS.atTable(b) && !hostBusy(b.name) && !KEEPERS.busy(b.name),
+    available = b =>
+      b && !H.g.crew.includes(b) && H.sits(b.name) && KEEPERS.atTable(b) && !hostBusy(b.name) && !KEEPERS.busy(b.name),
     peerReady = p => p.bodies.every(b => H.held().includes(b) && available(b)),
     candidates = (id, b) =>
       available(b) && b.name === id && H.held().includes(b) && !peer.has(id) && !offerTo(id)
@@ -512,6 +531,7 @@ const MINDING = (() => {
           if (x.T) x.T.gone();
         } else if (x.on && now - x.idle > IDLE) x.left = true;
       }
+      if (x.asked && aboard(id)) declineAboard(id, x);
       if (x.asked && now > x.till) {
         x.asked = false;
         say(id, { a: "no", why: "late" });
@@ -728,6 +748,12 @@ const MINDING = (() => {
       A = h.api;
     },
     tick,
+    boarded: id => {
+      if (!aboard(id)) return;
+      declineAboard(id, at.get(id));
+      const p = peer.get(id) || offerTo(id);
+      if (p) checkPeer(p);
+    },
     people: () => (H.visiting() ? minds() : people()),
     // a message BUGS sends: true if it was for one of these
     tell: (to, m) => {

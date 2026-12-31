@@ -814,6 +814,7 @@ const SEAT = (() => {
                 })
               : H.boatAct(b, what);
           if (r.ok) {
+            if (what === "board" && aboard(b)) MINDING.boarded(id);
             JAM.seatLeave(b);
             over(false, "Stopped.");
             write("did", r.text);

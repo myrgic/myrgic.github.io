@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "92551de"
+  "commit": "1bcf15c"
  },
  "files": [
   {
@@ -1538,8 +1538,8 @@
   {
    "path": "scripts/minding.js",
    "mediaType": "text/javascript",
-   "bytes": 32965,
-   "sha256": "bfca3a99e5bb86414fab107ba39e436ecb2b05e4edc03bda44c6d4c6cbbd489c",
+   "bytes": 33994,
+   "sha256": "4d55af7ac4e0354fbac5ee02b82cecf349f0156dba6d1ffee9e2c845910f99c5",
    "annotations": {
     "order": 230
    }
@@ -1961,8 +1961,8 @@
   {
    "path": "scripts/seat.js",
    "mediaType": "text/javascript",
-   "bytes": 57244,
-   "sha256": "07ac83bc6ca0d354d0ae25b9ec804adef6155890c57385eb8c317029bb0af23d",
+   "bytes": 57312,
+   "sha256": "de2684947540ea217a3ec54c28551f2e8cf9976ac975175ef4ea9cacf95f7f19",
    "annotations": {
     "order": 238
    }
