@@ -678,7 +678,9 @@ const FEET = (() => {
           .concat(FOLDS.behind())
           .concat(asks() ? crossings() : [])
           // (its button lies in the picture of the spyglass, and not among these)
-          .concat(GLASS.on ? [{ t: "Put away", e: { click: GLASS.shut } }] : []);
+          .concat(GLASS.on ? [{ t: "Put away", e: { click: GLASS.shut } }] : [])
+          // (and so does the one at the chess board)
+          .concat(CHESS.on ? [{ t: "Get up", e: { click: CHESS.up } }] : []);
     // Captain Bill's page of islands (ferry.js), each as something to do: for as long as he is in reach
     const asks = () => $("book").open && $("page").dataset.tab === "ferry",
       // (a race or a game hides the buttons, and leaves them there: nobody goes off in the middle of one)
@@ -696,6 +698,11 @@ const FEET = (() => {
               },
             }))
           : [];
+    const HOLDS = {
+      bugs: "in a critter battle. Finish it first, or give it up: critters, with look, says how.",
+      chess: "at the chess board. " + q("Get up") + " first.",
+      cards: "at the card table. Get up first: cards, with up.",
+    };
     const afoot = () => !g.aboard && !WYRM.up && !g.line && !FERRY.on;
     const MOODS = MOOD.ALL,
       doing = MOOD.doing,
@@ -883,6 +890,13 @@ const FEET = (() => {
               text: "You are in somebody else's boat, and they steer. " + q("Go ashore") + " first.",
             });
           if (FERRY.on) return ok({ ok: false, text: "Captain Bill is taking you over to " + q(FERRY.to) + ". Wait until you are there." }); // prettier-ignore
+          // (whoever is at one of these stands still until it is over: isles.js. Without a word of it, it would look as if something stood in the way)
+          const at = Object.keys(HOLDS).find(k => DOING.is(k));
+          if (at)
+            return ok({
+              ok: false,
+              text: "You are " + HOLDS[at],
+            });
           if (!f.at()) return ok({ ok: false, text: "They are gone." });
           const e = document.querySelector("dialog[open]");
           // (a routine goes on beside whatever the player has open)
