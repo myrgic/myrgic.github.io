@@ -39,6 +39,8 @@ const MARKET = (() => {
     },
     // (what only High Tide has is not asked for: not everybody has been)
     ODD = ["i_trim", "d_brownie"],
+    // (more than one of those that don't take an s)
+    MANY = { i_honey: "honey", i_lotus: "lotuses" },
     SAYS = [
       "Everything's a bargain if you squint, dearie.",
       "That? That's an antique. That's from this morning.",
@@ -403,7 +405,7 @@ const MARKET = (() => {
               ? DISHES[q.id][0]
               : BUGDATA.bugs[q.id].name;
       return q.n > 1
-        ? q.n + " " + n.toLowerCase().replace(/y$/, "ie") + (n === "Honey" ? "" : "s")
+        ? q.n + " " + (MANY[q.id] || n.toLowerCase().replace(/y$/, "ie") + "s")
         : q.kind === "bug"
           ? H.a(n, 1)
           : H.a(n);

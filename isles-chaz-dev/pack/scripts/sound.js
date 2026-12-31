@@ -641,6 +641,13 @@ const SOUND = (() => {
     ease(N.wind.g, 0.015, dt);
     ease(N.wind.f, 420 + 90 * Math.sin(T * 0.9), dt);
   };
+  // below in a ship: the sea, through her planks. (And no rain: the weather stands still for whoever is below, and a shower would never end)
+  const berth = dt => {
+    for (const n of ["wash", "wash2", "fire", "rumble", "rain", "rain2"]) ease(N[n].g, 0, dt);
+    ease(N.swell.g, 0.13 + 0.06 * Math.sin(T * 0.7), dt);
+    ease(N.wind.g, 0.01, dt);
+    ease(N.wind.f, 300 + 60 * Math.sin(T * 0.9), dt);
+  };
   const tick = dt => {
     T += dt;
     if (!C || !N || (C.state === "suspended" && !C.startRendering)) return;
@@ -658,7 +665,9 @@ const SOUND = (() => {
           ? city(dt)
           : AWAY.id === "greenhorn"
             ? strand(dt)
-            : below(dt, g);
+            : AWAY.id === "cabin"
+              ? berth(dt)
+              : below(dt, g);
     // how near the water: 1 at its edge, less inland, and out at sea more of the swell than of the wash
     let shore = 1e9;
     for (const i of I.L) shore = Math.min(shore, Math.abs(I.out(i, m.x, m.z) - 1) * i.r);
