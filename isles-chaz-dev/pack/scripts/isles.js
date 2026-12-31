@@ -1278,8 +1278,7 @@ const ISLES = (() => {
     const p = ashore(b, boat);
     if (!p) return no("There is no safe shore to step onto.");
     HELM.leave(b, "You left the boat.");
-    g.crew.splice(g.crew.indexOf(b), 1);
-    g.banter = null;
+    HOUSEHOLD.unseat(b);
     b.deck = b.spot = b.roam = b.talk = null;
     b.seatPassenger = b.helm = false;
     b.ways = undefined;
@@ -1352,6 +1351,18 @@ const ISLES = (() => {
       wish("Landfall on " + i.name);
     }
   };
+  // I am in no boat any more. Where I stand then is for whoever calls this, before `settleIn` or `disembark`
+  const leaveBoat = () => {
+    const m = A.st.me;
+    DECK.back();
+    stow();
+    g.aboard = false;
+    g.riding = null;
+    m.deck = null;
+    m.act = "";
+    m.actK = 0;
+    A.st.zoom /= g.zk;
+  };
   // over the side, for a swim. Whoever came along waits in the boat
   const overboard = () => {
     N.invalidateHostBoard();
@@ -1365,12 +1376,7 @@ const ISLES = (() => {
           return [I.h(o.x + Math.sin(a) * (d + 12), o.z + Math.cos(a) * (d + 12)), a, d];
         })
         .sort((p, q) => p[0] - q[0])[0];
-    DECK.back();
-    stow();
-    g.aboard = false;
-    g.riding = null;
-    m.deck = null;
-    A.st.zoom /= g.zk;
+    leaveBoat();
     if (o === boat) boat.v = 0;
     m.yaw = side[1];
     m.up = 0;
@@ -1420,19 +1426,12 @@ const ISLES = (() => {
       o0 = ship();
     if (!p) return;
     N.invalidateHostBoard();
-    DECK.back();
-    stow();
-    g.aboard = false;
-    g.riding = null;
-    m.deck = null;
-    m.act = "";
-    m.actK = 0;
+    leaveBoat();
     m.x = p[0];
     m.z = p[1];
     m.y = land(...p);
     m.yaw = m.want = Math.atan2(p[0] - o0.x, p[1] - o0.z);
     if (o0 === boat) boat.v = 0;
-    A.st.zoom /= g.zk;
     const i = (g.isle = I.at(p[0], p[1], 1.8) || g.isle);
     disembark(p, i);
     touchdown(i, boat.from);
@@ -1526,18 +1525,11 @@ const ISLES = (() => {
       o = N.boat(g.riding),
       p = N.people.get(g.riding);
     if (!o || !p) {
-      DECK.back();
-      stow();
-      g.aboard = false;
-      g.riding = null;
-      m.deck = null;
-      m.act = "";
-      m.actK = 0;
+      leaveBoat();
       m.x = 4;
       m.z = 24;
       A.settleIn(m);
       g.isle = HOME;
-      A.st.zoom /= g.zk;
       A.st.vis = 0;
       return;
     }
@@ -4536,11 +4528,7 @@ const ISLES = (() => {
     stow();
     {
       const o = g.crew.find(o => o.name === n);
-      if (o) {
-        g.crew.splice(g.crew.indexOf(o), 1);
-        g.banter = null;
-        for (const q of g.crew) q.talk = null;
-      }
+      if (o) HOUSEHOLD.unseat(o);
     }
     const old = A.st.herd.findIndex(o => o.name === n && !o.guest);
     b.yaw = b.want = m.yaw;
@@ -4749,6 +4737,7 @@ const ISLES = (() => {
       root,
       moor,
       overBy,
+      leaveBoat,
       disembark,
       where,
       rest,
@@ -5589,19 +5578,14 @@ const ISLES = (() => {
         g.unsure = false;
         if (g.aboard && g.riding === 0 && origin) {
           const m = A.st.me;
-          DECK.back();
-          stow();
-          g.aboard = false;
-          g.riding = null;
+          leaveBoat();
           g.isle = origin.isle;
           boat.from = origin.from;
-          m.deck = null;
           m.x = origin.x;
           m.y = origin.y;
           m.z = origin.z;
           m.yaw = m.want = origin.yaw;
           m.up = 0;
-          A.st.zoom /= g.zk;
           if (origin.swim) SWIM.go(origin.x, origin.z, origin.y, true);
           else A.settleIn(m);
           A.st.vis = 0;

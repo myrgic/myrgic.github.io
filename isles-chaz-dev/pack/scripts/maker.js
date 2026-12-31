@@ -24,6 +24,7 @@ const MAKER = (() => {
     show,
     keep,
     stow,
+    leaveBoat,
     adrift,
     settling,
     toast,
@@ -69,15 +70,8 @@ const MAKER = (() => {
   const stepOff = i => {
     const m = A.st.me;
     if (!g.aboard) return;
-    DECK.back();
-    stow();
-    g.aboard = false;
-    g.riding = null;
-    m.deck = null;
-    m.act = "";
-    m.actK = 0;
+    leaveBoat();
     boat.v = 0;
-    A.st.zoom /= g.zk;
     [m.x, m.z] = root(i);
     g.isle = i;
     disembark([m.x, m.z], i);
@@ -272,9 +266,7 @@ const MAKER = (() => {
       const o = g.crew.find(o => o.name === n);
       if (!o) return;
       HOUSEHOLD.hush(o);
-      g.crew.splice(g.crew.indexOf(o), 1);
-      g.banter = null;
-      for (const q of g.crew) q.talk = null;
+      HOUSEHOLD.unseat(o);
     },
     // I am somebody else, just where I am
     as = n => {
@@ -305,6 +297,7 @@ const MAKER = (() => {
         show,
         keep,
         stow,
+        leaveBoat,
         adrift,
         settling,
         toast,

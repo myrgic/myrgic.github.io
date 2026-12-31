@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "a4bb795"
+  "commit": "ffa9260"
  },
  "files": [
   {
@@ -1227,8 +1227,8 @@
   {
    "path": "scripts/household.js",
    "mediaType": "text/javascript",
-   "bytes": 4497,
-   "sha256": "60559e582091caea8d819b6b7bd09a017356f5210caf8a22cbbbd58415b1c7e2",
+   "bytes": 4609,
+   "sha256": "228100eb12bf829ec786f20e2df3d74c2c9cd39ad18976628a81391d92dff57d",
    "annotations": {
     "order": 266
    }
@@ -1263,8 +1263,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 242491,
-   "sha256": "7e10b7773015c365f59f56e85fdc4c1e94b17260871157f86ef4a98f54d64436",
+   "bytes": 242181,
+   "sha256": "13e3cf5f385573bf9ea748b935711557e03ae29ad99b731b139e7726e8ce392e",
    "annotations": {
     "order": 272
    }
@@ -1461,8 +1461,8 @@
   {
    "path": "scripts/maker.js",
    "mediaType": "text/javascript",
-   "bytes": 10425,
-   "sha256": "7142fde9f844f9170ee97e872212b6e4b8c93172f51dd11f77b7f52e89351e3f",
+   "bytes": 10246,
+   "sha256": "b6192a6278393e381226e191307a30683bb1a5092da73502f27edfb02d789dfc",
    "annotations": {
     "order": 269
    }

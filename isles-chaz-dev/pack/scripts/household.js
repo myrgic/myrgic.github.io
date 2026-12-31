@@ -20,15 +20,20 @@ const HOUSEHOLD = (() => {
       }
       hush(b);
     };
+  // o has their seat no longer, and nobody goes on talking with them. Where they are then is for whoever calls this
+  const unseat = o => {
+    if (!g.crew.includes(o)) return;
+    g.crew.splice(g.crew.indexOf(o), 1);
+    g.banter = null;
+    for (const q of g.crew) q.talk = null;
+  };
   // looks: what friends who are over look like. Whoever lives here and looks the same steps aside for them, but not somebody an agent thinks for just now
   const gather = (looks = new Set()) => {
     const taken = new Set([...looks].filter(n => !SEAT.get(n)));
     for (const o of g.crew.slice())
       if (!o.held && !o.seatPassenger && (taken.has(o.name) || (looks.size && o !== g.crew[0]))) {
         hush(o);
-        g.crew.splice(g.crew.indexOf(o), 1);
-        g.banter = null;
-        for (const q of g.crew) q.talk = null;
+        unseat(o);
       } // (a real friend needs the seat more. Whoever an agent has brought aboard stays)
     for (const b of A.st.herd.slice()) if (!b.guest && taken.has(b.name)) drop(b);
     for (const n of Object.keys(W.names))
@@ -55,10 +60,8 @@ const HOUSEHOLD = (() => {
     const o = g.crew.filter(o => !o.held).pop();
     if (!o) return false;
     hush(o);
-    g.crew.splice(g.crew.indexOf(o), 1);
+    unseat(o);
     o.seatPassenger = false;
-    g.banter = null;
-    for (const q of g.crew) q.talk = null;
     // (below deck the herd is the cabin's: they are at home again once I come up)
     if (!AWAY.on) gather(looks);
     return true;
@@ -115,6 +118,7 @@ const HOUSEHOLD = (() => {
     },
     hush,
     drop,
+    unseat,
     gather,
     room,
     lay,
