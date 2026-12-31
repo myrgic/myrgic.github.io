@@ -204,7 +204,14 @@ const FEET = (() => {
         w = Math.ceil((Math.max(a.x, b.x) + wide - x0) / cell) + 1,
         h = Math.ceil((Math.max(a.z, b.z) + wide - z0) / cell) + 1,
         at = (i, j) => ({ x: x0 + i * cell, z: z0 + j * cell }),
-        key = p => Math.round((p.z - z0) / cell) * w + Math.round((p.x - x0) / cell),
+        // (a bridge and the ground below it are two places: whoever stands well above the ground, or the water, is N further on)
+        N = w * h,
+        row = k => ((k % N) / w) | 0,
+        floor = (k, y) => {
+          const p = at(k % w, row(k));
+          return tread && y > Math.max(depth(p.x, p.z), WET) + 1.4 ? k + N : k;
+        },
+        key = p => floor(Math.round((p.z - z0) / cell) * w + Math.round((p.x - x0) / cell), p.y),
         closed = new Map(),
         level = new Map([[key(a), a.y]]),
         stood = new Map(),
@@ -221,7 +228,7 @@ const FEET = (() => {
           if (!closed.has(k)) closed.set(k, shut(at(i, j).x, at(i, j).z));
           return closed.get(k);
         },
-        left = k => far(at(k % w, (k / w) | 0), b),
+        left = k => far(at(k % w, row(k)), b),
         cost = new Map([[key(a), 0]]),
         from = new Map(),
         done = new Set(),
@@ -254,38 +261,30 @@ const FEET = (() => {
         const k = pop();
         if (done.has(k)) continue;
         done.add(k);
-        if (done.size % 1500 === 0) yield;
+        if (done.size % (tread ? 1000 : 1500) === 0) yield;
         if (left(k) < left(best)) best = k;
         if (left(k) < cell) break;
         const i = k % w,
-          j = (k / w) | 0;
+          j = row(k);
         for (let u = -1; u < 2; u++)
           for (let v = -1; v < 2; v++) {
-            if (
-              (!u && !v) ||
-              i + u < 0 ||
-              j + v < 0 ||
-              i + u >= w ||
-              j + v >= h ||
-              done.has((j + v) * w + i + u) ||
-              isShut(i + u, j + v, k)
-            )
-              continue;
+            if ((!u && !v) || i + u < 0 || j + v < 0 || i + u >= w || j + v >= h || isShut(i + u, j + v, k)) continue;
             if (u && v && (isShut(i + u, j, k) || isShut(i, j + v, k))) continue;
-            const n = (j + v) * w + i + u,
+            const q = (j + v) * w + i + u,
+              n = tread ? floor(q, stood.get(q)[1]) : q,
               p = at(i + u, j + v),
               c = cost.get(k) + (u && v ? 1.4143 : 1) * cell * dear(p.x, p.z);
-            if (cost.has(n) && cost.get(n) <= c) continue;
+            if (done.has(n) || (cost.has(n) && cost.get(n) <= c)) continue;
             cost.set(n, c);
             from.set(n, k);
             // (as he comes to it from here)
-            if (tread) level.set(n, stood.get(n)[1]);
+            if (tread) level.set(n, stood.get(q)[1]);
             // (on foot what lies ahead is looked at before all that lies about: a few steps more to go, and far fewer places to look at)
             push(c + left(n) * (tread ? 1.4 : 1), n);
           }
       }
       const way = [];
-      for (let k = best; k !== undefined; k = from.get(k)) way.unshift(at(k % w, (k / w) | 0));
+      for (let k = best; k !== undefined; k = from.get(k)) way.unshift(at(k % w, row(k)));
       way.shift();
       if (left(best) < cell && !(tread ? tread(b.x, b.z, level.get(best)) === null : shut(b.x, b.z)))
         way.push({ x: b.x, z: b.z });
@@ -436,6 +435,11 @@ const FEET = (() => {
       t.best = 1e9;
       t.since = clock;
     };
+    // (where somebody walked and got no further, though it looked as if one could, they don't try again for half a minute. No longer, for it may have been somebody in the way)
+    const spared = t => {
+      const tread = treads(t.swims);
+      return (x, z, y) => (t.shut && t.shut.some(p => p.till > clock && far(p, { x, z }) < 2) ? null : tread(x, z, y));
+    };
     const plan = (t, o) => {
       // (at sea with so much room round about that one gets out of a bay that opens the other way, and in steps as large as the way asks for: route looks at so many places and no more)
       const wide = 460,
@@ -447,7 +451,7 @@ const FEET = (() => {
         t.look =
           t.mode === "sea"
             ? route(o, t.at(), Math.min(20, Math.max(6, cell)), wide, shoal)
-            : route({ x: o.x, z: o.z, y: SWIM.on ? WET : o.y }, to, 1.5, 60, null, (x, z) => (brim(x, z) ? 6 : deep(x, z) ? 3 : slippery(x, z) ? (t.swims ? 2 : 6) : 1), treads(t.swims)); // prettier-ignore
+            : route({ x: o.x, z: o.z, y: SWIM.on ? WET : o.y }, to, 1.5, 120, null, (x, z) => (brim(x, z) ? 6 : deep(x, z) ? 3 : slippery(x, z) ? (t.swims ? 2 : 6) : 1), spared(t)); // prettier-ignore
       t.to = to;
       t.from = far(o, to);
       t.planned = clock;
@@ -507,7 +511,7 @@ const FEET = (() => {
         while (
           t.way.length > 1 &&
           far(o, t.way[1]) < (sea ? 70 : swims ? 40 : 14) &&
-          (sea ? seen(o, t.way[1], 3, shoal) : strolls(o, t.way[1], treads(t.swims)))
+          (sea ? seen(o, t.way[1], 3, shoal) : strolls(o, t.way[1], spared(t)))
         )
           t.way.shift();
       if (!t.way.length || (t.way.length === 1 && far(o, t.way[0]) < reach)) {
@@ -531,6 +535,8 @@ const FEET = (() => {
           t.way = null;
           return still;
         }
+        // (what was shut to somebody who follows is open again: once more from here)
+        if (t.follow && t.shut && t.shut.every(p => p.till <= clock)) t.shut = t.way = null;
         if (t.follow || (sea && Math.abs(ISLES.boat.v) > 6)) return still;
         over(
           d < t.near + 8,
@@ -552,6 +558,16 @@ const FEET = (() => {
         if (++t.tries > 4 && !t.follow) {
           over(false, "Something is in the way, " + Math.round(d) + " short of it.");
           return still;
+        }
+        // (the second time, for somebody who was only in the way may have gone on)
+        if (t.mode === "land" && t.tries > 1 && t.way[0]) {
+          const p = t.way[0],
+            l = far(o, p) || 1;
+          (t.shut = t.shut || []).push({
+            x: o.x + ((p.x - o.x) / l) * 2.2,
+            z: o.z + ((p.z - o.z) / l) * 2.2,
+            till: clock + 30,
+          });
         }
         plan(t, o);
         if (t.look || !t.way.length) return still;
@@ -620,6 +636,10 @@ const FEET = (() => {
         };
       // (near enough for "Sit down for cards" and "Bug battle")
       if (i === I.L[0]) L["card table"] = { x: PLAN.hearth.TABLE[0], z: PLAN.hearth.TABLE[1], near: 14 };
+      if (i.id === "loose") {
+        const [x, z] = B3_MORE.spotOn(i, PLAN.loose.CHESS);
+        L["chess board"] = { x, z, near: 14 };
+      }
       L.boat = { x: ISLES.boat.x, z: ISLES.boat.z, near: 6 };
       // (of the houses somebody put on islands of their own, the nearest)
       for (const h of INDOORS.HOUSES(I)) {
