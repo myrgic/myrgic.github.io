@@ -9,6 +9,7 @@
 //   ROUTINE.read(plan, knows)   {no: what is wrong with it} or {plan}, made whole
 //   ROUTINE.over(R, body)       R is a body's reflex (reflex.js), and what comes back is used in its place, with this laid over it: {begin, answer, end, pause, yield, displaced, brief, status, going, state, resume} as well. body:
 //     id(), who(), act(word, rest, done)   does it; done({ok, text}) once it is over. halt() leaves off on the way
+//     rest()   puts the rod away, true once none is out
 //     knows(word, rest)   what is wrong with it, or "".  near(name)   as for a reflex.  is(what)   whether it is dark, light, wet or dry
 //     idle(kind)   why it can't come to a bite or a catch at all just now, or "".  past(name)   what it remembers of a plan called that, an object of its own to write to
 //     look()   how things are.  tell(text), wake(why)   for whoever thinks for it.  over(text)   it has ended.  changed()
@@ -372,6 +373,22 @@ const ROUTINE = (() => {
       if (n.t > WALK) failed("It took longer than " + long(WALK) + ".");
     };
 
+    // everything stands still, reflexes too, until somebody says go on: no time goes by for it, and no rod is out
+    const HOLD = "Everything is paused, until somebody says go on.";
+    const hold = () => {
+      drop();
+      run.ask = null;
+      run.pause = { t: Infinity, why: HOLD };
+      run.held = { out: true, t: 0 };
+      // (what is on trial has neither held nor failed)
+      run.tried = null;
+    };
+    // what the body goes on doing by itself while it waits for an answer, in words, or ""
+    const goesOn = () =>
+      run.ask && run.when.some(w => w.e.kind === "bite" && !w.e.not && w.r.then === "pull") && !body.idle("bite")
+        ? "still pulling on bites"
+        : "";
+
     // ---- what happens, and what is done about it at once. -> whether a reflex took it
     const fire = (w, why) => {
       w.hits = [];
@@ -410,6 +427,7 @@ const ROUTINE = (() => {
       if (kind === "catch") caught();
       if (kind === "catch") run.cause = rec("the world", "happens", { on: "catch", said: text || EVENTS.catch });
       let took = false;
+      if (run.held) return false;
       for (const w of run.when) {
         if (w.e.kind !== kind || kind === "near") continue;
         if (w.e.not) {
@@ -494,14 +512,20 @@ const ROUTINE = (() => {
     };
     const no = text => ({ ok: false, text }),
       yes = text => ({ ok: true, text });
-    // what: go on, again, skip, end, or begin with a plan. note: what whoever is asked next ought to know
+    // what: go on, again, skip, pause, end, or begin with a plan. note: what whoever is asked next ought to know
     const answer = ({ what = "", note, plan }) => {
       const w = String(what).trim().toLowerCase() || (plan ? "begin" : "go on");
       if (w === "begin") return begins(plan, note);
       if (!run) return no("No routine is under way. Begin one, with a plan.");
-      if (!["go on", "again", "skip", "end"].includes(w)) return no("Answer with go on, again, skip, end, or begin with a plan."); // prettier-ignore
+      if (!["go on", "again", "skip", "pause", "end"].includes(w)) return no("Answer with go on, again, skip, pause, end, or begin with a plan."); // prettier-ignore
       jot(note);
       run.cause = rec("a mind", "answers", { on: w, ...(words(note, 300) ? { said: words(note, 300) } : {}) }, run.ask ? run.ask.id : run.cause); // prettier-ignore
+      if (w === "pause") {
+        hold();
+        news = "";
+        body.changed();
+        return yes(HOLD);
+      }
       const key = run.ask && run.ask.key;
       if (key && w !== "end") {
         const K = past().knows;
@@ -512,7 +536,7 @@ const ROUTINE = (() => {
         run.tried = { key, t: run.t };
       }
       const paused = run.pause;
-      run.ask = run.pause = null;
+      run.ask = run.pause = run.held = null;
       run.alone = 0;
       news = "";
       if (w === "end") {
@@ -580,6 +604,8 @@ const ROUTINE = (() => {
             step: where(),
             count: { ...run.count },
             ask: run.ask ? run.ask.why : "",
+            goesOn: goesOn(),
+            held: !!run.held,
             pause: run.pause ? run.pause.why : "",
             log: run.log.slice(-12),
           }
@@ -596,6 +622,7 @@ const ROUTINE = (() => {
       return [
         "YOUR ROUTINE ASKS FOR YOU. You take over work that is under way, and needn't begin at the beginning.",
         "Why now: " + r.ask.why,
+        ...(goesOn() ? ["Until you answer, your body is " + goesOn() + ", so more may be caught meanwhile. Say pause and nothing at all goes on."] : []), // prettier-ignore
         "What it is for: " + (r.plan.why || BEFORE),
         head,
         "The plan: " + JSON.stringify({ steps: r.plan.steps, reflexes: r.plan.reflexes }),
@@ -604,7 +631,7 @@ const ROUTINE = (() => {
         ...r.log.slice(-10).map(line),
         ...(remembers() ? [remembers()] : []),
         "The steps stand still while you think, and reflexes such as a pull go on. After " + PATIENCE + " seconds of the game's time without an answer it looks after itself.", // prettier-ignore
-        "Answer with routine: go on, again (from the last place), skip (this step), end, or begin with another plan. A note is kept for whoever is asked next.", // prettier-ignore
+        "Answer with routine: go on, again (from the last place), skip (this step), pause (everything), end, or begin with another plan. A note is kept for whoever is asked next.", // prettier-ignore
         "",
       ];
     };
@@ -618,6 +645,12 @@ const ROUTINE = (() => {
       tick: dt => {
         R.tick(dt);
         if (!run) return;
+        if (run.held) {
+          if (run.held.out && body.rest()) run.held.out = false;
+          // (not for ever, or the isles would be kept awake for somebody who has forgotten it)
+          if ((run.held.t += dt) > run.most) return finish("Nobody said go on.");
+          return;
+        }
         run.t += dt;
         if (run.t >= run.most) return finish("Its time is up.");
         if ((run.ear -= dt) <= 0) {
@@ -647,7 +680,7 @@ const ROUTINE = (() => {
       end: (why = "It was stopped.") => finish(why),
       // the body is wanted elsewhere for so long, and it goes on after
       pause: (s, why) => {
-        if (!run) return;
+        if (!run || run.held) return;
         drop();
         run.ask = null;
         run.pause = { t: s, why };
@@ -667,7 +700,7 @@ const ROUTINE = (() => {
       id: () => body.id(),
       body: () => body.body(),
       // what is kept in the save, to go on with after the page was loaded again
-      state: () => run && { plan: run.plan, t: Math.round(run.t), n: run.n, notes: run.notes, count: run.count, left: { ...run.left }, log: run.log.slice(-20) }, // prettier-ignore
+      state: () => run && { plan: run.plan, t: Math.round(run.t), n: run.n, notes: run.notes, count: run.count, left: { ...run.left }, log: run.log.slice(-20), ...(run.held ? { held: 1 } : {}) }, // prettier-ignore
       resume: s => {
         // (who it goes to may not be here yet, or no more: then it notices on the way, and asks)
         const p = read(s && s.plan, (word, rest) => (word === "go" ? "" : body.knows(word, rest)));
@@ -682,6 +715,7 @@ const ROUTINE = (() => {
         });
         run.before = run.t;
         rec("the body", "wakes", { said: "The page was loaded again." });
+        if (s.held) hold();
         return true;
       },
       get going() {
@@ -788,6 +822,8 @@ const ROUTINE = (() => {
     if (!r.ok && fresh) EIDOLONS.rest(id);
     return r;
   };
+  // why somebody is asked for, and what goes on meanwhile
+  const waits = s => s.ask.replace(/[.\s]+$/, "") + " · waiting for your answer" + (s.goesOn ? ", " + s.goesOn : "");
   const part = id => {
     const { el } = H,
       P = of(id),
@@ -809,11 +845,12 @@ const ROUTINE = (() => {
       out = [el("h3", "", me ? "Something your character does by itself" : "Something " + who + " does alone")];
     if (s)
       out.push(
-        el("p", "", s.name + ": " + long(s.left) + " left." + (s.count.catch ? " Caught: " + s.count.catch + "." : "") + (s.ask ? " Needs somebody: " + s.ask : s.pause ? " " + s.pause : "")), // prettier-ignore
+        el("p", "", s.name + ": " + long(s.left) + " left." + (s.count.catch ? " Caught: " + s.count.catch + "." : "") + (s.ask ? " Needs somebody: " + waits(s) : s.pause ? " " + s.pause : "")), // prettier-ignore
         el(
           "div",
           "row",
           ...(s.ask || s.pause ? [button("Go on", () => P.answer({ what: "go on" }))] : []),
+          ...(s.goesOn ? [button("Pause everything", () => P.answer({ what: "pause" }))] : []),
           button("Watch", watch),
           button("Stop", () => P.end("You stopped it.")),
         ),
@@ -858,9 +895,9 @@ const ROUTINE = (() => {
   };
 
   // the same words for whoever has a body here: seat.js, bot.js
-  const WHATS = ["look", "begin", "go on", "again", "skip", "end"];
+  const WHATS = ["look", "begin", "go on", "again", "skip", "pause", "end"];
   const ABOUT =
-    'Something you do by yourself for a good while, without being asked at every step: the game goes through your plan, does your reflexes in the same moment, tries again what fails, and calls you only when a reflex says ask. begin takes plan, JSON such as {"name":"An hour of fishing","why":"fish for supper","minutes":60,"steps":[{"go":"dock"},{"do":"fish"},{"repeat":0,"steps":[{"until":"catch"}]}],"reflexes":[{"when":"bite","then":"pull"},{"when":"speech","then":"ask"}]}. Steps: go, do, say, wait (seconds), until (bite, catch, speech, wave, near NAME; with seconds), repeat (0: until the time is up), if (dark, light, wet, dry; with steps and else). Without seconds your body goes by how long it has taken before. Under the same name it remembers from one time to the next, your notes too. A reflex goes off when something happens (times, within seconds), or with no bite, no catch or no speech for so many seconds; then is ask, pull, skip, end, or do, go or say with something. When it asks, look tells you how it stands: answer with go on, again, skip, end or begin with another plan.';
+    'Something you do by yourself for a good while, without being asked at every step: the game goes through your plan, does your reflexes in the same moment, tries again what fails, and calls you only when a reflex says ask. begin takes plan, JSON such as {"name":"An hour of fishing","why":"fish for supper","minutes":60,"steps":[{"go":"dock"},{"do":"fish"},{"repeat":0,"steps":[{"until":"catch"}]}],"reflexes":[{"when":"bite","then":"pull"},{"when":"speech","then":"ask"}]}. Steps: go, do, say, wait (seconds), until (bite, catch, speech, wave, near NAME; with seconds), repeat (0: until the time is up), if (dark, light, wet, dry; with steps and else). Without seconds your body goes by how long it has taken before. Under the same name it remembers from one time to the next, your notes too. A reflex goes off when something happens (times, within seconds), or with no bite, no catch or no speech for so many seconds; then is ask, pull, skip, end, or do, go or say with something. When it asks, look tells you how it stands: answer with go on, again, skip, pause, end or begin with another plan. Reflexes such as a pull go on while it waits for you; pause stops those too.';
   const tool = (P, { what, plan, note }) => {
     if (what !== "look") return P.answer({ what, plan, note });
     const s = P.status();
@@ -911,6 +948,7 @@ const ROUTINE = (() => {
     send,
     of,
     part,
+    waits,
     all: () => [...running],
     mind: f => {
       minds.add(f);

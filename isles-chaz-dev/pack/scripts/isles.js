@@ -875,8 +875,7 @@ const ISLES = (() => {
   let chatty = 0;
   const press = k => {
     quiet = 0;
-    // (through one's own eyes: what one looks at comes before what happens to be nearest)
-    takeUp((k === "act" && VIEW.on && VIEW.aim()) || OFFERS.now[k]);
+    takeUp(OFFERS.pressed(k));
   };
   const takeUp = q => {
     if (q) {
@@ -945,7 +944,8 @@ const ISLES = (() => {
       [a, b] = [(x - innerWidth / 2) / k, (innerHeight / 2 - y) / k];
     return [E.eye, V.norm([0, 1, 2].map(i => f[i] + r[i] * a + u[i] * b))];
   };
-  const pointed = (e, only) => {
+  // (half: as wide and as high as that to either side, for whoever asks about more than a dot)
+  const pointed = (e, only, half = [0, 0]) => {
     const E = last;
     if (!E || $("book").open || (AWAY.on && AWAY.here?.pointer)) return null;
     if (elsewhere()) return null;
@@ -964,8 +964,8 @@ const ISLES = (() => {
         if (far < 1) continue;
         const c =
           Math.hypot(
-            innerWidth / 2 + (V.dot(d, r) * k) / far - e.clientX,
-            innerHeight / 2 - (V.dot(d, u) * k) / far - e.clientY,
+            Math.max(0, Math.abs(innerWidth / 2 + (V.dot(d, r) * k) / far - e.clientX) - half[0]),
+            Math.max(0, Math.abs(innerHeight / 2 - (V.dot(d, u) * k) / far - e.clientY) - half[1]),
           ) / Math.max(16, (w * k) / far);
         if (c < least) {
           least = c;
@@ -3795,6 +3795,13 @@ const ISLES = (() => {
         !!AWAY.shows,
     });
     launch(EVENING, {
+      // whether somebody one can speak to just now stands behind that part of the picture
+      behind: r =>
+        pointed(
+          { clientX: (r.left + r.right) / 2, clientY: (r.top + r.bottom) / 2 },
+          OFFERS.all.filter(q => A.st.herd.includes(q.on)),
+          [r.width / 2, r.height / 2],
+        ) !== null,
       face: n => (Object.hasOwn(W.names, n) ? inTurn(n, 96) : null),
       atSea: () => g.aboard && !I.at(ship().x, ship().z, 2.2),
       home: () => (homeIsle() === HOME ? "" : homeIsle().name),

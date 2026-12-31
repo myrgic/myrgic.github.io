@@ -1,6 +1,7 @@
 // What the buttons say: all there is to do just now, wherever one is, and how it gets onto the three buttons and behind "More".
 //   OFFERS.buttons()      works it out anew and writes it on the buttons
 //   OFFERS.now            what the three do: {act, fish, deck}, each an offer or nothing
+//   OFFERS.pressed(k)     what the button k is to do now that it was pressed: what it said when the finger came down, for people walk about and it may say something else by the time the finger is gone. null if there is no such thing to do any more
 //   OFFERS.every, .all    everything there is to do; and that of it which is about somebody or something one can point at (q.on)
 // An offer is [what the button says, what it does]. A system says what it has with an `offer` of its own; here is only who is asked when, and which goes first.
 // For isles.js: OFFERS.start({...}) before the first buttons(). HOME is the first island, TABLE the card table's place, both as isles.js has them.
@@ -357,6 +358,39 @@ const OFFERS = (() => {
     }
     return o;
   };
+  // what is on the button k just now. (Through one's own eyes: what one looks at comes before what happens to be nearest)
+  const on = k => (k === "act" && VIEW.on && VIEW.aim()) || now[k],
+    // (a number in the words may have gone on, and a bite is a bite until it is in)
+    // (and so may who else comes along)
+    plain = q => q[0].replace(/\d+/g, "").replace(/^(Row out|Sail .*?) with .*/, "$1"),
+    // (somebody is greeted with their name or without, by who else is near)
+    kind = q => (/^(Talk to|Say hello)/.test(q[0]) ? "talk" : plain(q)),
+    same = (p, q) =>
+      !!p &&
+      !!q &&
+      ((p[2] === "bite" && q[2] === "bite") ||
+        (kind(p) === kind(q) && (p.on === q.on || !!(p.on && p.on.spot && q.on && q.on.spot))));
+  let held = null; // {k, q}: the button a finger or the mouse is on, and what it said when it came down
+  const hold = () => {
+    for (const k of ["act", "fish", "deck"])
+      $(k).addEventListener("pointerdown", e => (held = { k, q: on(k), id: e.pointerId }));
+    // (the click comes right after)
+    for (const n of ["pointerup", "pointercancel"])
+      addEventListener(n, e => {
+        const h = held;
+        if (h && h.id === e.pointerId) setTimeout(() => held === h && (held = null), 400);
+      });
+  };
+  const pressed = k => {
+    const h = held && held.k === k && held.q,
+      q = on(k);
+    held = null;
+    if (!h || same(h, q)) return q;
+    buttons();
+    const p = every.find(p => same(h, p)) || null;
+    if (!p && !g.line) H.toast("That was over before you let go, so nothing was done.", null, h[0]);
+    return p;
+  };
   let now = {},
     all = [], // (what the buttons offer, those behind More too)
     every = []; // all there is to do just now
@@ -453,7 +487,9 @@ const OFFERS = (() => {
         land,
         water,
       } = h);
+      hold();
     },
+    pressed,
     buttons,
     get now() {
       return now;

@@ -1425,6 +1425,7 @@ const BUGS = (() => {
           if (!q) return "cut";
           if (q[1] !== "gone") fdo = q.slice(1);
           if (B.again && fdo && !can2(fdo)) return "cut";
+          yield* settles(q, them);
           if (!fdo || fdo[0] === "go") {
             yield* tell(fdo ? them + " calls it a day." : them + " had to go.", 0.5);
             return fdo ? "won" : "left";
@@ -1485,11 +1486,12 @@ const BUGS = (() => {
           if (!L.some(m => B.fhp.get(m) > 0)) return "won";
           const q = yield* chosen(["they"], function* () {
             const i = yield* hears("next", falln++, peer, them);
-            return i ? ["they", "next", i[0]] : ["they", "gone"];
+            return i ? ["they", "next", i[0], ...i.slice(2)] : ["they", "gone"];
           });
           if (!q) return "cut";
           if (q[1] === "gone") return "left";
           if (q[1] !== "next" || !can2(q.slice(1))) return B.again ? "cut" : "left";
+          yield* settles(q, them);
           yield* theirs(q[2], them);
         } else {
           if (++idx >= L.length) return "won";
@@ -1511,6 +1513,26 @@ const BUGS = (() => {
         yield* goesIn(q[1]);
       }
     }
+  }
+  // whether an agent on the other side chose this, or it was done for one that didn't answer in time. The second is always said; the first when a battle is watched again, for while one plays one sees them think
+  function* settles([, what, , by], them) {
+    if (!by || what === "gone") return;
+    const [who, s, most] = by,
+      n = s + (s === 1 ? " second" : " seconds");
+    if (who === "clock")
+      yield* tell(
+        them +
+          " didn't answer within " +
+          most +
+          " seconds. " +
+          (what === "go"
+            ? "So it ends here."
+            : what === "next"
+              ? "The next one goes in by itself."
+              : "The clock chose this move."),
+        0.4,
+      );
+    else if (B.again) yield* tell(them + " chose this" + (s ? " after " + n : " at once") + ".", -0.2);
   }
   // what the one on the other page has chosen. Null: gone, or it was given up waiting
   function* hears(what, n, peer, them) {
@@ -1775,7 +1797,9 @@ const BUGS = (() => {
         m.a === "next"
           ? at(a)
           : a === "go" || (a === "move" && typeof b === "string" && Object.hasOwn(MV, b)) || (a === "swap" && at(b));
-    return ok ? [a, b] : null;
+    // (who settled it, if an agent plays there. Only told, never gone by)
+    const by = RECORD.settled(m.by);
+    return ok ? (by ? [a, b, by] : [a, b]) : null;
   };
   const meets = (id, team, dice, first, early = new Map()) => {
     const [mineL, L] = level(carry(mine().team), team);

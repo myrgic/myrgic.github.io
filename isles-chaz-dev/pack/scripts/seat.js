@@ -376,6 +376,13 @@ const SEAT = (() => {
             if (X.b && !aboard(X.b)) still(X.b);
           }
         },
+        rest: () => {
+          // (a fish on the hook is let finish)
+          if (!X.b || !X.b.fishing || aboard(X.b)) return true;
+          if (X.b.fishing.struck || /^(bite|tussle|reel)$/.test(X.b.fishing.phase)) return false;
+          still(X.b);
+          return true;
+        },
         knows: (word, rest) =>
           word === "go"
             ? !allowed().includes("go")

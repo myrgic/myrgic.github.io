@@ -432,6 +432,18 @@ const TOGETHER = (() => {
       }
     });
   };
+  // why a visit hasn't come off, as far as it is known: what went wrong on the way comes first, and is not written over
+  const unanswered = () => {
+    const there = room ? Object.values(room.r.getPeers()).filter(p => p.direct).length : 0;
+    // (somebody connected says more than servers that couldn't be reached at first)
+    if (!trouble || (there && /^The public servers/.test(trouble)))
+      sorry(
+        there
+          ? "Somebody is there and connected, but nobody lets you in. Ask your friend to reload their page and to open their door again. This goes on knocking."
+          : "Nobody has answered yet. Is their door open, and the page in front? If it has been open for long, ask them to reload it: an old version can't meet a new one. This goes on knocking.",
+      );
+    LOG.write("friend", "No answer to a visit so far. " + trouble);
+  };
   // (a last word is given a moment to get away)
   const leave = () => {
       if (going) clearTimeout(going);
@@ -1606,13 +1618,7 @@ const TOGETHER = (() => {
     think = mind;
     trouble = "";
     asked = c;
-    const t = (going = setTimeout(
-      () =>
-        sorry(
-          "Nobody has answered yet. Is their door open, and the page in front? If it has been open for long, ask them to reload it: an old version can't meet a new one. This goes on knocking.",
-        ),
-      PATIENCE,
-    ));
+    const t = (going = setTimeout(unanswered, PATIENCE));
     redraw();
     await leaving;
     if (going === t && !room) enter(c);

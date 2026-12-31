@@ -103,10 +103,10 @@ const WATCH = (() => {
         : [
             P.who(),
             s.ask
-              ? "needs somebody: " + s.ask
+              ? "needs somebody: " + ROUTINE.waits(s)
               : [s.name, left(s.left), s.count.catch ? s.count.catch + " caught" : "", s.pause || news(s)].filter(Boolean).join(" · "), // prettier-ignore
           ],
-      key = JSON.stringify([T, !!s && !!s.ask]);
+      key = JSON.stringify([T, !!s && !!s.ask, !!s && s.held]);
     // (drawn anew only if something is new, or a button would be gone from under a finger)
     if (key === lit && !anew) return;
     lit = key;
@@ -114,8 +114,10 @@ const WATCH = (() => {
     box.replaceChildren(
       H.el("p", "", ...(T[0] ? [H.el("b", "", T[0]), " "] : []), T[1]),
       ...(s && s.ask
-        ? [["Go on", "go on"], ["Try again", "again"], ["Stop it", "end"]].map(([t, what]) => button(t, () => (P.answer({ what }), draw(true)))) // prettier-ignore
-        : []),
+        ? [["Go on", "go on"], ["Try again", "again"], ...(s.goesOn ? [["Pause everything", "pause"]] : []), ["Stop it", "end"]].map(([t, what]) => button(t, () => (P.answer({ what }), draw(true)))) // prettier-ignore
+        : s && s.held
+          ? [["Go on", "go on"], ["Stop it", "end"]].map(([t, what]) => button(t, () => (P.answer({ what }), draw(true)))) // prettier-ignore
+          : []),
       button("Play", () => set(false)),
     );
   };

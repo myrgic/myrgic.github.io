@@ -136,6 +136,11 @@ const FEET = (() => {
           cast = null;
           over(false, "Stopped.");
         },
+        rest: () => {
+          // (what bites or is on the hook already is let finish)
+          if (g.line && !hooked()) ISLES.fishing();
+          return !g.line;
+        },
         knows: (word, rest) =>
           word === "go"
             ? (f => (f && !f.no ? "" : (f && f.no) || "Nobody and nowhere here is called that."))(find(rest))

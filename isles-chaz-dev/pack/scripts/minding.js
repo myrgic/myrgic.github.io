@@ -77,6 +77,7 @@ const MINDING = (() => {
         told: 0,
         falls: 0,
         fell: null,
+        made: "",
         since: 0,
         late: 0,
         left: false,
@@ -221,18 +222,39 @@ const MINDING = (() => {
       if (B.foe.hp <= 0) return x.fell !== B.foe && alive(B.foes, B.fhp).length ? "next" : "";
       return !x.left && B.me.hp > 0 && x.said <= x.told ? "do" : "";
     },
-    acts = (id, x, w) => {
+    // who has settled it, and when, goes along (RECORD.settled): "mind", the agent, or "clock", which does it for one that hasn't answered in time
+    by = (x, who) =>
+      who && {
+        by: [
+          who,
+          x.since ? Math.min(999, Math.round((performance.now() - x.since) / 1000)) : 0,
+          Math.round(LATE / 1000),
+        ],
+      },
+    acts = (id, x, w, who = "mind") => {
+      const m = by(x, who);
       if (due(x) === "next") {
         x.fell = x.B.foe;
-        say(id, { a: "next", n: x.falls++, w: [w[1]] });
-      } else say(id, { a: "do", n: x.said++, w });
+        say(id, { a: "next", n: x.falls++, w: [w[1]], ...m });
+      } else say(id, { a: "do", n: x.said++, w, ...m });
       x.since = 0;
+      // (and it is told what was done in its name)
+      x.made =
+        who === "clock"
+          ? "You didn't answer within " +
+            LATE / 1000 +
+            " seconds, so this was done for you: " +
+            (w[0] === "move" ? MV[w[1]].name : nm(x.B.foes[w[1]]) + " went in") +
+            "."
+          : "";
     },
     first = x => x.B.foes.findIndex(m => x.B.fhp.get(m) > 0),
     // it has had enough. What it has said already still holds, and one that has fallen is still followed by another: only then do they ask for its next word, which is this one. (Said again and again, for before the table is laid nobody hears it)
     leaves = (id, x) => {
-      if (due(x) === "next") acts(id, x, ["swap", first(x)]);
-      say(id, { a: "do", n: x.said, w: ["go"] });
+      // (after too long without a word it is the clock that ends it. Otherwise it isn't said who: a seat may have been taken away)
+      const who = x.late > 3 ? "clock" : null;
+      if (due(x) === "next") acts(id, x, ["swap", first(x)], who);
+      say(id, { a: "do", n: x.said, w: ["go"], ...by(x, who) });
       // (a friend's page hears it the first time, and here nothing more is waited for: they may not even be at their screen)
       if (x.T) {
         // (they may still play the turn both have chosen for. If one falls in that, their page asks who comes next, and only then hears that it is over)
@@ -584,7 +606,7 @@ const MINDING = (() => {
       else if (now - x.since > LATE) {
         // (nobody is kept waiting for ever, and after three times it is over)
         if (++x.late > 3) x.left = true;
-        else acts(id, x, d === "next" ? ["swap", first(x)] : ["move", x.B.foe.mon.m[0]]);
+        else acts(id, x, d === "next" ? ["swap", first(x)] : ["move", x.B.foe.mon.m[0]], "clock");
       }
     }
   };
@@ -630,7 +652,11 @@ const MINDING = (() => {
     battle = x => {
       const B = x.B,
         o = ["You are in a battle with " + them(x) + "."];
-      if (x.left) return "You have called it a day. The battle ends as soon as they see that.";
+      if (x.left)
+        return x.late > 3
+          ? "You haven't answered for too long, so the battle ends as soon as they see that."
+          : "You have called it a day. The battle ends as soon as they see that.";
+      if (x.made) o.push(x.made);
       if (B && B.me && B.me.hp > 0)
         o.push("Theirs: " + nm({ k: B.me.mon.k }) + ", " + nature(D[B.me.mon.k].t) + ", " + part(B.me) + ".");
       if (B && B.foe && B.foe.hp > 0) o.push("Yours: " + line(B.foe.mon) + ", " + part(B.foe) + ".");
