@@ -237,7 +237,7 @@ const DEV = (() => {
     let ok = true,
       text;
     try {
-      if (!H || !H.on()) throw new Error("Developer mode is off. It is switched on in Settings.");
+      if (!H || !H.on()) throw new Error("Developer mode is off. It is switched on in Settings, under Help.");
       if (!name) return { ok, text: "" };
       LOG.write("dev", "> " + line);
       if (!c) throw new Error("There is no command " + name + ". `help` names them all.");

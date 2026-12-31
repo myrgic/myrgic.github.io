@@ -98,6 +98,12 @@ const KEYS = (() => {
     H.stir();
     if (ARRIVAL.key(e)) return true;
     if (PANEL.key(e)) return true;
+    // (whatever is going on: at a table too)
+    if (k === "KeyH" && !e.repeat && !UI.titled) {
+      show("help");
+      e.preventDefault();
+      return true;
+    }
     if (BUGS.key(e) || CHESS.key(e) || REGATTA.key(e) || BOARD.key(e)) return true;
     if (PHOTO.on && PHOTO.key(e)) return true;
     if (GLASS.key(e)) return true;
@@ -123,7 +129,7 @@ const KEYS = (() => {
     } else if (VOICE.key(e)) {
     } else if (k === "KeyT" && (N.on() || ROOMS.line || SEAT.any())) {
       N.talk();
-    } else if (k === "KeyJ") show("fish");
+    } else if (k === "KeyJ") show("journal");
     else if (k === "KeyI") show("team");
     else if (k === "KeyM") show("map");
     else if (MINIMAP.key(e)) {
@@ -150,7 +156,7 @@ const KEYS = (() => {
         A.padName("a") +
         (padKind() === "xbox" ? " says yes, " : " is on the right, and says yes, ") +
         A.padName("b") +
-        " goes back. For another kind, look under Controller in Settings.",
+        " goes back. For another kind, look under Controls in Settings.",
       "A controller",
     );
   };

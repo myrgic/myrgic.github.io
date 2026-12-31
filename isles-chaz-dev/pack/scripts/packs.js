@@ -1019,7 +1019,7 @@ const PACKS = (() => {
   // (it is a pack that comes with the game as well: builtin/tidepool)
   const EXAMPLE = TIDEPOOL_PACK;
   const GUIDE = () => `A PACK FOR THE ISLES
-One JSON file, UTF-8, ${MOST.bytes} letters at most. It holds data and no code. Settings, Packs, Load a pack: what is wrong with it is said there.
+One JSON file, UTF-8, ${MOST.bytes} letters at most. It holds data and no code. Create, Packs, Load a pack: what is wrong with it is said there.
 
 {"isles": "${KIND}", "id": small letters, digits and - (it stays the same when the pack is changed), "name", "version": text, "by", "about": up to 300 letters, "share": false if the file isn't to be handed on in the game (friends who are over see its islands even so, and stand-ins for characters with a model of their own),
  "islands": up to ${MOST.islands}, "characters": up to ${MOST.characters}, "fish": up to ${MOST.fish}, "visitors": up to ${MOST.visitors}, "critters": up to ${MOST.critters}, "moves": up to ${MOST.moves}, "parts": up to ${MOST.parts}}

@@ -139,7 +139,7 @@ const COURIER = (() => {
       fresh
         ? "It came with your fleet, from " +
             by +
-            ". Once your isles have loaded again you can turn it on under Settings, Packs."
+            ". Once your isles have loaded again you can turn it on under Create, Packs."
         : "Version " + pack.version + " came from " + by + ". It is there once your isles have loaded again.",
       pack.name,
     );

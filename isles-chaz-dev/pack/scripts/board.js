@@ -208,11 +208,12 @@ const BOARD = (() => {
       if (/^(Escape|Space|KeyC)$/.test(k)) up();
       else if (/^(KeyE|Enter)$/.test(k)) L[i] ? L[i].click() : up();
       else if (L.length && /^(Arrow|Key[WASD]|Digit)/.test(k)) {
-        const by = /Up|KeyW|Digit1/.test(k)
+        // (the numbers are a controller's cross: PADKEY in area.js)
+        const by = /Up|KeyW|Digit2/.test(k)
           ? -cols
-          : /Down|KeyS/.test(k)
+          : /Down|KeyS|Digit3/.test(k)
             ? cols
-            : /Left|KeyA|Digit[23]/.test(k)
+            : /Left|KeyA|Digit1/.test(k)
               ? -1
               : 1;
         L[i < 0 ? 0 : (i + by + 6) % 6].focus();

@@ -2771,7 +2771,7 @@ const BUGS = (() => {
           /^(Arrow|Key[WASD]$|Digit[1-4]$)/.test(k) ||
           (k === "Digit5" && !document.body.classList.contains("padded"))
         ) {
-          const pad = { Digit1: "ArrowUp", Digit2: "ArrowDown", Digit3: "ArrowDown" }[k];
+          const pad = { Digit1: "ArrowLeft", Digit2: "ArrowUp", Digit3: "ArrowDown", Digit4: "ArrowRight" }[k]; // (a controller's cross, as PADKEY in area.js has it)
           if (/^Digit/.test(k) && !document.body.classList.contains("padded")) {
             const b = $("bugask").querySelectorAll("button")[+k[5] - 1];
             if (b && !b.disabled) b.click();
@@ -2782,7 +2782,7 @@ const BUGS = (() => {
                 ? [0, -1]
                 : /Down|KeyS/.test(g)
                   ? [0, 1]
-                  : /Left|KeyA/.test(g) || k === "Digit4"
+                  : /Left|KeyA/.test(g)
                     ? [-1, 0]
                     : [1, 0],
               far = L.map(q => {

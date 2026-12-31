@@ -616,7 +616,7 @@ const LANDS = (() => {
   const words = Object.entries(WORDS).map(([w, { n }]) => w + " (" + (n[0] === n[1] ? n[0] : n[0] + " to " + n[1]) + ")"),
     shapes = Object.entries(SHAPES).map(([w, { of, more }]) => JSON.stringify([w, ...of]).slice(0, -1) + (Object.keys(more).length ? ", {" + Object.keys(more).join(", ") + "}" : "") + "]"); // prettier-ignore
   const guide =
-    () => `  "ground": {...} is a land of the pack's own, in the place of "r", "hill" and "map". Whalebone is one to copy (Settings, Packs, Save as a file), and tools/isles-ground.js in the game's repository makes the list of shapes out of a script of yours.
+    () => `  "ground": {...} is a land of the pack's own, in the place of "r", "hill" and "map". Whalebone is one to copy (Create, Packs, Save as a file), and tools/isles-ground.js in the game's repository makes the list of shapes out of a script of yours.
   Everything in it lies from the middle of the island: u toward the water before the landing stage, v across that.
   "shore" (how far inside the shore a place is, below 0 in the water; knows u, v), "height" (from -11 to "top"; knows u, v, s: what shore came to), "grass" (0 to 1; knows s, y: how high, u, v). Each is a number, a name, or a list: a word and what it is of, as in ["+", 5, ["noise", ["/", "u", 22], ["/", "v", 22]]]. {"let": {"name": formula, ...}, "be": formula} gives names to what is wanted more than once.
   Words, and of how many they are: ${words.join(", ")}, ["if", what, then, else], ["line", u, v, [[u, v, half as wide], ...]] (how far a place is from a line).

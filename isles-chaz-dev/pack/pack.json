@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "2df07ed"
+  "commit": "4f68001"
  },
  "files": [
   {
@@ -138,6 +138,13 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-28-tell-us-what-you-think/tell-us-what-you-think.webp",
+   "mediaType": "image/webp",
+   "bytes": 31738,
+   "sha256": "2792166b8a5a1f5ad83bba276c5605e19af756466a259571361ee1ad2da08cb3",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-29-battle-a-friend-s-agent/battle-a-friend-s-agent.webp",
    "mediaType": "image/webp",
    "bytes": 43998,
@@ -191,13 +198,6 @@
    "mediaType": "image/webp",
    "bytes": 25818,
    "sha256": "2bdef45d084c2e9985bfb0d5853e290fd2583ec15ee78f39c6b31b17aad537cf",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-give-a-critter-away/give-a-critter-away.webp",
-   "mediaType": "image/webp",
-   "bytes": 82586,
-   "sha256": "9168b4133f088b2a25ba8cde2ceff4eca0dfbbd815516baed49fd1ac1cdbdb9f",
    "annotations": {}
   },
   {
@@ -439,6 +439,20 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-31-settings-in-six-tabs-and-h-for-help/settings-in-six-tabs-and-h-for-help-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 30502,
+   "sha256": "6cc9b26994dc6084a0649221ecc4bd3c98a79f601952e487f75f39c278112137",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-settings-in-six-tabs-and-h-for-help/settings-in-six-tabs-and-h-for-help.webp",
+   "mediaType": "image/webp",
+   "bytes": 30542,
+   "sha256": "a1a56cf006f58a2d03e3bd9a0841d2c862e9a43ee9689eefbe1a03d518b0bb0e",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-31-the-newspaper-has-a-front-page/the-newspaper-has-a-front-page-2.webp",
    "mediaType": "image/webp",
    "bytes": 25218,
@@ -611,8 +625,8 @@
   {
    "path": "scripts/board.js",
    "mediaType": "text/javascript",
-   "bytes": 9840,
-   "sha256": "2abb0f33518c0596779449435e99fbb5bb6964b11a086c56b6e36b841da7e98a",
+   "bytes": 9913,
+   "sha256": "f16afbe254be8a06e0ae1776efeb6fd19b72c76b949722d0999a8055ffd63e17",
    "annotations": {
     "order": 138
    }
@@ -656,8 +670,8 @@
   {
    "path": "scripts/bugs.js",
    "mediaType": "text/javascript",
-   "bytes": 108531,
-   "sha256": "792431e84dc540d354d490bbd97ccff910eef0605401ca3b886578bf4b978d02",
+   "bytes": 108590,
+   "sha256": "bc315702c7a38cb0a7b6fb6d2f181620366e68200d210892df02f9d01b9e9220",
    "annotations": {
     "order": 165
    }
@@ -800,8 +814,8 @@
   {
    "path": "scripts/constellation.js",
    "mediaType": "text/javascript",
-   "bytes": 15843,
-   "sha256": "e2e130172025a159136c10a6af0bb0559d8ef86d3446250b51a6371e924d72f2",
+   "bytes": 15841,
+   "sha256": "c0f6be1417d388ab32cfc9311a5cbce3e4cb83357710410bd091edc670ad631a",
    "annotations": {
     "order": 214
    }
@@ -818,8 +832,8 @@
   {
    "path": "scripts/courier.js",
    "mediaType": "text/javascript",
-   "bytes": 21693,
-   "sha256": "bd31e4ef3e48ec40fbfd4b5f91d38c6ebe005f566843451e76ea3c97a34e6348",
+   "bytes": 21691,
+   "sha256": "83d83b0ddb118ea3a5122c3cb6028d4f4639875ba80a34db25f85ea77bdc6cec",
    "annotations": {
     "order": 97
    }
@@ -1268,8 +1282,8 @@
   {
    "path": "scripts/headset.js",
    "mediaType": "text/javascript",
-   "bytes": 39071,
-   "sha256": "5498b8314bf9eeea21d3797110211037aa2b1bc2bf1bb2f520e9adac1aa584b8",
+   "bytes": 39074,
+   "sha256": "12c642888e43165ab286794d73cd8f21db3e30d663567486b1dc00cebf57976e",
    "annotations": {
     "order": 236
    }
@@ -1340,8 +1354,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 138561,
-   "sha256": "ae0699a76e81f21f3addb1c3bd42a8e14f810ace531a0a61f423062b034103d9",
+   "bytes": 138292,
+   "sha256": "3c8d5bbcdd07ee42d7fdb27edbad0d5957ad2218557948decde6222eb67f4f25",
    "annotations": {
     "order": 291
    }
@@ -1367,8 +1381,8 @@
   {
    "path": "scripts/keys.js",
    "mediaType": "text/javascript",
-   "bytes": 7985,
-   "sha256": "75ce46e9cc93e14b03b7aad1ee881395edc64de2094cf61527dca7c546f4517d",
+   "bytes": 8154,
+   "sha256": "92319e2496d138fd7fb6eb60b37c8cd61f6192da966529ea887f35c801104a95",
    "annotations": {
     "order": 275
    }
@@ -1403,8 +1417,8 @@
   {
    "path": "scripts/lands.js",
    "mediaType": "text/javascript",
-   "bytes": 37623,
-   "sha256": "bf74674a2675105b62f3061f1598f8e408b66e2648b856a0b4db2808810632a8",
+   "bytes": 37621,
+   "sha256": "88b2575933059d9eee08fc113a08cda57ff670e540554385ee7afee79f04b09b",
    "annotations": {
     "order": 75
    }
@@ -1430,8 +1444,8 @@
   {
    "path": "scripts/lend.js",
    "mediaType": "text/javascript",
-   "bytes": 13806,
-   "sha256": "9e9887e44ab69702ee6c2ecde8e7dc908f9b2c808f67c5e11fc10fa80ea407eb",
+   "bytes": 13802,
+   "sha256": "fb1f5ed0f281f65477450a9b1490d362bf583fa0aeb6925a92717a6c42906809",
    "annotations": {
     "order": 99
    }
@@ -1466,8 +1480,8 @@
   {
    "path": "scripts/locals.js",
    "mediaType": "text/javascript",
-   "bytes": 45151,
-   "sha256": "b76780177f5b12ded944a2aca464c6fb3ba90c23b41e862a678a571717558464",
+   "bytes": 45153,
+   "sha256": "7959090a9de6720fbb8dd3ffbce177583d83dfdcc3e1b9421047b635ed44fc51",
    "annotations": {
     "order": 194
    }
@@ -1475,8 +1489,8 @@
   {
    "path": "scripts/log.js",
    "mediaType": "text/javascript",
-   "bytes": 11014,
-   "sha256": "b09403890fd4250464b08edeb8a3ee288a4aa635c5136dc66f093290f44d1303",
+   "bytes": 11026,
+   "sha256": "d33fbc4049c6dbf5c6eb290781766b5e3a76997fe353ccbce059caa3cceb3e0c",
    "annotations": {
     "order": 70
    }
@@ -1727,8 +1741,8 @@
   {
    "path": "scripts/packs.js",
    "mediaType": "text/javascript",
-   "bytes": 52960,
-   "sha256": "ea966a77fe940641465922bf4cf27e9eeb7ca7717c55b5d4e3ec9706ace9867f",
+   "bytes": 52958,
+   "sha256": "1cfcc9c9ac291c3632ceb05c8d360fde8c7aed18681128cfd6f71f7a4edd2c40",
    "annotations": {
     "order": 98
    }
@@ -1844,8 +1858,8 @@
   {
    "path": "scripts/plotroom.js",
    "mediaType": "text/javascript",
-   "bytes": 6978,
-   "sha256": "e4e153adaab1a1b79e0fa6d071812f583ec5122c40154077dd3bf077857d7822",
+   "bytes": 6989,
+   "sha256": "4151a3c3ba347874b59445935c60fead922840d73263cb46ddfce0aec1cfc25f",
    "annotations": {
     "order": 221
    }
@@ -2105,8 +2119,8 @@
   {
    "path": "scripts/settings.js",
    "mediaType": "text/javascript",
-   "bytes": 25035,
-   "sha256": "d6c21f93e328dc4066b9a32873dc5d3eca4f7524a1dc57a954aad693d0dd25ce",
+   "bytes": 24776,
+   "sha256": "39415b3da67813c825d95ca4f287d423f7b71d36800612746df73758d7ef9ca3",
    "annotations": {
     "order": 280
    }
@@ -2249,8 +2263,8 @@
   {
    "path": "scripts/stack.js",
    "mediaType": "text/javascript",
-   "bytes": 4576,
-   "sha256": "109467188bcee2776ca61ca86d46583e9b1c1a21a77661984752b815a84cee8d",
+   "bytes": 4574,
+   "sha256": "8d8a185d87857aefb29ae0e8271873906d7858a49c928bee16e4d79d6cc5bfbe",
    "annotations": {
     "order": 65
    }
@@ -2366,8 +2380,8 @@
   {
    "path": "scripts/together.js",
    "mediaType": "text/javascript",
-   "bytes": 73830,
-   "sha256": "6ec8cf852c6815894a936af21b244f60621717dd87be14befbf7f06f09459a14",
+   "bytes": 74223,
+   "sha256": "35827793a7f21cd6011664df86ef9f7aed348a244cd227bbaecddcc3a9d215f7",
    "annotations": {
     "order": 118
    }
@@ -2420,8 +2434,8 @@
   {
    "path": "scripts/trade.js",
    "mediaType": "text/javascript",
-   "bytes": 22594,
-   "sha256": "6fc50f920aba1f63818c4e90312dd98bbe4f838f3adb97066ec1f79dcdf8b6ec",
+   "bytes": 22592,
+   "sha256": "68075875ea8d188c382bd5895485622020bdba8b066959c3655663a3c38d7c1f",
    "annotations": {
     "order": 217
    }
@@ -2456,8 +2470,8 @@
   {
    "path": "scripts/ui.js",
    "mediaType": "text/javascript",
-   "bytes": 22324,
-   "sha256": "48de4280141e10d48888bba25a6587a022d6e5fe38c0ef5d11a6129b3f179405",
+   "bytes": 23475,
+   "sha256": "6301b165c6ff788c4be50544e079d7652167ced9d6d00fe00f51511e1b72036c",
    "annotations": {
     "order": 107
    }
@@ -2759,8 +2773,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 122581,
-   "sha256": "c53509068e58e74b0fdfc7d6f39a660a865f4dfcca903868d1f56736b4fcde39",
+   "bytes": 123726,
+   "sha256": "03fbd051e5208ea4eee12931e775047cd80681a1f13583889db1034fa56d2330",
    "annotations": {}
   },
   {
@@ -2864,8 +2878,8 @@
   {
    "path": "text/roadmap.json",
    "mediaType": "application/json",
-   "bytes": 13726,
-   "sha256": "ef1fb23c32658fa68188f8643d4afa0460c3ebe0d274423646912b9a075463f2",
+   "bytes": 13740,
+   "sha256": "973c5dd30ebba0a03655b38361c13e267883e3488ecc844da0aa584275ad34d0",
    "annotations": {}
   },
   {

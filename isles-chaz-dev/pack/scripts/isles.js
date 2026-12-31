@@ -833,7 +833,7 @@ const ISLES = (() => {
       if (AWAY.on || g.aboard || WYRM.up || FERRY.on || (!SWIM.on && stuck()))
         return toast(stuck() || "Go ashore first.");
       // (these go on wherever one is put, and one would shoot from the doorstep)
-      if (PLAYS.on) return toast("Finish what you're doing first.");
+      if (PLAYS.on || DOING.is("table counter photo spyglass", "jam")) return toast("Finish what you're doing first.");
       if (JAM.on) JAM.quit();
       if (SWIM.on) SWIM.out();
       const m = A.st.me,
@@ -1496,14 +1496,17 @@ const ISLES = (() => {
       errands: "To do",
       fish: "Fish",
       guests: "Visitors",
-      friends: "Friends",
+      friends: "Islanders",
       album: "Album",
       guide: "Guide",
       log: "Diary",
     },
     BAGS = BAG.TABS,
-    MAKE = { things: "Things", folk: "Characters", lands: "Islands" },
+    MAKE = { things: "Things", folk: "Characters", lands: "Islands", packs: "Packs" },
     MEET = { together: "Friends", agents: "Agents" },
+    PRINT = { news: "News", roadmap: "Roadmap" },
+    SETS = SETTINGS.TABS,
+    BOOKS = [TABS, MAKE, BAGS, MEET, PRINT, SETS],
     isl = L => (L ? L.map(a => (a === "sea" ? "open sea" : I.L.find(i => i.id === a).name)).join(", ") : "Anywhere");
   // S.setup is 0 until whoever is new has said who they are (firstpage.js); a save from before there was this has none, and is not asked
   const settling = () => S.setup === 0;
@@ -1597,7 +1600,7 @@ const ISLES = (() => {
     figures: p => FIGURE.page(p),
     engram: p => ENGRAM.page(p),
     news: p => PAPER.page(p),
-    set: SETTINGS.page,
+    ...SETTINGS.PAGE,
   };
   const SIGHT = new Map(),
     sight = n => {
@@ -1657,12 +1660,16 @@ const ISLES = (() => {
   // what: which of those on that page, where one of them has a page of its own (bag.js)
   const show = (t, what) => {
     if (!$("lost").hidden) return; // (a book would lie over the only button there is)
+    // (the Journal opens where it was left)
+    if (t === "journal") t = Object.hasOwn(TABS, S.leaf || "") ? S.leaf : "map";
     quiet = 0;
     const b = $("book"),
       tabs = $("tabs"),
       p = $("page");
     if (p.dataset.tab === "share" && t !== "share") SHARE.closeKey();
     p.dataset.tab = b.dataset.tab = t;
+    b.classList.toggle("settings", !!SETS[t]);
+    if (TABS[t]) S.leaf = t;
 
     $("title").textContent = TABS[t]
       ? "Journal"
@@ -1696,34 +1703,30 @@ const ISLES = (() => {
                                   ? "Create"
                                   : t === "first"
                                     ? "Welcome to Myrgic Isles"
-                                    : t === "roadmap"
-                                      ? "Roadmap"
-                                      : t === "news"
-                                        ? "News"
-                                        : t === "packs"
-                                          ? "Packs"
-                                          : t === "neighbour"
-                                            ? "Neighbours"
-                                            : t === "eidolon"
-                                              ? "Eidolons"
-                                              : t === "letin"
-                                                ? "Let an agent in"
-                                                : t === "past"
-                                                  ? "Log"
-                                                  : t === "plotroom"
-                                                    ? "Plotting room"
-                                                    : t === "feedback"
-                                                      ? "Feedback"
-                                                      : t === "figures"
-                                                        ? "Figures"
-                                                        : t === "engram"
-                                                          ? "Engram"
-                                                          : t === "share"
-                                                            ? SHARE.title()
-                                                            : "Settings";
+                                    : PRINT[t]
+                                      ? "News"
+                                      : t === "neighbour"
+                                        ? "Neighbours"
+                                        : t === "eidolon"
+                                          ? "Eidolons"
+                                          : t === "letin"
+                                            ? "Let an agent in"
+                                            : t === "past"
+                                              ? "Log"
+                                              : t === "plotroom"
+                                                ? "Plotting room"
+                                                : t === "feedback"
+                                                  ? "Feedback"
+                                                  : t === "figures"
+                                                    ? "Figures"
+                                                    : t === "engram"
+                                                      ? "Engram"
+                                                      : t === "share"
+                                                        ? SHARE.title()
+                                                        : "Settings";
     tabs.replaceChildren(
-      ...(TABS[t] || MAKE[t] || BAGS[t] || MEET[t]
-        ? Object.entries([TABS, MAKE, BAGS, MEET].find(q => q[t])).map(([k, word]) => {
+      ...(BOOKS.some(q => q[t])
+        ? Object.entries(BOOKS.find(q => q[t])).map(([k, word]) => {
             const e = el("button", "", UI.sign(k), el("span", "", word));
             e.id = "tab-" + k;
             e.role = "tab";
@@ -1748,26 +1751,6 @@ const ISLES = (() => {
     // (a page with nothing on it yet but a word says so in the middle, under its picture)
     if (p.children.length === 1 && p.firstElementChild.tagName === "P" && UI.sign(t).children.length)
       p.replaceChildren(el("div", "bare", el("span", "", UI.sign(t)), p.firstElementChild));
-    // (Settings are long: a row of words to go straight to a part of them)
-    if (t === "set") {
-      const L = [...p.querySelectorAll("section > h3")].filter(h => h.offsetParent !== null || !b.open);
-      p.prepend(
-        el(
-          "nav",
-          "jump",
-          ...L.map(h => {
-            const q = el("button", "", h.textContent);
-            // (only the page moves: asked of the heading itself, the whole book would go with it)
-            q.onclick = () =>
-              p.scrollTo({
-                top: p.scrollTop + h.getBoundingClientRect().top - p.getBoundingClientRect().top - 58,
-                behavior: "smooth",
-              });
-            return q;
-          }),
-        ),
-      );
-    }
     const was = b.open && b.contains(document.activeElement);
     if (!b.open) {
       b.showModal();
@@ -2521,6 +2504,14 @@ const ISLES = (() => {
       const L = [...$("tabs").children],
         i = L.indexOf(e.target),
         to = { ArrowRight: i + 1, ArrowLeft: i - 1 + L.length, Home: 0, End: L.length - 1 }[e.key];
+      // (up and down are for the page under them, which has the keyboard from then on)
+      if (i >= 0 && /^(ArrowDown|ArrowUp|PageDown|PageUp)$/.test(e.key)) {
+        const p = $("page");
+        e.preventDefault();
+        p.focus({ preventScroll: true });
+        p.scrollBy(0, (/Down/.test(e.key) ? 1 : -1) * (/^Page/.test(e.key) ? p.clientHeight * 0.85 : 60));
+        return;
+      }
       if (i < 0 || to === undefined) return;
       e.preventDefault();
       L[to % L.length].click();

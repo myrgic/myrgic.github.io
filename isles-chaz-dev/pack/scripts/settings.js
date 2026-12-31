@@ -1,5 +1,5 @@
 // The page Settings in the book: who one is, the controls, sound, picture and light, the headset, several isles in one browser and files of them, which build, and what every key and button does. What a setting does is with what it is about (KNOBS, LIGHT, VIEW, VOICE, SLOTS, APP); here is only its row.
-// For isles.js: SETTINGS.start({...}) before the book is opened, then SETTINGS.page is what `show("set")` draws. S is asked for each time, for the save may be another one by then. leaving: nothing is kept any more, the page is on its way out; it is set here too, by "Start again".
+// For isles.js: SETTINGS.start({...}) before the book is opened, then SETTINGS.PAGE has what `show` draws for each of its tabs (TABS). S is asked for each time, for the save may be another one by then. leaving: nothing is kept any more, the page is on its way out; it is set here too, by "Start again".
 "use strict";
 const SETTINGS = (() => {
   const W = WORDS,
@@ -83,10 +83,10 @@ const SETTINGS = (() => {
     draw();
     return box;
   };
-  // which controller: what is printed on it, and which button says yes. Whatever is pressed is told, to see whether it is right
-  const controller = () => {
-    const box = el("div"),
-      told = el("p", "dim", ""),
+  // a controller's buttons: what each does. Whatever is pressed is told, to see whether it is right
+  const buttons = () => {
+    const box = el("dl", "how"),
+      told = el("p", "dim", "Press a button on it, and here is what it does."),
       said = {
         a: "Yes",
         b: "Back, jump",
@@ -102,30 +102,34 @@ const SETTINGS = (() => {
         r3: "The camera",
       },
       printed = k => ({ l3: "Left stick, pressed", r3: "Right stick, pressed" })[k] || A.padName(k),
-      draw = () => {
-        told.textContent = "Press a button on it, and here is what it does.";
-        box.replaceChildren(
-          el("dl", "how", ...Object.entries(said).flatMap(([k, t]) => [el("dt", "", printed(k)), el("dd", "", t)]), el("dt", "", "Cross"), el("dd", "", "Wave, sit, cheer, think. In here, and wherever there is something to choose, from one thing to the next, as with the left stick")), // prettier-ignore
-        );
-      },
-      set = () => {
-        A.pads(padKind(), H.S.padSwap);
-        keep();
-        draw();
-      },
       hears = e => {
         if (!told.isConnected) return document.removeEventListener("padded", hears);
         if (said[e.detail]) told.textContent = printed(e.detail) + ": " + said[e.detail] + ".";
       };
     document.addEventListener("padded", hears);
-    const rows = el("div", "set");
-    rows.append(
-      ...pick("Buttons", [["nintendo", "Nintendo"], ["xbox", "Xbox"], ["ps", "PlayStation"]], padKind(), v => ((H.S.pad = v), set())), // prettier-ignore
-      ...pick("If yes and back are the wrong way round", [["", "They aren't"], ["1", "Swap them"]], H.S.padSwap ? "1" : "", v => ((H.S.padSwap = v ? 1 : 0), set())), // prettier-ignore
+    for (const [k, t] of Object.entries(said)) box.append(el("dt", "", printed(k)), el("dd", "", t));
+    box.append(
+      el("dt", "", "Cross"),
+      el("dd", "", "Left waves, up cheers, down sits, right thinks. In here, and wherever there is something to choose, from one thing to the next, as with the left stick"), // prettier-ignore
     );
-    draw();
-    const e = el("section", "", el("h3", "", "Controller"), rows, told, box);
-    return e;
+    return part("Controller", told, box);
+  };
+  // which controller: what is printed on it, and which button says yes
+  const controller = () => {
+    const set = () => {
+        A.pads(padKind(), H.S.padSwap);
+        keep();
+      },
+      to = el("button", "", "What each button does");
+    to.onclick = () => show("help");
+    return part(
+      "Controller",
+      rows(
+        pick("Buttons", [["nintendo", "Nintendo"], ["xbox", "Xbox"], ["ps", "PlayStation"]], padKind(), v => ((H.S.pad = v), set())), // prettier-ignore
+        pick("If yes and back are the wrong way round", [["", "They aren't"], ["1", "Swap them"]], H.S.padSwap ? "1" : "", v => ((H.S.padSwap = v ? 1 : 0), set())), // prettier-ignore
+      ),
+      to,
+    );
   };
   // (only where both are: ENVIRONMENT)
   const builds = () => {
@@ -194,20 +198,8 @@ const SETTINGS = (() => {
   // what does what: on a phone the touches, elsewhere the keys, and a controller's buttons for whoever has one
   const how = (t, c, L) =>
     el("section", c, el("h3", "", t), el("dl", "how", ...L.flatMap(([k, v]) => [el("dt", "", k), el("dd", "", v)])));
-  const page = p => {
-    const plans = el("button", "", "Roadmap"),
-      what = el("button", "", "See what's new"),
-      news = part(
-        "News",
-        el("p", "dim", "The latest: " + ((NOTICES.all()[0] || {}).title || "nothing yet") + "."),
-        what,
-        plans,
-      );
-    const writes = el("button", "", "Write to us");
-    writes.onclick = () => show("feedback");
-    plans.style.marginLeft = "10px";
-    plans.onclick = () => show("roadmap");
-    what.onclick = () => show("news");
+  // whose isles these are, which of them, and this device
+  const you = p => {
     const mine = myName(),
       ml = el("label", "", "Your name");
     mine.id = "set-name";
@@ -224,229 +216,6 @@ const SETTINGS = (() => {
           be(k);
           mine.placeholder = cap(name(H.S.me));
         }),
-      ),
-      part(
-        "Controls",
-        rows(
-          pick("Play with", [["", "By itself"], ["mouse", "Mouse and keys"], ["touch", "Touch"]], HANDS.mine, v => HANDS.set(v)), // prettier-ignore
-        ),
-        el("p", "dim", "By itself it goes by what you use: touch the screen and the thumb buttons come, move the mouse and they go. To look round, hold the right button of the mouse, or use two fingers on the trackpad."),
-      ), // prettier-ignore
-      part("Sound", KNOBS.sound(pick, rows)),
-      VOICE.settings(part, rows, pick),
-      part("Graphics", ...KNOBS.picture(el, pick, rows)),
-      part(
-        "The isles",
-        rows(
-          pick(
-            "The hour",
-            [
-              ["real", "As outside"],
-              ["quick", "15-minute days"],
-            ],
-            H.S.clock,
-            v => {
-              H.S.clock = v;
-              H.due();
-              keep();
-            },
-          ),
-          pick(
-            "Close-ups",
-            [
-              ["1", "When something happens"],
-              ["0", "Never"],
-            ],
-            String(H.S.closeups === 0 ? 0 : 1),
-            v => {
-              H.S.closeups = +v;
-              keep();
-            },
-          ),
-          pick(
-            "Weather",
-            [
-              ["1", "Comes and goes"],
-              ["0", "Always fair"],
-            ],
-            String(H.S.weather === 0 ? 0 : 1),
-            v => {
-              H.S.weather = +v;
-              keep();
-            },
-          ),
-          pick(
-            "Winter",
-            [
-              ["0", "In season"],
-              ["1", "All year"],
-              ["-1", "Never"],
-            ],
-            String(H.S.winter || 0),
-            v => {
-              H.S.winter = +v;
-              keep();
-              // (the land is built with it or without it)
-              if (!N.people.size) location.reload();
-            },
-          ),
-        ),
-      ),
-      part(
-        "Getting about",
-        rows(
-          pick(
-            "Running",
-            [
-              ["", "On"],
-              ["walk", "Off"],
-            ],
-            H.S.run || "",
-            v => {
-              H.S.run = v;
-              keep();
-            },
-          ),
-        ),
-        el("p", "dim", APP.touch ? "Off, a firm push of the stick runs." : "Hold Shift for the other of the two."),
-      ),
-      part(
-        "From where you see",
-        rows(
-          pick("View", VIEW.NAMES.map(v => [v, VIEW.SAYS[v]]), VIEW.how, v => VIEW.set(v, true)), // prettier-ignore
-          pick(
-            "Your own eyes see",
-            [
-              ["narrow", "Narrow"],
-              ["", "Normal"],
-              ["wide", "Wide"],
-            ],
-            H.S.sight || "",
-            v => {
-              H.S.sight = v;
-              keep();
-            },
-          ),
-        ),
-        // (only where there is a headset. It wants the player's own press, and the book out of the way)
-        ...(HEADSET.there
-          ? [
-              (() => {
-                const b = el("button", "", "Put on the headset");
-                b.type = "button";
-                b.id = "visor";
-                b.onclick = () => ($("book").close(), HEADSET.toggle());
-                return b;
-              })(),
-              rows(
-                // (measured by itself; whoever says how tall they are is believed)
-                pick("You are this tall", [["", "Measure me"], ...[150, 160, 170, 180, 190, 200].map(v => [String(v), v + " cm"])], String(H.S.vrTall || ""), v => ((H.S.vrTall = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
-                pick("Match me by", [["", "My height"], ["arms", "My arms"]], H.S.vrBy || "", v => ((H.S.vrBy = v), keep(), HEADSET.measure())), // prettier-ignore
-                pick("Body trackers", [["", "Off"], ["1", "On"]], String(H.S.vrBody || ""), v => ((H.S.vrBody = +v || 0), keep())), // prettier-ignore
-                pick("Sharpness in there", [["", "By itself"], ["1", "Full"], ["0.8", "80%"], ["0.65", "65%"]], String(H.S.vrFine || ""), v => ((H.S.vrFine = +v || 0), keep())), // prettier-ignore
-                pick("Glow and blur in there", [["", "Off"], ["1", "On"]], String(H.S.vrGlow || ""), v => ((H.S.vrGlow = +v || 0), keep())), // prettier-ignore
-              ),
-            ]
-          : []),
-        el(
-          "p",
-          "dim",
-          "Q goes from one to the next, and so does coming nearer than the nearest. Through your own eyes the mouse looks round by itself; Escape lets go of it.",
-        ),
-      ),
-      ...(APP.touch
-        ? []
-        : [
-            part(
-              "Mouse and trackpad",
-              rows(
-                pick(
-                  "Scrolling",
-                  [
-                    ["", "Automatic"],
-                    ["turn", "Looks round"],
-                    ["zoom", "Zooms"],
-                  ],
-                  H.S.scroll || "",
-                  v => {
-                    H.S.scroll = A.st.scroll = v;
-                    keep();
-                  },
-                ),
-              ),
-            ),
-          ]),
-      part(
-        "Tell somebody",
-        el("p", "dim", "A link to the game and a code to point a camera at. For a link to your own isles: Connect."),
-        SHARE.button("Share Myrgic Isles", () => SHARE.about(show => show("set"))),
-      ),
-      ...(FEEDBACK.open
-        ? [
-            part(
-              "Feedback",
-              el("p", "dim", "Something broken, an idea, something you like: tell those who make the game."),
-              writes,
-            ),
-          ]
-        : []),
-      ...(L => (L.length ? [part("This device", rows(...L))] : []))(APP.rows(el, pick, keep)),
-      part(
-        "Light",
-
-        el("p", "dim", "Plain is the easiest on a phone or an old computer."),
-        light(),
-      ),
-      part(
-        "Picture",
-        rows(
-          MINIMAP.there ? pick("Small map", [["1", "On"], ["0", "Off"]], MINIMAP.on ? "1" : "0", v => MINIMAP.set(v === "1")) : [], // prettier-ignore
-          pick(
-            "Drawn",
-            [
-              ["0", "As it is"],
-              ["1", "Retro sprites"],
-            ],
-            RETRO.on ? "1" : "0",
-            v => {
-              RETRO.set(v === "1");
-              for (const b of document.querySelectorAll('[aria-labelledby="set-Dots"] button'))
-                b.setAttribute(
-                  "aria-pressed",
-                  b.textContent === { 216: "Chunky", 360: "Pixelly", 540: "Normal", 1080: "Smooth" }[H.S.dots],
-                );
-              keep();
-            },
-          ),
-          pick(
-            "Dots",
-            [
-              ["216", "Chunky"],
-              ["360", "Pixelly"],
-              ["540", "Normal"],
-              ["1080", "Smooth"],
-            ],
-            String(H.S.dots),
-            v => {
-              H.S.dots = +v;
-              $("dots").value = v;
-              keep();
-            },
-          ),
-          pick(
-            "Outlines",
-            [
-              ["0", "None"],
-              ["0.5", "Soft"],
-              ["1", "Bold"],
-            ],
-            String(H.S.ink),
-            v => {
-              H.S.ink = +v;
-              keep();
-            },
-          ),
-        ),
       ),
     );
     const save = el("button", "", "Save to a file"),
@@ -488,8 +257,6 @@ const SETTINGS = (() => {
         wipe.textContent = "Sure? Everything here goes";
       }
     };
-    const packs = el("button", "", "Packs");
-    packs.onclick = () => show("packs");
     const said = el("p", "said", ""),
       tell = t => (said.textContent = t),
       // (they would be left standing in the sea)
@@ -589,18 +356,237 @@ const SETTINGS = (() => {
         el("div", "row", more, file, save, wipe, ...EVENING.part(), ...ARRIVAL.part()),
         said,
       ),
-      part(
-        "Packs",
-        el("p", "dim", "Characters, islands, fish and visitors that somebody has made, in one file."),
-        packs,
-      ),
-      part(
-        "Agents and bots",
-        el("p", "dim", "Whether they may play here, and their links, are under Connect now."),
-        el("div", "row", toAgents()),
-      ),
+      ...(L => (L.length ? [part("This device", rows(...L))] : []))(APP.rows(el, pick, keep)),
       ...builds(),
-      part("Developer mode and the log", ...PANEL.part(pick)),
+    );
+  };
+  const controls = p =>
+    p.append(
+      part(
+        "Controls",
+        rows(
+          pick("Play with", [["", "By itself"], ["mouse", "Mouse and keys"], ["touch", "Touch"]], HANDS.mine, v => HANDS.set(v)), // prettier-ignore
+        ),
+        el("p", "dim", "By itself it goes by what you use: touch the screen and the thumb buttons come, move the mouse and they go. To look round, hold the right button of the mouse, or use two fingers on the trackpad."),
+      ), // prettier-ignore
+      part(
+        "Getting about",
+        rows(
+          pick(
+            "Running",
+            [
+              ["", "On"],
+              ["walk", "Off"],
+            ],
+            H.S.run || "",
+            v => {
+              H.S.run = v;
+              keep();
+            },
+          ),
+        ),
+        el("p", "dim", APP.touch ? "Off, a firm push of the stick runs." : "Hold Shift for the other of the two."),
+      ),
+      part(
+        "From where you see",
+        rows(
+          pick("View", VIEW.NAMES.map(v => [v, VIEW.SAYS[v]]), VIEW.how, v => VIEW.set(v, true)), // prettier-ignore
+          pick(
+            "Your own eyes see",
+            [
+              ["narrow", "Narrow"],
+              ["", "Normal"],
+              ["wide", "Wide"],
+            ],
+            H.S.sight || "",
+            v => {
+              H.S.sight = v;
+              keep();
+            },
+          ),
+        ),
+        // (only where there is a headset. It wants the player's own press, and the book out of the way)
+        ...(HEADSET.there
+          ? [
+              (() => {
+                const b = el("button", "", "Put on the headset");
+                b.type = "button";
+                b.id = "visor";
+                b.onclick = () => ($("book").close(), HEADSET.toggle());
+                return b;
+              })(),
+              rows(
+                // (measured by itself; whoever says how tall they are is believed)
+                pick("You are this tall", [["", "Measure me"], ...[150, 160, 170, 180, 190, 200].map(v => [String(v), v + " cm"])], String(H.S.vrTall || ""), v => ((H.S.vrTall = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
+                pick("Match me by", [["", "My height"], ["arms", "My arms"]], H.S.vrBy || "", v => ((H.S.vrBy = v), keep(), HEADSET.measure())), // prettier-ignore
+                pick("Body trackers", [["", "Off"], ["1", "On"]], String(H.S.vrBody || ""), v => ((H.S.vrBody = +v || 0), keep())), // prettier-ignore
+                pick("Sharpness in there", [["", "By itself"], ["1", "Full"], ["0.8", "80%"], ["0.65", "65%"]], String(H.S.vrFine || ""), v => ((H.S.vrFine = +v || 0), keep())), // prettier-ignore
+                pick("Glow and blur in there", [["", "Off"], ["1", "On"]], String(H.S.vrGlow || ""), v => ((H.S.vrGlow = +v || 0), keep())), // prettier-ignore
+              ),
+            ]
+          : []),
+        el(
+          "p",
+          "dim",
+          "Q goes from one to the next, and so does coming nearer than the nearest. Through your own eyes the mouse looks round by itself; Escape lets go of it.",
+        ),
+      ),
+      ...(APP.touch
+        ? []
+        : [
+            part(
+              "Mouse and trackpad",
+              rows(
+                pick(
+                  "Scrolling",
+                  [
+                    ["", "Automatic"],
+                    ["turn", "Looks round"],
+                    ["zoom", "Zooms"],
+                  ],
+                  H.S.scroll || "",
+                  v => {
+                    H.S.scroll = A.st.scroll = v;
+                    keep();
+                  },
+                ),
+              ),
+            ),
+          ]),
+      controller(),
+    );
+  const picture = p =>
+    p.append(
+      part("Graphics", ...KNOBS.picture(el, pick, rows)),
+      part("Light", el("p", "dim", "Plain is the easiest on a phone or an old computer."), light()),
+      part(
+        "Picture",
+        rows(
+          MINIMAP.there ? pick("Small map", [["1", "On"], ["0", "Off"]], MINIMAP.on ? "1" : "0", v => MINIMAP.set(v === "1")) : [], // prettier-ignore
+          pick(
+            "Drawn",
+            [
+              ["0", "As it is"],
+              ["1", "Retro sprites"],
+            ],
+            RETRO.on ? "1" : "0",
+            v => {
+              RETRO.set(v === "1");
+              for (const b of document.querySelectorAll('[aria-labelledby="set-Dots"] button'))
+                b.setAttribute(
+                  "aria-pressed",
+                  b.textContent === { 216: "Chunky", 360: "Pixelly", 540: "Normal", 1080: "Smooth" }[H.S.dots],
+                );
+              keep();
+            },
+          ),
+          pick(
+            "Dots",
+            [
+              ["216", "Chunky"],
+              ["360", "Pixelly"],
+              ["540", "Normal"],
+              ["1080", "Smooth"],
+            ],
+            String(H.S.dots),
+            v => {
+              H.S.dots = +v;
+              $("dots").value = v;
+              keep();
+            },
+          ),
+          pick(
+            "Outlines",
+            [
+              ["0", "None"],
+              ["0.5", "Soft"],
+              ["1", "Bold"],
+            ],
+            String(H.S.ink),
+            v => {
+              H.S.ink = +v;
+              keep();
+            },
+          ),
+        ),
+      ),
+    );
+  const sound = p => p.append(part("Sound", KNOBS.sound(pick, rows)), VOICE.settings(part, rows, pick));
+  const world = p =>
+    p.append(
+      part(
+        "The isles",
+        rows(
+          pick(
+            "The hour",
+            [
+              ["real", "As outside"],
+              ["quick", "15-minute days"],
+            ],
+            H.S.clock,
+            v => {
+              H.S.clock = v;
+              H.due();
+              keep();
+            },
+          ),
+          pick(
+            "Close-ups",
+            [
+              ["1", "When something happens"],
+              ["0", "Never"],
+            ],
+            String(H.S.closeups === 0 ? 0 : 1),
+            v => {
+              H.S.closeups = +v;
+              keep();
+            },
+          ),
+          pick(
+            "Weather",
+            [
+              ["1", "Comes and goes"],
+              ["0", "Always fair"],
+            ],
+            String(H.S.weather === 0 ? 0 : 1),
+            v => {
+              H.S.weather = +v;
+              keep();
+            },
+          ),
+          pick(
+            "Winter",
+            [
+              ["0", "In season"],
+              ["1", "All year"],
+              ["-1", "Never"],
+            ],
+            String(H.S.winter || 0),
+            v => {
+              H.S.winter = +v;
+              keep();
+              // (the land is built with it or without it)
+              if (!N.people.size) location.reload();
+            },
+          ),
+        ),
+      ),
+    );
+  // the way out first, then what does what, for whatever is in one's hands just now
+  const help = p => {
+    const writes = el("button", "", "Write to us"),
+      home = el("button", "", "Take me home"),
+      pad = buttons(),
+      padded = document.body.classList.contains("padded");
+    writes.onclick = () => show("feedback");
+    home.onclick = () => ($("book").close(), homeward());
+    p.append(
+      part(
+        "Stuck?",
+        el("p", "", "If there's no way out of where you are, go home from here. It's in the smiley menu too."),
+        home,
+      ),
+      ...(padded ? [pad] : []),
       how("Touch", "touches", [
         ["Tap", "Go there, or do what there is to do with whom you touch"],
         ["Tap twice", "Jump"],
@@ -620,13 +606,14 @@ const SETTINGS = (() => {
         ["X", "More: what else there is to do here. While it is open each number stays with its line"],
         ["G", "Call the dragon, once she knows you"],
         ["J  M", "Journal, map"],
+        ["H", "This page"],
         ["L", "The small map, on or off"],
         ["I", "Bag"],
         ["B", "Put things out"],
         ["P", "The camera"],
         ["V", "The spyglass"],
         ["Q", "Change the view"],
-        ["1 to 8", "Cheer, wave, sit, think, nap, dance, laugh, flex"],
+        ["1 to 8", "Wave, cheer, sit, think, nap, dance, laugh, flex"],
         ["9", "Music: pick a tune and an instrument"],
         ["T", "Talk, with friends over"],
         ["N", "Speak, with friends over"],
@@ -640,23 +627,36 @@ const SETTINGS = (() => {
         ["Right button", "Hold it and move: look round"],
         ["Wheel", "Nearer and further"],
       ]),
-      controller(),
-      el("h3", "", "Stuck?"),
-      el("p", "", "If there's no way out of where you are, go home from here. It's in the smiley menu too."),
-      el(
-        "div",
-        "row",
-        Object.assign(el("button", "", "Take me home"), { onclick: () => ($("book").close(), homeward()) }),
-      ),
-      news,
+      ...(padded ? [] : [pad]),
+      ...(FEEDBACK.open
+        ? [
+            part(
+              "Feedback",
+              el("p", "dim", "Something broken, an idea, something you like: tell those who make the game."),
+              writes,
+            ),
+          ]
+        : []),
+      part("Developer mode and the log", ...PANEL.part(pick)),
       el("p", "dim", version().long),
     );
   };
+  // its pages, in the order of their tabs
+  const TABS = {
+      set: "You",
+      controls: "Controls",
+      picture: "Picture",
+      sound: "Sound",
+      world: "The isles",
+      help: "Help",
+    },
+    PAGE = { set: you, controls, picture, sound, world, help };
   return {
     start(h) {
       H = h;
       ({ A, ago, be, cap, el, everybody, fresh, homeward, inTurn, keep, moreIsles, myName, name, openSlot, padKind, pick, show, toAgents, version } = h); // prettier-ignore
     },
-    page,
+    TABS,
+    PAGE,
   };
 })();

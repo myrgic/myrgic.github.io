@@ -70,7 +70,7 @@ const PLOTROOM = (() => {
 
   const page = p => {
     const el = H.el;
-    if (!DEV.on) return p.append(el("p", "", "This opens with Developer mode, in Settings."));
+    if (!DEV.on) return p.append(el("p", "", "This opens with Developer mode, in Settings under Help."));
     const c = course(),
       map = el("div", "plotmap"),
       row = el("div", "seg plotway"),

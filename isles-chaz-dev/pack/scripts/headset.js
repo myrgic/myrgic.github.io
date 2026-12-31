@@ -298,7 +298,7 @@ const HEADSET = (() => {
       return { r, u: V.cross(n, r) };
     };
   // the menu on the left hand: what is being said, what can be done here, and the pages of the book
-  const PAGES = [["Map", "map"], ["Bag", "things"], ["Journal", "fish"], ["Who I am", "team"], ["Settings", "set"], ["Mirror", ""]]; // prettier-ignore
+  const PAGES = [["Map", "map"], ["Bag", "things"], ["Journal", "journal"], ["Who I am", "team"], ["Settings", "set"], ["Mirror", ""]]; // prettier-ignore
   const wrist = { cv: null, v: 0, t: "", rows: [], over: -1 };
   const fold = t => (t.length > 150 ? t.slice(0, 148) + "…" : t).match(/.{1,34}(\s|$)|\S{34}/g) || [];
   const list = () => {

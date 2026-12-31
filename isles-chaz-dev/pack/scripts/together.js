@@ -1675,6 +1675,12 @@ const TOGETHER = (() => {
         e.setAttribute("role", "alert");
         return [e];
       };
+    // the game itself, for whoever hasn't got it
+    const tell = () => [
+      el("h3", "", "Tell somebody"),
+      el("p", "dim", "A link to the game, and a code to point a camera at. It doesn't lead to your own isles."),
+      SHARE.button("Share Myrgic Isles", () => SHARE.about(show => show("together"))),
+    ];
     if (!able()) {
       p.append(
         el(
@@ -1682,6 +1688,7 @@ const TOGETHER = (() => {
           "",
           "This browser can't connect to another one directly, so nobody can come over. A current Chrome, Edge, Firefox or Safari can.",
         ),
+        ...tell(),
       );
       return;
     }
@@ -1826,6 +1833,7 @@ const TOGETHER = (() => {
           b("Chat log", () => H.show("past")),
         ),
         el("p", "keys dim", "T says something to everybody. What is said is in the log of everybody who is here."),
+        ...tell(),
       );
       return;
     }
@@ -1837,6 +1845,7 @@ const TOGETHER = (() => {
         ...AJAR.part(el),
         name,
         known,
+        ...tell(),
       );
       return;
     }
@@ -1896,6 +1905,7 @@ const TOGETHER = (() => {
           : []),
       ),
       known,
+      ...tell(),
     );
   };
   // saying something

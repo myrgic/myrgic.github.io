@@ -254,7 +254,7 @@ const CONSTELLATION = (() => {
     if ((await PACKS.sum(t)) !== p.sum) throw new Error("It came over damaged. Try again in a moment.");
     const r = await PACKS.add(t);
     if (r.problems) throw new Error(r.problems[0]);
-    H.toast(r.more || "It is there once your isles have loaded again: Settings, Packs.", p.name);
+    H.toast(r.more || "It is there once your isles have loaded again: Create, Packs.", p.name);
   };
   const packRows = () => {
     const own = PACKS.list,

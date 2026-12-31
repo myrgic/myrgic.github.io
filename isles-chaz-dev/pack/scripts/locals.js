@@ -1001,7 +1001,7 @@ const LOCALS = (() => {
             out.dot([p[0], y + 0.5 + n * 2.4 + (now ? Math.sin(T * 4 + n) * 0.4 : 0), p[1]], (q[2] || 3) * (1.1 - n * 0.2), X.c, now ? 0.95 - n * 0.25 : 0.35, { s: 6, lie: 1 }); // prettier-ignore
       });
   };
-  // under Friends: those one has met on the islands, and how close one is
+  // under Islanders: those one has met on the islands, and how close one is
   const page = p => {
     const M = [...Object.keys(L).filter(k => of(k).met), ...Object.keys(OLD).filter(k => (H.S.bonds || {})[H.pair(k)])],
       el = H.el;
