@@ -248,6 +248,7 @@ const OFFERS = (() => {
           acts.push(b.guest ? about(b, ["Say hello to " + b.guest.name, q[1]]) : q);
         }
         ask(YARD);
+        ask(HELD);
         ask(MORE);
         ask(GRIP);
         if (atTable()) fish.unshift(["Bug battle", BUGS.choose]);
@@ -384,7 +385,7 @@ const OFFERS = (() => {
     now = Object.assign({}, o);
     FOLDS.set(every, one);
     if (one) {
-      [o.act, o.fish, o.deck] = [every[0] || null, null, null];
+      [o.act, o.fish, o.deck] = [every[FOLDS.chosen()] || null, null, null];
       now.act = o.act;
     }
     for (const k of ["act", "fish", "deck"]) {

@@ -496,6 +496,8 @@ const GREENHORN = (() => {
         dozy: { handy: 3, sturdy: 5, curious: 4 },
         unbothered: { handy: 4, sturdy: 5, curious: 3 },
         eager: { handy: 4, sturdy: 3, curious: 5 },
+        easy: { handy: 3, sturdy: 4, curious: 5 },
+        careful: { handy: 5, sturdy: 3, curious: 4 },
         attentive: { handy: 5, sturdy: 2, curious: 5 },
         grand: { handy: 3, sturdy: 5, curious: 4 },
       },

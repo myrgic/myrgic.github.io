@@ -442,7 +442,8 @@ const LOCALS = (() => {
   };
   const DO = {
     yard: { word: "Boats and paint", go: () => COUNTER.open(BOATS.shop()) },
-    stones: { word: "Stack stones", go: (k, b) => (STONES.go(b), daily(k, b)) },
+    // (with a headset on there are stones for one's own hands there: cairn.js)
+    stones: { word: "Stack stones", go: (k, b) => (HEADSET.on ? H.toast("Take a stone off the flat rock in your fist, and build on the one beside it.", "Basalt") : STONES.go(b), daily(k, b)) }, // prettier-ignore
     arrows: { word: "Shoot some arrows", go: (k, b) => (ARCHERY.go(b), daily(k, b)) },
     trim: {
       word: "Get your armour trimmed",
@@ -564,7 +565,7 @@ const LOCALS = (() => {
       go: (k, b) => {
         X = { who: k, b, kind: "forge", t: 0, n: 0, hits: 0 };
         A.st.me.want = Math.atan2(b.x + b.work[0] - A.st.me.x, b.z + b.work[1] - A.st.me.z);
-        H.toast("Strike as the ring closes on the iron. Five times.", "Cinder");
+        H.toast((HEADSET.on ? "Take the hammer off the stump in your fist. " : "") + "Strike as the ring closes on the iron. Five times.", "Cinder"); // prettier-ignore
       },
     },
     // three nuts and a shell. It is all there to be seen: they are moved, and it is under the one it is under
@@ -684,8 +685,9 @@ const LOCALS = (() => {
   };
   const offer = o => {
     if (X) {
-      if (X.kind === "forge") o.act = ["Hit it!", strike];
-      else if (X.kind === "nuts" && X.ph === "pick") {
+      if (X.kind === "forge") {
+        if (!HEADSET.on) o.act = ["Hit it!", strike];
+      } else if (X.kind === "nuts" && X.ph === "pick") {
         o.act = ["The middle one", () => pick(1)];
         o.fish = ["The left one", () => pick(0)];
         o.deck = ["The right one", () => pick(2)];
@@ -730,7 +732,7 @@ const LOCALS = (() => {
     if (!X || X.kind !== "forge") return;
     const off = Math.abs(X.t - 1),
       hit = off < 0.1 ? 2 : off < 0.24 ? 1 : 0,
-      p = [X.b.x + X.b.work[0], X.b.y + 5, X.b.z + X.b.work[1]];
+      p = [X.b.x + X.b.work[0], ground(X.b.x + X.b.work[0], X.b.z + X.b.work[1]) + 8.2, X.b.z + X.b.work[1]];
     X.hits += hit;
     X.n++;
     X.t = -0.1;
@@ -907,7 +909,41 @@ const LOCALS = (() => {
   };
 
   // ---- into the picture
-  let anvil = null;
+  let anvil = null,
+    smithy = null,
+    lifted = 0;
+  // The hammer, for whoever has hands: it is swung, and what counts is that its head comes down on the iron fast enough, and when
+  const HAMMER = {
+    name: "hammer",
+    r: 1,
+    reach: 2.8,
+    grip: true,
+    hang: [0, 0.6, 0],
+    life: 5,
+    quiet: true, // (without a headset there is a button for it)
+    home: () => smithy && { p: smithy.rest, R: [0, 1, 0, Math.sin(smithy.a), 0, Math.cos(smithy.a), Math.cos(smithy.a), 0, -Math.sin(smithy.a)] }, // prettier-ignore
+    mesh: M => {
+      M.lathe(0, 0, [[0.26, -1.6], [0.22, 2.6], [0.24, 3.9]], 8, b3.hex(0x9a6a3c), { sides: 2 }); // prettier-ignore
+      M.box(0, 3.1, 0, 1.15, 1.15, 2.7, b3.hex(0x5a6472), 5, -1);
+      M.box(0, 3, 1.2, 1.35, 1.35, 0.5, b3.hex(0x7c8896), 5, -1);
+    },
+    step: (q, _, dt) => {
+      if (q.st !== "held" || q.own !== (TOGETHER.id || 0) || !HEADSET.on || !smithy || !(dt > 0)) return;
+      const at = [0, 1, 2].map(i => q.p[i] + q.R[3 + i] * 3.65 + q.R[6 + i] * 1.2),
+        v = q.head ? (at[1] - q.head[1]) / dt : 0,
+        h = smithy.hot,
+        side = q.side > 0 ? "left" : "right";
+      q.head = at;
+      if (at[1] > h[1] + 1.6) lifted = 1;
+      if (!lifted || at[1] > h[1] + 0.9 || Math.hypot(at[0] - h[0], at[2] - h[2]) > 2.9 || v > -7) return;
+      lifted = 0;
+      HEADSET.buzz(side, 1, 60);
+      // (the first blow only begins it)
+      if (!X) return (DO.forge.go("cinder", smithy.b), SOUND.thump(1));
+      if (X.kind === "forge" && X.t > 0.3) strike();
+      else SOUND.thump(0.6);
+    },
+  };
   const mesh = f => {
     const M = new B3Mesh();
     M.seed = b3.rnd(5);
@@ -937,18 +973,24 @@ const LOCALS = (() => {
             M.box(0, 3.3, 0, 1.8, 0.9, 1.6, I, 5, -1);
             M.box(0, 4.1, 0, 5.4, 1, 2.6, b3.mul(I, 1.3), 5, -1);
             M.box(0, 5.1, 0, 3, 0.4, 0.8, [2.2, 0.9, 0.25], 1);
+            // (a stump beside it, for the hammer)
+            M.lathe(5.6, 0, [[1.9, 0], [1.6, 4.2]], 9, b3.hex(0x8a6242), { flat: true }); // prettier-ignore
           });
         const [x, z] = at(0, 8),
           y = ground(x, z);
-        s.world = s.world.concat([{ m: anvil, M: V.trs([x, y - 0.1, z], b.home + 0.3, [1, 1, 1]) }]);
+        // (as high as an anvil is for whoever stands before it with a headset on: 80 cm)
+        const AM = V.trs([x, y - 0.1, z], b.home + 0.3, [1.1, 1.45, 1.1]);
+        s.world = s.world.concat([{ m: anvil, M: AM }]);
+        smithy = { hot: V.at(AM, [0, 5.5, 0]), rest: V.at(AM, [5.6, 4.6, 0.6]), a: b.home + 0.3, b };
+        if (!HELD.all("hammer").length) HELD.make("hammer", "hammer.0");
         out.lamp([x, y + 7, z], 18, [1.6, 0.7, 0.25], 0.8 + 0.2 * Math.sin(T * 7));
         if (X && X.kind === "forge" && X.t > 0) {
           const ok = Math.abs(X.t - 1) < 0.24;
-          out.dot([x, y + 5.7, z], Math.max(0.5, 8.6 - X.t * 6.6), ok ? [0.6, 1, 0.5] : [1, 1, 1], 0.95, {
+          out.dot([x, y + 8.2, z], Math.max(0.5, 8.6 - X.t * 6.6), ok ? [0.6, 1, 0.5] : [1, 1, 1], 0.95, {
             s: 6,
             lie: 1,
           });
-          out.dot([x, y + 5.7, z], 2, [1, 0.8, 0.3], 0.8, { s: 6, lie: 1 });
+          out.dot([x, y + 8.2, z], 2, [1, 0.8, 0.3], 0.8, { s: 6, lie: 1 });
         }
       }
       if (k === "coco") {
@@ -1033,6 +1075,7 @@ const LOCALS = (() => {
       H = h;
       A = h.api;
       B.clear();
+      HELD.kind("hammer", HAMMER);
       X = null;
     },
     tick,

@@ -5,6 +5,7 @@
 //   FISHING.cast(b)            one of the others throws the line out: b.fishing
 //   FISHING.line(L, dt)        what a line does, every moment
 //   FISHING.tackle(s, m, L, out)   the rod, the line, the float, and what hangs on it, in the picture
+//   FISHING.rodIn()           which hand the rod is in, for whoever has a headset on
 //   FISHING.spot()             where the letter in the bottle says to dig: g.dig. FISHING.dig() digs there
 // A line is {b, phase, t, at: [x, z], f: the fish}. Mine is g.line, and is kept there; the others have theirs in b.fishing. What is felt of it and how one pulls is in rod.js. Which fish there are stands in builtin/fish/pack.json (W.fish).
 // For isles.js: FISHING.start({g, ...}) before the first line.
@@ -290,6 +291,12 @@ const FISHING = (() => {
       );
     }
   };
+  // which hand the rod is in, for whoever has a headset on: the one that threw it out, as long as it is out
+  let rodSide = null;
+  const rodIn = () => {
+    if (!rodSide || rodSide[0] !== g.line || !HEADSET.hand(rodSide[1])) rodSide = [g.line, HEADSET.used];
+    return rodSide[1];
+  };
   // the rod, the line, the float, and what hangs on it
   const tackle = (s, m, L, out) => {
     const T = H.T,
@@ -314,9 +321,16 @@ const FISHING = (() => {
               : p === "bite"
                 ? 0.95 + 0.1 * Math.sin(t * 26)
                 : 0.8 + 0.02 * Math.sin(T * 1.1);
-    const R = V.mm(V.trs(h, yaw, [k, k, k], tip), V.trs([0, -2.2, 0], 0, [1, 1, 1]));
+    // (with a headset on it is in one's own fist, along the thumb, and goes wherever that goes)
+    const own = b === A.st.me && HEADSET.on && !GAZE.on ? HEADSET.fist(rodIn()) : null,
+      basis = q => {
+        const x = V.norm(V.cross(q.t, q.f)),
+          z = V.cross(x, q.t);
+        return new Float32Array([...V.mul(x, k), 0, ...V.mul(q.t, k), 0, ...V.mul(z, k), 0, ...q.at, 1]);
+      };
+    const R = V.mm(own ? basis(own) : V.trs(h, yaw, [k, k, k], tip), V.trs([0, -2.2, 0], 0, [1, 1, 1]));
     // (put down while he holds up what was on it)
-    const down = p === "show" && b === A.st.me;
+    const down = p === "show" && b === A.st.me && !own;
     if (!down) s.mons.push(thing("rod" + b.id, "rod", R));
     const top = V.at(R, [0, 26.6, 0]),
       far = [L.at[0], SEA + 0.25, L.at[1]];
@@ -366,11 +380,15 @@ const FISHING = (() => {
         ripple(far);
       }
     } else if (p === "reel" || p === "show") {
-      const hold = [
-          b.x + Math.sin(yaw) * b.size * 0.42,
-          (b.deck ? m.M[13] : b.y) + b.size * (b.deck ? 0.62 : 0.62),
-          b.z + Math.cos(yaw) * b.size * 0.42,
-        ],
+      // (what was caught comes to one's other hand)
+      const other = own && HEADSET.fist(rodIn() === "right" ? "left" : "right"),
+        hold = other
+          ? [other.at[0], other.at[1] - 3.4, other.at[2]]
+          : [
+              b.x + Math.sin(yaw) * b.size * 0.42,
+              (b.deck ? m.M[13] : b.y) + b.size * (b.deck ? 0.62 : 0.62),
+              b.z + Math.cos(yaw) * b.size * 0.42,
+            ],
         q = p === "show" ? 1 : Math.max(0, Math.min(1, (t - 0.7) / 1)),
         e = q * q * (3 - 2 * q);
       if (p === "reel" && t < 0.75 && (!L.rt || T - L.rt > 0.16)) {
@@ -428,5 +446,6 @@ const FISHING = (() => {
     stow,
     fishing,
     tackle,
+    rodIn,
   };
 })();

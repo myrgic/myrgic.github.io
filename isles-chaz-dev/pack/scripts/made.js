@@ -129,7 +129,7 @@ const MADE = (() => {
     // (a trunk down to the ground, a neck as long as a tree, a frill that looks at the sky: these look wrong on two legs)
     NOT = new Set(["elephant", "brachiosaurus", "triceratops"]),
     // (Wolf has moved away, and nobody is to be the Duke: what was made of them once stays as it is)
-    offered = n => n !== "furry" && !W.npc.includes(n),
+    offered = n => n !== "furry" && n !== "kullt_socks" && !W.npc.includes(n),
     heads = () => [
       ...bodies(),
       ...[...Object.keys(W.names), ...W.guests.map(g => g.id)].filter(n => !NOT.has(n) && headed(n)),

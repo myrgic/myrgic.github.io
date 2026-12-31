@@ -438,6 +438,9 @@ const JAM = (() => {
       const c = J.crew.get(typeof m.w === "string" ? m.w : i),
         p = num(m.p, 0, 1e7);
       if (c && p !== null && (typeof m.w !== "string" || J.by === i || i === 0)) c.flair = { from: p, secs: num(m.s, 0.3, 4) || 1, told: false }; // prettier-ignore
+    } else if (m.a === "lev") {
+      const c = J.crew.get(i);
+      if (c && num(m.v, 0, 1.3) !== null) c.lev = m.v;
     } else if (m.a === "do" && leads(J) && J.crew.has(i)) {
       // (whoever plays along may ask for another tempo as well: they are friends)
       if (num(m.v, 0.5, 2) !== null) tempo(J, m.v);
@@ -570,6 +573,15 @@ const JAM = (() => {
       m.look = Math.atan2(J.at[0] - m.x, J.at[1] - m.z);
     }
     fresh();
+  };
+  // an instrument out of nowhere, in passing (the wheel): what I play already on that one, or along with whoever plays here, or the tune I had last
+  const pickUp = on => {
+    const q = mineIn(),
+      J = q ? q.J : near();
+    if (J) return join(J, q ? q.c.part : undefined, on);
+    chosen();
+    pick.on = on;
+    begin();
   };
   const quit = () => {
     const q = mineIn();
@@ -890,7 +902,7 @@ const JAM = (() => {
         c.seat = BAND.seat();
         c.next = null;
       }
-      c.seat.set(v * many, pan(b));
+      c.seat.set(v * many * (c.lev ?? 1), pan(b));
       const N = S.parts[c.part].notes;
       // (from here on: nothing that is past already)
       if (!c.next) {
@@ -1058,11 +1070,15 @@ const JAM = (() => {
         if (!b) continue;
         c.k = Math.min(1, c.k + dt * 2.6);
         const f = flairOf(c, p),
-          mineB = c.id === me();
-        if (mineB && !b.act && !b.deck && calm > 0.2 && b.amp < 0.25) A.strike(b, "jam");
-        if (b.act === "jam" || (b.act === "" && !b.deck)) ways(b, beat, f);
+          mineB = c.id === me(),
+          free = mineB && HEADSET.on;
+        if (free) level(J, c, dt, p);
+        else if (mineB) c.lev = undefined;
+        if (mineB && !free && !b.act && !b.deck && calm > 0.2 && b.amp < 0.25) A.strike(b, "jam");
+        if (!free && (b.act === "jam" || (b.act === "" && !b.deck))) ways(b, beat, f);
         const at = p < c.from - 0.4 ? -9 : inSong(J, p);
-        INSTR.hold(b, c.on, trackOf(J, c), (c.now = { pos: at, beat, k: c.k, flair: f }));
+        c.now = { pos: at, beat, k: c.k, flair: f, vr: free || !!(b.vrAt && b.vrAt[7]) };
+        if (!free) INSTR.hold(b, c.on, trackOf(J, c), c.now);
         // (now and then they do a trick by themselves)
         if (typeof c.id === "string" && leads(J) && !J.soft && !c.flair && p > 4 && Math.random() < dt * 0.045) {
           trick(J, c);
@@ -1127,6 +1143,58 @@ const JAM = (() => {
     if (floor && moved) m.stop = true;
   };
   let idle = 4;
+  // ---- With a headset on one makes as if one played, and then it plays: the pipe at one's mouth, a hand at the neck of the banjo and the other at its strings. Nobody has to hit a note. The more the hand moves that strums or bows the louder it is, and with the hands away it is quiet. Whoever plays all alone finds the tune where they left it
+  const level = (J, c, dt, p) => {
+    const to = c.near ? c.near.k : 0,
+      was = c.lev ?? 0;
+    c.lev = was + (to - was) * (1 - Math.exp(-dt * (to > was ? 14 : 6)));
+    if (c.lev < 0.01) c.lev = 0;
+    if (!to && !c.lev && leads(J) && J.crew.size === 1 && p > 0) ((J.t0 += dt), (c.next = null));
+    // (the others hear it as well)
+    if (Math.abs(c.lev - (c.said ?? 1)) > 0.12 && T - (c.saidT || -9) > 0.2) {
+      c.said = c.lev;
+      c.saidT = T;
+      send({ a: "lev", id: J.id, v: Math.round(c.lev * 100) / 100 });
+    }
+  };
+  // where my hands are on what I play, out of the last picture of it: {k: how loud}
+  const touch = (c, r) => {
+    const L = HEADSET.hand("left"),
+      R = HEADSET.hand("right"),
+      W = INSTR.belong(A.st.me, c.on),
+      REACH1 = HEADSET.unit * 0.19,
+      quick = h => (h ? clamp(len(h.v) / 0.9) : 0),
+      off = (h, q) => {
+        if (!h || !r.P) return 99;
+        const a = b3.at(r.P, q[0]),
+          v = sub(b3.at(r.P, q[1]), a),
+          t = clamp(b3.dot(sub(h.at, a), v) / Math.max(1e-6, b3.dot(v, v)));
+        return len(sub(h.at, add(a, mul(v, t))));
+      };
+    // (hands that hang have nothing to do with it, however short the body is that they hang on)
+    const low = HEADSET.eyes()[1] - HEADSET.head() * 0.47,
+      hangs = h => !h || h.at[1] - HEADSET.short(h === L ? "left" : "right")[1] < low;
+    if (c.on === "squeezebox") {
+      // (held up before one, and pumped: no air, no sound)
+      if (hangs(L) || hangs(R) || len(sub(L.at, R.at)) > HEADSET.unit) return { k: 0 };
+      const pull = b3.dot(sub(L.v, R.v), b3.norm(sub(L.at, R.at)));
+      c.air = Math.max(clamp(Math.abs(pull) / 0.45), (c.air || 0) * 0.965);
+      return { k: c.air > 0.12 ? 0.35 + 0.75 * c.air : 0 };
+    }
+    if (c.on === "drums" || c.on === "chimes") return { k: 1 }; // (the sticks find their own way)
+    if (!W) {
+      // (what is blown: a hand with it at one's mouth)
+      const d = Math.min(...[L, R].map(h => (h ? len(sub(h.at, r.mouth)) : 99)));
+      return { k: d < REACH1 * (c.near && c.near.k ? 2.2 : 1.8) ? 1 : 0 };
+    }
+    // (once it plays, a hand may stray a little further before it stops)
+    const more = c.near && c.near.k ? 1.4 : 1,
+      a = !hangs(L) && off(L, W[0]) < REACH1 * more,
+      b = !hangs(R) && off(R, W[1]) < REACH1 * more;
+    // (a strum is over in a moment, and what it was lasts a little)
+    c.air = Math.max(quick(R), (c.air || 0) * 0.965);
+    return { k: a && b ? (c.on === "fiddle" ? 0.3 : 0.55) + (c.on === "fiddle" ? 0.8 : 0.55) * c.air : 0 };
+  };
   // (bare: a cane is put away as long as he plays)
   const ways = (b, beat, f) => {
     b.ways = { reach: 0, glad: 0, low: 0, look: 0, lean: 0, bare: 1, clock: beat, flare: f };
@@ -1155,7 +1223,7 @@ const JAM = (() => {
     hud(null);
   };
 
-  const scene = (s, out) => {
+  const scene = (s, out, mine) => {
     const few = H.few();
     let own = null; // (what stands in the world is handed on from picture to picture: it is added to in a copy)
     for (const J of JAMS.values()) {
@@ -1167,17 +1235,23 @@ const JAM = (() => {
       for (const c of J.crew.values()) {
         const b = folk(c.id);
         if (!b || !c.now) continue;
+        // (my own with a headset on: once my body is where I am, after everybody else's)
+        if (!!mine !== (c.id === me() && HEADSET.on)) continue;
         const m = s.mons.find(q => q.who === b.id && q.name === b.name);
         if (!m || !m.pose || !m.pose.L) continue;
         const d = s.cam ? len(sub(s.cam.eye, [b.x, b.y, b.z])) : 0;
         if (d > 230) continue;
         if (!own) s.world = own = s.world.slice();
-        const r = INSTR.draw(b, m, c.on, trackOf(J, c), c.now, (mesh, M) => s.world.push({ m: mesh, M }), out, d < (few ? 45 : 85)); // prettier-ignore
+        const quiet = (c.lev ?? 1) < 0.08,
+          r = INSTR.draw(b, m, c.on, trackOf(J, c), quiet ? Object.assign({}, c.now, { pos: -9 }) : c.now, (mesh, M) => s.world.push({ m: mesh, M }), out, d < (few ? 45 : 85)); // prettier-ignore
+        if (mine) c.near = touch(c, r);
+        if (quiet) continue;
         const col = INSTR.hue(r.q.g.p);
         // a note rises from it for each that is played, in the colour it has
         const key = r.q.i + ":" + Math.floor(p / J.song.secs);
         if (r.q.on && c.shown !== key && r.q.age < 0.12) {
           c.shown = key;
+          if (mine) HEADSET.buzz("right", 0.12 + 0.2 * r.q.g.v, 8);
           if (bits.length < (few ? 22 : 60) && (c.on !== "drums" || r.q.i % 2 === 0)) bits.push({ p: r.tip.slice(), v: [rnd(-2, 2), rnd(5, 8), rnd(-2, 2)], c: col, t: 0, l: rnd(0.9, 1.5), w: rnd(0, 6), r: 0.75 + 0.75 * r.q.g.v }); // prettier-ignore
           if (J.at[0] === 0 && J.at[1] === 0 && c.part === 0) ((flares.v = Math.max(flares.v, 0.5 + 0.5 * r.q.g.v)), (flares.c = col)); // prettier-ignore
         }
@@ -1189,6 +1263,7 @@ const JAM = (() => {
       if (glow && d2(glow.p) < 120)
         out.lamp(add(glow.p, [0, 2, 0]), 22, mix(glow.c, [1, 0.8, 0.5], 0.5), 0.25 + 0.5 * glow.k);
     }
+    if (mine) return;
     for (const b of bits) {
       const k = b.t / b.l;
       // (through one's own eyes a note right before them would be as large as a house)
@@ -1534,6 +1609,16 @@ const JAM = (() => {
     flair,
     begin,
     join,
+    pickUp,
+    // what I play, or ""; how loud just now
+    get playing() {
+      const q = mineIn();
+      return q ? q.c.on : "";
+    },
+    get level() {
+      const q = mineIn();
+      return q ? (q.c.lev ?? 1) : 0;
+    },
     byFire: () => H.byFire(),
     bring,
     holds,

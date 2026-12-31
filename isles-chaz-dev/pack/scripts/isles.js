@@ -852,6 +852,9 @@ const ISLES = (() => {
     SEEK.tick(dt);
     TOYS.tick(dt);
     YARD.tick(dt);
+    CAIRN.tick(dt);
+    HELD.tick(dt);
+    PALMS.tick(dt);
     UI.tick(dt);
     ahead(dt, moved);
 
@@ -864,6 +867,10 @@ const ISLES = (() => {
     JAM.tick(dt, moved);
     N.limbs();
     PURR.tick(dt, moved);
+    RADIAL.tick(dt);
+    KEYS.tick(dt);
+    LOCO.tick(dt, moved);
+    OSC.tick(dt);
     GRIP.tick(dt, moved);
     PHOTO.gaze();
     MOMENTS.tick(dt, moved);
@@ -1050,6 +1057,7 @@ const ISLES = (() => {
   const drive = (dx, dz, run, dt) => {
     const on = Math.hypot(dx, dz) > 0.12,
       m = A.st.me;
+    if (RADIAL.on) return (A.go(m, 0, 0, false, dt), true);
     // (through a door to somewhere else: whatever was being played is over, and he stays where he has come to)
     if (AWAY.on) PLAYS.leave();
     if (STUDIO.drive()) return true;
@@ -1057,6 +1065,7 @@ const ISLES = (() => {
     if (BOATS.drive(dx)) return true;
     if (LOST.showing) return true;
     if (PLAYS.drive(dx, dz, dt)) return true;
+    if (LOCO.holds) return (A.go(m, 0, 0, false, dt), true);
     if (DOING.is("table", "jam") || (SEEK.on && SEEK.state.t < 0)) return true;
     if (USES.on && USES.drive(dx, dz, dt)) return true;
     if (TAG.drive(dt)) return true;
@@ -1353,7 +1362,7 @@ const ISLES = (() => {
     launch(AIM, { cam: () => PICTURE.cam });
     launch(BOOK, { stir: () => (quiet = 0) });
     launch(BOOTME);
-    launch(KEYS, { press, stir: () => (quiet = 0) });
+    launch(KEYS, { press, homeward, stir: () => (quiet = 0) });
     launch(GETABOUT);
     launch(DRAWN);
     launch(PICTURE);
@@ -2050,6 +2059,33 @@ const ISLES = (() => {
       sizes: () => (A.replant(), keep()),
       toast: (t, w) => toast(t, null, w),
     });
+    launch(RADIAL, {
+      pad: k => A.padName(k),
+      tick: () => SOUND.tap(),
+      click: () => HEADSET.buzz("left", 0.25, 9),
+    });
+    launch(LOCO, {
+      say: t => toast(t),
+      // (said by hand how low: then it goes by one's own head no longer)
+      byHand: () => S.locoHead && ((S.locoHead = 0), keep()),
+      // (on: is it still so?)
+      may: on => !(g.aboard || g.line || SWIM.on || WYRM.up || (JAM.on && !HEADSET.on) || CARRY.on || STONES.on || ARCHERY.on || CHESS.on || CARDTABLE.on || PHOTO.on || BUGS.on || USES.on || TAG.on || SEEK.on || REGATTA.on || SURF.on || SLED.on || UI.titled) && (on || !A.st.me.up), // prettier-ignore
+    });
+    launch(OSC, { crew: () => g.crew });
+    // (full: whoever has their hands full holds nothing else)
+    launch(HELD, { toast: (t, w) => toast(t, null, w), hands: (m, side) => hands(m, side), full: () => !!g.line || JAM.on || CARRY.on || ARCHERY.on || PHOTO.on || SWIM.on }); // prettier-ignore
+    launch(PALMS, {
+      folk: () => [...A.st.herd, ...LOCALS.bodies.values()],
+      liked: b => bond(A.st.me, b, 1),
+      // (they wave back, and it counts as a hello)
+      wavedAt: b => {
+        b.look = Math.atan2(A.st.me.x - b.x, A.st.me.z - b.z);
+        if (!b.act || b.act === "wave") A.strike(b, "wave");
+        if (N.visiting()) N.hello(b);
+        else greet(b, A.st.me);
+      },
+    });
+    launch(CAIRN, { float: (...q) => float(...q) });
     launch(YARD, { toast: (t, w) => toast(t, null, w) });
     launch(CLASP, {
       // the boat I am steering, and where her wheel is
@@ -2075,6 +2111,9 @@ const ISLES = (() => {
       },
     });
     launch(HEADSET, {
+      wheel: () => RADIAL.open(KEYS.wheel),
+      line: () => g.line,
+      rod: () => g.line && FISHING.rodIn(),
       holds: () => eyeOf === "view",
       busy: () => !!g.line || CARRY.on || (g.aboard && !DECK.at),
       say: t => toast(t, null, "Headset"),
@@ -2400,6 +2439,8 @@ const ISLES = (() => {
           !!g.line ||
           SWIM.under ||
           LOST.showing ||
+          // (whoever chose to stay put does)
+          (LOCO.on && LOCO.lock) ||
           (AWAY.on && (AWAY.shows || AWAY.here?.pointer))
         ),
     });
@@ -3060,7 +3101,8 @@ const ISLES = (() => {
     tap: (e, led) => {
       const q = led ? pointed(e, FRIENDS.about()) : pointed(e);
       if (q) takeUp(q);
-      return !!q || (!led && STROLL.tap(e));
+      // (nor does whoever chose to stay put)
+      return !!q || (LOCO.on && LOCO.lock) || (!led && STROLL.tap(e));
     },
     soft: n => SOFT.has(n),
     ink: () => S.ink,
@@ -3098,6 +3140,7 @@ const ISLES = (() => {
     eye: () => {
       // (whoever has a headset on sees out of their own head, and no camera of ours takes that away: docs/VR_MARK2.md)
       const own = HEADSET.on && VIEW.eye();
+      if (own) SWIM.eye();
       if (own) {
         eyeOf = "view";
         return own;

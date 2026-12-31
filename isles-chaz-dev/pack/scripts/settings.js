@@ -91,17 +91,17 @@ const SETTINGS = (() => {
       told = el("p", "dim", "Press a button on it, and here is what it does."),
       said = {
         a: "Yes",
-        b: "Back, jump",
+        b: H.S.padJump === "b" ? "Back, jump" : "Back, get up",
+        n: H.S.padJump === "b" ? "Get up, or the third button" : "Jump, or the third button",
         w: "The second button, or the bag. In the water, dive",
-        n: "More, or the third button",
-        l: "Further off. In here, the tab or part before",
-        r: "Nearer. In here, the next tab or part",
-        zl: "Dive, in the water and on the dragon. On foot, what you can always do",
-        zr: "Jump, come up, climb",
+        l: "Turns to the thing before that you can do here. Held, further off. In here, the tab or part before",
+        r: "Turns to the next thing you can do here. Held, nearer. In here, the next tab or part",
+        zl: "Looks the way you're facing. In the water and on the dragon, down",
+        zr: "The second button. In the water and on the dragon, up",
         minus: "Map",
         plus: "The menu",
-        l3: "Walk instead of running. At sea and on the dragon: hurry",
-        r3: "The camera",
+        l3: "The menu in a ring",
+        r3: "The menu in a ring",
       },
       printed = k => ({ l3: "Left stick, pressed", r3: "Right stick, pressed" })[k] || A.padName(k),
       hears = e => {
@@ -129,6 +129,7 @@ const SETTINGS = (() => {
       rows(
         pick("Buttons", [["nintendo", "Nintendo"], ["xbox", "Xbox"], ["ps", "PlayStation"]], padKind(), v => ((H.S.pad = v), set())), // prettier-ignore
         pick("If yes and back are the wrong way round", [["", "They aren't"], ["1", "Swap them"]], H.S.padSwap ? "1" : "", v => ((H.S.padSwap = v ? 1 : 0), set())), // prettier-ignore
+        pick("Jump with", [["", A.padName("n")], ["b", A.padName("b")]], H.S.padJump || "", v => ((H.S.padJump = v), set())), // prettier-ignore
       ),
       to,
     );
@@ -424,6 +425,11 @@ const SETTINGS = (() => {
                 // (measured by itself; whoever says how tall they are is believed)
                 pick("You are this tall", [["", "Measure me"], ...[150, 160, 170, 180, 190, 200].map(v => [String(v), v + " cm"])], String(H.S.vrTall || ""), v => ((H.S.vrTall = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
                 pick("Match me by", [["", "My height"], ["arms", "My arms"]], H.S.vrBy || "", v => ((H.S.vrBy = v), keep(), HEADSET.measure())), // prettier-ignore
+                pick("How large you feel", [["0.6", "Much smaller"], ["0.7", "Smaller"], ["", "As it comes"], ["1", "Larger"], ["1.15", "Much larger"]], String(H.S.vrSize || ""), v => ((H.S.vrSize = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
+                pick("Hand gestures move your face", GESTURE.HOW, H.S.vrFace || "", v => ((H.S.vrFace = v), keep())), // prettier-ignore
+                pick("Lines out of your hands", [["", "When you point"], ["at", "Only at things"], ["all", "Always"]], H.S.vrLine || "", v => ((H.S.vrLine = v), keep())), // prettier-ignore
+                pick("On the monitor", [["", "Nothing"], ["on", "What I see"]], H.S.vrShow === "on" ? "on" : "", v => ((H.S.vrShow = v), keep())), // prettier-ignore
+                pick("Other programs (OSC)", [["", "Off"], ["1", "On"]], String(H.S.osc || ""), v => ((H.S.osc = +v || 0), keep())), // prettier-ignore
                 pick("Body trackers", [["", "Off"], ["1", "On"]], String(H.S.vrBody || ""), v => ((H.S.vrBody = +v || 0), keep())), // prettier-ignore
                 pick("Sharpness in there", [["", "By itself"], ["1", "Full"], ["0.8", "80%"], ["0.65", "65%"]], String(H.S.vrFine || ""), v => ((H.S.vrFine = +v || 0), keep())), // prettier-ignore
                 pick("Glow and blur in there", [["", "Off"], ["1", "On"]], String(H.S.vrGlow || ""), v => ((H.S.vrGlow = +v || 0), keep())), // prettier-ignore
@@ -569,11 +575,11 @@ const SETTINGS = (() => {
           pick(
             "Winter",
             [
-              ["0", "In season"],
+              ["0", "Off"],
+              ["2", "In midwinter"],
               ["1", "All year"],
-              ["-1", "Never"],
             ],
-            String(H.S.winter || 0),
+            String(H.S.winter > 0 ? H.S.winter : 0),
             v => {
               H.S.winter = +v;
               keep();
@@ -615,6 +621,7 @@ const SETTINGS = (() => {
         ["C", "What you can always do: wave, sit, a photo, music. In the water: dive"],
         ["Space", "In the water: come up. Wade in deep to swim"],
         ["E  F  R", "What the button with that letter says. It changes with where you are"],
+        ["R", "Where no button has that letter, or held: a menu in a ring, with poses, moods, the camera and the book"],
         ["X", "More: what else there is to do here. While it is open each number stays with its line"],
         ["G", "Call the dragon, once she knows you"],
         ["J  M", "Journal, map"],

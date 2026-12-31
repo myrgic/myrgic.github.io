@@ -1283,11 +1283,36 @@ const INDOORS = (() => {
         .sort((a, b) => d(a) - d(b))[0];
     return q ? [q.say, () => DO[q.fn](q)] : null;
   };
+  // boards from wall to wall, and three beams under them
+  const tops = new Map();
+  const ceiled = h => {
+    const key = [h.cx, h.cz, h.yaw, h.iw, h.id, h.E, h.y].join(),
+      was = tops.get(h.key + (h.of ? h.of.id : ""));
+    if (was && was[0] === key) return was[1];
+    if (was) A.R.drop(was[1]);
+    const M = new B3Mesh(),
+      C = b3.hex(0xb48a5c),
+      n = 8,
+      w = (h.iw * 2 + 1) / n,
+      put = (a, b, up, x, t, z, col) => {
+        const [u, v] = h.at(a, b);
+        M.box(u, h.y + up, v, x, t, z, col, 0, 0, h.yaw);
+      };
+    for (let i = 0; i < n; i++)
+      put(-h.iw - 0.5 + w * (i + 0.5), 0, h.E - 0.1, w - 0.1, 0.5, h.id * 2 + 1, b3.mix(C, [0.3, 0.16, 0.08], 0.1 + (i % 3) * 0.08)); // prettier-ignore
+    put(0, 0, h.E + 0.3, h.iw * 2 + 1, 0.4, h.id * 2 + 1, b3.hex(0x4a3020));
+    for (const b of [-0.6, 0, 0.6]) put(0, b * h.id, h.E - 1, h.iw * 2, 1, 1, b3.hex(0x7a5030));
+    const m = A.R.mesh(Float32Array.from(M.v), new Float32Array((M.v.length / 11) * 3));
+    tops.set(h.key + (h.of ? h.of.id : ""), [key, m]);
+    return m;
+  };
   // the cut, the lamps, the steam. The rest of what flies about (rain, fireflies) stays outside
   const scene = (s, out) => {
     // (the door stands open: the room is there for whoever looks in)
     const m = A.st.me;
     for (const h of LIST) if (Math.hypot(h.cx - m.x, h.cz - m.z) < 260) s.world.push({ m: shown(h) });
+    // (through one's own eyes, in there, there is a ceiling: from outside one looks in from above, and from within one saw the roof from below, lit up white by every lamp)
+    if (at && inside && (HEADSET.on || VIEW.on)) s.world.push({ m: ceiled(at) });
     if (!at || k < 0.01) return;
     const h = at,
       p = out.p;

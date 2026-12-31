@@ -1,4 +1,4 @@
-// Midwinter on the isles, from the 18th of December to the 6th of January: snow on whatever faces up (S.snow, src/b3dgl.js) but on Ember Rock and on paving, which is swept, flakes in place of rain (weather.js), feet that leave prints, and on Hearth Isle a tree with lights and a present a day under it. Settings can keep it winter, or keep it away. land.js calls build, isles.js calls start, tick, scene, offer. Author: wingnut.
+// Winter on the isles, for whoever switches it on (Settings, Winter; off to begin with, at Vroku's side's word, 2026-12-31): all year, or in midwinter only, from the 18th of December to the 6th of January. Snow on whatever faces up (S.snow, src/b3dgl.js) but on Ember Rock and on paving, which is swept, flakes in place of rain (weather.js), feet that leave prints, and on Hearth Isle a tree with lights and a present a day under it. land.js calls build, isles.js calls start, tick, scene, offer. Author: wingnut.
 "use strict";
 const WINTER = (() => {
   const TREE = PLAN.hearth.TREE,
@@ -28,7 +28,8 @@ const WINTER = (() => {
         chosen = JSON.parse(localStorage.getItem(SLOTS.at(SLOTS.KEY)) || "{}").winter || 0;
       } catch (e) {}
     }
-    if (chosen) return chosen > 0;
+    // (1: all year, 2: in season. Nothing chosen, or the -1 of older saves: none)
+    if (chosen !== 2) return chosen === 1;
     const d = new Date(),
       n = (d.getMonth() + 1) * 100 + d.getDate();
     return n >= 1218 || n <= 106;
@@ -225,9 +226,52 @@ const WINTER = (() => {
     b.hold = 2;
     wind(b, o);
   };
+  // In a headset it is in one's own hand: whoever reaches down and makes a fist has one, and throws it as hard as the hand goes when it opens. By a button it flies from the hand that pressed it, where that points
+  const inHand = {};
+  const takes = side => {
+    if (!throws() || inHand[side]) return false;
+    inHand[side] = true;
+    return true;
+  };
+  // (a hand is before the middle of the fist, or the ball would sit in the wrist)
+  const palm = side => {
+    const h = HEADSET.fist(side);
+    return h && [0, 1, 2].map(i => h.at[i] + h.f[i] * 0.5);
+  };
+  const thrown = (p, v) => {
+    balls.push({ p, v, by: A.st.me, t: 0 });
+    SOUND.pop();
+    if (SAVE.first("snowball")) H.log("Threw the first snowball.");
+  };
+  const handed = () => {
+    for (const side in inHand) {
+      const h = HEADSET.on && HEADSET.hand(side);
+      if (h && h.grip) continue;
+      delete inHand[side];
+      if (!h) continue;
+      // (a little more than the hand went, for the wrist: as the coconuts of yard.js)
+      thrown(
+        palm(side),
+        h.fling.map(v => v * HEADSET.unit * 1.45),
+      );
+      HEADSET.buzz(side, 0.4, 15);
+    }
+  };
   const cast = () => {
     if (arm > 0) return;
     arm = 0.6;
+    const side = HEADSET.on && HEADSET.used;
+    if (side) {
+      // (it goes where one looks, as ever, and a little toward whoever is there; only it comes out of the hand)
+      const p = palm(side),
+        { yaw, pitch } = A.st,
+        c = Math.cos(pitch),
+        d = [-Math.sin(yaw) * c, -Math.sin(pitch), -Math.cos(yaw) * c],
+        to = o => b3.norm(b3.sub([o.x, o.y + o.up + o.size * 0.6, o.z], p)),
+        far = o => Math.hypot(o.x - p[0], o.z - p[2]),
+        o = A.st.herd.filter(o => far(o) < 66 && b3.dot(to(o), d) > 0.94).sort((a, b) => b3.dot(to(b), d) - b3.dot(to(a), d))[0]; // prettier-ignore
+      return thrown(p, o ? b3.add(b3.mul(to(o), 62), [0, (26 * far(o)) / 62, 0]) : b3.add(b3.mul(d, 62), [0, 8, 0]));
+    }
     wind(A.st.me, mark(A.st.me));
     if (SAVE.first("snowball")) {
       H.log("Threw the first snowball.");
@@ -244,6 +288,7 @@ const WINTER = (() => {
   };
   const fly = dt => {
     arm = Math.max(0, arm - dt);
+    handed();
     for (let k = wound.length - 1; k >= 0; k--)
       if ((wound[k].t -= dt) < 0) {
         const { b, at } = wound.splice(k, 1)[0];
@@ -327,7 +372,12 @@ const WINTER = (() => {
   const scene = (s, out) => {
     if (!on()) return;
     s.snow = [H.ember.x, H.ember.z, H.ember.r * 1.25, 1];
-    for (const b of balls) {
+    for (const b of [
+      ...balls,
+      ...Object.keys(inHand)
+        .map(s => ({ p: palm(s) }))
+        .filter(q => q.p),
+    ]) {
       out.dot(b.p, 1.25, [0.5, 0.6, 0.85], 1, { s: 1, add: 0 });
       out.dot([b.p[0], b.p[1] + 0.2, b.p[2]], 0.95, [0.98, 0.99, 1], 1, { s: 1, add: 0 });
     }
@@ -356,5 +406,18 @@ const WINTER = (() => {
         );
       }
   };
-  return { on, build, start, tick, offer, throws, scene, wind, TREE, balls };
+  return {
+    on,
+    build,
+    start,
+    tick,
+    offer,
+    throws,
+    takes,
+    holds: side => !!inHand[side],
+    scene,
+    wind,
+    TREE,
+    balls,
+  };
 })();

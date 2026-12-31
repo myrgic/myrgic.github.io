@@ -114,13 +114,22 @@ const TRACKERS = (() => {
         C = on(L[foot], l.ankle),
         t = own(sub(f.p, [M[12], M[13], M[14]])),
         ahead = norm(own(f.f)),
-        J = B3B.joint(A, B, C, t, ahead);
+        // (knee: which way that goes, where it isn't told by the foot: of somebody who sits on the ground, say)
+        J = f.knee
+          ? B3B.joint(
+              A,
+              B,
+              C,
+              t,
+              norm(own(f.knee)).map(v => v * 12),
+            )
+          : B3B.joint(A, B, C, t, ahead);
       turn([l.i, ...I.kids[l.i]], onto(sub(B, A), sub(J.B, A)), A, A);
       const C1 = on(L[foot], l.ankle);
       turn([l.s, ...I.kids[l.s]], onto(sub(C1, J.B), sub(J.C, J.B)), J.B, J.B);
       if (l.f < 0) continue;
       // (the sole as the foot that wears the tracker has it)
-      const x = norm(cross([0, 1, 0], ahead)),
+      const x = norm(cross(Math.abs(ahead[1]) > 0.97 ? [0, 0, ahead[1] > 0 ? -1 : 1] : [0, 1, 0], ahead)),
         y = cross(ahead, x),
         R0 = [x[0], y[0], ahead[0], x[1], y[1], ahead[1], x[2], y[2], ahead[2]];
       for (const j of [l.f, ...I.kids[l.f]]) L[j] = Object.assign({}, L[j], { m: R0, o: sub(J.C, mv(R0, l.ankle)) });

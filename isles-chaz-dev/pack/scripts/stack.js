@@ -31,6 +31,9 @@ const STACK = (() => {
       { layer: "resident", who: STORM_WHO },
       { layer: "resident", who: WINGNUT },
       { layer: "resident", who: ROOK },
+      { layer: "resident", who: RIVET },
+      // (a friend, who lives where the others do)
+      { layer: "resident", who: KULLT },
       { layer: "resident", who: COG, pack: COG_PACK, there: COG_THERE },
       { layer: "resident", who: SLOW, pack: SLOW_PACK },
       // (he has looks of his own, and lives on Cog's island)

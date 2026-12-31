@@ -1,6 +1,6 @@
 // The palm of Handhold (builtin/handhold): where one's own hands have something to do, and where the next thing for them is tried out first. Coconuts lie on a table: a fist takes one, and an open hand throws it, as hard as it was going. A ring goes slowly round over the beach, to throw them through. Five bells hang from a rail, and ring as hard as they are struck, by a hand or a coconut.
 // Without a headset the same is there by a button: throw the next one the way one looks, strike the bells.
-// A new thing to try: a line in `near` if a fist takes it, or in `touch` if it is struck; HEADSET.hand says where the hands are and how fast they go. Everybody has their own: friends don't see each other's throws yet. Author: wingnut.
+// A new thing to try: a kind for held.js if a fist takes it, or like the bells in tick if it is struck; HEADSET.hand says where the hands are and how fast they go. The coconuts are shared with whoever is over (held.js), the bells each hears for themself. Author: wingnut.
 "use strict";
 const YARD = (() => {
   const { add, sub, mul, len, norm, trs } = b3,
@@ -37,7 +37,7 @@ const YARD = (() => {
     nuts = [];
     bells = [];
     if (!i) return;
-    for (let k = 0; k < 6; k++) nuts.push({ k, p: null, v: [0, 0, 0], a: k, w: 0, by: null, rest: true, t: 0 });
+    for (let k = 0; k < 6; k++) nuts.push(HELD.make("nut", "nut." + k, { k }));
     for (let k = 0; k < 5; k++) bells.push({ k, p: null, s: 0, sv: 0, t: 9 });
     hoop = { a: 0, p: [0, 0, 0], n: [0, 0, 1], lit: 0 };
   };
@@ -114,102 +114,65 @@ const YARD = (() => {
       for (const b of bells)
         if (v > 0.5 && b.t > 0.25 && len(sub(h.at, [b.p[0], b.p[1] - 2.4, b.p[2]])) < 2.9) (ring(b, Math.min(2.5, v), h.v[0] * i.dx + h.v[2] * i.dz > 0 ? 1 : -1), HEADSET.buzz(s, 0.6, 25)); // prettier-ignore
     }
-    for (const n of nuts) {
-      if (n.by) {
-        const h = hands[n.by];
-        if (h && h.grip) {
-          n.p = add(h.at, mul(h.d, 0.9));
-          n.v = h.v;
-          continue;
-        }
-        // let go: as fast as the hand went, and a little for the wrist
-        n.v = h ? mul(h.v, HEADSET.unit * 1.45) : [0, 0, 0];
-        n.w = len(n.v) * 0.3;
-        n.by = null;
-        n.rest = n.won = false;
-        n.t = 0;
-        if (len(n.v) > 14) SOUND.whoosh();
-      }
-      if (n.rest) {
-        n.p = home(n.k);
-        continue;
-      }
-      n.t += dt;
-      n.a += n.w * dt;
-      for (let c = 0; c < 2; c++) {
-        const d = dt / 2,
-          o = n.p;
-        n.v[1] -= FALL * d;
-        n.p = add(o, mul(n.v, d));
-        const a = b3.dot(sub(o, hoop.p), hoop.n),
-          b = b3.dot(sub(n.p, hoop.p), hoop.n);
-        if (!n.won && a * b < 0 && len(sub(n.p, hoop.p)) < 5.8) through(n);
-        for (const q of bells) {
-          const m = [q.p[0], q.p[1] - 2.4, q.p[2]];
-          if (len(sub(n.p, m)) < 2.8) (ring(q, 1.6, b3.dot(n.v, hoop.n) > 0 ? 1 : -1), (n.v = mul(n.v, -0.35)));
-        }
-        const y = A.high(n.p[0], n.p[2]) + R;
-        if (n.p[1] < y && y > 0) {
-          n.p[1] = y;
-          if (n.v[1] < -9) SOUND.tap();
-          n.v = [n.v[0] * 0.72, n.v[1] < -6 ? -n.v[1] * 0.42 : 0, n.v[2] * 0.72];
-          n.w *= 0.7;
-        } else if (n.p[1] < 0.4 && y <= R) {
-          if (n.wet === undefined || T - n.wet > 1) (SOUND.plop(n.p[0], n.p[2]), (n.wet = T));
-          n.p[1] = 0.4;
-          n.v = mul(n.v, 0.2);
-          n.v[1] = 0;
-        }
-      }
-      // (it is back on the table by and by)
-      if (n.t > 7) {
-        if (!n.won) row = 0;
-        n.rest = true;
-      }
+  };
+  // a coconut on its way: through the ring, against a bell. (What a friend threw goes through it as well, and only theirs is counted by them)
+  const flies = (n, o) => {
+    if (n.st !== "free" || !hoop || !near1()) return;
+    const a = b3.dot(sub(o, hoop.p), hoop.n),
+      b = b3.dot(sub(n.p, hoop.p), hoop.n);
+    if (!n.won && a * b < 0 && len(sub(n.p, hoop.p)) < 5.8) {
+      if (n.own === (TOGETHER.id || 0)) through(n);
+      else ((n.won = true), (hoop.lit = 1), SOUND.find(2));
+    }
+    for (const q of bells) {
+      if (!q.p) continue;
+      const m = [q.p[0], q.p[1] - 2.4, q.p[2]];
+      if (len(sub(n.p, m)) < 2.8) (ring(q, 1.6, b3.dot(n.v, hoop.n) > 0 ? 1 : -1), (n.v = mul(n.v, -0.35)));
     }
   };
   return {
     start: h => {
       H = h;
       A = h.api;
+      HELD.kind("nut", {
+        name: "coconut",
+        r: R,
+        reach: 2.9,
+        life: 7,
+        quiet: true, // (without a headset there is a button for it here)
+        home: q => i && near1() && q.k !== undefined && { p: home(q.k), R: [Math.cos(q.k), 0, -Math.sin(q.k), 0, 1, 0, Math.sin(q.k), 0, Math.cos(q.k)] }, // prettier-ignore
+        let: q => {
+          if (!q.won && q.t !== undefined && q.thrown) row = 0;
+          q.thrown = true;
+          q.won = false;
+        },
+        step: flies,
+        draw: (q, m, s) => {
+          if (!M) make();
+          s.world = s.world.concat([{ m: M.nut, M: m }]);
+        },
+      });
     },
     tick,
-    // a fist was made there: is something for it to take?
-    takes: (side, p) => {
-      if (!near1()) return false;
-      const n = nuts.filter(n => n.p && !n.by).sort((a, b) => len(sub(a.p, p)) - len(sub(b.p, p)))[0];
-      if (!n || len(sub(n.p, p)) > 4.2) return false;
-      n.by = side;
-      n.v = [0, 0, 0];
-      return true;
-    },
     // is a hand about something that it could take or strike? For whoever wants no menu in the way
-    about: p => near1() && (nuts.some(n => n.p && !n.by && len(sub(n.p, p)) < 4.2) || bells.some(b => b.p && len(sub(b.p, p)) < 6)), // prettier-ignore
+    about: p => near1() && bells.some(b => b.p && len(sub(b.p, p)) < 6), // prettier-ignore
     offer: o => {
       if (!near1() || HEADSET.on) return;
       const m = A.st.me,
         by = (p, r) => p && Math.hypot(p[0] - m.x, p[2] - m.z) < r,
-        n = nuts.find(n => n.rest);
+        n = nuts.find(n => n.st === "home" && n.p);
       if (n && by(home(2), 17))
         o.act = Object.assign(["Throw a coconut", () => {
-          const a = A.st.yaw,
-            t = Math.max(0.12, 0.5 - A.st.pitch * 0.6);
-          n.p = [m.x, m.y + m.size * 0.8, m.z];
-          n.v = [-Math.sin(a) * Math.cos(t) * 66, Math.sin(t) * 66, -Math.cos(a) * Math.cos(t) * 66];
-          n.w = 12;
-          n.rest = n.won = false;
-          n.t = 0;
-          A.strike(m, "throw");
-          SOUND.whoosh();
+          HELD.throwIt(n);
         }], { on: { x: home(2)[0], y: home(2)[1] - 6, z: home(2)[2], size: 12, spot: true } }); // prettier-ignore
       else if (bells[2] && by(bells[2].p, 15))
         o.act = Object.assign(["Ring the bells", () => bells.forEach((b, k) => setTimeout(() => ring(b, 1, 1), k * 190))], { on: { x: bells[2].p[0], y: bells[2].p[1] - 8, z: bells[2].p[2], size: 16, spot: true } }); // prettier-ignore
     },
     scene: s => {
-      if (!near1() || !nuts.length || !nuts[0].p) return;
+      if (!near1() || !bells.length || !bells[0].p) return;
       if (!M) make();
       const yaw = Math.atan2(i.dx, i.dz),
-        L = nuts.map(n => ({ m: M.nut, M: trs(n.p, n.a, 1, n.rest ? 0.3 * Math.sin(n.k * 9) : n.a) }));
+        L = [];
       for (const b of bells) L.push({ m: M.bell[b.k], M: trs(b.p, yaw, 1, b.s * 0.35) });
       const k = 1 + hoop.lit * 0.25;
       L.push({ m: M.ring, M: trs(hoop.p, yaw, [k, k, k]) });
