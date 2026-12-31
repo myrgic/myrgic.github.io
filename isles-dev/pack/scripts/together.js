@@ -4,7 +4,7 @@
 // For a script: TOGETHER.open() (the link), .visit(link), .end(). isles.js calls start, tick, scene, said; what this needs of it comes in start. Author: Cog.
 "use strict";
 const TOGETHER = (() => {
-  const V = 19, // (19 brought Rivet. Since 18 a land out of a pack goes over for the visit: lands.js. Since 17 the host grants the seats in their boat. 16 brought Ornith)
+  const V = 20, // (20 brought Kullt, 19 Rivet. Since 18 a land out of a pack goes over for the visit: lands.js. Since 17 the host grants the seats in their boat. 16 brought Ornith)
     APP = "myrgic.com/isles/" + V + ENVIRONMENT.namespace,
     HOMEPAGE = "https://myrgic.com/isles/play/",
     MOST = 3,

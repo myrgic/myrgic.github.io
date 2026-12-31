@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "350658c"
+  "commit": "246c472"
  },
  "files": [
   {
@@ -35,8 +35,8 @@
   {
    "path": "models/animals.json",
    "mediaType": "application/json",
-   "bytes": 3199550,
-   "sha256": "266a2f0f36d05e1234f1bab572bc2f60489c92adc659e96244f2e21449b41691",
+   "bytes": 3541078,
+   "sha256": "e9734fd1332a1576b7154c8119bb71c293e3bd3afbba94dbfa37bd8b4337c360",
    "annotations": {}
   },
   {
@@ -138,10 +138,17 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-a-plotting-room/a-plotting-room.webp",
+   "path": "news/2026-12-27-engrams/engrams-2.webp",
    "mediaType": "image/webp",
-   "bytes": 30062,
-   "sha256": "bfe059ff407f02850f1d0bcc5ba201267734fd0d3787cd970e11169c79e122fc",
+   "bytes": 34584,
+   "sha256": "c58b19b638b840309fec713dfcdc79a3cb1c84f8e56a155f7b0aa06070c60a97",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-engrams/engrams.webp",
+   "mediaType": "image/webp",
+   "bytes": 62322,
+   "sha256": "2ed7195bc6bd9d7cfd2db4bfdf692e5e144b2f44e040f7d019a09fe229b358e9",
    "annotations": {}
   },
   {
@@ -152,10 +159,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-28-cog-on-greenhorn-isle/cog-on-greenhorn-isle.webp",
+   "path": "news/2026-12-28-a-tidier-developer-mode/a-tidier-developer-mode.webp",
    "mediaType": "image/webp",
-   "bytes": 46150,
-   "sha256": "c6da4238daac4df96a1ba878980061a257fa0055e60f7a0cd4d457b3ff7d7231",
+   "bytes": 111912,
+   "sha256": "aef254b5947acb5837de5a86f8b57e3fb204de68434c239cceeac5b14f3da7b6",
    "annotations": {}
   },
   {
@@ -166,10 +173,73 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-28-isles-0-14/field-guide.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 3272737,
+   "sha256": "350d0969c14b4ab3ee0ebb490ec98e96d091700105a01518fec2c293d35eb203",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-14/field-guide.webp",
+   "mediaType": "image/webp",
+   "bytes": 32738,
+   "sha256": "377a686bb7b550f36231cace160690a47ea888e633350c4130db05f4e0777036",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-14/music.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 2694521,
+   "sha256": "4e61e13be99f3b4d6d0b3a066495b997969a8bde51cbaa861e49d6bb028b8f51",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-14/music.webp",
+   "mediaType": "image/webp",
+   "bytes": 72640,
+   "sha256": "b61fd822eef7098eda299e0a314070c5b5a710ab9fee2af2d26ec093343e2037",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-14/two-islands.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 2105143,
+   "sha256": "b32224006c4c68dfc07645a26febbf73ed72e56c1c6beb39bae19e9fe4b50bdb",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-isles-0-14/two-islands.webp",
+   "mediaType": "image/webp",
+   "bytes": 46566,
+   "sha256": "200febaacad935674dfd3e428c292bbe87a52904e8e7242dabd605bc9decf016",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-28-retro-sprites/retro-sprites.webp",
    "mediaType": "image/webp",
    "bytes": 112716,
    "sha256": "21ac716985800bbb69409c45bf4c45a1603a49f5326a886a0242829044b2e3c0",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-rook-moves-in/rook-moves-in-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 67788,
+   "sha256": "13e1b2d5ba0c8cfccac363aad51293271ffe0a0b30412bf49c87c6e063d7597d",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-rook-moves-in/rook-moves-in-3.webp",
+   "mediaType": "image/webp",
+   "bytes": 74872,
+   "sha256": "cfcc4139c30f5816e025f8f936d6df80340eda4205ffb5d2cf8865fe8a0ef3c1",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-28-rook-moves-in/rook-moves-in.webp",
+   "mediaType": "image/webp",
+   "bytes": 58672,
+   "sha256": "83b95ef8e38d18c9f80051c3c12af079827852a1210a2820bc2d3725ab3c9f5b",
    "annotations": {}
   },
   {
@@ -198,20 +268,6 @@
    "mediaType": "image/webp",
    "bytes": 63666,
    "sha256": "4ad53ea79566e9e0b02d3627c1719103bb940f91fa252202cb4d1dfa1846fd0c",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-weather-worth-watching/weather-worth-watching.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 1246914,
-   "sha256": "3ffbd0a371af9c7c87897e21b1d57132e85c8690c12db2527655ca8158bb36ad",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-weather-worth-watching/weather-worth-watching.webp",
-   "mediaType": "image/webp",
-   "bytes": 39376,
-   "sha256": "75dd64162c97a2979a3bc24022964285eca6507d870e044b3c55b43c012a4f95",
    "annotations": {}
   },
   {
@@ -656,6 +712,20 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-31-nice-shoes-mate/nice-shoes-mate.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 767985,
+   "sha256": "4981fdeefd3bcc469b0066d31b676cfc431f6eec594692b68ea00fa10b2ee7bd",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-nice-shoes-mate/nice-shoes-mate.webp",
+   "mediaType": "image/webp",
+   "bytes": 26114,
+   "sha256": "90ced7a8680e6b0ddaced7dc748f07d033103c7cf054ebc5a06e6d6b311d9254",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-31-rivet-is-back/rivet-is-back.webp",
    "mediaType": "image/webp",
    "bytes": 74144,
@@ -675,7 +745,7 @@
    "bytes": 29221,
    "sha256": "c88a41fc5dcdf84ddbf12502f23342de557c7eb80fa939e4d013f5f79df6fd05",
    "annotations": {
-    "order": 104
+    "order": 105
    }
   },
   {
@@ -684,7 +754,7 @@
    "bytes": 9207,
    "sha256": "8c4b8328cffd702e49f9531a71ba1cabf0255f15db67aada0bddaddfc93390ac",
    "annotations": {
-    "order": 94
+    "order": 95
    }
   },
   {
@@ -693,7 +763,7 @@
    "bytes": 45436,
    "sha256": "f18d4503cc6e2beddbdb74e7ed6ff81be5f40187d3746372fe749c2c85a5c5f1",
    "annotations": {
-    "order": 171
+    "order": 172
    }
   },
   {
@@ -702,7 +772,7 @@
    "bytes": 7926,
    "sha256": "2ddb013eaecaf452fc637ac573e631f6aa78676009afc0e004eab7dd40bdb172",
    "annotations": {
-    "order": 218
+    "order": 219
    }
   },
   {
@@ -711,7 +781,7 @@
    "bytes": 12145,
    "sha256": "b4880255fb852acd326b6b4b803b9ef07639d30ca5213a9835ad3e4ee5ba0b1f",
    "annotations": {
-    "order": 78
+    "order": 79
    }
   },
   {
@@ -720,7 +790,7 @@
    "bytes": 19124,
    "sha256": "d41ebb3a02661d9a63246dbaf849eb5d5e75164850a3e86d94dcebecd060eeeb",
    "annotations": {
-    "order": 150
+    "order": 151
    }
   },
   {
@@ -729,7 +799,7 @@
    "bytes": 34457,
    "sha256": "b02e0eca217bff7b349c033da434898ad871b27ed55b54f91d3e9579e508cc43",
    "annotations": {
-    "order": 103
+    "order": 104
    }
   },
   {
@@ -738,7 +808,7 @@
    "bytes": 15079,
    "sha256": "c084459f3d366aa18980dd6819247558b44d1158d19fd008b45d659f36dc217b",
    "annotations": {
-    "order": 226
+    "order": 227
    }
   },
   {
@@ -747,7 +817,7 @@
    "bytes": 3344,
    "sha256": "449c2836471d64c8a40d1ad7ddd58cebe05867f7c4a9372f3432b130c01c5e64",
    "annotations": {
-    "order": 230
+    "order": 231
    }
   },
   {
@@ -756,7 +826,7 @@
    "bytes": 8536,
    "sha256": "8c58b714c8a3498a3cb435b9aa87cf491954c5f3a65a893922eaa3b52513dada",
    "annotations": {
-    "order": 167
+    "order": 168
    }
   },
   {
@@ -765,7 +835,7 @@
    "bytes": 34827,
    "sha256": "ec6aa18f8a6873b178c83d21cf62d8fe6f221474654c8e44b444cde232660580",
    "annotations": {
-    "order": 191
+    "order": 192
    }
   },
   {
@@ -774,7 +844,7 @@
    "bytes": 15311,
    "sha256": "cbae73dbc8c26d9b8e76d049ccf9b4ba0355c0dbe0d340cc05f851a4e87ab1b9",
    "annotations": {
-    "order": 106
+    "order": 107
    }
   },
   {
@@ -783,7 +853,7 @@
    "bytes": 48337,
    "sha256": "4f7b0f520c1c564c0c854f08c2733c5df0b545ec17455ed0c246543aab09ef4c",
    "annotations": {
-    "order": 168
+    "order": 169
    }
   },
   {
@@ -792,7 +862,7 @@
    "bytes": 9840,
    "sha256": "2abb0f33518c0596779449435e99fbb5bb6964b11a086c56b6e36b841da7e98a",
    "annotations": {
-    "order": 110
+    "order": 111
    }
   },
   {
@@ -801,7 +871,7 @@
    "bytes": 41172,
    "sha256": "88bd69a9515861cb41d561c84ed8fe9249073baf059d3b8f34b518e4320c80c6",
    "annotations": {
-    "order": 158
+    "order": 159
    }
   },
   {
@@ -810,7 +880,7 @@
    "bytes": 17786,
    "sha256": "ea4b79af65fbea3d03b8f37f48235a705acb35747c30c0bf4fe4e4d264fcee6c",
    "annotations": {
-    "order": 155
+    "order": 156
    }
   },
   {
@@ -819,7 +889,7 @@
    "bytes": 28882,
    "sha256": "d05a251cb97ba1c8671b319cf22e0916500d84a522d26dc118ea264b83f5ca95",
    "annotations": {
-    "order": 224
+    "order": 225
    }
   },
   {
@@ -828,7 +898,7 @@
    "bytes": 106306,
    "sha256": "ea83a3b23305a18d2ece0bf6fcd61cd32aa13f81979c16c09c80e1e81a8d515c",
    "annotations": {
-    "order": 135
+    "order": 136
    }
   },
   {
@@ -837,7 +907,7 @@
    "bytes": 16475,
    "sha256": "e0d4bf4a8bcfe0d61fd34793deee5e1215b220dd7e9a59d2324afacc2463e624",
    "annotations": {
-    "order": 172
+    "order": 173
    }
   },
   {
@@ -846,7 +916,7 @@
    "bytes": 30270,
    "sha256": "96b327b944a597f84de8145d8c8f99f6c9d89c82cca58d42f7b475202e438b19",
    "annotations": {
-    "order": 84
+    "order": 85
    }
   },
   {
@@ -855,7 +925,7 @@
    "bytes": 48313,
    "sha256": "a085b3173098414b03daa2a98fe10aba4f8a5ef5927117c18cfeea26248ae383",
    "annotations": {
-    "order": 85
+    "order": 86
    }
   },
   {
@@ -864,7 +934,7 @@
    "bytes": 6100,
    "sha256": "ab994387642e4774e2592e91abc7b72121c3d5198cdaba2631e81f24e9fb2ee3",
    "annotations": {
-    "order": 170
+    "order": 171
    }
   },
   {
@@ -873,7 +943,7 @@
    "bytes": 8293,
    "sha256": "358bdb5891cca8ecfcf7a31140805e59f5f3dfa1c4cf2425f4a1e2ecc700949e",
    "annotations": {
-    "order": 192
+    "order": 193
    }
   },
   {
@@ -882,7 +952,7 @@
    "bytes": 3241,
    "sha256": "587e57cd769bfc11b5d28d9465f0a104fcafca7f80f82621d9fa4de0dd79afe2",
    "annotations": {
-    "order": 37
+    "order": 38
    }
   },
   {
@@ -891,7 +961,7 @@
    "bytes": 21680,
    "sha256": "b2877eeed51d41aafef64cd277af454ceaca4ec325ac979866486b36264293da",
    "annotations": {
-    "order": 56
+    "order": 57
    }
   },
   {
@@ -900,7 +970,7 @@
    "bytes": 8578,
    "sha256": "8fa09d210a005d2c8a1826085801971e069269c6e9d8ff1a26e84b9afa8851fb",
    "annotations": {
-    "order": 57
+    "order": 58
    }
   },
   {
@@ -909,7 +979,7 @@
    "bytes": 32207,
    "sha256": "57507c71d5faabadde9cb2efac06e2f293d8a830492e87556d940d3ab8319457",
    "annotations": {
-    "order": 147
+    "order": 148
    }
   },
   {
@@ -918,7 +988,7 @@
    "bytes": 9300,
    "sha256": "e65501f887d1d1934a195452c0bb6c01a8e36d144498b0dbbf12189bb59ef3f2",
    "annotations": {
-    "order": 146
+    "order": 147
    }
   },
   {
@@ -927,7 +997,7 @@
    "bytes": 5575,
    "sha256": "e357fb821b66c2e6b4d610b525354bed227a1413000bbec7b04198f810293b6e",
    "annotations": {
-    "order": 63
+    "order": 64
    }
   },
   {
@@ -936,7 +1006,7 @@
    "bytes": 36814,
    "sha256": "18267b2d6d66d3cc3c483f3359a87930a4292b41db659eebe8614dd3d6518072",
    "annotations": {
-    "order": 177
+    "order": 178
    }
   },
   {
@@ -945,7 +1015,7 @@
    "bytes": 6974,
    "sha256": "d0fb8b41040d65c11bf0f46367f1818039eee2e4ca9c976560a48526504366d5",
    "annotations": {
-    "order": 201
+    "order": 202
    }
   },
   {
@@ -954,7 +1024,7 @@
    "bytes": 13270,
    "sha256": "8c6e1a4295715bd9c16439f08625fea5e2276e11dd22c147d233bb948510189c",
    "annotations": {
-    "order": 124
+    "order": 125
    }
   },
   {
@@ -963,7 +1033,7 @@
    "bytes": 15952,
    "sha256": "cae82d34ec8a7321f126f6dd0decbcb259194e37b1b7b1d29931482d59801abd",
    "annotations": {
-    "order": 182
+    "order": 183
    }
   },
   {
@@ -972,7 +1042,7 @@
    "bytes": 15227,
    "sha256": "634989581aaada3f4d988cad4f608a156b2d2b88d80e5c3da9c204efadaa2491",
    "annotations": {
-    "order": 194
+    "order": 195
    }
   },
   {
@@ -981,7 +1051,7 @@
    "bytes": 21693,
    "sha256": "bd31e4ef3e48ec40fbfd4b5f91d38c6ebe005f566843451e76ea3c97a34e6348",
    "annotations": {
-    "order": 69
+    "order": 70
    }
   },
   {
@@ -990,7 +1060,7 @@
    "bytes": 14558,
    "sha256": "d5a6a91df8ec355ec71116e455fa173e5ae6966afa715bf12e076b49b542014e",
    "annotations": {
-    "order": 67
+    "order": 68
    }
   },
   {
@@ -999,7 +1069,7 @@
    "bytes": 18241,
    "sha256": "cab69492d9566702e732ad2b0ab25e7f6a041d9da605850ba2fa1706457ee9ab",
    "annotations": {
-    "order": 130
+    "order": 131
    }
   },
   {
@@ -1008,7 +1078,7 @@
    "bytes": 12914,
    "sha256": "d78abfa9387a7c0c1fc8f40430d84c3a61a33b5bedbaa990bf2948de730f4cb5",
    "annotations": {
-    "order": 92
+    "order": 93
    }
   },
   {
@@ -1017,7 +1087,7 @@
    "bytes": 17198,
    "sha256": "2f8f4aec2b33885b75528e253a9f2e013592e57308a58effb4bb6a3c42bcd4cf",
    "annotations": {
-    "order": 54
+    "order": 55
    }
   },
   {
@@ -1026,7 +1096,7 @@
    "bytes": 24672,
    "sha256": "6aa5abb8fdff26bc1a6ae84b2a913ad8c56129a07e04665e0f2fe63fba7e7fa8",
    "annotations": {
-    "order": 74
+    "order": 75
    }
   },
   {
@@ -1035,7 +1105,7 @@
    "bytes": 29789,
    "sha256": "331683ea0043cd456823941c64247a604c7d4c79f6175bba8400e17c1662973e",
    "annotations": {
-    "order": 145
+    "order": 146
    }
   },
   {
@@ -1044,7 +1114,7 @@
    "bytes": 6803,
    "sha256": "a5214ccfe18c877e75eec194bf4b2aca1dab874c1585677e1808c5bbea84d082",
    "annotations": {
-    "order": 131
+    "order": 132
    }
   },
   {
@@ -1053,7 +1123,7 @@
    "bytes": 15368,
    "sha256": "2893ede999fc30b8b581911596822465c1183218e95a511db302e483c07b725c",
    "annotations": {
-    "order": 91
+    "order": 92
    }
   },
   {
@@ -1062,7 +1132,7 @@
    "bytes": 8587,
    "sha256": "104cd28006ffb13a5d8f32e913c70a99ee80c1877488f284d57ba5d2a4f459d9",
    "annotations": {
-    "order": 160
+    "order": 161
    }
   },
   {
@@ -1071,7 +1141,7 @@
    "bytes": 23954,
    "sha256": "9f4e5634d4a1afb76137abe77be730d8a81ca0723a27e0572e35a34a299d3d4c",
    "annotations": {
-    "order": 132
+    "order": 133
    }
   },
   {
@@ -1080,7 +1150,7 @@
    "bytes": 36420,
    "sha256": "3a4094f3e43f489a7aa62c501cbad7dcf5bb8acada1fbc62fe7dec80e0c3bee4",
    "annotations": {
-    "order": 156
+    "order": 157
    }
   },
   {
@@ -1089,7 +1159,7 @@
    "bytes": 19765,
    "sha256": "7a31cfd2226a80903b1bf808e69cb7195b877f791ce9a2a2e2feeaf64d774de3",
    "annotations": {
-    "order": 220
+    "order": 221
    }
   },
   {
@@ -1098,7 +1168,7 @@
    "bytes": 9654,
    "sha256": "854daf2ffaa3ddf4588917cef1920504f8f5c0f182c0f62dc2743e96c691cf2b",
    "annotations": {
-    "order": 207
+    "order": 208
    }
   },
   {
@@ -1107,7 +1177,7 @@
    "bytes": 16906,
    "sha256": "2f893ad3beb8019c94e3409829b588637c987d750a364c984a584893a4f00afd",
    "annotations": {
-    "order": 166
+    "order": 167
    }
   },
   {
@@ -1116,7 +1186,7 @@
    "bytes": 4691,
    "sha256": "ae9c67f35ff42e7696bb1dadb2ce0e7ca4e87fac633a9c9da3f4bb19ba8de83f",
    "annotations": {
-    "order": 42
+    "order": 43
    }
   },
   {
@@ -1125,7 +1195,7 @@
    "bytes": 7297,
    "sha256": "b91d9b87870195152bfb7f228c28b187e21343c98788d6f7cade8b47a402fcc7",
    "annotations": {
-    "order": 229
+    "order": 230
    }
   },
   {
@@ -1134,7 +1204,7 @@
    "bytes": 2664,
    "sha256": "b3b736fa9c62a85214774874067cb21ba65662b4054c13fc8df1aa3c87967ca5",
    "annotations": {
-    "order": 209
+    "order": 210
    }
   },
   {
@@ -1143,7 +1213,7 @@
    "bytes": 9738,
    "sha256": "de027bffbbd0ca8c30268b16e1765b3c0c3955935c34a63de8508a6c408b702f",
    "annotations": {
-    "order": 190
+    "order": 191
    }
   },
   {
@@ -1152,7 +1222,7 @@
    "bytes": 36011,
    "sha256": "dd096b4b92d14996438204cfde2a83d83418a988acbd9232caffee8d4fb0c803",
    "annotations": {
-    "order": 222
+    "order": 223
    }
   },
   {
@@ -1161,7 +1231,7 @@
    "bytes": 25007,
    "sha256": "9323670e1c6e4f6b392e23afe3fb029ca037c1c34d664caf838937f96f27a137",
    "annotations": {
-    "order": 164
+    "order": 165
    }
   },
   {
@@ -1170,7 +1240,7 @@
    "bytes": 9276,
    "sha256": "d6d4015e17c8effd81c84426b78157bf82e6f62ee1d4a64fc1d020cb70a2045e",
    "annotations": {
-    "order": 181
+    "order": 182
    }
   },
   {
@@ -1179,7 +1249,7 @@
    "bytes": 7596,
    "sha256": "d83b3ad56458fcc4f337b597d74f08bb0bcebc640cdbb55bc945b53908ecf4dd",
    "annotations": {
-    "order": 40
+    "order": 41
    }
   },
   {
@@ -1188,7 +1258,7 @@
    "bytes": 20787,
    "sha256": "fca5abe10b84774f3d70307fccaa82692532f45b6f86111124450755ac567074",
    "annotations": {
-    "order": 66
+    "order": 67
    }
   },
   {
@@ -1197,7 +1267,7 @@
    "bytes": 11287,
    "sha256": "f92aef4d49d73e928ba6f11175d4adc1b75d21a9ed6f94316d225c085f1b8fb7",
    "annotations": {
-    "order": 114
+    "order": 115
    }
   },
   {
@@ -1206,7 +1276,7 @@
    "bytes": 59877,
    "sha256": "c0d56af81bf8341edf7c54f2e25e5bd0d3df41dd7894a5ffe38309a83bd55426",
    "annotations": {
-    "order": 77
+    "order": 78
    }
   },
   {
@@ -1215,7 +1285,7 @@
    "bytes": 165006,
    "sha256": "4f8b101d01e434ff5ac636c3e9e78c0f4ad87d36e0c90cf5b7f5407236ea0e82",
    "annotations": {
-    "order": 62
+    "order": 63
    }
   },
   {
@@ -1224,7 +1294,7 @@
    "bytes": 4087,
    "sha256": "6071e919a1a6a743eb31ff0824735b593ac67afb59d903fd22623377e4091448",
    "annotations": {
-    "order": 183
+    "order": 184
    }
   },
   {
@@ -1233,7 +1303,7 @@
    "bytes": 29875,
    "sha256": "5608c7be41eb5415a245487a25c891b66e57d63109c63653baa61fa7081b1237",
    "annotations": {
-    "order": 72
+    "order": 73
    }
   },
   {
@@ -1242,7 +1312,7 @@
    "bytes": 6153,
    "sha256": "485694d540408961c07d8b5c1fe00c9e6747e65b4d6f5bb2be4664e748c9816e",
    "annotations": {
-    "order": 157
+    "order": 158
    }
   },
   {
@@ -1251,7 +1321,7 @@
    "bytes": 6204,
    "sha256": "2e5fa44f79addc984d82c818e75ee1ddc71afaa6ef25d1043833309bd7cb26f6",
    "annotations": {
-    "order": 213
+    "order": 214
    }
   },
   {
@@ -1260,7 +1330,7 @@
    "bytes": 22938,
    "sha256": "5a19dd4da0347d82b2e434f432e2fbdcb67caf4e022a1813dae7cf094595386d",
    "annotations": {
-    "order": 186
+    "order": 187
    }
   },
   {
@@ -1269,16 +1339,16 @@
    "bytes": 83474,
    "sha256": "9c4e7beb486023703ba7dba6857bf2b6922fafa84841d67f99df6148fe317d4c",
    "annotations": {
-    "order": 140
+    "order": 141
    }
   },
   {
    "path": "scripts/greenhorn.js",
    "mediaType": "text/javascript",
-   "bytes": 26348,
-   "sha256": "74b765e404a3ac8a207a3260e62f04b9c57d7276eac7fdf57dcd7afcc55df2e7",
+   "bytes": 26399,
+   "sha256": "13c89d470894a25dd9498f705cf64c1ca6eb97e70ef5343645e458dba73254e2",
    "annotations": {
-    "order": 178
+    "order": 179
    }
   },
   {
@@ -1287,7 +1357,7 @@
    "bytes": 6578,
    "sha256": "9307abec23dca894bd704465f56cddb029027d4d52b85458a480f400c6dd2b14",
    "annotations": {
-    "order": 179
+    "order": 180
    }
   },
   {
@@ -1296,7 +1366,7 @@
    "bytes": 18966,
    "sha256": "9a6c1b9d23841027708441a5d6434dc13bc64bff37c14e94b5e1c12659e5d545",
    "annotations": {
-    "order": 51
+    "order": 52
    }
   },
   {
@@ -1305,7 +1375,7 @@
    "bytes": 20070,
    "sha256": "486c2f3873989aed92a1ece04e7174de5618c9c5194bd140078c2d6b3aabaded",
    "annotations": {
-    "order": 193
+    "order": 194
    }
   },
   {
@@ -1314,7 +1384,7 @@
    "bytes": 9969,
    "sha256": "b28a89cc23b4b481d8a930cc2fae6176110d4b6a19e8648f94b8f817d84bf7f9",
    "annotations": {
-    "order": 212
+    "order": 213
    }
   },
   {
@@ -1323,7 +1393,7 @@
    "bytes": 6222,
    "sha256": "e25f509cae01a700dc5a04521ff4a5a44b8b0debabe0b801d8c502d1c77bf5a8",
    "annotations": {
-    "order": 142
+    "order": 143
    }
   },
   {
@@ -1332,7 +1402,7 @@
    "bytes": 16298,
    "sha256": "6bd55a87005d9c8a3fc874dce32d6f1fbced957efc1e95b44f962ac1ff2b4518",
    "annotations": {
-    "order": 96
+    "order": 97
    }
   },
   {
@@ -1341,7 +1411,7 @@
    "bytes": 3673,
    "sha256": "3938279d23c174de99fdf5476cedf46472f9324833b4281e167e60414433f642",
    "annotations": {
-    "order": 39
+    "order": 40
    }
   },
   {
@@ -1350,7 +1420,7 @@
    "bytes": 22773,
    "sha256": "b853386a2d5497b4156699189c957546ae7f7bbf1276dbe31721d7849a8cbfeb",
    "annotations": {
-    "order": 219
+    "order": 220
    }
   },
   {
@@ -1359,7 +1429,7 @@
    "bytes": 43722,
    "sha256": "41acf6d6a20b3fa5e6f92a32e47be77f6a5340c018a2f149236bb281fac26daa",
    "annotations": {
-    "order": 204
+    "order": 205
    }
   },
   {
@@ -1368,7 +1438,7 @@
    "bytes": 5590,
    "sha256": "d2575db3f698a6f05195a5938fef5564736f653a0af09dd66e3e8de600a42755",
    "annotations": {
-    "order": 223
+    "order": 224
    }
   },
   {
@@ -1377,7 +1447,7 @@
    "bytes": 4773,
    "sha256": "1b89789ea6f0ecfbcc7a9b70360d34a77047fe1494cd180f62e20a96a8609bd4",
    "annotations": {
-    "order": 87
+    "order": 88
    }
   },
   {
@@ -1386,7 +1456,7 @@
    "bytes": 8242,
    "sha256": "d8ee6a4774fa8c2e9d30710248340590150861629a0f3781562d0db700c005d3",
    "annotations": {
-    "order": 121
+    "order": 122
    }
   },
   {
@@ -1395,7 +1465,7 @@
    "bytes": 4448,
    "sha256": "fcc3cba23e28a575960a64f811d1232b3a475c0599b93458d1f881790d59d610",
    "annotations": {
-    "order": 238
+    "order": 239
    }
   },
   {
@@ -1404,7 +1474,7 @@
    "bytes": 3905,
    "sha256": "ed32c1242cef3fd5fb8f85f88adb9010d7fcc74ff87183deddd19ea83474f5be",
    "annotations": {
-    "order": 232
+    "order": 233
    }
   },
   {
@@ -1413,7 +1483,7 @@
    "bytes": 52507,
    "sha256": "12e6ff08d5608d9bc334e7520d0e4fbdf5651647316476c16fd0adf307e64ea2",
    "annotations": {
-    "order": 73
+    "order": 74
    }
   },
   {
@@ -1422,7 +1492,7 @@
    "bytes": 54923,
    "sha256": "3e3186883d2c15f0a9a7259b2f51effd53f64fc54fa0f62c945916870a26e02d",
    "annotations": {
-    "order": 107
+    "order": 108
    }
   },
   {
@@ -1431,7 +1501,7 @@
    "bytes": 290117,
    "sha256": "7cbe7aa646d7ad2e7eea9d3c05d0ea17a5461f6739d2f468e183e59594f1778b",
    "annotations": {
-    "order": 239
+    "order": 240
    }
   },
   {
@@ -1440,7 +1510,7 @@
    "bytes": 64495,
    "sha256": "798a0ca3a7351755e7bcd71e79ed8a689e8a69b91a6d1eecbbe96f3a37925e16",
    "annotations": {
-    "order": 108
+    "order": 109
    }
   },
   {
@@ -1449,7 +1519,7 @@
    "bytes": 8660,
    "sha256": "4300fb79859bb06c29a6d26495feb4a2c624cf565da3f01fa4685f02a0136fdc",
    "annotations": {
-    "order": 136
+    "order": 137
    }
   },
   {
@@ -1458,7 +1528,7 @@
    "bytes": 6801,
    "sha256": "e9a75c8995d49b8d47dee5e6315c05475b9355a89bc139e691f09e9f658837b0",
    "annotations": {
-    "order": 127
+    "order": 128
    }
   },
   {
@@ -1467,7 +1537,7 @@
    "bytes": 102996,
    "sha256": "b5ae50c11b51ba2e26e667bf13fdebd2c9f07703ba1ffe948e05d4cda2cb1204",
    "annotations": {
-    "order": 55
+    "order": 56
    }
   },
   {
@@ -1476,7 +1546,7 @@
    "bytes": 52602,
    "sha256": "8ee557cd7044e932eea2f82d4225846d7ec2d205efd6fd22f36598fc793f1614",
    "annotations": {
-    "order": 50
+    "order": 51
    }
   },
   {
@@ -1485,7 +1555,7 @@
    "bytes": 34932,
    "sha256": "49ffa3d07c6e41abcc443b258d0e6536194114b3e8324424fd150e63a1b47aeb",
    "annotations": {
-    "order": 49
+    "order": 50
    }
   },
   {
@@ -1494,7 +1564,7 @@
    "bytes": 10807,
    "sha256": "b0bd65fd71a655f33e97691a5a747b3cba7cf64277d379089a352343e10cf157",
    "annotations": {
-    "order": 165
+    "order": 166
    }
   },
   {
@@ -1503,7 +1573,7 @@
    "bytes": 13806,
    "sha256": "9e9887e44ab69702ee6c2ecde8e7dc908f9b2c808f67c5e11fc10fa80ea407eb",
    "annotations": {
-    "order": 71
+    "order": 72
    }
   },
   {
@@ -1512,7 +1582,7 @@
    "bytes": 54362,
    "sha256": "ea964da871eb26821d695cfa426ffe983af414b3755dd4262424265a06863722",
    "annotations": {
-    "order": 180
+    "order": 181
    }
   },
   {
@@ -1521,7 +1591,7 @@
    "bytes": 6075,
    "sha256": "5f07b60df0f487944352858f2bdad50680ed588b4f8e48d55d874f47a98059eb",
    "annotations": {
-    "order": 221
+    "order": 222
    }
   },
   {
@@ -1530,7 +1600,7 @@
    "bytes": 5555,
    "sha256": "734d80be44208602d63d1399c31ec939b8026c7d1bb4115f5410b2cc6552235b",
    "annotations": {
-    "order": 126
+    "order": 127
    }
   },
   {
@@ -1539,7 +1609,7 @@
    "bytes": 45234,
    "sha256": "bb41ad2dbfe21f89f36208e3e538fbaf539159ed0d7fd9299c8dd1f175ff6ce1",
    "annotations": {
-    "order": 163
+    "order": 164
    }
   },
   {
@@ -1548,7 +1618,7 @@
    "bytes": 11014,
    "sha256": "b09403890fd4250464b08edeb8a3ee288a4aa635c5136dc66f093290f44d1303",
    "annotations": {
-    "order": 44
+    "order": 45
    }
   },
   {
@@ -1557,7 +1627,7 @@
    "bytes": 7788,
    "sha256": "d75820f5a7bcc2180ce8483fdd05b90fefb3bb644774dbeff93b37d81e369719",
    "annotations": {
-    "order": 81
+    "order": 82
    }
   },
   {
@@ -1566,7 +1636,7 @@
    "bytes": 14428,
    "sha256": "553e81ab35cc71202cf6839b6c19bfb9b98aeebb16359e5c30b2c313ff30bb5a",
    "annotations": {
-    "order": 125
+    "order": 126
    }
   },
   {
@@ -1575,7 +1645,7 @@
    "bytes": 33031,
    "sha256": "00937da24f118069249e77c6cc6d9627fdbcdd7cd08505fe8e1a3323daa50ea4",
    "annotations": {
-    "order": 144
+    "order": 145
    }
   },
   {
@@ -1584,7 +1654,7 @@
    "bytes": 43982,
    "sha256": "1c5f70c2622e58ecd5d3cbc8ad6e6bb23c71789db18d9794347a5f2588081221",
    "annotations": {
-    "order": 138
+    "order": 139
    }
   },
   {
@@ -1593,7 +1663,7 @@
    "bytes": 2507,
    "sha256": "4b1eb0cd174bddf79b6edc72e9f45ca594628f1f6196f67c6ebfbf114c7816d5",
    "annotations": {
-    "order": 129
+    "order": 130
    }
   },
   {
@@ -1602,16 +1672,16 @@
    "bytes": 45404,
    "sha256": "8b8df4f1de8351b34687137461a5883b211b573883a5abec9be8cef0899d4ab6",
    "annotations": {
-    "order": 120
+    "order": 121
    }
   },
   {
    "path": "scripts/made.js",
    "mediaType": "text/javascript",
-   "bytes": 78907,
-   "sha256": "04f903769ae745266c361fd7875dc4b940c6ca28cef6889dbbf57282b62466ce",
+   "bytes": 78930,
+   "sha256": "557e76eac6318f2a7bfbf030a6783fd7a645a718f4c0cd75ceae04fd9e9c8426",
    "annotations": {
-    "order": 65
+    "order": 66
    }
   },
   {
@@ -1620,7 +1690,7 @@
    "bytes": 25408,
    "sha256": "22b1bd06629c92c2137c078dabe4109bbb38196f8e61a81245f2eec68ce82bf5",
    "annotations": {
-    "order": 47
+    "order": 48
    }
   },
   {
@@ -1629,7 +1699,7 @@
    "bytes": 25597,
    "sha256": "947b5d056040b9694d1a7d9b634d1ced9fea63f71ed9eb4630f2f2fc02c4a568",
    "annotations": {
-    "order": 58
+    "order": 59
    }
   },
   {
@@ -1638,7 +1708,7 @@
    "bytes": 23882,
    "sha256": "4868432bf59635e232799c76d600c729ac63f89b483eefc01a5a428cb6c4396d",
    "annotations": {
-    "order": 139
+    "order": 140
    }
   },
   {
@@ -1647,7 +1717,7 @@
    "bytes": 37533,
    "sha256": "f7c6b0f635d8c234bfd2e78ddba9ef5d5ebea7c320c8bace1365656aa9864080",
    "annotations": {
-    "order": 159
+    "order": 160
    }
   },
   {
@@ -1656,7 +1726,7 @@
    "bytes": 2474,
    "sha256": "e4c243da74a2b37452e44233253270b039baf2f2f13bed0c6fa5873fca2cb004",
    "annotations": {
-    "order": 235
+    "order": 236
    }
   },
   {
@@ -1665,7 +1735,7 @@
    "bytes": 10258,
    "sha256": "749ec0fe7d782774ccd871d66bd112e7706985d08f55beb32d297a29e318cb97",
    "annotations": {
-    "order": 68
+    "order": 69
    }
   },
   {
@@ -1674,7 +1744,7 @@
    "bytes": 32965,
    "sha256": "bfca3a99e5bb86414fab107ba39e436ecb2b05e4edc03bda44c6d4c6cbbd489c",
    "annotations": {
-    "order": 211
+    "order": 212
    }
   },
   {
@@ -1683,7 +1753,7 @@
    "bytes": 13579,
    "sha256": "f5502b19d4e024cdf66eba049ddcbf91accc152fdcc80313f4276eea6fc0e4c9",
    "annotations": {
-    "order": 202
+    "order": 203
    }
   },
   {
@@ -1692,7 +1762,7 @@
    "bytes": 65487,
    "sha256": "dae1bb415701b511160bf9c64f209bbd0db83a186042b4ed995fec8092f308b8",
    "annotations": {
-    "order": 175
+    "order": 176
    }
   },
   {
@@ -1701,7 +1771,7 @@
    "bytes": 14376,
    "sha256": "1f8d6cd18042f9a4b04184311992402b81bfd02e765ebd3fdb063a0e2f2f8b47",
    "annotations": {
-    "order": 205
+    "order": 206
    }
   },
   {
@@ -1710,7 +1780,7 @@
    "bytes": 4004,
    "sha256": "982ec41355564c1a4d9c36b65e41e21cdcfe670c9b5c5da0fd6b080153125afa",
    "annotations": {
-    "order": 216
+    "order": 217
    }
   },
   {
@@ -1719,7 +1789,7 @@
    "bytes": 22448,
    "sha256": "e1c6b9498478fc2a5b6c8039bed54e5f525e5ee49b98283e04ad21e74bf5781e",
    "annotations": {
-    "order": 137
+    "order": 138
    }
   },
   {
@@ -1728,7 +1798,7 @@
    "bytes": 3192,
    "sha256": "6fad3bcd93d24cd574d098c47744baff890e6b7e9f12ae6174725b2199764177",
    "annotations": {
-    "order": 184
+    "order": 185
    }
   },
   {
@@ -1737,7 +1807,7 @@
    "bytes": 6192,
    "sha256": "4240e22fd7784b55c4f9754538601213b80c09a3417712f3246032c1eab1cc1d",
    "annotations": {
-    "order": 227
+    "order": 228
    }
   },
   {
@@ -1746,7 +1816,7 @@
    "bytes": 70240,
    "sha256": "aecb713e0476bfdb23fe267f9a116dfd438807f7dfe6dccefee5ee4a0ddffd89",
    "annotations": {
-    "order": 53
+    "order": 54
    }
   },
   {
@@ -1755,7 +1825,7 @@
    "bytes": 20830,
    "sha256": "ba2feebc4e3213691cdfc02d4ed804f1d2c516661a181c83ddd5e30f6931bbf1",
    "annotations": {
-    "order": 231
+    "order": 232
    }
   },
   {
@@ -1764,7 +1834,7 @@
    "bytes": 48349,
    "sha256": "94ce818fcb4444f22930fb4e19ddc58f878ca5ad14ed4a3ceb660b2a3dc6d371",
    "annotations": {
-    "order": 70
+    "order": 71
    }
   },
   {
@@ -1773,7 +1843,7 @@
    "bytes": 7030,
    "sha256": "0346b8d2e8042ff83237d733ef44bac4cf92c6a2a8e11a0070d2c22f103304eb",
    "annotations": {
-    "order": 234
+    "order": 235
    }
   },
   {
@@ -1782,7 +1852,7 @@
    "bytes": 9249,
    "sha256": "038f10d1e32989b5f841ab7461bbacc30eb47530f4151fe4aaa48e7830b8e924",
    "annotations": {
-    "order": 199
+    "order": 200
    }
   },
   {
@@ -1791,7 +1861,7 @@
    "bytes": 20336,
    "sha256": "f284a4a2a4c6554309de34799cf171195c175f74d24a84858f2c36220e8e472a",
    "annotations": {
-    "order": 188
+    "order": 189
    }
   },
   {
@@ -1800,7 +1870,7 @@
    "bytes": 28667,
    "sha256": "f50cfd6c03becb961cd9f66fff823e4aa6fb09c93baee5ee5e6dec3a26de548c",
    "annotations": {
-    "order": 141
+    "order": 142
    }
   },
   {
@@ -1809,7 +1879,7 @@
    "bytes": 10461,
    "sha256": "ea2569268360eb4769823f0561e868e4cdef3e3a84f95edb11c8011164f9b7ac",
    "annotations": {
-    "order": 169
+    "order": 170
    }
   },
   {
@@ -1818,7 +1888,7 @@
    "bytes": 28063,
    "sha256": "52c5d32b5641f3bd73c579b60307955cefaf68c4fdcceb12484e212d7c8740cc",
    "annotations": {
-    "order": 195
+    "order": 196
    }
   },
   {
@@ -1827,7 +1897,7 @@
    "bytes": 6562,
    "sha256": "711c11481ea898c37ab76fa02943ad94357c4bbf0e4bd572ad0765f65f4fcc7a",
    "annotations": {
-    "order": 64
+    "order": 65
    }
   },
   {
@@ -1836,7 +1906,7 @@
    "bytes": 14056,
    "sha256": "5e8daaf8bb99ead2d5f19e64a15baf57c9de0e02e345cd761c427d1262973dee",
    "annotations": {
-    "order": 225
+    "order": 226
    }
   },
   {
@@ -1845,7 +1915,7 @@
    "bytes": 10634,
    "sha256": "7859d75821ff52a73747c5543803ebefeadb3626c1274e451affd02f5c0aa743",
    "annotations": {
-    "order": 59
+    "order": 60
    }
   },
   {
@@ -1854,7 +1924,7 @@
    "bytes": 6978,
    "sha256": "e4e153adaab1a1b79e0fa6d071812f583ec5122c40154077dd3bf077857d7822",
    "annotations": {
-    "order": 189
+    "order": 190
    }
   },
   {
@@ -1863,7 +1933,7 @@
    "bytes": 8314,
    "sha256": "980d00dc3fb9cd360cfe30afb8a0270bbb4fc7aeaf5d6eb4e2ea45e46421f2fa",
    "annotations": {
-    "order": 80
+    "order": 81
    }
   },
   {
@@ -1872,7 +1942,7 @@
    "bytes": 7564,
    "sha256": "17805f2ec6968d40ba5d9fecbd6dd9ad58e9f2a3ac0c948fafcbb53f10cd3452",
    "annotations": {
-    "order": 176
+    "order": 177
    }
   },
   {
@@ -1881,7 +1951,7 @@
    "bytes": 11193,
    "sha256": "01fb3237a689f3dd7af970dab7c2438d5b194c59323f612aad6581d0e4fe2499",
    "annotations": {
-    "order": 133
+    "order": 134
    }
   },
   {
@@ -1890,7 +1960,7 @@
    "bytes": 9096,
    "sha256": "779b277a776b4f6dba0efa3e4d568b361568e783797ffd906b668746e57ce916",
    "annotations": {
-    "order": 228
+    "order": 229
    }
   },
   {
@@ -1899,7 +1969,7 @@
    "bytes": 6580,
    "sha256": "0d9f0e54bbbe1d374bfdcdf208a20ec1dd2b378dc6b18476bbfb2399cdef0e8d",
    "annotations": {
-    "order": 215
+    "order": 216
    }
   },
   {
@@ -1908,7 +1978,7 @@
    "bytes": 21596,
    "sha256": "662b9f3632975c9310d8389e7f390aea69a95bc9f1fa787e2216574c57b2cb18",
    "annotations": {
-    "order": 109
+    "order": 110
    }
   },
   {
@@ -1917,16 +1987,16 @@
    "bytes": 19757,
    "sha256": "05823cc90ba3c9300eada6b0a4f2257a70f8fc909a8554396d7aa65ca7205a83",
    "annotations": {
-    "order": 46
+    "order": 47
    }
   },
   {
    "path": "scripts/residents.js",
    "mediaType": "text/javascript",
-   "bytes": 4634,
-   "sha256": "1700e805079289cda2d679d4e3047cbcdd4b2c752f44ad73ff9c5cdd4663a51c",
+   "bytes": 4707,
+   "sha256": "c1ae83def9bf23887e0d882e00f19fe4341a50b17adddfbab9a098285983c0da",
    "annotations": {
-    "order": 41
+    "order": 42
    }
   },
   {
@@ -1935,7 +2005,7 @@
    "bytes": 2891,
    "sha256": "a200c1f0313157deba86ecb05b38145cd53091369252ffe0155147ca5960335f",
    "annotations": {
-    "order": 174
+    "order": 175
    }
   },
   {
@@ -1944,7 +2014,7 @@
    "bytes": 7210,
    "sha256": "0bf2ea09e92f50b9709a3bd05718d1eb9df414b5538e814e5eb8909c6344e639",
    "annotations": {
-    "order": 93
+    "order": 94
    }
   },
   {
@@ -1953,7 +2023,7 @@
    "bytes": 9630,
    "sha256": "180a73440661893d0990e46e18ec0f988e70c535221806e0842b5e99caa0688c",
    "annotations": {
-    "order": 111
+    "order": 112
    }
   },
   {
@@ -1962,7 +2032,7 @@
    "bytes": 5467,
    "sha256": "909c8e385889d52125d923daa5ad20093c62da053f6d2c20b97afbfa9bd67156",
    "annotations": {
-    "order": 116
+    "order": 117
    }
   },
   {
@@ -1971,7 +2041,7 @@
    "bytes": 2752,
    "sha256": "2bb2f59a894f7a51eed51b938990f9c7fa9af1b6469d1722ebc0d9ee8dfe72f0",
    "annotations": {
-    "order": 214
+    "order": 215
    }
   },
   {
@@ -1980,7 +2050,7 @@
    "bytes": 25352,
    "sha256": "1d8d7c782150e49c188aaa91e093c9b53e203b7e063f8b8c001f0429cc3cdc5f",
    "annotations": {
-    "order": 86
+    "order": 87
    }
   },
   {
@@ -1989,7 +2059,7 @@
    "bytes": 15520,
    "sha256": "d29803eb8672943b71c158f089353ca056092af034c4741f09966f7b88f9cb54",
    "annotations": {
-    "order": 162
+    "order": 163
    }
   },
   {
@@ -1998,7 +2068,7 @@
    "bytes": 1841,
    "sha256": "441198efa1fcb39a37320fc1ea1bba4053dbe4f2046c05246e380be940e8eb76",
    "annotations": {
-    "order": 38
+    "order": 39
    }
   },
   {
@@ -2007,7 +2077,7 @@
    "bytes": 30683,
    "sha256": "84d5ceb0a1684acf67877992b986ea2740fb5abe2846222f0e4d364b2978e619",
    "annotations": {
-    "order": 100
+    "order": 101
    }
   },
   {
@@ -2016,7 +2086,7 @@
    "bytes": 16254,
    "sha256": "f24578481d08fc33c9463a378190262680259401c384f8fb263d604312c3df64",
    "annotations": {
-    "order": 88
+    "order": 89
    }
   },
   {
@@ -2025,7 +2095,7 @@
    "bytes": 51948,
    "sha256": "72802c8fc570509cd64b83bc00ddcb92ee2671a6cd4a3e016f259808b636170c",
    "annotations": {
-    "order": 60
+    "order": 61
    }
   },
   {
@@ -2034,7 +2104,7 @@
    "bytes": 10037,
    "sha256": "e0aa7c23f8adc74c3d2b1027423ac0caaebab33993f93cd5fa5238b337ce13a6",
    "annotations": {
-    "order": 52
+    "order": 53
    }
   },
   {
@@ -2043,7 +2113,7 @@
    "bytes": 7310,
    "sha256": "7fd6a8d30c1d42c56e0d3f2853bab9521798fca9e56a7e7f0b8c7f850633f43e",
    "annotations": {
-    "order": 233
+    "order": 234
    }
   },
   {
@@ -2052,7 +2122,7 @@
    "bytes": 52660,
    "sha256": "d367256478c34b9c0a1d75c3cc10b7489f0d7220d3a2e5e0d11abce403649323",
    "annotations": {
-    "order": 217
+    "order": 218
    }
   },
   {
@@ -2061,7 +2131,7 @@
    "bytes": 6618,
    "sha256": "e27bd7b8b2eecc7102395d6215ddb77ead2d408fa88050d3b555211d56e8e3cc",
    "annotations": {
-    "order": 112
+    "order": 113
    }
   },
   {
@@ -2070,7 +2140,7 @@
    "bytes": 6416,
    "sha256": "d2113830b11da5db6a4f6c6d28214f5b870ae2a2add52c4cc803627c1afc9f33",
    "annotations": {
-    "order": 208
+    "order": 209
    }
   },
   {
@@ -2079,7 +2149,7 @@
    "bytes": 75029,
    "sha256": "bb1f5dd73249c1d64c8b9413f1192c59e6277a53455e71fec7b4cc199da75bff",
    "annotations": {
-    "order": 61
+    "order": 62
    }
   },
   {
@@ -2088,7 +2158,7 @@
    "bytes": 20622,
    "sha256": "e500c2a8b7354218efaed625c9e8fc323fc75edf91b6bc9dabe64f623f8b2803",
    "annotations": {
-    "order": 82
+    "order": 83
    }
   },
   {
@@ -2097,7 +2167,7 @@
    "bytes": 4142,
    "sha256": "7f545ffed57c9934d8c7c6053d25a6b78c8f2a59546498e5e5526adff1e3d4d4",
    "annotations": {
-    "order": 99
+    "order": 100
    }
   },
   {
@@ -2106,7 +2176,7 @@
    "bytes": 17584,
    "sha256": "ecda40083ab12187fe92fe08aeac4e82aab3265d1dd207b3f81b4f4309adb9c4",
    "annotations": {
-    "order": 118
+    "order": 119
    }
   },
   {
@@ -2115,7 +2185,7 @@
    "bytes": 32285,
    "sha256": "142310067c94266a0dc153240a01e054154240cce502e26ca6e570ce067e8158",
    "annotations": {
-    "order": 48
+    "order": 49
    }
   },
   {
@@ -2124,7 +2194,7 @@
    "bytes": 15929,
    "sha256": "2d55989de3a0573e89710a37cd88f6dfd04ec546f1131d99aea403dae153e2ea",
    "annotations": {
-    "order": 210
+    "order": 211
    }
   },
   {
@@ -2133,7 +2203,7 @@
    "bytes": 17661,
    "sha256": "8f629180a049737652b9f9bf2b7cdf37b11529ff1b755a9e8cae96d97fea1aed",
    "annotations": {
-    "order": 153
+    "order": 154
    }
   },
   {
@@ -2142,7 +2212,7 @@
    "bytes": 4979,
    "sha256": "7554b27530a58736086303683c2eed5f5e9def8aca69ec134a4a395e2e284241",
    "annotations": {
-    "order": 43
+    "order": 44
    }
   },
   {
@@ -2151,7 +2221,7 @@
    "bytes": 3108,
    "sha256": "bdd4848f5a9789d46fbb17d64359fd88917097c0d84fa444b0e54639964e4a96",
    "annotations": {
-    "order": 128
+    "order": 129
    }
   },
   {
@@ -2160,7 +2230,7 @@
    "bytes": 33442,
    "sha256": "f2ef69555f7140e36bf84b6d3cd51880429e6d08408a0635ed82d66a42f11fb9",
    "annotations": {
-    "order": 101
+    "order": 102
    }
   },
   {
@@ -2169,7 +2239,7 @@
    "bytes": 3671,
    "sha256": "7630a705ab49d17674603a25c37e148a4c04c03875f205ece5d35eb49fac3961",
    "annotations": {
-    "order": 236
+    "order": 237
    }
   },
   {
@@ -2178,7 +2248,7 @@
    "bytes": 1532,
    "sha256": "e7c5995aacc76c6bd3fb44eebd8172b85c81365af3ee5c73271722551361c265",
    "annotations": {
-    "order": 45
+    "order": 46
    }
   },
   {
@@ -2187,7 +2257,7 @@
    "bytes": 9863,
    "sha256": "9a31ed454538c79e6eae19ed1d21042d9f0b2954c775ca4072945c0b13d51f27",
    "annotations": {
-    "order": 173
+    "order": 174
    }
   },
   {
@@ -2196,7 +2266,7 @@
    "bytes": 9376,
    "sha256": "b7b59d2af49fb76430bfce3fc52d60ea7bcecb05b54816b8560f0df4d9988a2c",
    "annotations": {
-    "order": 196
+    "order": 197
    }
   },
   {
@@ -2205,7 +2275,7 @@
    "bytes": 5639,
    "sha256": "ccde6f998aec8c74faa1c992f46620f73cedc6416a4bfa99dc1a24cc42c7a22c",
    "annotations": {
-    "order": 123
+    "order": 124
    }
   },
   {
@@ -2214,7 +2284,7 @@
    "bytes": 14362,
    "sha256": "835f94d066b4443bc6d86011b03ad4d6ba4e28839f513487ef2e0eaded4a41d7",
    "annotations": {
-    "order": 152
+    "order": 153
    }
   },
   {
@@ -2223,16 +2293,16 @@
    "bytes": 27064,
    "sha256": "18f4cc07bc39f4ccc908dff007063b55742b0f9cddff6616442c0ede1072c4bd",
    "annotations": {
-    "order": 143
+    "order": 144
    }
   },
   {
    "path": "scripts/stream.js",
    "mediaType": "text/javascript",
-   "bytes": 13254,
-   "sha256": "f6df06cf1777733c989c380e297947261cf14ebad939dff093c50d03433464e7",
+   "bytes": 13260,
+   "sha256": "6a1d5c46865c0a23cad66ac91de53bd540596a8636ca1c9be3ed908eff052bdd",
    "annotations": {
-    "order": 76
+    "order": 77
    }
   },
   {
@@ -2241,7 +2311,7 @@
    "bytes": 7953,
    "sha256": "c5f37603d9206925b9186dc469c6283a3db2ad89421fced6ff4c4a9c901de00a",
    "annotations": {
-    "order": 119
+    "order": 120
    }
   },
   {
@@ -2250,7 +2320,7 @@
    "bytes": 31882,
    "sha256": "8d559b84c99924933969450bbcaaf495d837c0b994cfee64572c5e440bdf1299",
    "annotations": {
-    "order": 154
+    "order": 155
    }
   },
   {
@@ -2259,7 +2329,7 @@
    "bytes": 20105,
    "sha256": "c0e20bf104d4c0cb069fe3af2fcb05465e4cf4ff7bb9d2e2790414f29520a051",
    "annotations": {
-    "order": 151
+    "order": 152
    }
   },
   {
@@ -2268,7 +2338,7 @@
    "bytes": 48227,
    "sha256": "02983523fb9a03a7bd4cd86351faa78ad79eafd222dc400454d292f9e8ce58e9",
    "annotations": {
-    "order": 206
+    "order": 207
    }
   },
   {
@@ -2277,7 +2347,7 @@
    "bytes": 26582,
    "sha256": "97c8002b7c616370b1ab99ece4a0753a1e5a79dfe54a8695be43e76c5b3fa45a",
    "annotations": {
-    "order": 102
+    "order": 103
    }
   },
   {
@@ -2286,16 +2356,16 @@
    "bytes": 17374,
    "sha256": "b2f18014831d9df13469589ccc341308925966b5a86f99530adc4c021c911888",
    "annotations": {
-    "order": 149
+    "order": 150
    }
   },
   {
    "path": "scripts/together.js",
    "mediaType": "text/javascript",
-   "bytes": 72896,
-   "sha256": "b4b4034e38414f5e13eb3bebe11be2caf469840531b9050c2988925330160d50",
+   "bytes": 72906,
+   "sha256": "a9339ac4381bbe0953179a93c6cac24b01fb35f7256c9d630bd0759b80e06385",
    "annotations": {
-    "order": 90
+    "order": 91
    }
   },
   {
@@ -2304,7 +2374,7 @@
    "bytes": 22987,
    "sha256": "077f81e9384855e380dae7ca2ff94ef608419fc99b098d67189a1caf2ff10204",
    "annotations": {
-    "order": 187
+    "order": 188
    }
   },
   {
@@ -2313,7 +2383,7 @@
    "bytes": 3382,
    "sha256": "700168b41fc391ed919f9f3efcca95fef5ed45b74eaf3e0c9d49d6fc4c784e6d",
    "annotations": {
-    "order": 83
+    "order": 84
    }
   },
   {
@@ -2322,7 +2392,7 @@
    "bytes": 6812,
    "sha256": "9823e934c6015179856536a7b7964345d2c2712fdada5c7f72f1a9ffb396ec79",
    "annotations": {
-    "order": 97
+    "order": 98
    }
   },
   {
@@ -2331,7 +2401,7 @@
    "bytes": 9834,
    "sha256": "ae125c586b80487c613fc51e09cea43f471a1115f2cf9e66ebcc45249ada974b",
    "annotations": {
-    "order": 113
+    "order": 114
    }
   },
   {
@@ -2340,7 +2410,7 @@
    "bytes": 6765,
    "sha256": "fed28377b253d9de4f8fd65246c2b49df84b66daacb0e12a480343ddc13eb47f",
    "annotations": {
-    "order": 203
+    "order": 204
    }
   },
   {
@@ -2349,7 +2419,7 @@
    "bytes": 22594,
    "sha256": "6fc50f920aba1f63818c4e90312dd98bbe4f838f3adb97066ec1f79dcdf8b6ec",
    "annotations": {
-    "order": 185
+    "order": 186
    }
   },
   {
@@ -2358,7 +2428,7 @@
    "bytes": 12185,
    "sha256": "a0634684ca3ce4f632894b760b78f58a05581e9e58ef523305af891da1dfeb4d",
    "annotations": {
-    "order": 161
+    "order": 162
    }
   },
   {
@@ -2367,7 +2437,7 @@
    "bytes": 6368,
    "sha256": "c10ffdf7467924ce2e7b82034767566f2f5ea4db94a9e857316a66b9681e3320",
    "annotations": {
-    "order": 115
+    "order": 116
    }
   },
   {
@@ -2376,7 +2446,7 @@
    "bytes": 2039,
    "sha256": "16b2067e87b8a0fa78976933abea25c53773c7b69042571f610d192db0b0d794",
    "annotations": {
-    "order": 105
+    "order": 106
    }
   },
   {
@@ -2385,7 +2455,7 @@
    "bytes": 22410,
    "sha256": "d1580610ccecd9763b29d37909a082bc5025e75f4ae66ed6d0a9d784db648923",
    "annotations": {
-    "order": 79
+    "order": 80
    }
   },
   {
@@ -2394,7 +2464,7 @@
    "bytes": 42542,
    "sha256": "bb7654060bd00c6c946b0eae87d1f9772d49d6ed997d2320814669c99451376d",
    "annotations": {
-    "order": 148
+    "order": 149
    }
   },
   {
@@ -2403,7 +2473,7 @@
    "bytes": 12916,
    "sha256": "fca5909fd0cb1a872b97f2c725c904aecf85ba60c6dc6e1442678eb0b87e96c6",
    "annotations": {
-    "order": 198
+    "order": 199
    }
   },
   {
@@ -2412,7 +2482,7 @@
    "bytes": 4639,
    "sha256": "773dc417a9dbdd74b196a56dfd628ac1c2b1cca6c390658ca4b1b30c3809b5c8",
    "annotations": {
-    "order": 237
+    "order": 238
    }
   },
   {
@@ -2421,7 +2491,7 @@
    "bytes": 20062,
    "sha256": "b6132069a425c10207f14504bc21616a33f1bc18c22452e802c6e2b2ba3d301c",
    "annotations": {
-    "order": 89
+    "order": 90
    }
   },
   {
@@ -2430,7 +2500,7 @@
    "bytes": 6528,
    "sha256": "59148ab55eacae28fd0f3185755e0794239d91d00bb07a81130ddd9b21dd33cb",
    "annotations": {
-    "order": 117
+    "order": 118
    }
   },
   {
@@ -2439,7 +2509,7 @@
    "bytes": 10645,
    "sha256": "5d0efa975edbc691e3e5a5ae490b91588b0d1617b0b2a847777243a9164d3413",
    "annotations": {
-    "order": 122
+    "order": 123
    }
   },
   {
@@ -2448,7 +2518,7 @@
    "bytes": 12947,
    "sha256": "3c88da3414176e9d31101dee32e3099b5623334510508382f1109ccd43bf02d6",
    "annotations": {
-    "order": 197
+    "order": 198
    }
   },
   {
@@ -2457,7 +2527,7 @@
    "bytes": 14388,
    "sha256": "82dd5b03675df9db7c1630f16e310123d3a4e022fc9442fd4e542e372df1a755",
    "annotations": {
-    "order": 98
+    "order": 99
    }
   },
   {
@@ -2466,7 +2536,7 @@
    "bytes": 3937,
    "sha256": "083f5362a49a36339c100c5f0833976a47c92ad8e7dd3ea1b2f86acf3d2d0159",
    "annotations": {
-    "order": 134
+    "order": 135
    }
   },
   {
@@ -2475,7 +2545,7 @@
    "bytes": 19801,
    "sha256": "03c7f63de5d3e59fe017661beae5290645c5fcb9d14a4f50b1f92055b9a812d8",
    "annotations": {
-    "order": 95
+    "order": 96
    }
   },
   {
@@ -2484,7 +2554,7 @@
    "bytes": 12977,
    "sha256": "d23cb5e3bf58b7a1b1507f077de93de811c957c0388290edbff824daab473453",
    "annotations": {
-    "order": 75
+    "order": 76
    }
   },
   {
@@ -2493,7 +2563,7 @@
    "bytes": 8901,
    "sha256": "96216cd9256d27aa69e56b6a90defbf05ae7d501a872e93c7ccab33fd7cfc4a3",
    "annotations": {
-    "order": 200
+    "order": 201
    }
   },
   {
@@ -2555,8 +2625,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 123754,
-   "sha256": "666c5b5fd9d502de5b75312ef0d42fd3343122d8f91b4c77b778d7d5e0a33fdb",
+   "bytes": 127133,
+   "sha256": "919a78a6d92a8a5b56417077d09237287a2e3746112b690060819cddddebd195",
    "annotations": {}
   },
   {
@@ -2578,6 +2648,13 @@
    "mediaType": "application/json",
    "bytes": 3927,
    "sha256": "dc63d07638efa21c5375589345a5a67d47f187f3a021a3d4dfecfc419b401f07",
+   "annotations": {}
+  },
+  {
+   "path": "text/residents/kullt.json",
+   "mediaType": "application/json",
+   "bytes": 420,
+   "sha256": "78d0deb3df34dea96451a45f791f687f6f180966da9c6bd1d0c5e327a73b0c24",
    "annotations": {}
   },
   {
@@ -2639,8 +2716,8 @@
   {
    "path": "text/words.json",
    "mediaType": "application/json",
-   "bytes": 53678,
-   "sha256": "9fd8fc82960d581996abce5f987d1e45b296416d08f2d9583ae8f981a9e3644b",
+   "bytes": 54000,
+   "sha256": "b6ea841ab488015b2a27006c7f39fcc66a0d0ccd8ea53451fb78937ef4acd47f",
    "annotations": {}
   }
  ]

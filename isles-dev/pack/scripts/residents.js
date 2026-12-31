@@ -15,6 +15,8 @@ const RESIDENTS = (() => {
       { who: WINGNUT },
       { who: ROOK },
       { who: RIVET },
+      // (a friend, who lives where the others do)
+      { who: KULLT },
       { who: COG, pack: COG_PACK, there: COG_THERE },
       { who: SLOW, pack: SLOW_PACK },
       // (and he has looks of his own, and lives on Cog's island)
