@@ -2,7 +2,7 @@
  "apiVersion": "pack.oracle-modeller/v0",
  "kind": "Pack",
  "name": "isles",
- "version": "0.14.0",
+ "version": "0.15.0",
  "type": "game",
  "engine": ">=0.2.0 <0.3.0",
  "description": "A sea full of islands, and room for yours.",
@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "48f64b4"
+  "commit": "6b3a71d"
  },
  "files": [
   {
@@ -138,13 +138,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-storm-round/storm-round.webp",
-   "mediaType": "image/webp",
-   "bytes": 24446,
-   "sha256": "801e9e5a8d9626c4ce674d6e9607f973b75e70a57df4245e8489838d546ebdce",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-28-in-sooner/in-sooner.webp",
    "mediaType": "image/webp",
    "bytes": 54134,
@@ -152,66 +145,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-28-isles-0-14/field-guide.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 3272737,
-   "sha256": "350d0969c14b4ab3ee0ebb490ec98e96d091700105a01518fec2c293d35eb203",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/field-guide.webp",
+   "path": "news/2026-12-28-tell-us-what-you-think/tell-us-what-you-think.webp",
    "mediaType": "image/webp",
-   "bytes": 32738,
-   "sha256": "377a686bb7b550f36231cace160690a47ea888e633350c4130db05f4e0777036",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/music.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 2694521,
-   "sha256": "4e61e13be99f3b4d6d0b3a066495b997969a8bde51cbaa861e49d6bb028b8f51",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/music.webp",
-   "mediaType": "image/webp",
-   "bytes": 72640,
-   "sha256": "b61fd822eef7098eda299e0a314070c5b5a710ab9fee2af2d26ec093343e2037",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/two-islands.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 2105143,
-   "sha256": "b32224006c4c68dfc07645a26febbf73ed72e56c1c6beb39bae19e9fe4b50bdb",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/two-islands.webp",
-   "mediaType": "image/webp",
-   "bytes": 46566,
-   "sha256": "200febaacad935674dfd3e428c292bbe87a52904e8e7242dabd605bc9decf016",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-an-agent-with-eyes/an-agent-with-eyes-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 29544,
-   "sha256": "beffb70edbc44c4d059c9c2d96364785d5b1bde050bdf5080cb99a0f8eb19f5b",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-an-agent-with-eyes/an-agent-with-eyes-3.webp",
-   "mediaType": "image/webp",
-   "bytes": 33696,
-   "sha256": "e065e04576f14d9427e08f3d523729072608239285d3cbe4ccca3d0b763a1ad7",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-an-agent-with-eyes/an-agent-with-eyes.webp",
-   "mediaType": "image/webp",
-   "bytes": 42896,
-   "sha256": "b477d1409edc78a2815028eb577a3cf2a1e0709848c2c1d636e9ff1a685e8546",
+   "bytes": 31738,
+   "sha256": "2792166b8a5a1f5ad83bba276c5605e19af756466a259571361ee1ad2da08cb3",
    "annotations": {}
   },
   {
@@ -219,34 +156,6 @@
    "mediaType": "image/webp",
    "bytes": 43998,
    "sha256": "47003c7567a608df4f9c09d5b16b21e690a41798f54ff5da791d6303648c9e5f",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-vr-mark-1/vr-mark-1-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 58396,
-   "sha256": "bacb60dc585a245970bebff14bb4b6551cef7a1cdc36ff32b4fa3fe06b21cd5e",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-vr-mark-1/vr-mark-1-3.webp",
-   "mediaType": "image/webp",
-   "bytes": 38146,
-   "sha256": "ca503a372c773694b62360740b48b47a630cfa3632672354a31215e046da0ad4",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-vr-mark-1/vr-mark-1-4.webp",
-   "mediaType": "image/webp",
-   "bytes": 38016,
-   "sha256": "86cc1cc5749efcafa194fb4e1ecb17c0c120c49704b5f819b7712350b95bd1c9",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-29-vr-mark-1/vr-mark-1.webp",
-   "mediaType": "image/webp",
-   "bytes": 39004,
-   "sha256": "9411dce233e51ab2133bc1c288b9b08feb6d6b10e4b234118a0628233d91716c",
    "annotations": {}
   },
   {
@@ -308,8 +217,71 @@
   {
    "path": "news/2026-12-30-handhold-an-island-for-your-own-hands/handhold-an-island-for-your-own-hands.webp",
    "mediaType": "image/webp",
-   "bytes": 30224,
-   "sha256": "805e3c8dedc826c85a76eae07e317f133c1ef3f1c37e0ef6888ed5c6c77e2ea1",
+   "bytes": 48726,
+   "sha256": "c7687e02492d2007b76ece79c90c381eb4db67336ad75d78c4f5a87b3f5107d3",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-hips-and-feet-in-vr/hips-and-feet-in-vr.webp",
+   "mediaType": "image/webp",
+   "bytes": 66196,
+   "sha256": "84778b1be0d0f092e4d3714dddf1e2c6f31e18b58db997038e592b7c8220b566",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/a-new-sea.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 3427694,
+   "sha256": "a24b034c4dc977dd8f1b671752d264ad54e3d03f24effbe31b53aaa5005d0b63",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/a-new-sea.webp",
+   "mediaType": "image/webp",
+   "bytes": 44338,
+   "sha256": "89fa040f7123e86a37d17a820ccf0c73faffd425f7ac00b52b012707bbc7002f",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/isles-0-15-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 56746,
+   "sha256": "1062cb5a2f2e9f6c1dbe713794efff25b3c262da13f4f7ec557be0083b04b365",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/isles-0-15-3.webp",
+   "mediaType": "image/webp",
+   "bytes": 29644,
+   "sha256": "8cf6981f4c6256ed0cbb8f1488ba3c1e33773099a8cb89af79561eec26f9bf8b",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/isles-0-15-4.webp",
+   "mediaType": "image/webp",
+   "bytes": 56032,
+   "sha256": "5349d28741239278560510a982bfd17404144cd3b6477be766c7c6540b8ebcc6",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/isles-0-15.webp",
+   "mediaType": "image/webp",
+   "bytes": 31166,
+   "sha256": "ab7eb77fa0644e239291c667ec3b8219dc45df5326277a0b2848239cc44a0a1b",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/own-eyes.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 3116783,
+   "sha256": "11aea91209b7bb762eb1672aabff3354ad28af959a5670e04f438ab157edb3c1",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/own-eyes.webp",
+   "mediaType": "image/webp",
+   "bytes": 44714,
+   "sha256": "23fa3ec73d1a2892d4ec4ad0f1776c2c02ba6f2cb3809550b517afed31df53b1",
    "annotations": {}
   },
   {
@@ -443,6 +415,20 @@
    "mediaType": "image/webp",
    "bytes": 97722,
    "sha256": "4d7b2053b089b5b86aa797e18bff839c2d496790f28a007ff2aecb25d1469b37",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-your-own-sound-system/your-own-sound-system-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 33696,
+   "sha256": "ac21fa2fed8e9b6c5b46ceabb218b592ec0d133be5609b67ab3b8d220729a239",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-your-own-sound-system/your-own-sound-system.webp",
+   "mediaType": "image/webp",
+   "bytes": 46098,
+   "sha256": "be78f7799bc34989d1f37fb20d4b736624bd2483dfc7c9fc5c671e2541029193",
    "annotations": {}
   },
   {
@@ -1925,8 +1911,8 @@
   {
    "path": "scripts/screen.js",
    "mediaType": "text/javascript",
-   "bytes": 15971,
-   "sha256": "be90e833d991c480a966ff3b272e87494ed4ee5b57a72977bc9429c036880aac",
+   "bytes": 16254,
+   "sha256": "f24578481d08fc33c9463a378190262680259401c384f8fb263d604312c3df64",
    "annotations": {
     "order": 108
    }
@@ -2357,8 +2343,8 @@
   {
    "path": "scripts/voice.js",
    "mediaType": "text/javascript",
-   "bytes": 19910,
-   "sha256": "24002fbaed58d0f3e7ba8249f0353ffc7b915ca4dd50c3c37cb8625431c68d9b",
+   "bytes": 20062,
+   "sha256": "b6132069a425c10207f14504bc21616a33f1bc18c22452e802c6e2b2ba3d301c",
    "annotations": {
     "order": 109
    }
@@ -2615,8 +2601,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 116094,
-   "sha256": "a5d93362968545d636c4f3033c8606e9257cd7f13bdd9e71a61c02c93028cb83",
+   "bytes": 119332,
+   "sha256": "f4a267edbf82c67271062e185ee76b09e8bbd87948ef197b0c29f6f35af41490",
    "annotations": {}
   },
   {

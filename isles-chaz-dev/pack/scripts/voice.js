@@ -95,8 +95,9 @@ const VOICE = (() => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return H.toast("This browser gives no microphone here. It wants a page that begins with https.", "No microphone"); // prettier-ignore
     asking = true;
     show();
+    let raw = null;
     try {
-      const raw = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({ echoCancellation: !!S().echo, noiseSuppression: !!S().ns, autoGainControl: !!S().even, voiceIsolation: S().ns === "strong" }, S().device ? { deviceId: S().device } : null) }); // prettier-ignore
+      raw = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({ echoCancellation: !!S().echo, noiseSuppression: !!S().ns, autoGainControl: !!S().even, voiceIsolation: S().ns === "strong" }, S().device ? { deviceId: S().device } : null) }); // prettier-ignore
       names = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput" && d.deviceId).map((d, i) => [d.deviceId, d.label || "Microphone " + (i + 1)]); // prettier-ignore
       sound();
       const src = C.createMediaStreamSource(raw),
@@ -122,6 +123,8 @@ const VOICE = (() => {
       raw.getAudioTracks()[0].addEventListener("ended", off);
       if (!quiet) H.toast(HEADSET.on || S().mode !== "push" ? "Whoever is near hears you now. The button turns it off again." : "Hold N, or the button with the microphone, to talk. Whoever is near hears you.", "Microphone on"); // prettier-ignore
     } catch (e) {
+      // (whatever went wrong after it was given: it doesn't stay open)
+      if (raw && !mic) for (const t of raw.getTracks()) t.stop();
       H.toast(e && e.name === "NotAllowedError" ? "The browser was told not to let us have it. That can be changed beside the address of this page." : "There is none to be found.", "No microphone"); // prettier-ignore
     }
     asking = false;
