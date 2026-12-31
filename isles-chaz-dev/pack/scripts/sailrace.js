@@ -313,7 +313,7 @@ const SAILRACE = (() => {
     return (marks = A.R.mesh(new Float32Array(M.v)));
   };
   const scene = (s, out) => {
-    if (AWAY.on || SWIM.under || INDOORS.inside) return;
+    if (DOING.hidden()) return;
     const e = s.cam.eye,
       far = A.afar(1500),
       V = A.b3,

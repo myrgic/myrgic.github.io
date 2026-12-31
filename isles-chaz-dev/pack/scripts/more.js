@@ -55,8 +55,7 @@ const MORE = (() => {
     hop = 0,
     falls = [],
     shown = "";
-  const day = () => CLOCK.today().toDateString(),
-    // the same all day (or all tide), and another for each k
+  const // the same all day (or all tide), and another for each k
     dice = (n, k = 0) => {
       const v = Math.sin(n * 12.9898 + k * 78.233 + 4.1) * 43758.5453;
       return v - Math.floor(v);
@@ -78,7 +77,7 @@ const MORE = (() => {
     }
     return S;
   };
-  const adrift = () => H.g.aboard || WYRM.up || SWIM.on || AWAY.on || INDOORS.inside;
+  const adrift = DOING.off;
   const add = (id, n = 1) => {
     const P = mine().pantry;
     P[id] = Math.max(0, (P[id] || 0) + n);

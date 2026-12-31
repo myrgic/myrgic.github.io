@@ -1,8 +1,7 @@
 // Hide and seek in Pinewood: you count, they run, and then they are behind the trees somewhere. They can't keep quiet for long. isles.js calls start, go, stop, tick, scene, offer. Kept in S.sought: {best, n}. Author: wingnut.
 "use strict";
 const SEEK = (() => {
-  const { add, mul } = b3,
-    MANY = 4,
+  const MANY = 4,
     COUNT = 4.2,
     LONG = 90;
   let H = null,

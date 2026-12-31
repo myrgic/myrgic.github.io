@@ -267,7 +267,7 @@ const TRAFFIC = (() => {
       for (const l of H.ships[o.kind].lamps) out.lamp(A.b3.at(t.M, RIG.lamp(o, l)), 30, BOATS.glow(o), 0.5);
   };
   const scene = (s, out) => {
-    if (AWAY.on || SWIM.under || INDOORS.inside) return;
+    if (DOING.hidden()) return;
     for (const q of list) show(s, out, q);
   };
   return {

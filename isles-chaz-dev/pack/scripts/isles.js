@@ -341,7 +341,7 @@ const ISLES = (() => {
   const afloat = (kind, x, z, yaw) => ({ kind, x, z, yaw, v: 0, tr: 0, live: {} });
   // boat: the one I took last. fleet: my others, where I left them
   const fleet = [],
-    boat = { kind: "rowboat", x: 0, z: 0, yaw: 0, v: 0, tr: 0, live: {}, far: 0 },
+    boat = { kind: "rowboat", x: 0, z: 0, yaw: 0, v: 0, tr: 0, live: {} },
     fits = (x, z, k) => {
       const R = SHIPS[k].room;
       if (!deep(x, z)) return false;
@@ -428,7 +428,6 @@ const ISLES = (() => {
     hearts: [],
     shot: null,
     next: 12,
-    seen: -99,
     quick: 1,
     at: null, // the hour, said in the console: a number
     dig: null,
@@ -718,7 +717,7 @@ const ISLES = (() => {
       Object.hasOwn(W.names, b.name) &&
       (!W.npc.includes(b.name) || (b.name === "storm" && STORM.whole)),
     players = () => [
-      { x: A.st.me.x, z: A.st.me.z, at: g.isle, out: g.aboard || WYRM.up || !!SWIM.on || AWAY.on || FERRY.on },
+      { x: A.st.me.x, z: A.st.me.z, at: g.isle, out: adrift() },
       ...[...N.people.values()]
         .filter(p => p.b && !p.place)
         .map(p => ({ x: p.b.x, z: p.b.z, at: I.at(p.b.x, p.b.z, 1.6), out: p.on >= 0 })),
@@ -972,7 +971,7 @@ const ISLES = (() => {
   };
   // not on foot: in a boat, on the dragon, or in the water
   // (away: under the isles, where nothing of theirs is)
-  const adrift = () => FERRY.on || g.aboard || WYRM.up || !!SWIM.on || AWAY.on;
+  const adrift = () => DOING.is("ferry aboard dragon swim away");
   const { putOn, may, come, guest, met, gift } = VISITORS; // (visitors.js)
   // ---- the line in the water: what bites, a letter in a bottle, and how it is all drawn: fishing.js
   const { water, cast, line, spot, dig, stow, fishing, tackle } = FISHING;
@@ -1176,7 +1175,6 @@ const ISLES = (() => {
     SAVE.first("took_" + boat.kind);
     if (!wait) {
       boat.from = g.isle;
-      boat.far = 0;
     }
     if (PHOTO.on) PHOTO.shut(); // (or it would give back how near it was ashore)
     A.st.zoom *= g.zk = SHIPS[boat.kind].zoom;
@@ -1312,7 +1310,6 @@ const ISLES = (() => {
       g.crew = [b];
       g.banter = null;
       boat.from = b.isle;
-      boat.far = 0;
       taker(b, boat, 0);
       log(cap(name(b.name)) + " took the boat out.");
       toast("Call it back from where it lay, whenever you want it.", null, cap(name(b.name)) + " is out in your boat");
@@ -1518,7 +1515,6 @@ const ISLES = (() => {
           boat.v *= 1 - Math.min(0.5, dt * 1.5);
         }
     }
-    boat.far += Math.abs(s);
     if (g.aboard && boat.v > 9 && T - A.touch() > 1.6)
       A.st.yaw += A.turn(boat.yaw + Math.PI - A.st.yaw) * (1 - Math.exp(-dt * 0.8));
   };
@@ -1679,7 +1675,9 @@ const ISLES = (() => {
     also: {
       away: () => AWAY.on,
       indoors: () => INDOORS.inside,
+      aboard: () => g.aboard,
       swim: () => SWIM.on,
+      under: () => SWIM.under,
       dragon: () => WYRM.up,
       ferry: () => FERRY.on,
       carry: () => CARRY.on,
@@ -1925,11 +1923,7 @@ const ISLES = (() => {
     S.album.push([u, c, Date.now()]);
     if (then) then(u);
     // (in its drawer there is room for more than in the save)
-    while (S.album.length > (ALBUM.safe ? 40 : 14))
-      S.album.splice(
-        S.album.findIndex(a => !a[3]),
-        1,
-      );
+    while (S.album.length > (ALBUM.safe ? 40 : 14)) S.album.shift();
     keep();
   };
   // (little pictures of whoever and whatever there is: icons.js)
@@ -5799,7 +5793,7 @@ const ISLES = (() => {
     launch(GRIP, {
       crowd: () => crowd().map(p => p.b),
       dust: (x, z) => (WINTER.on() ? [0.95, 0.97, 1] : [0.86, 0.77, 0.6]),
-      adrift: () => adrift() || !!SWIM.on || WYRM.up,
+      adrift,
       // (it does a friendship good, though not as much as a talk)
       fived: b => {
         bond(A.st.me, b, 1);
@@ -6121,7 +6115,7 @@ const ISLES = (() => {
       called: n => cap(String(name(n))),
       // why no battle can be watched just now
       still: () =>
-        adrift() || AWAY.on || INDOORS.inside || !GUESTS.may || g.line || DOING.is("table game dragon swim carry rings uses photo") // prettier-ignore
+        adrift() || !GUESTS.may || !!g.line || DOING.is("table game indoors carry rings uses photo")
           ? "Come back to this when you stand on an island, with nothing else going on."
           : "",
       take: t => {
@@ -6215,7 +6209,7 @@ const ISLES = (() => {
         }
       },
       wide: () => I.charted,
-      thunder: v => !AWAY.on && !SWIM.under && !INDOORS.inside && SOUND.thunder(v),
+      thunder: v => !DOING.hidden() && SOUND.thunder(v),
       view: () => [A.camera().eye, A.st.yaw],
       // their head, from the front
       head: (n, px) => {

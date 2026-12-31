@@ -869,10 +869,10 @@ const BOATS = (() => {
     shooting(dt);
     if (!X) return;
     X.t += dt;
-    if (AWAY.on || INDOORS.inside || BUGS.on || H.g.aboard || SWIM.on) done();
+    if (DOING.is("away indoors bugs aboard swim")) done();
   };
   const scene = (s, out) => {
-    if (AWAY.on || SWIM.under || INDOORS.inside) return;
+    if (DOING.hidden()) return;
     smoking(out);
     const i = home(),
       e = s.cam.eye,

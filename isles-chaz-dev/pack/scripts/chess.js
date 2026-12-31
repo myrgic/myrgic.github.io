@@ -154,7 +154,7 @@ const CHESS = (() => {
       const old = Math.max(0, G.L.length - 1);
       set(replay(G.L.slice(0, shownN === G.n ? G.L.length : old)));
       shownN = G.n;
-      shownL = shownN === G.n && men.done !== undefined ? men.done : old;
+      shownL = old;
       last = G.L[shownL - 1] || null;
       done = 0;
     }

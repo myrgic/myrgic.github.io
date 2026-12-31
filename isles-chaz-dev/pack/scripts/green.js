@@ -410,7 +410,7 @@ const GREEN = (() => {
   const level = () => 1 + Math.floor(Math.sqrt(mine().xp / 12)),
     place = i => [isle.x + BEDS[i][0], isle.z + BEDS[i][1]],
     glass = i => i > 11,
-    here = () => !!isle && H.g.isle === isle && !AWAY.on && !INDOORS.inside && !SWIM.on && !H.g.aboard && !WYRM.up,
+    here = () => !!isle && H.g.isle === isle && !DOING.off(),
     // whose garden it is: mine, or that of whoever I visit, as they last said it was
     plot = () =>
       H.visiting() ? sum || (sum = { beds: BEDS.map(() => null), own: {}, sow: "haze", hung: [] }) : mine(),
@@ -1974,7 +1974,7 @@ const GREEN = (() => {
       }
     }
     sight(s, out);
-    if (AWAY.on || SWIM.under || INDOORS.inside || d > A.afar(1500)) return;
+    if (DOING.hidden() || d > A.afar(1500)) return;
     // the tower, which is seen from anywhere
     {
       const [x, z] = at(TOWER),

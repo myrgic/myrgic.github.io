@@ -5,25 +5,8 @@ const OLDLAND = (() => {
   const TAU = Math.PI * 2,
     CELL = 4,
     clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
-    sm = (a, b, v) => {
-      const t = clamp((v - a) / (b - a));
-      return t * t * (3 - 2 * t);
-    },
     { mix, mul } = b3,
-    hash = (x, z) => {
-      const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
-      return s - Math.floor(s);
-    },
-    // soft hills and hollows, -1 to 1
-    noise = (x, z) => {
-      const i = Math.floor(x),
-        j = Math.floor(z),
-        u = x - i,
-        v = z - j,
-        a = u * u * (3 - 2 * u),
-        b = v * v * (3 - 2 * v);
-      return ((hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b) * 2 - 1; // prettier-ignore
-    },
+    { sm, hash, noise } = SHORES,
     rough = (x, z) => noise(x / 34, z / 34) * 0.65 + noise(x / 13 + 7, z / 13) * 0.35,
     // round about a middle: so far out, at such an angle (0: toward Hearth Isle, a quarter turn: toward +x)
     P = (a, r, y) => [Math.sin(a) * r, Math.cos(a) * r, y],

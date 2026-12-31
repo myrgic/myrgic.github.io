@@ -40,7 +40,7 @@ const PATCH = (() => {
     at = i => [PX + ((i % N) - (N - 1) / 2) * GAP, PZ + (Math.floor(i / N) - (N - 1) / 2) * GAP],
     ground = (x, z) => H.isles.h(x, z),
     // (whoever is over may work here as well: what they do is asked of whoever's isles these are)
-    here = () => H.home() && !AWAY.on && !INDOORS.inside && !SWIM.on && !H.g.aboard && !WYRM.up,
+    here = () => H.home() && !DOING.off(),
     row = i => Array.from({ length: N }, (_, k) => Math.floor(i / N) * N + k),
     step = b => STEPS.findIndex(q => b[1] < q) + 5 * (STEPS.findIndex(q => b[1] < q) < 0);
 
@@ -629,7 +629,7 @@ const PATCH = (() => {
       d = Math.hypot(eye[0] - PX, eye[2] - PZ);
     for (const q of drops)
       out.dot([q.p[0], Math.max(q.p[1], H.isles.SEA), q.p[2]], 0.5, q.c, 1 - q.t, { s: q.k, r: q.t * 6 });
-    if (AWAY.on || SWIM.under || INDOORS.inside || d > A.afar(900)) return;
+    if (DOING.hidden() || d > A.afar(900)) return;
     s.world = s.world.slice();
     let made = 0;
     for (let r = 0; r < N; r++) {

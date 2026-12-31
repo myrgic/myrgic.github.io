@@ -410,7 +410,7 @@ const PATROL = (() => {
   };
   const afloat = () => (!H || AWAY.on ? [] : list.filter(q => q.P && (!over || q.at)));
   const scene = (s, out) => {
-    if (AWAY.on || SWIM.under || INDOORS.inside) return;
+    if (DOING.hidden()) return;
     const e = s.cam.eye;
     for (const q of afloat()) {
       const o = q.o,

@@ -113,7 +113,6 @@ const CARDTABLE = (() => {
     const who = COURT[r + s],
       P = who && PIC.get(who);
     if (who) {
-      for (let y = 12; y < 62; y++) for (let x = 16; x < 36 + 0; x++) if (x < 0) G[y][x] = PAPER;
       for (let y = 14; y < 60; y++)
         for (let x = 15; x < 38; x++) {
           const e = Math.min(x - 15, 37 - x, y - 14, 59 - y);

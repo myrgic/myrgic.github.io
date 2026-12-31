@@ -14,7 +14,6 @@ const WILD = (() => {
     drops = [],
     gulls = [],
     air = [],
-    dust = [],
     rockets = [],
     UP = 1.5,
     HUES = [
@@ -340,16 +339,6 @@ const WILD = (() => {
       if (was < UP && r.t >= UP) SOUND.boom(r.x + r.dx, r.z + r.dz);
       if (r.t > UP + 2.3) rockets.splice(k, 1);
     }
-    // (feet: stride.js)
-    for (let k = dust.length - 1; k >= 0; k--) {
-      const p = dust[k];
-      if ((p.t += dt) > 0.55) dust.splice(k, 1);
-      else {
-        p.x += p.u * dt;
-        p.z += p.w * dt;
-        p.y += 2.2 * dt;
-      }
-    }
     // under the wings: two threads of air when she hurries, and spray when she skims the sea
     const w = WYRM.up ? WYRM.b : null;
     if (w && w.fly) {
@@ -505,7 +494,6 @@ const WILD = (() => {
       }
       if (q < 0.5) out.lamp([X, r.y * 0.45, Z], 90, c, 1.3 * (1 - q * 2));
     }
-    for (const p of dust) out.dot([p.x, p.y, p.z], 0.7 + p.t * 2.6, p.c, 0.62 * (1 - p.t / 0.55), { s: 1 });
     for (const p of air) out.dot([p.x, p.y, p.z], 0.75 * (1 - p.t), [1, 1, 1], 0.5 * (1 - p.t / 0.75), { s: 0 });
     for (const p of drops) out.dot([p.x, p.y, p.z], p.s, [0.93, 0.98, 1], 0.85 * Math.min(1, 1.6 - p.t), { s: 0 });
   };

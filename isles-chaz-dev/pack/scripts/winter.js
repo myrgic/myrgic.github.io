@@ -14,8 +14,7 @@ const WINTER = (() => {
       [0.4, 0.8, 1],
       [0.55, 1, 0.5],
       [1, 0.5, 0.85],
-    ],
-    prints = [];
+    ];
   let H = null,
     A = null,
     T = 0,
@@ -158,7 +157,6 @@ const WINTER = (() => {
     if (on()) {
       quarrel(dt);
     }
-    for (let k = prints.length - 1; k >= 0; k--) if ((prints[k].t += dt) > 50) prints.splice(k, 1);
   };
   // ---- snowballs. One goes where whoever throws it looks, and a little toward the nearest one there; whoever is hit throws back
   const balls = [],
@@ -329,15 +327,6 @@ const WINTER = (() => {
   const scene = (s, out) => {
     if (!on()) return;
     s.snow = [H.ember.x, H.ember.z, H.ember.r * 1.25, 1];
-    for (const p of prints)
-      for (const e of [-0.45, 0.35])
-        out.dot(
-          [p.x + Math.sin(p.w) * e * p.k, p.y + 0.3, p.z + Math.cos(p.w) * e * p.k],
-          (e > 0 ? 0.85 : 0.65) * p.k,
-          [0.6, 0.69, 0.9],
-          0.75 * Math.min(1, (50 - p.t) / 15),
-          { s: 1, add: 0, lie: 1 },
-        );
     for (const b of balls) {
       out.dot(b.p, 1.25, [0.5, 0.6, 0.85], 1, { s: 1, add: 0 });
       out.dot([b.p[0], b.p[1] + 0.2, b.p[2]], 0.95, [0.98, 0.99, 1], 1, { s: 1, add: 0 });
@@ -367,5 +356,5 @@ const WINTER = (() => {
         );
       }
   };
-  return { on, build, start, tick, offer, throws, scene, wind, TREE, prints, balls };
+  return { on, build, start, tick, offer, throws, scene, wind, TREE, balls };
 })();

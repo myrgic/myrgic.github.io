@@ -189,7 +189,6 @@ const STONES = (() => {
       const p = X.L[n - 1],
         to = X.y + top();
       if (c.y <= to) {
-        c.u -= 0;
         if (Math.abs(c.u - p.u) > p.w * 0.76 + c.w * 0.45) {
           // it went by altogether
           X.ph = "miss";

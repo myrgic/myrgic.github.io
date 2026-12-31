@@ -92,7 +92,7 @@ const MARKET = (() => {
     });
   };
   const near = (x, z, r) => Math.hypot(A.st.me.x - x, A.st.me.z - z) < r;
-  const here = () => !AWAY.on && !INDOORS.inside && !SWIM.under;
+  const here = () => !DOING.hidden();
   const worth = (f, cm) =>
     Math.round(
       (f.w < 2 ? 90 : f.w <= 3 ? 34 : f.w < 8 ? 16 : f.w < 13 ? 9 : f.w < 18 ? 5 : 3) *

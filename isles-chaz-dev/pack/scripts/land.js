@@ -140,15 +140,6 @@ const B3_ISLES = (() => {
       i.end = Math.max(i.end, u + 30);
     }
   const rise = {
-    hearth: (d, x, z) => {
-      const y = 1.2 * sm(0.7, 0.2, d) + 0.35 * Math.sin(x * 0.11) * Math.cos(z * 0.13),
-        // (where Bobobson's van stands it is level: indoors.js, VAN)
-        [vx, vz] = PLAN.hearth.VAN,
-        u = (x - vx) * 0.5 + (z - vz) * 0.866,
-        v = -(x - vx) * 0.866 + (z - vz) * 0.5,
-        k = sm(9, 0, Math.hypot(Math.max(0, Math.abs(u) - 44), Math.max(0, Math.abs(v) - 15.5)));
-      return y + (0.75 - y) * k;
-    },
     palm: (d, x, z) => 0.7 * Math.sin(x * 0.13 + 1) * Math.cos(z * 0.11) * sm(0.8, 0.5, d),
     pine: (d, x, z) => 27 * sm(0.72, 0.05, d) + 1.1 * Math.sin(x * 0.09) * Math.cos(z * 0.1) * sm(0.8, 0.5, d),
     ember: d => 36 * sm(0.62, 0.17, d) - (d < 0.17 ? 6 * sm(0.17, 0.1, d) : 0),

@@ -2,10 +2,12 @@
 // each kept a list of its own of all there is. Those names stand once now, and one asks by them:
 //   DOING.is("table game carry")          is anything of that going on? "table" and "game" are kinds and stand for whatever is in them
 //   DOING.is("table", "jam")              anything at a table but music
+//   DOING.hidden()                        is the open air of the isles out of the picture? Then what stands there needn't be drawn
+//   DOING.off()                           is whoever plays not on their own feet on an island, in the open air?
 //   DOING.now()                           the names of all that is going on
 // Something new signs in with DOING.add({ game: { bowls: () => BOWLS.on } }), and all who ask about games know of it. isles.js signs in what comes with the game.
 // The kinds: table (one sits or stands at it, and the picture belongs to it), game (one runs about in it), also (anything else, asked for by its own name).
-// What belongs to a body and not to the game, a line in the water, a boat under one's feet, stays with whoever asks: g.line, g.aboard, adrift().
+// What belongs to a body and not to the game, such as a line in the water, stays with whoever asks: g.line.
 const DOING = (() => {
   const kinds = {}, // kind: its names
     on = {}, // name: is it going on?
@@ -22,6 +24,7 @@ const DOING = (() => {
     }
     return asked.get(key);
   };
+  const is = (what, but = "") => those(what, but).some(n => on[n]());
   return {
     add(more) {
       for (const [kind, all] of Object.entries(more))
@@ -31,7 +34,9 @@ const DOING = (() => {
         }
       asked.clear();
     },
-    is: (what, but = "") => those(what, but).some(n => on[n]()),
+    is,
+    hidden: () => is("away under indoors"),
+    off: () => is("aboard dragon swim away indoors"),
     now: () => Object.keys(on).filter(n => on[n]()),
     knows: n => !!(kinds[n] || on[n]),
   };

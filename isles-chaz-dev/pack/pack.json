@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "080151d"
+  "commit": "fab4657"
  },
  "files": [
   {
@@ -521,8 +521,8 @@
   {
    "path": "scripts/archery.js",
    "mediaType": "text/javascript",
-   "bytes": 19124,
-   "sha256": "d41ebb3a02661d9a63246dbaf849eb5d5e75164850a3e86d94dcebecd060eeeb",
+   "bytes": 19091,
+   "sha256": "25b1213f7ffb7043b908432ea25aa9709066f41f0e5fa92ed6ebcf763de81813",
    "annotations": {
     "order": 170
    }
@@ -611,8 +611,8 @@
   {
    "path": "scripts/boats.js",
    "mediaType": "text/javascript",
-   "bytes": 41172,
-   "sha256": "88bd69a9515861cb41d561c84ed8fe9249073baf059d3b8f34b518e4320c80c6",
+   "bytes": 41127,
+   "sha256": "9e213d3bc94886c28ddfa1b7680a5a732473969b1d1b2532c565cded6fc19d55",
    "annotations": {
     "order": 178
    }
@@ -665,8 +665,8 @@
   {
    "path": "scripts/cardtable.js",
    "mediaType": "text/javascript",
-   "bytes": 48313,
-   "sha256": "a085b3173098414b03daa2a98fe10aba4f8a5ef5927117c18cfeea26248ae383",
+   "bytes": 48215,
+   "sha256": "606f99e2dc90cf4d2ea2b6131d5d860b0dfba45153a0610d5dd9d78cbcdd0041",
    "annotations": {
     "order": 105
    }
@@ -728,8 +728,8 @@
   {
    "path": "scripts/chess.js",
    "mediaType": "text/javascript",
-   "bytes": 32207,
-   "sha256": "57507c71d5faabadde9cb2efac06e2f293d8a830492e87556d940d3ab8319457",
+   "bytes": 32153,
+   "sha256": "e9549754518bee9ab7f99345da0caebfa702f69d4b127900df501a4a68ff1529",
    "annotations": {
     "order": 167
    }
@@ -791,8 +791,8 @@
   {
    "path": "scripts/counter.js",
    "mediaType": "text/javascript",
-   "bytes": 15227,
-   "sha256": "634989581aaada3f4d988cad4f608a156b2d2b88d80e5c3da9c204efadaa2491",
+   "bytes": 15207,
+   "sha256": "dd1025d671c73fe932ac90e53056b566ec385a4ee100fa5415ced6bdca5f5579",
    "annotations": {
     "order": 216
    }
@@ -881,8 +881,8 @@
   {
    "path": "scripts/doing.js",
    "mediaType": "text/javascript",
-   "bytes": 1970,
-   "sha256": "818c31517fcbf814c9af7a681dd1c199c50ac491e0791e33b1a84d39bba34d2f",
+   "bytes": 2289,
+   "sha256": "531a90049bf7725fa5965e38d84511a93342662d8adb248f42393789a79eee83",
    "annotations": {
     "order": 53
    }
@@ -899,8 +899,8 @@
   {
    "path": "scripts/drift.js",
    "mediaType": "text/javascript",
-   "bytes": 8587,
-   "sha256": "104cd28006ffb13a5d8f32e913c70a99ee80c1877488f284d57ba5d2a4f459d9",
+   "bytes": 8562,
+   "sha256": "01d67a1ba0cea80aa7b1c73c514d9f6a000b5cd9fe88a353bb24b78fbed77554",
    "annotations": {
     "order": 180
    }
@@ -1115,8 +1115,8 @@
   {
    "path": "scripts/green.js",
    "mediaType": "text/javascript",
-   "bytes": 83474,
-   "sha256": "9c4e7beb486023703ba7dba6857bf2b6922fafa84841d67f99df6148fe317d4c",
+   "bytes": 83395,
+   "sha256": "f05ea364dbd0dac90300ed3fbc8e3fb4bdd03d4e82f931b12234dfe75e4db203",
    "annotations": {
     "order": 160
    }
@@ -1259,8 +1259,8 @@
   {
    "path": "scripts/indoors.js",
    "mediaType": "text/javascript",
-   "bytes": 52507,
-   "sha256": "12e6ff08d5608d9bc334e7520d0e4fbdf5651647316476c16fd0adf307e64ea2",
+   "bytes": 51918,
+   "sha256": "fc094c3f1923bab1f364455d7b1b4456b4ff2e5a94977764f408407831bff79a",
    "annotations": {
     "order": 93
    }
@@ -1277,8 +1277,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 242794,
-   "sha256": "f8cfc9d96ea560d54421594285b46cd98c145caeb35df2bd1d0f607c8ecca3ac",
+   "bytes": 242521,
+   "sha256": "7b28ef7fee439db28369d2651f5b14c2db7f2a08942d82d615cea17be7214ffc",
    "annotations": {
     "order": 270
    }
@@ -1313,8 +1313,8 @@
   {
    "path": "scripts/land.js",
    "mediaType": "text/javascript",
-   "bytes": 99423,
-   "sha256": "b66cffe63ae9c271605405e0509af9ebe2891598d54b4013c589de346236b843",
+   "bytes": 98969,
+   "sha256": "653068107149bb932397d2b6257d326733b39ad210e275c15d21ce231c119f89",
    "annotations": {
     "order": 73
    }
@@ -1394,8 +1394,8 @@
   {
    "path": "scripts/locals.js",
    "mediaType": "text/javascript",
-   "bytes": 45234,
-   "sha256": "bb41ad2dbfe21f89f36208e3e538fbaf539159ed0d7fd9299c8dd1f175ff6ce1",
+   "bytes": 45209,
+   "sha256": "edf11144f27b4b03c9157dcb3a1e5fd2e2d1d9776aff614373e8336d8dd80bb0",
    "annotations": {
     "order": 184
    }
@@ -1502,8 +1502,8 @@
   {
    "path": "scripts/market.js",
    "mediaType": "text/javascript",
-   "bytes": 23884,
-   "sha256": "61edae0a61d53aedff34834be93d1a9d9ed047bfaf6e0cd683fae06becf77b64",
+   "bytes": 23857,
+   "sha256": "87966de9f3683afcfb4fdd0440cb9d38412f60ad7d1a651b79ac50ef37ad7bb8",
    "annotations": {
     "order": 159
    }
@@ -1511,8 +1511,8 @@
   {
    "path": "scripts/marks.js",
    "mediaType": "text/javascript",
-   "bytes": 37533,
-   "sha256": "f7c6b0f635d8c234bfd2e78ddba9ef5d5ebea7c320c8bace1365656aa9864080",
+   "bytes": 37453,
+   "sha256": "ed59e4370e6e5ce1fc8e800f79f65aee58cb8805da278d2fe73193e2805b2fd4",
    "annotations": {
     "order": 179
    }
@@ -1592,8 +1592,8 @@
   {
    "path": "scripts/more.js",
    "mediaType": "text/javascript",
-   "bytes": 22448,
-   "sha256": "e1c6b9498478fc2a5b6c8039bed54e5f525e5ee49b98283e04ad21e74bf5781e",
+   "bytes": 22344,
+   "sha256": "54e9047fa7d6da754ac9c74558f8a77bc5c824c5b6ff69fa04e7349c11e8d0c0",
    "annotations": {
     "order": 157
    }
@@ -1628,8 +1628,8 @@
   {
    "path": "scripts/oldland.js",
    "mediaType": "text/javascript",
-   "bytes": 54863,
-   "sha256": "ac5ec38e4d061ab2c4c9e45297dd06b8f0ee320f3196ce69a7699f05039bf2c3",
+   "bytes": 54279,
+   "sha256": "9b234e987df469ee3a0bff0806d57de2c6e38dc474ba6d428858561ec8c009dd",
    "annotations": {
     "order": 71
    }
@@ -1682,8 +1682,8 @@
   {
    "path": "scripts/patch.js",
    "mediaType": "text/javascript",
-   "bytes": 28667,
-   "sha256": "f50cfd6c03becb961cd9f66fff823e4aa6fb09c93baee5ee5e6dec3a26de548c",
+   "bytes": 28588,
+   "sha256": "7b95420ff0bbe5cb9a683c764c91e3806dcaea6d21a8260880150c5cd741ece2",
    "annotations": {
     "order": 161
    }
@@ -1691,8 +1691,8 @@
   {
    "path": "scripts/patrol.js",
    "mediaType": "text/javascript",
-   "bytes": 20884,
-   "sha256": "e550423481117da8b1017e7f4506fbfbf0320c9ff9d9ab98bce5ffa4f1060167",
+   "bytes": 20859,
+   "sha256": "d4e5c242bfb44d11ba569a65993d97a19b87797d033aa95b9ed93364e665dbbe",
    "annotations": {
     "order": 182
    }
@@ -1898,8 +1898,8 @@
   {
    "path": "scripts/sailrace.js",
    "mediaType": "text/javascript",
-   "bytes": 15520,
-   "sha256": "d29803eb8672943b71c158f089353ca056092af034c4741f09966f7b88f9cb54",
+   "bytes": 15495,
+   "sha256": "833838af6c0d152d72b29393a5fd086ba643c5b89a110463e9256091d306a46f",
    "annotations": {
     "order": 183
    }
@@ -1970,8 +1970,8 @@
   {
    "path": "scripts/seek.js",
    "mediaType": "text/javascript",
-   "bytes": 6543,
-   "sha256": "e4045e7eb14073ed08cd95f87d008c906ddcb141a5783727a0dc24d37d7739aa",
+   "bytes": 6520,
+   "sha256": "e4a8f8c24bd2ddb7e2e07e137710a68471ae1a9132481444910d9dad8908170a",
    "annotations": {
     "order": 132
    }
@@ -2141,8 +2141,8 @@
   {
    "path": "scripts/stones.js",
    "mediaType": "text/javascript",
-   "bytes": 14362,
-   "sha256": "835f94d066b4443bc6d86011b03ad4d6ba4e28839f513487ef2e0eaded4a41d7",
+   "bytes": 14344,
+   "sha256": "5c27f07bf0ea1a9ca24db1190ecccd5e828b5a2907523f9de43b5a698c28abb3",
    "annotations": {
     "order": 172
    }
@@ -2294,8 +2294,8 @@
   {
    "path": "scripts/traffic.js",
    "mediaType": "text/javascript",
-   "bytes": 12259,
-   "sha256": "da8770b1ddc664e56d048ec4702532582f18cee2bf3897c06144f568527b5375",
+   "bytes": 12234,
+   "sha256": "f991657a30c1afa0c3ba397a1cc125e61ea130fed730aa5bc64c7ad0e06e2d38",
    "annotations": {
     "order": 181
    }
@@ -2411,8 +2411,8 @@
   {
    "path": "scripts/wild.js",
    "mediaType": "text/javascript",
-   "bytes": 19801,
-   "sha256": "03c7f63de5d3e59fe017661beae5290645c5fcb9d14a4f50b1f92055b9a812d8",
+   "bytes": 19427,
+   "sha256": "3b1612cc8362104c93ae47d9bd7b7bf2eb03a5303ffb848b93ef39b758b59cc1",
    "annotations": {
     "order": 115
    }
@@ -2420,8 +2420,8 @@
   {
    "path": "scripts/winter.js",
    "mediaType": "text/javascript",
-   "bytes": 12977,
-   "sha256": "d23cb5e3bf58b7a1b1507f077de93de811c957c0388290edbff824daab473453",
+   "bytes": 12524,
+   "sha256": "0dbebb0379cc41abc99d592127c082ef8232c7ab1e83547fa7e67632a0d5b588",
    "annotations": {
     "order": 95
    }

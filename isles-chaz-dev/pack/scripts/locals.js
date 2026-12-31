@@ -919,7 +919,7 @@ const LOCALS = (() => {
   };
   const scene = (s, out) => {
     for (const q of bits) out.dot(q.p, 0.75, q.c, 1 - q.t / q.l, { s: 2, add: 0.8 });
-    if (AWAY.on || SWIM.under || INDOORS.inside) return;
+    if (DOING.hidden()) return;
     const eye = s.cam.eye,
       V = A.b3;
     for (const [k, b] of B) {
