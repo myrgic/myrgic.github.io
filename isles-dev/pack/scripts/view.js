@@ -17,7 +17,7 @@ const VIEW = (() => {
     T = 0,
     how = "", // what is wished for
     worn = false, // is it a headset that looks
-    lies = null, // {by: how far the body is moved to be under the head, thumbs: {1, -1}: which way the thumb of each hand points} (headset.js)
+    lies = null, // with a headset on: asks headset.js where head and hands are, for wear.js
     near = 0, // how far over the shoulder it is already
     on = false, // are these my own eyes just now
     was = null, // [pitch] of before
@@ -159,6 +159,7 @@ const VIEW = (() => {
     if (Math.abs(off) > 1 || goes) turning = true;
     if (turning) body += off * (1 - Math.exp(-dt * (goes ? 12 : 6)));
     if (!goes && Math.abs(off) < 0.06) turning = false;
+    if (worn && lies) body = HEADSET.yaw;
     if (!goes && !m.act && !m.deck && !H.walks()) m.want = body;
   };
   // which of its parts hang on the head
@@ -173,121 +174,6 @@ const VIEW = (() => {
       }
       return r;
     };
-  // A forearm turns about itself as the hand that holds the controller does: thumb up is how it hangs. What is further out goes along
-  const wrists = (me, rig) => {
-    const L = (me.pose = Object.assign({}, me.pose, { L: me.pose.L.slice() })).L,
-      M = me.M,
-      { norm, dot, cross, mul } = b3;
-    for (const [n, side] of [
-      ["arml", 1],
-      ["armr", -1],
-    ]) {
-      // prettier-ignore
-      const e = rig.findIndex(r => r[0] === n + "elbow"),
-        a = rig.findIndex(r => r[0] === n),
-        t = lies.thumbs[side];
-      if (e < 0 || a < 0 || !t) continue;
-      const own = v => norm([0, 1, 2].map(q => M[q * 4] * v[0] + M[q * 4 + 1] * v[1] + M[q * 4 + 2] * v[2])),
-        at = (P, r) => [0, 1, 2].map(q => P.m[q * 3] * r[2] + P.m[q * 3 + 1] * r[3] + P.m[q * 3 + 2] * r[4] + P.o[q]),
-        p = at(L[e], rig[e]),
-        // (the forearm goes on the way the upper arm was built)
-        d0 = norm([2, 3, 4].map(q => rig[e][q] - rig[a][q])),
-        d = norm([0, 1, 2].map(q => L[e].m[q * 3] * d0[0] + L[e].m[q * 3 + 1] * d0[1] + L[e].m[q * 3 + 2] * d0[2])),
-        off = v => sub(v, mul(d, dot(v, d))),
-        up = off(Math.abs(d[1]) > 0.85 ? [0, 0, 1] : [0, 1, 0]),
-        th = off(own(t));
-      if (Math.hypot(...up) < 0.1 || Math.hypot(...th) < 0.2) continue;
-      const u = norm(up),
-        h = norm(th),
-        w = clamp(Math.atan2(dot(cross(u, h), d), dot(u, h)), -1.9, 1.9),
-        [c, s, k] = [Math.cos(w), Math.sin(w), 1 - Math.cos(w)],
-        [x, y, z] = d,
-        R = [c + x * x * k, x * y * k - z * s, x * z * k + y * s, y * x * k + z * s, c + y * y * k, y * z * k - x * s, z * x * k - y * s, z * y * k + x * s, c + z * z * k]; // prettier-ignore
-      L.forEach((P, j) => {
-        let q = j;
-        for (let g = 0; q >= 0 && q !== e && g < 6; g++) q = rig[q][1];
-        if (q !== e) return;
-        const m = Array.from({ length: 9 }, (_, i) => [0, 1, 2].reduce((v, g) => v + R[((i / 3) | 0) * 3 + g] * P.m[g * 3 + (i % 3)], 0)), // prettier-ignore
-          o = sub(P.o, p);
-        L[j] = Object.assign({}, P, { m, o: [0, 1, 2].map(i => p[i] + R[i * 3] * o[0] + R[i * 3 + 1] * o[1] + R[i * 3 + 2] * o[2]) }); // prettier-ignore
-      });
-    }
-  };
-  // My own arms are as long as they have to be for each hand to be where mine is. Both its bones grow by as much, so that its elbow is bent just as it was (b3Fold has the last word on that, and keeps it). Short arms have a long way to go: with a third at the most, as it was, the hands of most hung out of sight beside one's head (Vroku, 2026-12-30). A hand that is a part of its own is turned as mine is, about its wrist, and it is the wrist that the arm goes to
-  const arms = me => {
-    const I = b3Limbs(me.name),
-      L = me.pose.L,
-      M = me.M,
-      k2 = M[0] * M[0] + M[1] * M[1] + M[2] * M[2],
-      { len, mul, add, norm, dot } = b3;
-    for (const s of [1, -1]) {
-      const a = I.arms[s],
-        w = lies.to && lies.to[s];
-      if (!a || a.e < 0 || !w) continue;
-      const own = v => norm([0, 1, 2].map(q => M[q * 4] * v[0] + M[q * 4 + 1] * v[1] + M[q * 4 + 2] * v[2])),
-        way2 = lies.turns && lies.turns[s],
-        J = I.R[a.last].slice(2, 5),
-        flat = (v, d) => norm(sub(v, mul(d, dot(v, d))));
-      // (how the hand was built: its fingers the way the forearm goes, its thumb to the fore)
-      let hand = null;
-      if (way2 && a.last !== a.e) {
-        const f0 = norm(sub(a.H, a.E)),
-          t0 = flat([0, 0, 1], f0),
-          s0 = b3.cross(f0, t0),
-          f1 = own(way2[0]),
-          t1 = flat(own(way2[1]), f1),
-          s1 = b3.cross(f1, t1);
-        hand = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => f1[r] * f0[c] + t1[r] * t0[c] + s1[r] * s0[c]));
-      }
-      const tip = hand ? J : a.H;
-      const at = (P, v) =>
-          [0, 1, 2].map(q => P.m[q * 3] * v[0] + P.m[q * 3 + 1] * v[1] + P.m[q * 3 + 2] * v[2] + P.o[q]),
-        d = [w[0] - M[12], w[1] - M[13], w[2] - M[14]],
-        t2 = [0, 1, 2].map(q => (M[q * 4] * d[0] + M[q * 4 + 1] * d[1] + M[q * 4 + 2] * d[2]) / k2),
-        t = hand ? sub(t2, B3B.mv(hand, sub(a.H, J))) : t2,
-        A0 = at(L[a.i], a.S),
-        f = clamp(len(sub(t, A0)) / (len(sub(at(L[a.last], tip), A0)) || 1), 0.45, 3.2);
-      // (and turned the little that is missing)
-      const u = norm(sub(at(L[a.last], tip), A0)),
-        v = norm(sub(t, A0));
-      {
-        const R = B3B.onto(u, v);
-        for (const j of [a.i, ...I.kids[a.i]]) L[j] = Object.assign({}, L[j], { m: B3B.mm(R, L[j].m), o: add(A0, B3B.mv(R, sub(L[j].o, A0))) }); // prettier-ignore
-      }
-      // each bone longer the way it lies, and no thicker (one saw it at once: Vroku, 2026-12-30)
-      const B = at(L[a.e], a.E),
-        C = at(L[a.last], tip),
-        low = [a.e, ...I.kids[a.e]],
-        end = a.last !== a.e ? [a.last, ...I.kids[a.last]] : [],
-        longer = (list, from, to, by) => {
-          const v = norm(sub(to, from)),
-            R = [0, 1, 2].flatMap(r => [0, 1, 2].map(c => (r === c ? 1 : 0) + (f - 1) * v[r] * v[c]));
-          for (const j of list) L[j] = Object.assign({}, L[j], { m: B3B.mm(R, L[j].m), o: add(add(from, by), B3B.mv(R, sub(L[j].o, from))) }); // prettier-ignore
-        };
-      longer(
-        [a.i, ...I.kids[a.i]].filter(j => !low.includes(j)),
-        A0,
-        B,
-        [0, 0, 0],
-      );
-      longer(
-        low.filter(j => !end.includes(j)),
-        B,
-        C,
-        mul(sub(B, A0), f - 1),
-      );
-      for (const j of end) L[j] = Object.assign({}, L[j], { o: add(L[j].o, mul(sub(C, A0), f - 1)) });
-      if (!hand) continue;
-      const P0 = L[a.last],
-        o0 = at(P0, J),
-        // (whatever hangs on the hand goes round with it)
-        R = B3B.mm(
-          hand,
-          [0, 1, 2].flatMap(r => [0, 1, 2].map(c => P0.m[c * 3 + r])),
-        );
-      for (const j of end) L[j] = Object.assign({}, L[j], { m: B3B.mm(R, L[j].m), o: add(o0, B3B.mv(R, sub(L[j].o, o0))) }); // prettier-ignore
-    }
-  };
   const NONE = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   const scene = (s, cam) => {
     if (!on || !H.holds()) return;
@@ -309,12 +195,6 @@ const VIEW = (() => {
     // the body as it stands under the head, whichever way its feet are going
     const by = m.deck || m.act ? 0 : turned(body - m.yaw);
     if (Math.abs(by) > 0.01) me.M = b3.mm(b3.mm(b3.trs([me.M[12], me.M[13], me.M[14]], by), b3.trs([-me.M[12], -me.M[13], -me.M[14]])), me.M); // prettier-ignore
-    // (all of that was said before he took this picture's step: it goes along, or hands and body are a picture behind the eyes)
-    if (worn && lies && lies.from) {
-      const d = sub(lies.base(), lies.from),
-        on = v => v && b3.add(v, d);
-      lies = Object.assign({}, lies, { from: null, pin: on(lies.pin), to: { 1: on(lies.to[1]), "-1": on(lies.to[-1]) } }); // prettier-ignore
-    }
     // where the joint of his head is, as he moves by himself
     const k = Math.hypot(me.M[4], me.M[5], me.M[6]),
       joint = () => {
@@ -328,15 +208,8 @@ const VIEW = (() => {
       // (the eyes are higher than the joint, by as much as they are when one stands)
       up = i < 0 || !rig ? 0 : Math.max(size(m) * 0.12, size(m) * 0.84 - rig[i][3] * k),
       at = i < 0 || !rig ? null : joint();
-    if (worn && lies) {
-      // In a headset he hangs from my head: running, leaning, swimming, his neck stays under my eyes and never comes into them. Down as far as one likes; up no further than on his toes
-      const by = !at || !lies.pin ? lies.by : sub([lies.pin[0], lies.pin[1] - up, lies.pin[2]], at);
-      me.M = b3.mm(b3.trs([by[0], Math.min(size(m) * 0.3, by[1]), by[2]]), me.M);
-      if (lies.steps && HD_MONS[m.name]) TRACKERS.stand(me, lies.steps);
-      if (rig) (wrists(me, rig), arms(me));
-      // (and it is these arms that one's own eyes see: for long only the mirror had them)
-      L = me.pose.L;
-    }
+    // (in a headset he hangs from my head, and nothing but his legs moves by itself: wear.js)
+    if (worn && lies) (WEAR.on(me, lies()), (L = me.pose.L));
     if (i < 0 || !rig) return;
     const r = rig[i],
       p = L[i].m,

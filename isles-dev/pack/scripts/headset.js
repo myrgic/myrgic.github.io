@@ -87,7 +87,11 @@ const HEADSET = (() => {
     // (whatever has a camera of its own is seen from where that is; and whoever sits down sits lower)
     if (!VIEW.on || !H.holds()) return cam ? [cam.eye[0], cam.eye[1] - h, cam.eye[2]] : f;
     // (only as far as somebody really sits or crouches: what a body does by itself, breathing and stepping, would shake the world)
-    f[1] += Math.min(0, VIEW.head().at[1] - f[1] - h + h * 0.12);
+    {
+      const z = (m.size || 16) * 0.84,
+        e = VIEW.rel;
+      if (e) f[1] += Math.min(0, e[3] - z * 0.88) * large();
+    }
     if (pose && SWIM.on) {
       const y = f[1] + (pose.transform.position.y + up1()) * unit;
       f[1] += SWIM.clear(y) - y;
@@ -98,7 +102,13 @@ const HEADSET = (() => {
     // (and nothing that goes by where one looks: the headset says itself how eyes go round a neck, and a world that slid along by a hand's breadth felt wrong and shook. Vroku, 2026-12-30)
     return f;
   };
-  const eyes = () => (A.st.me.size || 16) * 0.84;
+  // how high my eyes are there: where they are on the face I have, and that body as large as I like to feel
+  const large = () => clamp(H.S.vrSize || 0.9, 0.4, 1.6),
+    eyes = () => {
+      const m = A.st.me,
+        e = WEAR.eye(m.name);
+      return (e ? e[1] * m.k : (m.size || 16) * 0.8) * large();
+    };
   // Every controller has its sticks and buttons where the browser's common order puts them, or hasn't got them. Vive's have a round pad and no stick: the pad under a thumb is the stick there, and pressed it is a button. Those with no A and B (Vive, Windows headsets) have them on that pad: its upper half A or X, its lower half B or Y. On the left of a Vive, where the pad is for walking, pressed is running, and the pages are on the menu over that hand
   const clicks = {};
   const hold = (g, side) => {
@@ -183,6 +193,10 @@ const HEADSET = (() => {
   };
   let tracked = null,
     steps = null; // {lean, feet}: what my body does for them, on the isles
+  const facing = {}, // which way my body is
+    // how far a hand is closed: by the grip, and a little by the trigger
+    gripped = g =>
+      g ? Math.max((g.buttons[1] && g.buttons[1].value) || 0, ((g.buttons[0] && g.buttons[0].value) || 0) * 0.6) : 0;
   let palms = {},
     gapNow = 0.02,
     carrying = null; // {side, room, yaw}: the mirror in a hand
@@ -201,16 +215,8 @@ const HEADSET = (() => {
     const b = base(),
       t0 = pose.transform.matrix,
       n = m.size || 16,
-      far = Math.max(-1.2, Math.min(1.2, t0[12] - mid[0])),
-      on = Math.max(-1.2, Math.min(1.2, t0[14] - mid[1])),
-      went = way([far * unit, 0, on * unit]),
-      a = VIEW.body,
-      // (the neck is behind the eyes and below them, as they look: so it is further back the more one looks down)
-      neck = way([t0[8] * 0.1 - t0[4] * 0.1, 0, t0[10] * 0.1 - t0[6] * 0.1]).map(v => (v * (n * 0.84)) / 1.6),
-      by = [went[0] + neck[0], 0, went[2] + neck[2]],
       thumbs = {},
       turns = {},
-      ends = {},
       told = [turned(A.st.yaw + Math.PI - m.yaw), A.st.pitch],
       free = !JAM.on,
       feet = m.deck ? [m.deck[12], m.deck[13], m.deck[14]] : [m.x, m.y + (m.up || 0), m.z];
@@ -222,9 +228,13 @@ const HEADSET = (() => {
         k = p.transform.matrix;
       const to = place([t.x, t.y + up1(), t.z], b);
       thumbs[s] = way([-k[8], -k[9], -k[10]]);
-      ends[s] = to;
       // (which way its fingers go, held out flat, and its thumb: a grip has them along its own -Y and -Z)
-      turns[s] = [way([-k[4], -k[5], -k[6]]), thumbs[s]];
+      turns[s] = {
+        room: [t.x, t.y, t.z],
+        f: [-k[4], -k[5], -k[6]],
+        t: [-k[8], -k[9], -k[10]],
+        fist: gripped(pads[side]),
+      };
       {
         // (how fast it goes, in metres a second of the room: a ship that turns under one doesn't count)
         const q = palms[side],
@@ -235,17 +245,9 @@ const HEADSET = (() => {
       }
       {
         // (from the feet, turned as the body is, in heights of him)
-        const [x, z, c, q] = [to[0] - feet[0] - by[0], to[2] - feet[2] - by[2], Math.cos(m.yaw), Math.sin(m.yaw)];
+        const [x, z, c, q] = [to[0] - feet[0], to[2] - feet[2], Math.cos(m.yaw), Math.sin(m.yaw)];
         told[s > 0 ? 2 : 3] = [(c * x - q * z) / n, (to[1] - feet[1]) / n, (q * x + c * z) / n];
       }
-      // (what is said here is moved and turned with the body afterwards, view.js: so the other way round before)
-      const u = to[0] - by[0] - feet[0],
-        w = to[2] - by[2] - feet[2],
-        g = m.deck ? 0 : m.yaw - a,
-        o = [feet[0] + Math.cos(g) * u + Math.sin(g) * w, to[1], feet[2] - Math.sin(g) * u + Math.cos(g) * w];
-      o.bow = 0;
-      o.mine = true;
-      GRIP.hold(m, s, o, 0.25, 1, true);
     }
     // hips and feet, from trackers
     {
@@ -273,9 +275,28 @@ const HEADSET = (() => {
       }
     }
     palms = now1;
-    // (whoever wears it is the anchor: where their neck is, there his is, whatever his body is doing. Vroku, 2026-12-30)
-    const e = place([t0[12], t0[13] + up1(), t0[14]], b);
-    VIEW.lay({ by, thumbs, turns, to: ends, steps, pin: [e[0] + neck[0], e[1], e[2] + neck[2]], from: b, base }); // prettier-ignore
+    // Whoever wears it is the anchor (Vroku, 2026-12-30). Asked when the picture is made, for he has taken a step by then: hands and body would be a picture behind
+    const room = [t0[12], t0[13], t0[14]],
+      basis0 = [0, 4, 8].map(i => [t0[i], t0[i + 1], t0[i + 2]]),
+      whole = () => {
+        const b = base(),
+          on = p => place([p[0], p[1] + up1(), p[2]], b),
+          H1 = {};
+        for (const s in turns) { const q = turns[s]; H1[s] = { p: on(q.room), f: way(q.f), t: way(q.t), fist: q.fist }; } // prettier-ignore
+        return { eye: on(room), basis: basis0.map(way), hands: H1 };
+      };
+    {
+      const q = whole();
+      facing.yaw = facing.yaw === undefined ? undefined : facing.yaw + turned(rig - facing.rig);
+      facing.rig = rig;
+      WEAR.faces(facing, q.basis, q.eye, q.hands, gapNow, unit);
+      told[7] = [turned(facing.yaw - m.yaw), large(), ...q.basis[2], ...q.basis[1]].concat(...[1, -1].map(s => (q.hands[s] ? [...q.hands[s].f, ...q.hands[s].t, q.hands[s].fist] : [0, 0, 0, 0, 0, 0, 0]))).map(v => +v.toFixed(2)); // prettier-ignore
+      told[8] = q.eye.map((v, i) => +((v - feet[i]) / n).toFixed(3));
+    }
+    VIEW.lay(() => {
+      const q = whole();
+      return Object.assign(q, { k: m.k * large(), yaw: facing.yaw, floor: base()[1], legs: !m.act && !SWIM.on, own: JAM.on, steps, keep: facing }); // prettier-ignore
+    });
     tells = told;
   };
   // ---- what one reads and presses. All of it is said in metres of the room, so that it stays where it is while one looks about it: a pane is {cv, v, c: its middle, r, u: its own right and up, w, h, hit}
@@ -648,14 +669,10 @@ const HEADSET = (() => {
     if (q && q.E) {
       const l = V.len(V.sub(q.E, q.S)) + V.len(V.sub(q.H, q.E)),
         mine = (tall + 0.11) * 0.36; // (from the shoulder to the middle of a hand, for somebody that tall)
-      unit = clamp(((l * (A.st.me.size || 16)) / a.hi / mine) * 0.92, unit * 0.55, unit * 1.4);
+      unit = clamp((l * A.st.me.k * large()) / mine, unit * 0.55, unit * 1.4);
       tall = eyes() / unit;
       lift = floor ? tall - clamp(h, 0.5, 2.3) : 0;
     }
-    // and how large one is to feel there: the eyes stay where they are, and everything about one is larger or smaller
-    unit *= clamp(H.S.vrSize || 0.85, 0.4, 1.6);
-    tall = eyes() / unit;
-    lift = floor ? tall - clamp(h, 0.5, 2.3) : 0;
   };
   // whoever walks about in their room walks about on the isles: the character comes along, as far as nothing is in the way, and what one sees stays as it is
   const walks = (t, dt) => {
@@ -767,6 +784,7 @@ const HEADSET = (() => {
     A.st.pitch = 0.1;
     VIEW.worn(false);
     over = tells = carrying = null;
+    facing.yaw = undefined;
     palms = {};
     MIRROR.off();
     TRACKERS.shut();
@@ -822,6 +840,9 @@ const HEADSET = (() => {
     get unit() {
       return unit;
     },
+    get yaw() {
+      return facing.yaw === undefined ? VIEW.body : facing.yaw;
+    },
     // where the eyes are on the isles
     eyes: () => {
       if (!pose || !mid) return VIEW.head().at;
@@ -832,24 +853,35 @@ const HEADSET = (() => {
     // (what was said about one's height has changed)
     measure: () => S && ((sized = false), (still = 0)),
     // ---- for friends: [how far the head is turned from the body, how far it is bent down, the left hand, the right one], each hand from the feet in heights of the body; and what came of somebody else's, held to what a body can do
-    place: () => (tells ? Array.from({ length: tells.length > 4 ? 7 : 4 }, (_, i) => (Array.isArray(tells[i]) ? tells[i].map(v => +v.toFixed(3)) : i < 2 ? +tells[i].toFixed(2) : 0)) : undefined), // prettier-ignore
+    place: () => (tells ? Array.from({ length: 9 }, (_, i) => (Array.isArray(tells[i]) ? tells[i].map(v => +v.toFixed(i === 7 ? 2 : 3)) : i < 2 ? +tells[i].toFixed(2) : 0)) : undefined), // prettier-ignore
     seen: q => {
       if (!Array.isArray(q)) return null;
       const ok = (v, a) => typeof v === "number" && isFinite(v) && Math.abs(v) <= a;
       if (!ok(q[0], 7) || !ok(q[1], 2)) return null;
       const row = (v, n, a) => (Array.isArray(v) && v.length === n && v.every(x => ok(x, a)) ? v : null);
-      return [q[0], q[1], ...[2, 3].map(i => (Array.isArray(q[i]) && [0, 1, 2].every(j => ok(q[i][j], 2.5)) ? q[i].slice(0, 3) : null)), row(q[4], 6, 1.1), row(q[5], 6, 2.5), row(q[6], 6, 2.5)]; // prettier-ignore
+      return [q[0], q[1], ...[2, 3].map(i => (Array.isArray(q[i]) && [0, 1, 2].every(j => ok(q[i][j], 2.5)) ? q[i].slice(0, 3) : null)), row(q[4], 6, 1.1), row(q[5], 6, 2.5), row(q[6], 6, 2.5), row(q[7], 22, 7), row(q[8], 3, 2.5)]; // prettier-ignore
     },
     // a friend's hips and feet, on what is about to be drawn of them
     stand: (m, b, q) => {
-      if (!q || !m || !(q[4] || q[5] || q[6])) return;
+      if (!q || !m || !(q[4] || q[5] || q[6] || (q[7] && q[8]))) return;
       const c = Math.cos(b.yaw),
         n = Math.sin(b.yaw),
         z = b.size || 16,
         out = v => [c * v[0] + n * v[2], v[1], -n * v[0] + c * v[2]],
         at = b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + (b.up || 0), b.z],
-        foot = v => v && { p: V.add(at, V.mul(out(v.slice(0, 3)), z)), f: out(v.slice(3)) };
-      TRACKERS.stand(m, { lean: q[4] && [out(q[4].slice(0, 3)), out(q[4].slice(3))], feet: { 1: foot(q[5]), "-1": foot(q[6]) } }); // prettier-ignore
+        foot = v => v && { p: V.add(at, V.mul(out(v.slice(0, 3)), z)), f: out(v.slice(3)) },
+        steps = q[4] || q[5] || q[6] ? { lean: q[4] && [out(q[4].slice(0, 3)), out(q[4].slice(3))], feet: { 1: foot(q[5]), "-1": foot(q[6]) } } : null, // prettier-ignore
+        w = b.vrAt;
+      // (the same body as they see themselves in: wear.js)
+      if (q[7] && q[8] && w && w[7] && w[8]) {
+        const e = w[7],
+          back = V.norm(e.slice(2, 5)),
+          right = V.norm(V.cross(V.len(V.cross(e.slice(5, 8), back)) > 0.05 ? e.slice(5, 8) : [0, 1, 0.01], back)),
+          hands = {};
+        for (const [s, i] of [[1, 2], [-1, 3]]) { const j = s > 0 ? 8 : 15; if (w[i] && V.len(e.slice(j, j + 3)) > 0.1) hands[s] = { p: V.add(at, V.mul(out(w[i]), z)), f: V.norm(e.slice(j, j + 3)), t: V.norm(e.slice(j + 3, j + 6)), fist: clamp(e[j + 6], 0, 1) }; } // prettier-ignore
+        if (WEAR.on(m, { k: b.k * clamp(e[1], 0.4, 1.6), eye: V.add(at, V.mul(w[8], z)), basis: [right, V.cross(back, right), back], yaw: b.yaw + e[0], floor: at[1], hands, legs: !b.act, steps, keep: b })) return; // prettier-ignore
+      }
+      if (steps) TRACKERS.stand(m, steps);
     },
     pose: (b, q) => {
       if (!q) return void (b.sees = b.vrAt = null);
@@ -862,7 +894,12 @@ const HEADSET = (() => {
       w[1] += (q[1] - w[1]) * k;
       const a = b.yaw + clamp(turned(w[0]), -1.05, 1.05);
       b.sees = [f[0] + Math.sin(a) * Math.cos(w[1]) * 40, f[1] + s * 0.84 - Math.sin(w[1]) * 40, f[2] + Math.cos(a) * Math.cos(w[1]) * 40]; // prettier-ignore
-      if (b.act) return;
+      for (const i of [7, 8]) {
+        if (!q[i]) w[i] = null;
+        else if (!w[i]) w[i] = q[i].slice();
+        else for (let j = 0; j < q[i].length; j++) w[i][j] += (i === 7 && !j ? turned(q[i][j] - w[i][j]) : q[i][j] - w[i][j]) * k; // prettier-ignore
+      }
+      if (b.act && !w[7]) return;
       for (const i of [2, 3]) {
         if (!q[i]) {
           w[i] = null;
@@ -870,6 +907,7 @@ const HEADSET = (() => {
         }
         if (!w[i]) w[i] = q[i].slice();
         for (let j = 0; j < 3; j++) w[i][j] += (q[i][j] - w[i][j]) * k;
+        if (w[7]) continue;
         const [x, y, z] = w[i].map(v => v * s),
           c = Math.cos(b.yaw),
           n = Math.sin(b.yaw),

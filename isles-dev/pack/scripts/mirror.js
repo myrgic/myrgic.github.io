@@ -128,23 +128,23 @@ const MIRROR = (() => {
       O = kept(),
       n0 = turn++;
     if (at) {
-      // (each eye's picture in every other of ours)
-      const i = n0 % eyes.length,
-        e = eyes[i],
-        c = place(at.c),
-        [r, u, n] = [at.r, at.u, at.n].map(way),
-        d = dot(sub(e, c), n);
-      // (from behind there is nothing in it)
-      if (d > unit * 0.05) {
-        const w = (O.w * unit) / 2,
-          h = (O.h * unit) / 2,
-          p = sub(e, mul(n, 2 * d)),
-          x = mul(r, -1),
-          o = sub(c, p),
-          ox = dot(o, x),
-          oy = dot(o, u);
-        shoot(s, whole, { p, x, u, k: mul(n, -1), P: throws(ox - w, ox + w, oy - h, oy + h, d, far), near: d, fov: 2 * Math.atan(h / d) }, O.shows, T[i].f, go); // prettier-ignore
-      }
+      // (both eyes, in every picture: by turns each saw another moment, and it was a mirror for one eye. Vroku, 2026-12-31)
+      const c = place(at.c),
+        [r, u, n] = [at.r, at.u, at.n].map(way);
+      eyes.forEach((e, i) => {
+        const d = dot(sub(e, c), n);
+        // (from behind there is nothing in it)
+        if (d > unit * 0.05) {
+          const w = (O.w * unit) / 2,
+            h = (O.h * unit) / 2,
+            p = sub(e, mul(n, 2 * d)),
+            x = mul(r, -1),
+            o = sub(c, p),
+            ox = dot(o, x),
+            oy = dot(o, u);
+          shoot(s, whole, { p, x, u, k: mul(n, -1), P: throws(ox - w, ox + w, oy - h, oy + h, d, far), near: d, fov: 2 * Math.atan(h / d) }, O.shows, T[i].f, go); // prettier-ignore
+        }
+      });
     }
     if (face && n0 % 3 === 0) {
       // from a little before my own face, straight at it
