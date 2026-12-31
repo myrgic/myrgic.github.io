@@ -691,676 +691,33 @@ const ISLES = (() => {
   const { water, cast, line, spot, dig, stow, fishing, tackle } = FISHING;
   const { buttons } = OFFERS; // (what there is to do here)
   // ---- the boat goes where you point it
-  const deep = (x, z) =>
-    I.h(x, z) < -4.6 &&
-    !BOATS.inTheWay(x, z, 5) &&
-    !MARKS.hit(x, z, 7) &&
-    Math.hypot(x, z) < I.edge - 14 &&
-    !I.L.some(i => onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 6);
-  // (whose boat I am in: mine, or that of a friend I sit with)
-  const ship = () => (g.riding === null ? boat : N.boat(g.riding) || boat);
-  // A hull is heavy: the water pushes it up as far as it lies too deep, and it goes with the long waves and lets the short ones pass under it, without swinging after; it leans out of a turn, lifts its bow as it gathers way, and dips when somebody steps aboard. The larger the slower
-  const buoyed = o => {
-    const Q = SHIPS[o.kind],
-      s = Math.min(1, Math.abs(o.v) / 32),
-      q = 12 / Q.long,
-      k = Q.size,
-      // (over more water than she covers: chop that is shorter than that goes by under a heavy hull)
-      [up, dips, leans] = SWELL.ride(o.x, o.z, o.yaw, Q.long * k * 1.7, Q.long * k * 0.68),
-      a = Math.sin(o.yaw) * Q.long * k * 0.36,
-      b = Math.cos(o.yaw) * Q.long * k * 0.36,
-      c = Math.cos(o.yaw) * Q.wide * 0.8,
-      d = -Math.sin(o.yaw) * Q.wide * 0.8,
-      R = RIPPLES.at,
-      bow = R(o.x + a, o.z + b),
-      aft = R(o.x - a, o.z - b),
-      l = R(o.x + c, o.z + d),
-      r = R(o.x - c, o.z - d),
-      m = Math.min(1, q * 1.3),
-      // where it would lie if it weighed nothing
-      to = [
-        up + (bow + aft + l + r) * 0.08 * m + s * 0.3 + Math.sin(T * 1.3) * 0.12,
-        dips +
-          (((aft - bow) * 0.26) / Q.long) * m -
-          (o.push || 0) * 0.0042 * m -
-          s * 0.045 * q +
-          Math.sin(T * 1.1) * 0.01 * q,
-        leans +
-          (((l - r) * 0.22) / Q.wide) * m -
-          o.tr * (0.035 + s * 0.045) * Math.min(1, q * 1.6) +
-          Math.sin(T * 0.8 + 1) * 0.018 * Math.min(1, q * 1.6),
-      ],
-      S = o.sea || (o.sea = { p: to.slice(), v: [0, 0, 0], t: T }),
-      dt = T - S.t;
-    S.t = T;
-    if (dt < 0 || dt > 0.4) ((S.to = null), (S.p = to.slice()), (S.v = [0, 0, 0]));
-    else if (dt > 0) {
-      const w = [4.6, 3, 2.3].map(v => v * Math.min(1.25, Math.max(0.42, Math.sqrt(14 / (Q.long * k))))),
-        // (it goes with the water and comes to rest without swinging: what is heavy doesn't bounce)
-        z = [1, 1, 1],
-        was = S.to || to,
-        by = was.map((v, i) => Math.max(-30, Math.min(30, (to[i] - v) / dt)) * 0.75),
-        // (never so far off that air shows under the keel)
-        far = [2.2, 0.2, 0.25],
-        n = Math.ceil(dt / 0.02);
-      for (let e = 0; e < n; e++)
-        for (let i = 0; i < 3; i++) {
-          S.v[i] += ((to[i] - S.p[i]) * w[i] * w[i] - 2 * z[i] * w[i] * (S.v[i] - by[i])) * (dt / n);
-          S.p[i] = Math.max(to[i] - far[i], Math.min(to[i] + far[i], S.p[i] + S.v[i] * (dt / n)));
-        }
-      S.to = to;
-    }
-    return S.p;
-  };
-  const hull = (o = boat) => {
-    const [y, tip, roll] = buoyed(o);
-    return A.b3.trs(
-      [o.x, SEA - SHIPS[o.kind].draught + y, o.z],
-      o.yaw,
-      Array(3).fill(SHIPS[o.kind].size),
-      tip,
-      Math.max(-0.42, Math.min(0.42, roll)),
-    );
-  };
-  // what goes through the water about here pushes it aside: hulls, and whoever swims
-  const stir = dt => {
-    const racing = SAILRACE.hulls();
-    const m = A.st.me;
-    for (const o of [
-      boat,
-      ...(N.visiting() ? [] : fleet),
-      ...TRAFFIC.hulls(true),
-      ...[...N.people.values()].filter(p => p.ship.to).map(p => p.ship),
-    ]) {
-      const Q = SHIPS[o.kind];
-      if (dist(o, m) < 420)
-        WAKE.hull(o, Q.long * (Q.room ? 1.06 : 1.02), Q.wide * (racing.includes(o) ? 0.55 : 1), o.tr); // (four side by side would leave nothing of the sea)
-      if (dist(o, m) > 110) continue;
-      const v = Math.abs(o.v),
-        s = Math.sin(o.yaw),
-        c = Math.cos(o.yaw);
-      // (somebody steps aboard, or off it)
-      const on = o === ship() && g.aboard ? 1 : 0;
-      if (o.sea && o.load !== undefined && o.load !== on) {
-        o.sea.v[0] -= on ? 3.4 : -2;
-        o.sea.v[2] += 0.5 * (12 / Q.long);
-        RIPPLES.poke(o.x, o.z, Q.wide * 1.2, 0.5);
-      }
-      o.load = on;
-      if (v > 1.5)
-        for (const [e, k] of [[0.42, 1], [0.1, 0.5], [-0.42, 0.75]]) RIPPLES.press(o.x + s * Q.long * e, o.z + c * Q.long * e, Q.wide * (e > 0.3 ? 0.62 : 0.95), Math.min(1.1, v * 0.028) * k * Math.min(1, 8 / Q.wide), dt); // prettier-ignore
-      // (it rocks, and sends that out as well)
-      if (o.sea && Math.abs(o.sea.v[0]) > 0.5)
-        RIPPLES.press(o.x, o.z, Q.wide, Math.min(0.5, Math.abs(o.sea.v[0]) * 0.12), dt);
-    }
-    const w = SWIM.on;
-    if (w && (w.top || w.y > SEA - 6)) RIPPLES.press(w.x + Math.sin(w.yaw) * 3, w.z + Math.cos(w.yaw) * 3, 2.4, Math.min(1.1, 0.05 + w.v * 0.042) * (0.6 + 0.6 * Math.max(0, Math.sin(T * 7))), dt); // prettier-ignore
-    for (const p of N.people.values())
-      if (p.b && p.swam && dist(p.b, m) < 90) RIPPLES.press(p.b.x, p.b.z, 2.4, 0.4, dt);
-  };
-  // whatever is afloat and could be under way
-  const sailing = () => [
-    boat,
-    ...(N.visiting() ? [] : fleet),
-    ...TRAFFIC.hulls(true),
-    ...[...N.people.values()].filter(p => p.ship.to).map(p => p.ship),
-  ];
-  const place = (b, x, z, rel, o = boat, y = 2) => {
-    b.ship = o;
-    const k = SHIPS[o.kind].size;
-    b.deck = A.b3.mm(hull(o), A.b3.trs([x, y, z], rel, Array(3).fill(b.k / k)));
-    b.x = o.x;
-    b.z = o.z;
-    b.y = SEA + y * k - SHIPS[o.kind].draught;
-    b.up = 0;
-  };
-  // the tallest sits first, the smallest gets the crow's nest
-  const taker = (b, o, k, line) => {
-    const H = SHIPS[o.kind],
-      [x, z, r, , y] = b.spot
-        ? [b.spot[0], b.spot[1], b.spot[3], "", b.spot[2]]
-        : k < 0
-          ? // (with a headset on one sits looking ahead: nobody can look over their own back for long)
-            HEADSET.on && b === A.st.me && o.kind === "rowboat"
-            ? [H.helm[0], H.helm[1], 0, H.helm[3], H.helm[4]]
-            : H.helm
-          : H.seats[k] || H.seats[0];
-    place(b, x, z, line ? 1.45 : r, o, y);
-    b.yaw = o.yaw + (line ? 1.45 : r);
-  };
-  const near4 = (m, k = boat.kind) =>
-    N.people.size
-      ? []
-      : A.st.herd
-          .filter(o => !o.guest && !o.held && !o.fishing && dist(o, m) < (R0(k) ? 32 : 75))
-          .sort((a, b) => dist(a, m) - dist(b, m))
-          .slice(0, SHIPS[k].seats.length);
-  const names = L =>
-    L.length < 2
-      ? L.map(b => name(b.name)).join("")
-      : L.slice(0, -1)
-          .map(b => name(b.name))
-          .join(", ") +
-        " and " +
-        name(L[L.length - 1].name);
-  const takeOn = o => {
-    A.st.herd.splice(A.st.herd.indexOf(o), 1);
-    if (o.talk) {
-      const c = o.talk;
-      c.a.talk = c.b.talk = null;
-    }
-    o.path = o.then = o.talk = null;
-    o.inn = o.cushion = null;
-    o.job = null;
-    o.seat = undefined;
-    o.hold = 0;
-    o.act = "";
-    o.actK = 0;
-    o.stop = false;
-    o.live = {};
-  };
-  const board = () => {
-    N.invalidateHostBoard();
-    const m = A.st.me,
-      o0 = byMe(m);
-    // (somebody has mine out while I take another)
-    if (o0 && o0 !== boat) HELM.home("Whoever plays here has taken another boat.");
-    // (somebody is waiting in the boat I jumped from)
-    const wait = g.crew.length > 0;
-    if (!wait && o0 && o0 !== boat) take(o0);
-    const wet = !!SWIM.on;
-    if (wet) SWIM.out();
-    stow();
-    rest(m);
-    m.act = "";
-    m.actK = 0;
-    g.aboard = true;
-    const C = wait ? g.crew : wet ? [] : near4(m).sort((a, b) => b.size - a.size);
-    if (!wait)
-      C.forEach((o, i) => {
-        takeOn(o);
-        o.berth = i === C.length - 1 && C.length > 2 ? 2 : i < 2 ? i : i + 1;
-        o.mut = 3 + i * 9;
-      });
-    g.crew = C;
-    g.banter = null;
-    g.chatT = 14;
-    if (C.length && !wait) log("Out in the boat with " + names(C) + ".");
-    SAVE.first("took_" + boat.kind);
-    if (!wait) {
-      boat.from = g.isle;
-    }
-    if (PHOTO.on) PHOTO.shut(); // (or it would give back how near it was ashore)
-    A.st.zoom *= g.zk = SHIPS[boat.kind].zoom;
-    if (SAVE.first("sail")) {
-      toast("Point where you want to go. Pull up near any shore to get off.", null, "Off we go");
-    }
-  };
-  // a seat in a friend's boat
-  let guestBoardOrigin = null;
-  const join = p => {
-    // Host-boat seats are granted by their captain, rather than guessed by guests.
-    if (N.visiting() && p.id === 0) return N.askSeat(p);
-    joinGranted(p);
-  };
-  const joined = who => {
-    log("Out in the boat with " + who + ".");
-    toast("You can fish while they steer.", null, "In " + who + "'s boat");
-  };
-  const joinGranted = (p, pending = false) => {
-    const m = A.st.me;
-    if (SWIM.on) SWIM.out();
-    stow();
-    rest(m);
-    m.act = "";
-    m.actK = 0;
-    g.aboard = true;
-    g.riding = p.id;
-    g.unsure = pending;
-    boat.from = g.isle;
-    if (PHOTO.on) PHOTO.shut(); // (or it would give back how near it was ashore)
-    A.st.zoom *= g.zk = SHIPS[p.ship.kind].zoom;
-    if (!pending) joined(p.who);
-  };
-  const ashore = (m = A.st.me, boat = ship()) => {
-    let best = null;
-    for (let r = 6; r < 40 + SHIPS[boat.kind].room && !best; r += 2)
-      for (let k = 0; k < 24 && !best; k++) {
-        const a = (k / 24) * TAU + boat.yaw,
-          x = boat.x + Math.sin(a) * r,
-          z = boat.z + Math.cos(a) * r;
-        if (
-          (I.L.some(i => onDock(i, x, z) && land(x, z) > 0.5) &&
-            !A.blocked(Object.assign({}, m, { x: 1e6, z: 1e6, y: undefined }), x, z)) ||
-          (open(m, x, z) && I.h(x, z) > SEA + 0.7)
-        )
-          best = [x, z];
-      }
-    return best;
-  };
-  // A resident has a body of their own. Never operate the human player’s avatar, boat or controls.
-  const residentBoardError = b => {
-    if (!b || !b.held || !A.st.herd.includes(b) || b.guest) return "That resident is not available to board.";
-    if (N.visiting() || AWAY.on || !g.aboard || g.riding !== null) return "The host is not captaining their own boat.";
-    if (Math.abs(boat.v) >= 12) return "The boat is moving; wait until it slows.";
-    if (toHull(boat, b) >= 20) return "Too far from the host’s boat.";
-    if (!(
-      (I.L.some(i => onDock(i, b.x, b.z) && land(b.x, b.z) > 0.5) &&
-        !A.blocked(Object.assign({}, b, { x: 1e6, z: 1e6, y: undefined }), b.x, b.z)) ||
-      (open(b, b.x, b.z) && I.h(b.x, b.z) > SEA + 0.7)
-    ))
-      return "You must stand on safe ground to board.";
-    if (N.hostSeats() >= SHIPS[boat.kind].seats.length) return "The host’s boat is full.";
-    return "";
-  };
-  const boatShore = b => {
-    if (N.visiting() || AWAY.on || !g.aboard || g.riding !== null || Math.abs(boat.v) >= 12 || g.crew.includes(b))
-      return null;
-    const p = ashore(b, boat);
-    if (!p) return null;
-    const [x, z] = p,
-      isle = I.at(x, z, 1.8);
-    return isle && toHull(boat, { x, z }) < 16 ? { x, z, isle, near: 3 } : null;
-  };
-  // (said only to whoever is near a boat that somebody steers: the others have no use for it)
-  const boatOffer = b => {
-    if (N.visiting() || AWAY.on || !g.aboard || g.riding !== null || toHull(boat, b) >= 75) return "";
-    const why = residentBoardError(b);
-    return why ? "Boat: " + why : "Boat: do board to get aboard the host’s boat.";
-  };
-  const boatAct = (b, what) => {
-    const no = text => ({ ok: false, text }),
-      yes = text => ({ ok: true, text });
-    if (what === "board") {
-      if (g.crew.includes(b)) return yes("Already aboard.");
-      const why = residentBoardError(b);
-      if (why) return no(why);
-      CARDS.minds.up(b.name);
-      takeOn(b);
-      b.fishing = b.spot = b.roam = null;
-      b.seatPassenger = true;
-      b.berth = -1; // (placeCrew finds one)
-      g.crew.push(b);
-      N.placeCrew();
-      b.mut = 30;
-      taker(b, boat, b.berth);
-      return yes("Aboard the host’s boat.");
-    }
-    if (!g.crew.includes(b) || !b.held) return no("You are not aboard.");
-    if (Math.abs(boat.v) >= 12) return no("The boat is moving; wait until it slows.");
-    const p = ashore(b, boat);
-    if (!p) return no("There is no safe shore to step onto.");
-    HELM.leave(b, "You left the boat.");
-    HOUSEHOLD.unseat(b);
-    b.deck = b.spot = b.roam = b.talk = null;
-    b.seatPassenger = b.helm = false;
-    b.ways = undefined;
-    b.act = "";
-    b.actK = 0;
-    b.isle = I.at(...p, 1.8) || g.isle;
-    [b.x, b.z] = p;
-    A.settleIn(b);
-    b.live = {};
-    A.st.herd.push(b);
-    N.placeCrew();
-    return yes("Back ashore.");
-  };
-  // Somebody takes my boat out while I am ashore (helm.js): why they can't, how they get in, and how it comes back
-  const lend = b => {
-      if (N.visiting() || AWAY.on || g.aboard || g.riding !== null) return "The boat isn't lying there empty.";
-      if (N.people.size) return "There are friends over, and the boat stays here for them.";
-      if (EVENING.on || SWIM.on || FERRY.on || REGATTA.on) return "Whoever plays here may need the boat just now.";
-      if (g.crew.length) return g.crew.includes(b) ? "Already aboard." : "Somebody else is in the boat.";
-      if (toHull(boat, b) >= 20) return "Too far from the boat.";
-      return "";
-    },
-    embark = b => {
-      CARDS.minds.up(b.name);
-      takeOn(b);
-      b.fishing = b.spot = b.roam = null;
-      b.seatPassenger = true;
-      b.berth = 0;
-      b.mut = 30;
-      g.crew = [b];
-      g.banter = null;
-      boat.from = b.isle;
-      taker(b, boat, 0);
-      log(cap(name(b.name)) + " took the boat out.");
-      toast("Call it back from where it lay, whenever you want it.", null, cap(name(b.name)) + " is out in your boat");
-      keep();
-    },
-    // (l: what helm.js knows of it, on: is somebody in it. Those who come along: whoever is in it or on another island than it was taken from)
-    bring = (l, on) => {
-      const i = I.L.find(i => i.id === l.isle) || HOME,
-        L = [...l.who.keys()].filter(b => (on && b === l.b) || (A.st.herd.includes(b) && b.held && b.isle !== i));
-      Object.assign(boat, { x: l.x, z: l.z, yaw: l.yaw, v: 0, tr: 0, slip: 0, live: {} });
-      if (on) {
-        g.crew = [];
-        g.banter = null;
-      }
-      for (const b of L) {
-        b.deck = b.spot = b.roam = b.talk = b.path = b.then = b.fishing = null;
-        b.seatPassenger = b.helm = false;
-        b.ways = undefined;
-        b.act = "";
-        b.actK = 0;
-        b.isle = i;
-        // (beside whoever stands there already)
-        const [x, z] = root(i);
-        [b.x, b.z] = [x, z];
-        for (let k = 0; k < 12 && A.st.herd.some(o => o !== b && dist(o, b) < 4); k++)
-          [b.x, b.z] = [x + Math.sin(k * 2.4) * (4 + k), z + Math.cos(k * 2.4) * (4 + k)];
-        A.settleIn(b);
-        b.live = {};
-        if (!A.st.herd.includes(b)) A.st.herd.push(b);
-      }
-      return L;
-    };
-  // the first time on an island is worth a word
-  const touchdown = (i, from) => {
-    if (i !== from && SAVE.first("on_" + i.id)) {
-      log("First time on " + i.name + ".");
-      toast("Put something out here and see who comes.", null, i.name);
-      wish("Landfall on " + i.name);
-    }
-  };
-  // I am in no boat any more. Where I stand then is for whoever calls this, before `settleIn` or `disembark`
-  const leaveBoat = () => {
-    const m = A.st.me;
-    DECK.back();
-    stow();
-    g.aboard = false;
-    g.riding = null;
-    m.deck = null;
-    m.act = "";
-    m.actK = 0;
-    A.st.zoom /= g.zk;
-  };
-  // over the side, for a swim. Whoever came along waits in the boat
-  const overboard = () => {
-    N.invalidateHostBoard();
-    const m = A.st.me,
-      o = ship(),
-      Q = SHIPS[o.kind],
-      side = [1, -1]
-        .map(k => {
-          const a = o.yaw + (k * Math.PI) / 2,
-            d = Q.wide + 5;
-          return [I.h(o.x + Math.sin(a) * (d + 12), o.z + Math.cos(a) * (d + 12)), a, d];
-        })
-        .sort((p, q) => p[0] - q[0])[0];
-    leaveBoat();
-    if (o === boat) boat.v = 0;
-    m.yaw = side[1];
-    m.up = 0;
-    SWIM.go(o.x + Math.sin(side[1]) * side[2], o.z + Math.cos(side[1]) * side[2], SEA + m.size * 0.6 + 2, true);
-    A.st.vis = 0;
-    keep();
-  };
-  // the crew steps off at p, on island i
-  const disembark = (p, i) => {
-    const m = A.st.me,
-      C = g.crew;
-    g.crew = [];
-    g.banter = null;
-    C.forEach((o, k) => {
-      o.deck = o.talk = null;
-      o.seatPassenger = o.helm = false;
-      o.ways = undefined;
-      o.act = "";
-      o.actK = 0;
-      o.isle = i;
-      o.x = p[0] + Math.sin(k * 2.1) * 3;
-      o.z = p[1] + Math.cos(k * 2.1) * 3;
-      A.settleIn(o);
-      o.live = {};
-      A.st.herd.push(o);
-      o.job = "walk";
-      o.t = 4 + k * 3;
-      if (i !== boat.from) {
-        bond(m, o, 5);
-        for (const q of C) if (q !== o && C.indexOf(q) > k) bond(o, q, 3);
-        if (!k)
-          say(
-            o,
-            one([
-              "Land! Lovely, solid land.",
-              "That was brilliant. Again?",
-              "We made it! I mean, of course we did.",
-              "Best crossing yet.",
-            ]),
-          );
-      }
-    });
-  };
-  const alight = () => {
-    const p = ashore(),
-      m = A.st.me,
-      o0 = ship();
-    if (!p) return;
-    N.invalidateHostBoard();
-    leaveBoat();
-    m.x = p[0];
-    m.z = p[1];
-    m.y = land(...p);
-    m.yaw = m.want = Math.atan2(p[0] - o0.x, p[1] - o0.z);
-    if (o0 === boat) boat.v = 0;
-    const i = (g.isle = I.at(p[0], p[1], 1.8) || g.isle);
-    disembark(p, i);
-    touchdown(i, boat.from);
-    A.st.vis = 0;
-    keep();
-  };
+  // (how she lies in the water and sails: sailing.js. Who gets in and out, and the crew: boarding.js)
+  const { deep, ship, hull, stir, sailing, place, taker, sail, WHEELS } = SAILING;
+  const {
+    near4,
+    names,
+    board,
+    join,
+    joined,
+    joinGranted,
+    ashore,
+    boatShore,
+    boatOffer,
+    boatAct,
+    lend,
+    embark,
+    bring,
+    touchdown,
+    leaveBoat,
+    overboard,
+    disembark,
+    alight,
+    ride,
+    drift,
+    crewed,
+  } = BOARDING;
+  let guestBoardOrigin = null; // (where I stood before a captain was asked for a seat)
   let steered = -9; // (when the player last did so themselves)
-  const sail = (dx, dz, run, dt) => {
-    if (SAILRACE.held) dx = dz = 0;
-    const l = Math.min(1, Math.hypot(dx, dz)),
-      on = l > 0.12 && !(g.line && g.aboard),
-      Q = SHIPS[boat.kind],
-      // (the longer she is, the longer she takes: to be under way, to come round, to lie still again. And a ship with no way on hardly answers her wheel)
-      slow = (12 / Q.long) ** 0.34,
-      hears = Q.room ? Math.min(1, 0.4 + Math.abs(boat.v) / 32) : 1,
-      deep = (x, z) => fits(x, z, boat.kind);
-    let d = 0;
-    if (on) {
-      d = A.turn(Math.atan2(dx, dz) - boat.yaw);
-    }
-    boat.v +=
-      ((on ? Q.go[run ? 1 : 0] * l * (0.35 + 0.65 * Math.max(0, Math.cos(d))) : 0) - boat.v) *
-      (1 - Math.exp(-dt * (on ? 1.7 : 1.05) * slow));
-    boat.tr += ((on ? A.clamp(d * 1.9, -Q.turn, Q.turn) * hears : 0) - boat.tr) * (1 - Math.exp(-dt * 4.6 * slow));
-    boat.yaw += boat.tr * dt;
-    // (she goes on the old way for a moment, and slides to the outside of a turn; and how hard she is pushed lifts her bow)
-    boat.push =
-      (boat.push || 0) +
-      ((boat.v - (boat.v1 === undefined ? boat.v : boat.v1)) / Math.max(dt, 0.001) - (boat.push || 0)) *
-        (1 - Math.exp(-dt * 3));
-    boat.v1 = boat.v;
-    boat.slip = (boat.slip || 0) + (-boat.tr * boat.v * 0.22 - (boat.slip || 0)) * (1 - Math.exp(-dt * 1.5));
-    const s = boat.v * dt,
-      x = boat.x + Math.sin(boat.yaw) * s + Math.cos(boat.yaw) * boat.slip * dt,
-      z = boat.z + Math.cos(boat.yaw) * s - Math.sin(boat.yaw) * boat.slip * dt,
-      ok = deep(x, z) || !deep(boat.x, boat.z);
-    if (ok) {
-      boat.x = x;
-      boat.z = z;
-    } else if (deep(x, boat.z)) {
-      boat.x = x;
-      boat.v *= 1 - dt * 2;
-    } else if (deep(boat.x, z)) {
-      boat.z = z;
-      boat.v *= 1 - dt * 2;
-    } else boat.v *= 1 - dt * 6;
-    if (!deep(boat.x, boat.z)) {
-      let bx = 0,
-        bz = 0;
-      for (let k = 0; k < 12; k++) {
-        const a = (k / 12) * TAU,
-          q = I.h(boat.x + Math.sin(a) * 8, boat.z + Math.cos(a) * 8);
-        bx -= Math.sin(a) * q;
-        bz -= Math.cos(a) * q;
-      }
-      const n = Math.hypot(bx, bz) || 1;
-      boat.x += (bx / n) * dt * 9;
-      boat.z += (bz / n) * dt * 9;
-    }
-    // boats go round each other, not through
-    for (const o of [
-      ...(N.visiting() ? [] : fleet),
-      ...TRAFFIC.hulls(),
-      // (but in a race nobody is held up by it)
-      ...(SAILRACE.on ? [] : [...N.people.values()].filter(p => p.ship.to).map(p => p.ship)),
-    ]) {
-      const W = SHIPS[o.kind];
-      if (Math.hypot(o.x - boat.x, o.z - boat.z) > W.long + Q.long + 14) continue;
-      for (const a of [-0.62, 0, 0.62])
-        for (const b of [-0.62, 0, 0.62]) {
-          const ex = boat.x + Math.sin(boat.yaw) * Q.long * a - o.x - Math.sin(o.yaw) * W.long * b,
-            ez = boat.z + Math.cos(boat.yaw) * Q.long * a - o.z - Math.cos(o.yaw) * W.long * b,
-            e = Math.hypot(ex, ez) || 1,
-            over = Q.wide + W.wide - e;
-          if (over <= 0) continue;
-          const u = boat.x + (ex / e) * Math.min(over, dt * 30),
-            w = boat.z + (ez / e) * Math.min(over, dt * 30);
-          if (deep(u, w) || !deep(boat.x, boat.z)) {
-            boat.x = u;
-            boat.z = w;
-          }
-          boat.v *= 1 - Math.min(0.5, dt * 1.5);
-        }
-    }
-    if (g.aboard && boat.v > 9 && T - A.touch() > 1.6)
-      A.st.yaw += A.turn(boat.yaw + Math.PI - A.st.yaw) * (1 - Math.exp(-dt * 0.8));
-  };
-  // sitting in a friend's boat: it goes where they steer. They step off, and so do I; they are gone, and I am back on the sand
-  const ride = (dx, dz, run, dt) => {
-    const m = A.st.me,
-      o = N.boat(g.riding),
-      p = N.people.get(g.riding);
-    if (!o || !p) {
-      leaveBoat();
-      m.x = 4;
-      m.z = 24;
-      A.settleIn(m);
-      g.isle = HOME;
-      A.st.vis = 0;
-      return;
-    }
-    if (p.on !== p.id) {
-      alight();
-      // (they are gone, and there is no shore: nobody is left sitting there)
-      if (g.aboard) overboard();
-      return;
-    }
-    if (DECK.drive(dx, dz, run, dt)) return;
-    const k = N.berth(),
-      w = () => {
-        taker(m, o, k, !!g.line);
-        m.want = m.yaw;
-      };
-    w();
-    if (!g.line) {
-      m.act = (SHIPS[o.kind].seats[k] || [])[3] || "";
-      m.actK = m.act ? 1 : 0;
-      m.stop = false;
-    }
-    A.go(m, 0, 0, false, dt);
-    w();
-  };
-  const WHEEL = { sloop: -18.7, brigantine: -25.3, galleon: -33.6 };
-  // whoever has the helm, at the oars or the wheel
-  const steers = m => {
-    m.act = boat.kind === "rowboat" && boat.v > 4 ? "row" : SHIPS[boat.kind].helm[3];
-    m.actK = 1;
-    m.stop = false;
-    if (boat.kind === "rowboat") m.ways = { reach: 0, glad: 0, low: 0, look: 0, lean: 0, clock: T };
-    if (boat.kind === "rowboat") GRIP.oars(m, hull(boat), (T * 2.6) % TAU, Math.min(1, Math.abs(boat.v) / 8));
-    else if (SHIPS[boat.kind].room) GRIP.wheel(m, hull(boat), [0, 22.5, WHEEL[boat.kind]], boat.tr);
-  };
-  const drift = (dt, about) => {
-    const m = A.st.me;
-    // (whoever has the helm sits there, and I in their place)
-    const at = HELM.b ? HELM.b.berth : -1;
-    if (!about) taker(m, boat, at, !!g.line);
-    if (!g.line && !about && HELM.b) {
-      m.act = SHIPS[boat.kind].seats[at][3];
-      m.actK = m.act ? 1 : 0;
-      m.stop = false;
-      m.ways = undefined;
-    } else if (!g.line && !about) {
-      steers(m);
-    } else if (!about) m.ways = undefined;
-    if (!about) {
-      const w0 = m.yaw;
-      A.go(m, 0, 0, false, dt);
-      m.yaw = m.want = w0;
-    }
-    crewed(dt);
-  };
-  // those who came along, in their places
-  const crewed = dt => {
-    const m = A.st.me;
-    for (const o of g.crew) {
-      if (o === HELM.b) {
-        o.spot = o.roam = null;
-        taker(o, boat, -1);
-        steers(o);
-        o.want = o.yaw;
-        A.go(o, 0, 0, false, dt);
-        o.helm = true;
-        continue;
-      }
-      if (o.helm) {
-        o.helm = false;
-        o.ways = undefined;
-      }
-      // (with a friend over they keep to their seats, where every page shows them. roam goes with spot: DECK.wander begins with both anew. Whoever is in the crow's nest is DECK's to move)
-      const afoot =
-        N.people.size && o.berth !== 2
-          ? ((o.spot = o.roam = null), false)
-          : DECK.wander(
-              o,
-              boat,
-              SHIPS[boat.kind].seats[o.berth],
-              dt,
-              g.banter && (g.banter.a === o || g.banter.b === o),
-            );
-      taker(o, boat, o.berth);
-      o.want = o.yaw;
-      A.go(o, 0, 0, false, dt);
-      if (afoot) o.amp = 1;
-      const a = SHIPS[boat.kind].seats[o.berth][3];
-      if ((o.act !== "wave" && o.act !== "cheer") || (!a && o.mut < 4)) {
-        o.act = a;
-        o.actK = a ? 1 : 0;
-      }
-      o.stop = false;
-      if (g.banter || o.held) continue;
-      o.mut -= dt;
-      if (o.mut < 0) {
-        o.mut = rnd(20, 44);
-        say(o, lineOf(o, "boat"));
-        if (!a && Math.random() < 0.6) {
-          o.act = "cheer";
-          o.actK = 0.1;
-          o.mut = Math.max(o.mut, 8);
-        }
-        if (Math.random() < 0.3) bond(m, o, 1);
-      }
-    }
-    // two of the crew get talking
-    if (g.banter) {
-      const c = g.banter;
-      chatter(c, dt);
-      if (!c.a.talk) {
-        g.banter = null;
-        g.chatT = rnd(24, 50);
-      }
-    } else if (g.crew.filter(b => !b.held).length > 1 && (g.chatT -= dt) < 0) {
-      const [p, q] = g.crew.filter(b => !b.held).sort(() => Math.random() - 0.5);
-      g.banter = p.talk = q.talk = { ...topic(p, q), k: 0, t: 0.4 };
-    }
-  };
   // ---- what one can be in the middle of (doing.js). Something new that takes whoever plays away from walking about signs in here, or with its own DOING.add
   DOING.add({
     table: {
@@ -3310,6 +2667,38 @@ const ISLES = (() => {
       },
       launch = (X, own = {}, ...more) => X.start(Object.setPrototypeOf(own, HOST), ...more);
     launch(SPEECH);
+    launch(SAILING, {
+      boat,
+      fleet,
+      fits,
+      dist,
+      onDock,
+      get T() {
+        return T;
+      },
+    });
+    launch(BOARDING, {
+      HOME,
+      R0,
+      boat,
+      bond,
+      byMe,
+      chatter,
+      dist,
+      land,
+      lineOf,
+      onDock,
+      open,
+      rest,
+      root,
+      take,
+      toHull,
+      toast,
+      topic,
+      get T() {
+        return T;
+      },
+    });
     launch(DAILY, {
       HOME,
       dist,
@@ -4100,7 +3489,7 @@ const ISLES = (() => {
       // the boat I am steering, and where her wheel is
       helm: () =>
         g.aboard && !DECK.at && g.riding === null
-          ? { boat, hull: hull(boat), wheel: SHIPS[boat.kind].room ? [0, 22.5, WHEEL[boat.kind]] : null }
+          ? { boat, hull: hull(boat), wheel: SHIPS[boat.kind].room ? [0, 22.5, WHEELS[boat.kind]] : null }
           : null,
       line: () => g.line,
       strike: fishing,
