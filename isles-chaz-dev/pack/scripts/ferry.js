@@ -441,6 +441,11 @@ const FERRY = (() => {
     o[second ? "deck" : "act"] = Object.assign(["Speedboat", () => H.show("ferry")], { on: bill });
     o.also = Object.assign(["Talk to Captain Bill", () => H.chat(bill, () => H.fresh(SAYS))], { on: bill });
   };
+  // where he goes from here: [{id, name, i}], for his page and for whoever goes by words (feet.js)
+  const ports = () =>
+    at && !X
+      ? H.isles.L.filter(i => i !== at && (!i.old || LOST.told(i.id))).map(i => ({ id: i.id, name: i.old ? LOST.called(i) : i.name, i })) // prettier-ignore
+      : [];
   const page = p => {
     const el = H.el;
     p.append(el("p", "dim", "Captain Bill takes you over in the Briny Dash. Where to?"));
@@ -449,7 +454,7 @@ const FERRY = (() => {
       el(
         "div",
         "grid ports",
-        ...H.isles.L.filter(i => i !== at && (!i.old || LOST.told(i.id))).map(i => {
+        ...ports().map(({ name, i }) => {
           const b = el("button", "it port"),
             d = Math.hypot(i.x - at.x, i.z - at.z),
             L = LOCALS.on(i.id).filter(LOCALS.met),
@@ -460,7 +465,7 @@ const FERRY = (() => {
           pic.style.setProperty("--sand", s);
           pic.style.setProperty("--big", Math.min(74, Math.round(i.r * 0.48)) + "%");
           b.type = "button";
-          b.append(pic, el("b", "", i.old ? LOST.called(i) : i.name), el("span", "", L.length ? L.map(LOCALS.called).join(" and ") : "about " + Math.max(5, Math.round(3.5 + d / 190)) + " seconds")); // prettier-ignore
+          b.append(pic, el("b", "", name), el("span", "", L.length ? L.map(LOCALS.called).join(" and ") : "about " + Math.max(5, Math.round(3.5 + d / 190)) + " seconds")); // prettier-ignore
           b.onclick = () => {
             H.shut();
             go(i.id);
@@ -580,6 +585,7 @@ const FERRY = (() => {
     scene,
     offer,
     page,
+    ports,
     go,
     way,
     // (the boat one sits in)
@@ -591,6 +597,10 @@ const FERRY = (() => {
     },
     get state() {
       return X;
+    },
+    // (where she is going, as his page called it)
+    get to() {
+      return X && (X.to.old ? LOST.called(X.to) : X.to.name);
     },
     get at() {
       return at;

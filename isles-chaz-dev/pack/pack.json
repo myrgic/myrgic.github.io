@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "031fcef"
+  "commit": "328d737"
  },
  "files": [
   {
@@ -629,8 +629,8 @@
   {
    "path": "scripts/bot.js",
    "mediaType": "text/javascript",
-   "bytes": 29202,
-   "sha256": "1583aae514b3694c056be85d7b5f7bbe4247f11b3c4c9f203f265a4dde820253",
+   "bytes": 29306,
+   "sha256": "2bbee1ab0fd4e7288dad32fb4b98e977584c4e242823103289d1fe1864b4b527",
    "annotations": {
     "order": 248
    }
@@ -989,8 +989,8 @@
   {
    "path": "scripts/feet.js",
    "mediaType": "text/javascript",
-   "bytes": 45611,
-   "sha256": "a615de48203e898daaff5f24c9bbf0703bd0cef4853192947b31e05bc5b5cf68",
+   "bytes": 47652,
+   "sha256": "aee733adf3fa348fc819763eeaa57a117d3d8a8c6d9cd96a002f1a99b506a8f2",
    "annotations": {
     "order": 245
    }
@@ -998,8 +998,8 @@
   {
    "path": "scripts/ferry.js",
    "mediaType": "text/javascript",
-   "bytes": 25007,
-   "sha256": "9323670e1c6e4f6b392e23afe3fb029ca037c1c34d664caf838937f96f27a137",
+   "bytes": 25387,
+   "sha256": "2a0607329e09a28dbf411de0683fd8ace883c6fda8e8e0f4248a099d5914c29d",
    "annotations": {
     "order": 185
    }

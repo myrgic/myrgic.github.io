@@ -85,7 +85,7 @@ const BOT = (() => {
         t.name === "do"
           ? 'Do one of the things look says you can do, in those words ("Talk to Rince", "Fish", "Pull!", "Row out", "Go ashore", wave, sit, jump). With who: wave, cheer, dance, laugh, flex, sit, think, sleep, jump, fish, use, join music, leave music, board or leave boat.'
           : t.name === "go"
-            ? 'Go to somebody or somewhere: a name, a place or an island from look, a way such as "30 north", or "x,z" (x goes east, z south). On foot, or steering when you have a boat. To another island: go to boat, do what it offers, go to the island, and do "Go ashore". With another body, the ferry is taken by itself.'
+            ? 'Go to somebody or somewhere: a name, a place or an island from look, a way such as "30 north", or "x,z" (x goes east, z south). On foot, or steering when you have a boat. To another island: go to boat, do what it offers, go to the island, and do "Go ashore". Or go to dock and do "Speedboat to" with its name: Captain Bill takes you there, wherever your boat is. With another body, the ferry is taken by itself.'
             : t.name === "cards"
               ? t.description +
                 " Own body: actions are submitted to the real player chair; call look again for the result."

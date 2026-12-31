@@ -534,7 +534,9 @@ const FEET = (() => {
           d < t.near + 8,
           d < t.near + 8
             ? "As near as it goes."
-            : "This is as near as it goes from here, " + Math.round(d) + " away. Over water you need a boat.",
+            : "This is as near as it goes from here, " +
+                Math.round(d) +
+                ' away. Over water you need a boat: yours, or Captain Bill\'s at the dock, where you do "Speedboat".',
         );
         return still;
       }
@@ -671,8 +673,26 @@ const FEET = (() => {
           .filter(e => !e.hidden)
           .map(e => ({ e, t: e.id === "call" ? "Call the dragon" : e.dataset.t }))
           // (and what is folded up behind the first of them: folds.js)
-          .concat(FOLDS.behind());
-    const afoot = () => !g.aboard && !WYRM.up && !g.line;
+          .concat(FOLDS.behind())
+          .concat(asks() ? crossings() : []);
+    // Captain Bill's page of islands (ferry.js), each as something to do: for as long as he is in reach
+    const asks = () => $("book").open && $("page").dataset.tab === "ferry",
+      // (a race or a game hides the buttons, and leaves them there: nobody goes off in the middle of one)
+      busy = () => !!g.line || DOING.is("table game away indoors aboard dragon ferry carry rings uses photo spyglass"),
+      crossings = () =>
+        !busy() &&
+        (BUTTONS.some(k => !$(k).hidden && /speedboat$/i.test($(k).dataset.t)) || FOLDS.behind().some(e => /speedboat$/i.test(e.t))) // prettier-ignore
+          ? FERRY.ports().map(({ id, name }) => ({
+              t: "Speedboat to " + name,
+              e: {
+                click: () => {
+                  if (asks()) $("book").close();
+                  FERRY.go(id);
+                },
+              },
+            }))
+          : [];
+    const afoot = () => !g.aboard && !WYRM.up && !g.line && !FERRY.on;
     const MOODS = MOOD.ALL,
       doing = MOOD.doing,
       hooked = () => /^(bite|tussle|reel)$/.test(g.line.phase);
@@ -733,6 +753,7 @@ const FEET = (() => {
             : "You have the helm: go to an island or a place, and you steer there.",
         );
       if (trip) o.push((trip.follow ? "You are following " : "You are on the way to ") + q(trip.name) + ".");
+      if (FERRY.on) o.push("Captain Bill is taking you over to " + q(FERRY.to) + " in the speedboat.");
       if (g.line) o.push(ROD.now(g.line));
       if (R.on) o.push(R.now());
       const task = EVENING.words();
@@ -857,6 +878,7 @@ const FEET = (() => {
               ok: false,
               text: "You are in somebody else's boat, and they steer. " + q("Go ashore") + " first.",
             });
+          if (FERRY.on) return ok({ ok: false, text: "Captain Bill is taking you over to " + q(FERRY.to) + ". Wait until you are there." }); // prettier-ignore
           if (!f.at()) return ok({ ok: false, text: "They are gone." });
           const e = document.querySelector("dialog[open]");
           // (a routine goes on beside whatever the player has open)
@@ -1015,12 +1037,22 @@ const FEET = (() => {
           ISLES.fishing();
           return { ok: true, text: "You put the rod away." };
         }
-        const e = offers().find(e => e.t.toLowerCase() === s);
+        const e = [...offers(), ...crossings()].find(e => e.t.toLowerCase() === s);
         if (!e) return { ok: false, text: "That can't be done here and now. What can be done changes when somebody walks off: see what look says now." }; // prettier-ignore
         if (/^play cards$/i.test(e.t)) return { ok: false, text: "Agents can't sit down at the card table yet." };
         over(false, "Stopped.");
-        const had = g.line;
+        const had = g.line,
+          bill = /speedboat$/i.test(e.t);
+        // (his page doesn't stay open over something else)
+        if (!bill && asks()) $("book").close();
         e.e.click();
+        if (FERRY.on && /^speedboat to /.test(s)) return { ok: true, text: "Captain Bill takes you over to " + q(FERRY.to) + ". Wait until you are there." }; // prettier-ignore
+        if (bill && asks()) {
+          const L = crossings();
+          if (L.length) return { ok: true, text: "Captain Bill asks where to. Do one of these: " + L.map(e => q(e.t)).join(", ") + "." }; // prettier-ignore
+          $("book").close();
+          return { ok: false, text: "Captain Bill takes nobody who is in the middle of something. Finish that first." };
+        }
         if (g.line && g.line !== had) {
           ROD.told(g.line, felt, 'do "Pull!"');
           return { ok: true, text: 'You throw the line out. When something bites, do "Pull!". ' + ROD.HINT };
