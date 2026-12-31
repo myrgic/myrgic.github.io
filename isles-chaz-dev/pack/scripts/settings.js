@@ -98,12 +98,14 @@ const SETTINGS = (() => {
         zr: "Jump, come up, climb",
         minus: "Map",
         plus: "The menu",
+        l3: "Walk instead of running. At sea and on the dragon: hurry",
+        r3: "The camera",
       },
+      printed = k => ({ l3: "Left stick, pressed", r3: "Right stick, pressed" })[k] || A.padName(k),
       draw = () => {
-        const n = k => A.padName(k);
         told.textContent = "Press a button on it, and here is what it does.";
         box.replaceChildren(
-          el("dl", "how", ...Object.entries(said).flatMap(([k, t]) => [el("dt", "", n(k)), el("dd", "", t)]), el("dt", "", "Cross"), el("dd", "", "Wave, sit, cheer, think. In here, and wherever there is something to choose, from one thing to the next, as with the left stick")), // prettier-ignore
+          el("dl", "how", ...Object.entries(said).flatMap(([k, t]) => [el("dt", "", printed(k)), el("dd", "", t)]), el("dt", "", "Cross"), el("dd", "", "Wave, sit, cheer, think. In here, and wherever there is something to choose, from one thing to the next, as with the left stick")), // prettier-ignore
         );
       },
       set = () => {
@@ -113,7 +115,7 @@ const SETTINGS = (() => {
       },
       hears = e => {
         if (!told.isConnected) return document.removeEventListener("padded", hears);
-        if (said[e.detail]) told.textContent = A.padName(e.detail) + ": " + said[e.detail] + ".";
+        if (said[e.detail]) told.textContent = printed(e.detail) + ": " + said[e.detail] + ".";
       };
     document.addEventListener("padded", hears);
     const rows = el("div", "set");
@@ -196,7 +198,7 @@ const SETTINGS = (() => {
     const plans = el("button", "", "Roadmap"),
       what = el("button", "", "See what's new"),
       news = part(
-        "What's new",
+        "News",
         el("p", "dim", "The latest: " + ((NOTICES.all()[0] || {}).title || "nothing yet") + "."),
         what,
         plans,
@@ -612,18 +614,23 @@ const SETTINGS = (() => {
         ["W A S D", "Go and steer, or the arrows"],
         ["Shift", "Walk instead of running. At sea and on the dragon: hurry"],
         ["Space", "Jump"],
-        ["C  Space", "In the water: dive, and come up. Wade in deep to swim"],
+        ["C", "What you can always do: wave, sit, a photo, music. In the water: dive"],
+        ["Space", "In the water: come up. Wade in deep to swim"],
         ["E  F  R", "What the button with that letter says. It changes with where you are"],
-        ["X", "More: what else there is to do here"],
+        ["X", "More: what else there is to do here. While it is open each number stays with its line"],
         ["G", "Call the dragon, once she knows you"],
         ["J  M", "Journal, map"],
         ["L", "The small map, on or off"],
         ["I", "Bag"],
         ["B", "Put things out"],
         ["P", "The camera"],
+        ["V", "The spyglass"],
+        ["Q", "Change the view"],
         ["1 to 8", "Cheer, wave, sit, think, nap, dance, laugh, flex"],
         ["9", "Music: pick a tune and an instrument"],
         ["T", "Talk, with friends over"],
+        ["N", "Speak, with friends over"],
+        ["Esc", "Close what is open"],
       ]),
       how("Trackpad", "keys", [
         ["Two fingers", "Look round"],

@@ -30,8 +30,7 @@ const PAGES = (() => {
     set,
     sight,
     stuck,
-    toAgents,
-    fresh;
+    toAgents;
   // the list on the map: anywhere one has been before
   const ferry = p => {
     if (TOGETHER.on() || AWAY.on) return;
@@ -53,14 +52,6 @@ const PAGES = (() => {
         }),
       ),
     );
-  };
-  // somebody's picture, drawn when there is time for it
-  const later = (n, px) => {
-    const i = new Image();
-    i.alt = "";
-    i.className = "face";
-    setTimeout(() => (i.src = ICONS.icon(n, px * 2)), 60);
-    return i;
   };
   return {
     start: q => {
@@ -91,7 +82,6 @@ const PAGES = (() => {
         sight,
         stuck,
         toAgents,
-        fresh,
       } = q);
     },
     fish: p => {
@@ -463,99 +453,6 @@ const PAGES = (() => {
       );
       const left = W.things.filter(t => !H.S.have[t.id]).length;
       if (left) p.append(el("p", "dim", left + " more to come: visitors leave them, and letters lead to them."));
-    },
-    news: p => {
-      // (by the clock of whoever reads it)
-      const day = d =>
-          new Date(d).toLocaleString(undefined, {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-          }),
-        // a paragraph may begin with when that part of it came, "@2026-12-27T10:44Z "
-        part = t => {
-          const m = /^@(\d{4}-\d\d-\d\dT\d\d:\d\dZ) /.exec(t),
-            p = el("p", "", m ? t.slice(m[0].length) : t);
-          if (m) {
-            const w = el(
-              "time",
-              "when",
-              new Date(m[1]).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }),
-            );
-            w.dateTime = m[1];
-            p.prepend(w);
-          }
-          return p;
-        },
-        still = matchMedia("(prefers-reduced-motion:reduce)").matches,
-        // (a video plays while it can be seen, and no longer)
-        seen = new IntersectionObserver(
-          L => {
-            for (const { target: v, isIntersecting: on } of L)
-              if (!on) v.pause();
-              else {
-                if (!v.src) v.src = NOTICES.media(v.dataset.src);
-                if (!still) v.play().catch(() => {});
-              }
-          },
-          { root: p, threshold: 0.35 },
-        ),
-        // (and a picture is only made ready when it is nearly there)
-        soon = new IntersectionObserver(
-          L => {
-            for (const { target: i, isIntersecting: on } of L)
-              if (on && !i.src) {
-                i.src = NOTICES.media(i.dataset.src);
-                soon.unobserve(i);
-              }
-          },
-          { root: p, rootMargin: "400px" },
-        ),
-        // (whoever has never looked would find everything marked)
-        last = H.S.news !== undefined;
-      for (const n of NOTICES.all()) {
-        const a = el("article", "piece"),
-          who = el("p", "by", el("span", "", cap(name(n.by)) + ", " + day(n.date)));
-        const face = later(n.by, 40);
-        who.prepend(face);
-        // (whoever plays a release can't open them: the repository is private)
-        for (const k of (ENGINE.pack.build || {}).release ? [] : n.prs) {
-          const l = el("a", "", "#" + k);
-          l.href = "https://github.com/myrgic/oracle-modeller/pull/" + k;
-          l.target = "_blank";
-          l.rel = "noopener";
-          l.title = "The pull request it came with";
-          who.append(l);
-        }
-        const h = el("h3", "", n.title);
-        if (last && NOTICES.isNew(n, H.S)) h.append(el("i", "fresh", "New"));
-        a.append(h, who);
-        // (a release has its films: reel.js)
-        if (n.release && REEL.films(n).length) a.append(...REEL.show(n));
-        for (const m of n.media) {
-          if (n.release && m.kind === "video") continue;
-          const v = el(m.kind === "video" ? "video" : "img", "");
-          v.dataset.src = m.src;
-          if (m.kind === "video") {
-            v.muted = v.loop = v.playsInline = v.controls = true;
-            v.preload = "none";
-            v.setAttribute("aria-label", m.alt);
-            if (m.poster) v.poster = NOTICES.media(m.poster);
-            seen.observe(v);
-          } else {
-            v.alt = m.alt;
-            soon.observe(v);
-          }
-          a.append(v);
-        }
-        a.append(...n.text.map(part));
-        p.append(a);
-      }
-      NOTICES.seen(H.S);
-      fresh();
-      keep();
     },
   };
 })();

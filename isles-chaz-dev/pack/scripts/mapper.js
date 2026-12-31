@@ -646,9 +646,10 @@ const MAPPER = (() => {
           "div",
           "look",
           el("div", "at", cv, el("div", "row", zoom, ...by)),
-          say,
-          walk,
+          // (right under the plan, where they stay however much there is to say, and "Make a way" next to what it is for)
           el("div", "row", back, forth, mend),
+          walk,
+          say,
         ),
         el(
           "div",

@@ -2911,7 +2911,7 @@ const ISLES = (() => {
     feedback: p => FEEDBACK.page(p),
     figures: p => FIGURE.page(p),
     engram: p => ENGRAM.page(p),
-    news: p => PAGES.news(p),
+    news: p => PAPER.page(p),
     set: SETTINGS.page,
   };
   const SIGHT = new Map(),
@@ -2929,7 +2929,7 @@ const ISLES = (() => {
       }
       return u;
     };
-  // the button to What's new: it says what is new until that has been looked at, and is a small round one after
+  // the button that says what is new, until that has been looked at. After that the way there is News in the menu
   const fresh2 = () => {
     const e = $("fresh"),
       L = (NOTICES.mend(S), NOTICES.all()),
@@ -2939,8 +2939,8 @@ const ISLES = (() => {
     const seen = !NOTICES.isNew(n, S);
     e.classList.toggle("seen", seen);
     $("freshest").textContent = n.title;
-    e.title = "What's new";
-    e.setAttribute("aria-label", seen ? "What's new" : "What's new: " + n.title);
+    e.title = "News";
+    e.setAttribute("aria-label", seen ? "News" : "What's new: " + n.title);
   };
   // a few things to choose from, all of them to be seen, and the one that holds pressed in
   const oneOf = (label, L, v, f) => {
@@ -3014,7 +3014,7 @@ const ISLES = (() => {
                                     : t === "roadmap"
                                       ? "Roadmap"
                                       : t === "news"
-                                        ? "What's new"
+                                        ? "News"
                                         : t === "packs"
                                           ? "Packs"
                                           : t === "neighbour"
@@ -3445,7 +3445,17 @@ const ISLES = (() => {
       sight,
       stuck,
       toAgents,
+    });
+    launch(PAPER, {
       fresh: fresh2,
+      // somebody's picture, drawn when there is time for it
+      later: (n, px) => {
+        const i = new Image();
+        i.alt = "";
+        i.className = "face";
+        setTimeout(() => (i.src = ICONS.icon(n, px * 2)), 60);
+        return i;
+      },
     });
     launch(FIRST, {
       be,
