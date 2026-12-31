@@ -416,6 +416,7 @@ const ISLES = (() => {
   const g = {
     aboard: false,
     riding: null,
+    unsure: false, // (in a friend's boat, and the captain has not seen me there yet)
     crew: [],
     get mate() {
       return this.crew[0] || null;
@@ -1202,6 +1203,7 @@ const ISLES = (() => {
     m.actK = 0;
     g.aboard = true;
     g.riding = p.id;
+    g.unsure = pending;
     boat.from = g.isle;
     if (PHOTO.on) PHOTO.shut(); // (or it would give back how near it was ashore)
     A.st.zoom *= g.zk = SHIPS[p.ship.kind].zoom;
@@ -5582,11 +5584,13 @@ const ISLES = (() => {
       confirmGuestBoard: () => {
         const origin = guestBoardOrigin;
         guestBoardOrigin = null;
+        g.unsure = false;
         if (origin && (g.aboard || CABIN.aboard) && g.riding === 0) joined(origin.who);
       },
       rejectGuestBoard: () => {
         const origin = guestBoardOrigin;
         guestBoardOrigin = null;
+        g.unsure = false;
         if (g.aboard && g.riding === 0 && origin) {
           const m = A.st.me;
           DECK.back();

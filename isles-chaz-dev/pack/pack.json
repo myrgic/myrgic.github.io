@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "1b9aa5c"
+  "commit": "6c58740"
  },
  "files": [
   {
@@ -647,8 +647,8 @@
   {
    "path": "scripts/cabin.js",
    "mediaType": "text/javascript",
-   "bytes": 16475,
-   "sha256": "e0d4bf4a8bcfe0d61fd34793deee5e1215b220dd7e9a59d2324afacc2463e624",
+   "bytes": 16673,
+   "sha256": "00b57be6c89e1201226e217f93e74d59ae0543f60e8e4bf478c070b39a27b424",
    "annotations": {
     "order": 193
    }
@@ -836,8 +836,8 @@
   {
    "path": "scripts/deck.js",
    "mediaType": "text/javascript",
-   "bytes": 12914,
-   "sha256": "d78abfa9387a7c0c1fc8f40430d84c3a61a33b5bedbaa990bf2948de730f4cb5",
+   "bytes": 12951,
+   "sha256": "d41c4d9a231a118238c33472363dee6cfd871db978785b70d4fd6d1597696185",
    "annotations": {
     "order": 112
    }
@@ -1277,8 +1277,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 242521,
-   "sha256": "7b28ef7fee439db28369d2651f5b14c2db7f2a08942d82d615cea17be7214ffc",
+   "bytes": 242683,
+   "sha256": "fc47d640762c18ffc29cd34674633eb95a691f8de7247dd49b29b52ba1e30ae9",
    "annotations": {
     "order": 270
    }

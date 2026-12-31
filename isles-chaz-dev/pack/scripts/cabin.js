@@ -241,7 +241,8 @@ const CABIN = (() => {
   };
   // ---- going below, and up again
   const enter = () => {
-    if (AWAY.on || !H.g.aboard || H.g.line) return;
+    // (not in a friend's boat before the captain has seen one there: a no would not reach anybody below, and coming up one would sit in a seat that nobody gave)
+    if (AWAY.on || !H.g.aboard || H.g.line || (H.g.unsure && H.g.riding === 0)) return;
     was = { o: H.ship() };
     AWAY.go(place);
   };
