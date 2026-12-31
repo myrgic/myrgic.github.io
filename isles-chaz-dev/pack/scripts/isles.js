@@ -467,7 +467,7 @@ const ISLES = (() => {
     // (when the lamps are up)
     dark = () => HOURS.lit > 0.5;
   // ---- words. Nothing is said twice while anybody could remember it
-  const { told, fresh1, say, lineOf, toast } = SPEECH; // (speech.js)
+  const { fresh1, say, lineOf, toast } = SPEECH; // (speech.js)
   const pairOf = (a, b) => [a, b].sort().join("+"),
     bond = (a, b, k = 1) => {
       const p = pairOf(a.name, b.name),
@@ -682,7 +682,7 @@ const ISLES = (() => {
       return [Math.sin(a) * 11, Math.cos(a) * 11];
     },
     free = b => !b.hold && !b.talk && !b.held && !g.crew.includes(b);
-  const { begin, chatter, friend, roam, roams, talk, topic } = DAILY; // (what the friends do with a day: daily.js)
+  const { chatter, friend, roam, roams, topic } = DAILY; // (what the friends do with a day: daily.js)
   // not on foot: in a boat, on the dragon, or in the water
   // (away: under the isles, where nothing of theirs is)
   const adrift = () => DOING.is("ferry aboard dragon swim away");

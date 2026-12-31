@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "97aa373"
+  "commit": "7e314b6"
  },
  "files": [
   {
@@ -845,8 +845,8 @@
   {
    "path": "scripts/daily.js",
    "mediaType": "text/javascript",
-   "bytes": 12507,
-   "sha256": "f6530fd3fa0d844962d7cc4a81ee6fd7a83ec0623239a471a901cff14c928450",
+   "bytes": 12363,
+   "sha256": "81b94a4e8b48662198f108f80e5845d8c2aca9f029b9e87ec001fce5c49ddef1",
    "annotations": {
     "order": 279
    }
@@ -1313,8 +1313,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 165081,
-   "sha256": "e0dfc4beb574683319e320aa4b873e43504b0f8cf4379d2055677c34287f39fe",
+   "bytes": 165062,
+   "sha256": "ca6d7d9b6fe1b86ca05d85bad1d1030f427bb91c73c45375debd04a9b3798e58",
    "annotations": {
     "order": 286
    }
