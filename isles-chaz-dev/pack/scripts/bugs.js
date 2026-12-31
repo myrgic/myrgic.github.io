@@ -1793,6 +1793,7 @@ const BUGS = (() => {
       dice: dice || 1,
       mine: mineL,
       box: early,
+      gone: "", // why there is no battle after all, though I said yes (folds, below)
       here: () => H.people().some(p => p.id === id),
       tell: (a, n, w) => H.tell(id, { t: "bug", a, n, w }),
     };
@@ -1811,7 +1812,8 @@ const BUGS = (() => {
     if (!p || !m || typeof m !== "object") return;
     if (m.a === "ask") {
       const team = sound(m.team);
-      if (!team) return;
+      // (a critter out of a pack that isn't here: they would wait more than a minute for an answer)
+      if (!team) return no("strange");
       if (B || enter.busy || H.busy() || CARDTABLE.on || !mine().team.length)
         return no(mine().team.length ? "busy" : "none");
       asked = { id, team, name: p.name, till: T + 40 };
@@ -1820,16 +1822,35 @@ const BUGS = (() => {
     } else if (m.a === "yes" && asking && asking.id === id) {
       const team = sound(m.team);
       if (team && Number.isInteger(m.dice)) asking.said = { team, dice: m.dice >>> 0, early: new Map() };
+      else {
+        // (theirs has one that I don't know. They sit at the table already)
+        asking.said = { no: "theirs" };
+        H.tell(id, { t: "bug", a: "no", pack: 1 });
+      }
     } else if (m.a === "no") {
       if (asking && asking.id === id)
-        asking.said = { no: m.why === "none" ? "none" : m.why === "late" ? "late" : "busy" };
+        asking.said = { no: ["none", "late", "strange"].includes(m.why) ? m.why : "busy" };
       if (asked && asked.id === id) asked = null;
+      // (they took their question back while my yes was on its way, or can't play with what I have)
+      if (!m.why && ties && ties.id === id && !ties.box.size)
+        ties.gone = m.pack
+          ? "One of yours comes out of a pack that " + p.name + " doesn't have. Try it with others in your team."
+          : p.name + " has thought better of it.";
     } else {
       // (whoever has said yes may have chosen before the table is laid here)
       const w = word(m),
         box = ties && ties.id === id ? ties.box : asking && asking.id === id && asking.said ? asking.said.early : null;
       if (w && box && !box.has(m.a + m.n)) box.set(m.a + m.n, w);
     }
+  };
+  // the table is laid here and the other one isn't coming: that is said, and it ends, whatever I was about to choose
+  const folds = why => {
+    ties = null;
+    B.asking = false;
+    B.agentPrompt = null;
+    $("bugask").hidden = true;
+    chart(false);
+    B.co = tell(why, 0.8);
   };
   // yes, let's
   const yes = () => {
@@ -1869,9 +1890,13 @@ const BUGS = (() => {
           ? p.name + " has no bugs yet."
           : r && r.no === "late"
             ? p.name + " didn't answer."
-            : r
-              ? p.name + " is in the middle of something."
-              : "Another time, then.",
+            : r && r.no === "strange"
+              ? "One of yours comes out of a pack that " + p.name + " doesn't have. Try it with others in your team."
+              : r && r.no === "theirs"
+                ? "One of theirs comes out of a pack that you don't have."
+                : r
+                  ? p.name + " is in the middle of something."
+                  : "Another time, then.",
         0.5,
       );
       return null;
@@ -2640,6 +2665,7 @@ const BUGS = (() => {
         card(B.foe);
         floats(d);
       }
+      if (B.co && ties && ties.gone) folds(ties.gone);
       if (B.co && B.again && B.again.stop) {
         const { done } = B.again;
         leave();

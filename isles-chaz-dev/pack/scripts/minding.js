@@ -130,7 +130,11 @@ const MINDING = (() => {
               ? "They have no critters yet."
               : m.why === "busy"
                 ? "They are in the middle of something."
-                : "They don't want to just now.";
+                : m.why === "strange"
+                  ? "They don't know one of your critters: it comes out of a pack."
+                  : m.why === "theirs"
+                    ? "This game doesn't know one of theirs: it comes out of a pack."
+                    : "They don't want to just now.";
         } else x.asked = false;
       } else if (m.a === "do") x.told = Math.max(x.told, m.n + 1);
       // (whoever falls, on either side, is counted together, as BUGS does)
@@ -155,12 +159,19 @@ const MINDING = (() => {
       if (m.a === "ask") {
         const team = BUGS.sound(m.team);
         if (team) tell(id, { a: "ask", team }, i);
+        // (a critter out of a pack that isn't here: bugs.js)
+        else H.N.to(i, { t: "duel", mind: id, a: "no", why: "strange" });
       } else if (x.with !== i || x.p !== friend(i)) return;
       else if (m.a === "yes") {
         const team = BUGS.sound(m.team);
         if (x.waits && team && Number.isInteger(m.dice)) tell(id, { a: "yes", team, dice: m.dice >>> 0 }, i);
         // (too late, or a team this page doesn't know: they sit at the table by now, and are told)
-        else if (!x.on) H.N.to(i, { t: "duel", mind: id, a: "do", n: 0, w: ["go"] });
+        else if (!x.on) {
+          H.N.to(i, { t: "duel", mind: id, a: "no", pack: team ? 0 : 1 });
+          // (an older game goes by this)
+          H.N.to(i, { t: "duel", mind: id, a: "do", n: 0, w: ["go"] });
+          if (x.waits && !team) tell(id, { a: "no", why: "theirs" }, i);
+        }
       } else if (m.a === "no") {
         if (!x.on) tell(id, { a: "no", why: m.why }, i);
         // (they took their question back while the yes was on its way)

@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "fab4657"
+  "commit": "1b9aa5c"
  },
  "files": [
   {
@@ -638,8 +638,8 @@
   {
    "path": "scripts/bugs.js",
    "mediaType": "text/javascript",
-   "bytes": 106336,
-   "sha256": "dfcfe0724d9dd8cb1e7157566f5dcace9e80e0aa30d8f2e1d8ee24337759d986",
+   "bytes": 107706,
+   "sha256": "1c9d0f81dc0db8ecf6166e7afb8466f036eab0c077af15cd703cb3677125ae30",
    "annotations": {
     "order": 155
    }
@@ -1538,8 +1538,8 @@
   {
    "path": "scripts/minding.js",
    "mediaType": "text/javascript",
-   "bytes": 33994,
-   "sha256": "4d55af7ac4e0354fbac5ee02b82cecf349f0156dba6d1ffee9e2c845910f99c5",
+   "bytes": 34593,
+   "sha256": "8cc04ec0c6c0d6a407c42623468683bd95851a43423150e55dcdbce5fde318b0",
    "annotations": {
     "order": 232
    }
