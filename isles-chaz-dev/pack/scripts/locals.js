@@ -867,7 +867,8 @@ const LOCALS = (() => {
       // (she needs a moment to turn round, and one is let slide to a stop)
       if (X.look && X.seen > 0.5 && m.amp > 0.35 && l > 9) {
         X.hits++;
-        SOUND.ui("off");
+        // (the last time is heard as it is lost)
+        if (X.hits <= 3) SOUND.ui("off");
         if (X.hits > 3) lost(b, "I saw you four times. You are a very loud person. I like it.");
         else {
           H.say(b, H.fresh(["I saw that.", "Your left foot. Back you go.", "Statues don't have elbows that do that."]));

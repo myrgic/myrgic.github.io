@@ -629,7 +629,6 @@ const MORE = (() => {
             );
           b.onclick = () => {
             wear(H.S.me, who === H.S.me ? "" : h.id);
-            SOUND.ui("on");
             H.show("hats");
           };
           return b;

@@ -1703,7 +1703,6 @@ const GREEN = (() => {
           );
           b.onclick = () => {
             G.use = k;
-            SOUND.ui("on");
             H.keep();
             H.show("garden");
           };

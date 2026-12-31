@@ -1,4 +1,4 @@
-// The Table League: eight cups at the round table on Hearth Isle, each of three games against whoever has come for it, one after another. A cup won is kept, and comes with something to wear or to put out; the next is for whoever has the one before. Whoever wins the last may meet Her Majesty. Kept in S.cups: {id: how often}. Author: wingnut.
+// The Table League: eight cups at the round table on Hearth Isle, each of three games or more against whoever has come for it, one after another. A cup won is kept, and comes with something to wear or to put out; the next is for whoever has the one before. Whoever wins the last may meet Her Majesty. Kept in S.cups: {id: how often}. Author: wingnut.
 "use strict";
 const LEAGUE = (() => {
   // [id, what it is called, how many shells for it, what else, who one meets: [who, team, what they say before and after]]
@@ -281,14 +281,19 @@ const LEAGUE = (() => {
       const n = Object.values(mine()).reduce((a, b) => a + b, 0);
       return CUPS[n % CUPS.length];
     },
-    level = c => c[4][2][2].at(-1)[1];
+    level = c => c[4].at(-1)[2].at(-1)[1];
+  // what the game with this number is called, in a cup of so many: whoever comes for one by a folder of their own makes it longer
+  const nth = (i, n) => {
+    const word = ["first", "second", "third", "fourth", "fifth", "sixth"][i];
+    return i === n - 1 ? "final" : word ? word + " game" : "game " + (i + 1);
+  };
   const enter = c => {
     if (!H.S.bugs || !H.S.bugs.team || !H.S.bugs.team.length) return BUGS.choose();
     const [id, name, pay, thing, L] = c;
     let i = 0;
     const round = () => {
       const [who, called, team, say] = L[i];
-      H.toast(["First game", "Second game", "The final"][i] + ": " + called + ".", name);
+      H.toast((i === L.length - 1 ? "The final" : H.cap(nth(i, L.length))) + ": " + called + ".", name);
       BUGS.against({
         who,
         name: called,
@@ -297,11 +302,7 @@ const LEAGUE = (() => {
         cup: 1,
         on: GROUNDS[CUPS.indexOf(c) % GROUNDS.length],
         then: r => {
-          if (r !== "won")
-            return H.toast(
-              "Out in the " + ["first game", "second game", "final"][i] + ". The table isn't going anywhere.",
-              name,
-            );
+          if (r !== "won") return H.toast("Out in the " + nth(i, L.length) + ". The table isn't going anywhere.", name);
           i++;
           if (i < L.length) return setTimeout(() => !H.away() && round(), 500);
           won(c);
@@ -361,7 +362,7 @@ const LEAGUE = (() => {
       up = next();
     p.append(
       H.found(n, CUPS.length, "won"),
-      el("p", "dim", "Three games in a row for each, at the round table on Hearth Isle."),
+      el("p", "dim", "All of a cup's games in a row, at the round table on Hearth Isle."),
       el(
         "div",
         "grid",
