@@ -2820,58 +2820,9 @@ const ISLES = (() => {
     MAKE = { things: "Things", folk: "Characters", lands: "Islands" },
     MEET = { together: "Friends", agents: "Agents" },
     isl = L => (L ? L.map(a => (a === "sea" ? "open sea" : I.L.find(i => i.id === a).name)).join(", ") : "Anywhere");
-  // ---- the first evening: what you are called, and who you are. S.setup is 0 until that is settled; a save from before there was this has none, and is not asked. However the page is closed, what is picked on it holds
-  let picked = null;
-  const settling = () => S.setup === 0,
-    settled = () => {
-      if (!settling()) return;
-      if (SLOTS.same() && SLOTS.begun()) {
-        // (begun in another tab since this one asked: over to that, and not over it)
-        leaving = true;
-        location.reload();
-        return;
-      }
-      S.setup = 1;
-      NOTICES.begun(S); // (to somebody new all of it is)
-      if (picked) {
-        N.callMe(picked.name.value);
-        be(picked.me);
-      }
-      picked = null;
-      keep();
-      // whoever meets one here: the Duke, who is always about, or else the first there is
-      const L = A.st.herd.filter(b => !b.guest && b.isle === HOME),
-        who = L.find(b => b.name === "duke") || L[0],
-        m = A.st.me;
-      EVENING.begin(who ? who.name : "");
-      keep();
-      // (whoever has an invitation is waited for, and isn't flown about)
-      if (N.due || !ARRIVAL.go(() => welcome(who))) welcome(who);
-    },
-    // ashore, and somebody comes to say hello
-    welcome = who => {
-      const m = A.st.me;
-      if (who) {
-        calm(who);
-        who.act = "";
-        who.actK = 0;
-        who.x = m.x + Math.sin(m.yaw + 0.5) * 11;
-        who.z = m.z + Math.cos(m.yaw + 0.5) * 11;
-        A.settleIn(who);
-        face(who, m);
-        who.hold = 8;
-        A.strike(who, "wave");
-      }
-      keep();
-      if (N.due) show("together");
-      else if (who)
-        say(
-          who,
-          "Welcome to Hearth Isle" +
-            (N.called ? ", " + N.called : "") +
-            "! Stay the evening, and I'll show you how we live.",
-        );
-    };
+  // S.setup is 0 until whoever is new has said who they are (firstpage.js); a save from before there was this has none, and is not asked
+  const settling = () => S.setup === 0;
+  const { everybody, myName, settled } = FIRST; // (the first page, and what comes after it: firstpage.js)
   // over to others of my isles: these are kept, and the page opens again on those
   const openSlot = id => {
     if (leaving) return;
@@ -2910,88 +2861,13 @@ const ISLES = (() => {
         ? "yesterday"
         : "on " + new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   };
-  const myName = () => {
-    const i = el("input", "");
-    i.maxLength = 16;
-    i.value = N.called;
-    i.autocomplete = "nickname";
-    i.spellcheck = false;
-    i.placeholder = cap(name(S.me));
-    return i;
-  };
-  // everybody there is to be, with a picture: on the first page and in Settings
-  const everybody = (label, me, f) =>
-    el(
-      "fieldset",
-      "who",
-      el("legend", "ask", label),
-      ...Object.keys(W.names)
-        .filter(k => !W.npc.includes(k))
-        .map(k => {
-          const i = el("input", "");
-          i.type = "radio";
-          i.name = "who";
-          i.value = k;
-          i.checked = k === me;
-          i.onchange = () => f(k);
-          return el("label", "it", i, inTurn(k, 128), el("b", "", cap(name(k))), el("span", "", cap(W.quirk[k])));
-        }),
-    );
   const PAGE = {
     friend: (p, what) => FRIENDS.page(p, what && what.id, what && what.note),
     trade: p => TRADE.page(p),
     gift: (p, what) => GIFT.page(p, what),
     map: p => PAGES.map(p),
     errands: p => PAGES.errands(p),
-    first: p => {
-      const n = myName(),
-        l = el("label", "ask", "What should your friends call you?"),
-        go = el("button", "go", "Start");
-      n.id = "firstname";
-      l.htmlFor = n.id;
-      picked = { name: n, me: S.me };
-      n.onkeydown = e => {
-        if (e.key === "Enter") go.click();
-      };
-      go.onclick = () => {
-        $("book").close();
-        settled();
-      }; // (the dialog says that it closed a moment later: too late for whoever leaves at once)
-
-      const L = everybody("Who will you be?", S.me, k => {
-        picked.me = k;
-        n.placeholder = cap(name(k));
-      });
-      // (what #ways in page.html offers while it loads, for whoever came to look a moment later)
-      const words = el("a", "", "Play in words (agents, screen readers)");
-      words.href = "?words" + location.hash;
-      words.style.color = "inherit";
-      p.append(
-        l,
-        n,
-        L,
-        el(
-          "div",
-          "row last",
-          go,
-          words,
-          el("p", "dim", "You'll meet the others about the isles. Both can be changed in Settings."),
-        ),
-      );
-      // (whoever began new ones by mistake, or thought better of it: nothing is in these yet)
-      const was = SLOTS.before();
-      if (was) {
-        const back = el("button", "back", "Back to my other isles");
-        back.onclick = () => {
-          picked = null;
-          // (those that friends have a link to stay, and those that were begun in another tab)
-          if (SLOTS.empty()) SLOTS.drop(SLOTS.on);
-          if (N.asked) history.replaceState(null, "", "#visit=" + N.asked); // (who came on an invitation goes on it all the same)
-          openSlot(was.id);
-        };
-        p.append(back);
-      }
-    },
+    first: p => FIRST.page(p),
     fish: p => PAGES.fish(p),
     guests: p => PAGES.guests(p),
     friends: p => PAGES.friends(p),
@@ -3570,6 +3446,19 @@ const ISLES = (() => {
       stuck,
       toAgents,
       fresh: fresh2,
+    });
+    launch(FIRST, {
+      be,
+      calm,
+      face,
+      home: HOME,
+      inTurn,
+      openSlot,
+      // (nothing is kept any more)
+      reload: () => {
+        leaving = true;
+        location.reload();
+      },
     });
     launch(SETTINGS, {
       ago,
@@ -4570,11 +4459,7 @@ const ISLES = (() => {
       nameOf: k => cap(name(k)),
       // what is asked on the first page, answered
       begin: (called, me) => {
-        if (!picked) show("first");
-        if (called) picked.name.value = called;
-        if (me) picked.me = me;
-        $("book").close();
-        settled();
+        FIRST.answer(called, me);
       },
       open: openSlot,
       another: later => moreIsles(null, later),

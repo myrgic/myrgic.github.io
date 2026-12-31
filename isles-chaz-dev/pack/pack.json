@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "6978577"
+  "commit": "6c6aae4"
  },
  "files": [
   {
@@ -816,7 +816,7 @@
    "bytes": 12507,
    "sha256": "f6530fd3fa0d844962d7cc4a81ee6fd7a83ec0623239a471a901cff14c928450",
    "annotations": {
-    "order": 273
+    "order": 274
    }
   },
   {
@@ -825,7 +825,7 @@
    "bytes": 2725,
    "sha256": "708ba5d9278932d3193ba37ad1a436d572009e2747c97c498ed953d9a6c5d30b",
    "annotations": {
-    "order": 275
+    "order": 276
    }
   },
   {
@@ -1018,12 +1018,21 @@
    }
   },
   {
+   "path": "scripts/firstpage.js",
+   "mediaType": "text/javascript",
+   "bytes": 5402,
+   "sha256": "397111075734a120d8853b7e60a9f54da6953f4163dd682c980a616615c6ce13",
+   "annotations": {
+    "order": 269
+   }
+  },
+  {
    "path": "scripts/fishing.js",
    "mediaType": "text/javascript",
    "bytes": 15742,
    "sha256": "954c6cf86e1f320bb90e8b611b953e22724e7744c15d407ce285d5e42dc99194",
    "annotations": {
-    "order": 278
+    "order": 279
    }
   },
   {
@@ -1239,7 +1248,7 @@
    "bytes": 4609,
    "sha256": "228100eb12bf829ec786f20e2df3d74c2c9cd39ad18976628a81391d92dff57d",
    "annotations": {
-    "order": 274
+    "order": 275
    }
   },
   {
@@ -1272,10 +1281,10 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 196947,
-   "sha256": "0fb6f08ab6c63fe1d9288744786efd2e38eaca4db06ef079b17e1d18a5a17117",
+   "bytes": 192965,
+   "sha256": "69f0649bb036281bd6581f09eda9e459f85d9348add2ec2ec7e1ef6a9e03e296",
    "annotations": {
-    "order": 280
+    "order": 281
    }
   },
   {
@@ -1338,7 +1347,7 @@
    "bytes": 9310,
    "sha256": "ce9b271436710d76ed39bd584ebc3cf8dbfe5a1c44d534d0834335b30479a69e",
    "annotations": {
-    "order": 276
+    "order": 277
    }
   },
   {
@@ -1473,7 +1482,7 @@
    "bytes": 10246,
    "sha256": "b6192a6278393e381226e191307a30683bb1a5092da73502f27edfb02d789dfc",
    "annotations": {
-    "order": 277
+    "order": 278
    }
   },
   {
@@ -1518,7 +1527,7 @@
    "bytes": 2474,
    "sha256": "e4c243da74a2b37452e44233253270b039baf2f2f13bed0c6fa5873fca2cb004",
    "annotations": {
-    "order": 270
+    "order": 271
    }
   },
   {
@@ -1626,7 +1635,7 @@
    "bytes": 17665,
    "sha256": "d0e9e4fd15ddb5e56d24bebeaffe6505f24bd8ac316379bcf0e638bb48c80f32",
    "annotations": {
-    "order": 279
+    "order": 280
    }
   },
   {
@@ -2004,7 +2013,7 @@
    "bytes": 24603,
    "sha256": "7285a135a587dff7278a197a03bc917f688a1f8a0b27d3613ef7e12e5b1af57e",
    "annotations": {
-    "order": 269
+    "order": 270
    }
   },
   {
@@ -2103,7 +2112,7 @@
    "bytes": 4168,
    "sha256": "cb9488b9a185020cc2bf5facc037e7142683465411a41cfd294d5f01e3188acb",
    "annotations": {
-    "order": 271
+    "order": 272
    }
   },
   {
@@ -2373,7 +2382,7 @@
    "bytes": 4675,
    "sha256": "26e34a2b9f2a8620a525eb9ed462316bd7c74420df02a897c2fd3ce399dbb1c7",
    "annotations": {
-    "order": 272
+    "order": 273
    }
   },
   {
