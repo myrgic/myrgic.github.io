@@ -2134,6 +2134,7 @@ const ISLES = (() => {
           acts.push(b.guest ? about(b, ["Say hello to " + b.guest.name, q[1]]) : q);
         }
         ask(YARD);
+        ask(HELD);
         ask(MORE);
         ask(GRIP);
         if (atTable()) fish.unshift(["Bug battle", BUGS.choose]);
@@ -2906,6 +2907,7 @@ const ISLES = (() => {
     SEEK.scene(s, out);
     TOYS.scene(s, out);
     YARD.scene(s);
+    CAIRN.scene(s);
     PHOTO.held(s);
     GLASS.held(s);
     if (GLASS.on) GLASS.scene(s);
@@ -2918,6 +2920,7 @@ const ISLES = (() => {
     const lines = N.scene(s, out);
     VOICE.scene(out, s);
     JAM.scene(s, out);
+    HELD.scene(s, out);
 
     if (!INDOORS.inside) BUGS.scene(s, out);
     WILD.scene(s, out);
@@ -3062,6 +3065,7 @@ const ISLES = (() => {
     OSC.scene(s);
     if (GAZE.on) GAZE.scene(s);
     else VIEW.scene(s, cam);
+    if (HEADSET.on && !GAZE.on) JAM.scene(s, out, true);
     if (!SWIM.under && !INDOORS.inside) SWELL.scene(s, out);
     pour(s, out);
   };
@@ -3526,6 +3530,8 @@ const ISLES = (() => {
     SEEK.tick(dt);
     TOYS.tick(dt);
     YARD.tick(dt);
+    CAIRN.tick(dt);
+    HELD.tick(dt);
     UI.tick(dt);
     ahead(dt, moved);
 
@@ -6671,9 +6677,12 @@ const ISLES = (() => {
       // (said by hand how low: then it goes by one's own head no longer)
       byHand: () => S.locoHead && ((S.locoHead = 0), keep()),
       // (on: is it still so?)
-      may: on => !(g.aboard || g.line || SWIM.on || WYRM.up || JAM.on || CARRY.on || STONES.on || ARCHERY.on || CHESS.on || CARDTABLE.on || PHOTO.on || BUGS.on || USES.on || TAG.on || SEEK.on || REGATTA.on || SURF.on || SLED.on || UI.titled) && (on || !A.st.me.up), // prettier-ignore
+      may: on => !(g.aboard || g.line || SWIM.on || WYRM.up || (JAM.on && !HEADSET.on) || CARRY.on || STONES.on || ARCHERY.on || CHESS.on || CARDTABLE.on || PHOTO.on || BUGS.on || USES.on || TAG.on || SEEK.on || REGATTA.on || SURF.on || SLED.on || UI.titled) && (on || !A.st.me.up), // prettier-ignore
     });
     OSC.start({ api: A, S, say: (b, t) => say(b, t), crew: () => g.crew });
+    // (hands: where they are on somebody who is drawn; full: whoever has them full holds nothing else)
+    HELD.start({ api: A, toast: (t, w) => toast(t, null, w), hands: (m, side) => hands(m, side), full: () => !!g.line || JAM.on || CARRY.on || ARCHERY.on || PHOTO.on || SWIM.on }); // prettier-ignore
+    CAIRN.start({ api: A, isles: I, thing, float: (...q) => float(...q) });
     YARD.start({ api: A, isles: I, toast: (t, w) => toast(t, null, w) });
     CLASP.start({
       api: A,
@@ -7980,6 +7989,17 @@ const ISLES = (() => {
   // whose buttons they are, till somebody says: Nintendo's, but for a Steam Deck, whose letters are an Xbox's
   let padId = "";
   // what is on the wheel (radial.js): how one sits, what one shows, where one sees from, and the pages of the book
+  const held = () => {
+    const lit = "M9 20.500l-2.500-2.500L16 8.500l2.500 2.500zM18 5.500l1.500-1.500M14 5V3M19 10h2";
+    return [
+      { name: "Glow, green", hue: "#5dff7a", sign: lit, run: () => HELD.give("glow0") },
+      { name: "Glow, pink", hue: "#ff6ad0", sign: lit, run: () => HELD.give("glow1") },
+      { name: "Glow, blue", hue: "#6ab8ff", sign: lit, run: () => HELD.give("glow2") },
+      { name: "Mug", sign: "M5.500 7.500h10v10a2.500 2.500 0 0 1-2.500 2.500H8a2.500 2.500 0 0 1-2.500-2.500zM15.500 10h2a2.200 2.200 0 0 1 0 5.500h-2M8.500 4.500v-1M12.500 4.500v-1", run: () => HELD.give("mug") }, // prettier-ignore
+      { name: "Flower", sign: "M12 6.500a2.500 2.500 0 1 0 .01 0M12 6.500c-2-4 2-4 0 0M9.500 9c-4-2-4 2 0 0M14.500 9c4-2 4 2 0 0M12 11.500v9M12 17c2.500 0 4-1.500 4-3.500", run: () => HELD.give("flower") }, // prettier-ignore
+      HELD.any && { name: "Put it away", sign: "M6 6l12 12M18 6L6 18", run: HELD.away },
+    ];
+  };
   const wheel = () => {
     const pose = ([k, q]) => ({ name: q.name, sign: "pose:" + k, on: () => LOCO.on === k && !LOCO.up, run: () => LOCO.take(k) }), // prettier-ignore
       page = (name, p, sign) => ({ name, sign: sign || "=[data-tab=" + p + "]", run: () => show(p) }),
@@ -7994,11 +8014,11 @@ const ISLES = (() => {
       LOCO.on && { name: "Stay put", sign: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2", on: () => LOCO.lock, run: () => (LOCO.lock = !LOCO.lock) }, // prettier-ignore
       LOCO.on && HEADSET.on && { name: "By my head", sign: "M12 4a5 5 0 1 0 .01 0M4 21c1-4.500 4-6 8-6s7 1.500 8 6", on: () => !!S.locoHead, run: () => ((S.locoHead = S.locoHead ? 0 : 1), keep()) }, // prettier-ignore
       !HEADSET.on && { name: "Moods", sign: "=[data-mood=wave]", more: () => ["wave", "cheer", "dance", "laugh", "flex", "think", "sleep"].map(mood) }, // prettier-ignore
+      { name: "Hold", sign: "M7 11.500V7.300a1.300 1.300 0 0 1 2.600 0V11M9.600 7V5.300a1.300 1.300 0 0 1 2.600 0V11M12.200 6.300a1.300 1.300 0 0 1 2.600 0V11M14.800 8a1.300 1.300 0 0 1 2.600 0v6c0 4-2.200 6.500-5.500 6.500-3 0-4.400-1.500-5.700-4L4 12.800c-.7-1.600 1.300-2.600 2.200-1.200l.8 1.200", more: held }, // prettier-ignore
       !LOCO.on && { name: "Photo", sign: "=#photo", run: () => $("photo").click() },
       HEADSET.on && !LOCO.on && { name: "Mirror", sign: "M12 3.500c4 0 6 3 6 6.500s-2 6.500-6 6.500S6 13.500 6 10s2-6.500 6-6.500M12 16.500v4M8.500 20.500h7M9.500 10.500l3-3.500", run: () => HEADSET.mirror() }, // prettier-ignore
-      !LOCO.on && page("Music", "music", "M9 17.500V5.500l10-2v12M9 17.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0M19 15.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0"), // prettier-ignore
-      !LOCO.on && !HEADSET.on && !$("call").hidden && { name: "Dragon", sign: "M3.500 13c3.500-6 6-7.500 8.500-7.500S17 7 20.500 13c-2-1-3.500-1-5 .5-1-1-2.300-1.500-3.500-1.500s-2.500.5-3.500 1.500C7 12 5.500 12 3.500 13zM12 12v6.500", run: () => $("call").click() }, // prettier-ignore
-      !LOCO.on && !AWAY.on && { name: "Look", sign: "M2.500 12c2.500-4.500 6-6.500 9.500-6.500s7 2 9.500 6.500c-2.500 4.500-6 6.500-9.500 6.500S5 16.500 2.500 12zM12 9a3 3 0 1 0 .01 0", more: () => [!HEADSET.on && { name: "My view", sign: "M12 4a5 5 0 1 0 .01 0M4 21c1-4.500 4-6 8-6s7 1.500 8 6", run: () => VIEW.next() }, GLASS.may && { name: "Spyglass", sign: "M4 14.500l11-6 3 5.500-11 6zM15 8.500l3-1.500 3 5.500-3 1.500", run: () => GLASS.open() }, { name: "Go home", sign: "M4 11.500L12 5l8 6.500M6.500 10v9h11v-9M10.500 19v-5h3v5", run: homeward }] }, // prettier-ignore
+      { name: "Music", sign: "M9 17.500V5.500l10-2v12M9 17.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0M19 15.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0", more: () => [JAM.on ? { name: "Put it down", sign: "M6 6l12 12M18 6L6 18", run: () => JAM.quit() } : page("Tunes", "music", "M9 17.500V5.500l10-2v12M9 17.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0M19 15.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0"), ...["whistle", "horn", "lute", "banjo", "fiddle", "squeezebox", "gurdy"].map(k => ({ name: INSTR.NAME[k], sign: INSTR.icon(k), on: () => JAM.playing === k, shuts: true, run: () => JAM.pickUp(k) }))] }, // prettier-ignore
+      !AWAY.on && !(HEADSET.on && !LOCO.on) && { name: "More", sign: "M5.500 12h.01M12 12h.01M18.500 12h.01", more: () => [!HEADSET.on && !$("call").hidden && { name: "Dragon", sign: "M3.500 13c3.500-6 6-7.500 8.500-7.500S17 7 20.500 13c-2-1-3.500-1-5 .5-1-1-2.300-1.500-3.500-1.500s-2.500.5-3.500 1.500C7 12 5.500 12 3.500 13zM12 12v6.500", run: () => $("call").click() }, !HEADSET.on && { name: "My view", sign: "M12 4a5 5 0 1 0 .01 0M4 21c1-4.500 4-6 8-6s7 1.500 8 6", run: () => VIEW.next() }, GLASS.may && { name: "Spyglass", sign: "M4 14.500l11-6 3 5.500-11 6zM15 8.500l3-1.500 3 5.500-3 1.500", run: () => GLASS.open() }, { name: "Go home", sign: "M4 11.500L12 5l8 6.500M6.500 10v9h11v-9M10.500 19v-5h3v5", run: homeward }] }, // prettier-ignore
       { name: "Book", sign: "M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20", more: () => [page("Map", "map", "M3.500 6.500l5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2zM9 4.500v13M15 6.500v13"), page("Bag", "things"), page("Journal", "fish"), page("Who I am", "team", "M12 4a4.200 4.200 0 1 0 .01 0M4 20.500c1-5 4-6.500 8-6.500s7 1.500 8 6.500"), page("Settings", "set")] }, // prettier-ignore
       HEADSET.on && !LOCO.on && { name: "Measure me", sign: "M3.500 8.500h17v7h-17zM7.500 8.500V12M12 8.500v4.500M16.500 8.500V12", run: () => HEADSET.measure() }, // prettier-ignore
     ];

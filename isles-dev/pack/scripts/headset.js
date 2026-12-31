@@ -224,7 +224,7 @@ const HEADSET = (() => {
       return { curl: bent[side], gesture: holds ? 0 : G.id };
     },
     // is there something in that hand?
-    full = side => CLASP.holds(side) || YARD.holds(side) || WINTER.holds(side) || (H.line() && side === H.rod());
+    full = side => CLASP.holds(side) || HELD.holds(side) || WINTER.holds(side) || (H.line() && side === H.rod());
   const facing = {}, // which way my body is
     // how far a hand is closed: by the grip, and a little by the trigger
     gripped = g =>
@@ -251,10 +251,9 @@ const HEADSET = (() => {
       thumbs = {},
       turns = {},
       told = [turned(A.st.yaw + Math.PI - m.yaw), A.st.pitch],
-      free = !JAM.on,
       feet = m.deck ? [m.deck[12], m.deck[13], m.deck[14]] : [m.x, m.y + (m.up || 0), m.z];
     for (const side in hands) {
-      const p = free && f.getPose(hands[side], ref);
+      const p = f.getPose(hands[side], ref);
       if (!p || (side !== "left" && side !== "right")) continue;
       const s = side === "left" ? 1 : -1,
         t = p.transform.position,
@@ -344,11 +343,32 @@ const HEADSET = (() => {
     }
     VIEW.lay(() => {
       const q = whole();
-      return Object.assign(q, { k: m.k * large(), yaw: facing.yaw, floor: base()[1] + LOCO.drop, legs: !m.act && !SWIM.on, own: JAM.on, steps: steps || (LOCO.on ? LOCO.steps(q.eye, null, base()[1] + LOCO.drop) : null), keep: facing }); // prettier-ignore
+      return Object.assign(q, { k: m.k * large(), yaw: facing.yaw, floor: base()[1] + LOCO.drop, legs: !m.act && !SWIM.on, steps: steps || (LOCO.on ? LOCO.steps(q.eye, null, base()[1] + LOCO.drop) : null), keep: facing }); // prettier-ignore
     });
     tells = told;
   };
   // ---- what one reads and presses. All of it is said in metres of the room, so that it stays where it is while one looks about it: a pane is {cv, v, c: its middle, r, u: its own right and up, w, h, hit}
+  // where a friend's hands are, as they last said it, on its way to there: {1: the left, -1: the right}, each {p, f: fingers, t: thumb, fist, curl}
+  const friend = b => {
+    const w = b.vrAt,
+      hands = {};
+    if (!w || !w[7]) return hands;
+    const e = w[7],
+      c = Math.cos(b.yaw),
+      n = Math.sin(b.yaw),
+      z = b.size || 16,
+      at = b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + (b.up || 0), b.z];
+    for (const [s, i, j] of [
+      [1, 2, 8],
+      [-1, 3, 15],
+    ])
+      // prettier-ignore
+      if (w[i] && b3.len(e.slice(j, j + 3)) > 0.1) {
+        const v = w[i];
+        hands[s] = { p: b3.add(at, [(c * v[0] + n * v[2]) * z, v[1] * z, (-n * v[0] + c * v[2]) * z]), f: b3.norm(e.slice(j, j + 3)), t: b3.norm(e.slice(j + 3, j + 6)), fist: clamp(e[j + 6], 0, 1), curl: w[9] ? w[9].slice(s > 0 ? 0 : 5, s > 0 ? 5 : 10) : undefined }; // prettier-ignore
+      }
+    return hands;
+  };
   const V = b3,
     ray = f => {
       // (out of either hand; the right one is the one that shows)
@@ -477,7 +497,13 @@ const HEADSET = (() => {
         a = Math.atan2(t[8], t[10]),
         c = q ? [q.x, q.y + 0.09 + h / 2, q.z] : [e[0] - Math.sin(a) * 0.6, e[1] - 0.35, e[2] - Math.cos(a) * 0.6];
       // (it is only there while the hand is held up to be read)
-      if (!q || (q.y > e[1] - 0.44 && !CLASP.busy && !(palms.left && YARD.about(palms.left.at))))
+      if (
+        !q ||
+        (q.y > e[1] - 0.44 &&
+          !CLASP.busy &&
+          !JAM.on &&
+          !(palms.left && (YARD.about(palms.left.at) || HELD.about(palms.left.at))))
+      )
         panes.push(Object.assign(wrist, faces(c, e), { c, w, h }));
     }
     // the wheel (radial.js)
@@ -560,7 +586,7 @@ const HEADSET = (() => {
     if (!l || H.book() || !VIEW.on) return;
     const h = palms[side];
     if (h && MIRROR.near(h.room)) return (buzz(side, 0.7, 30), MIRROR.held(true), (carrying = { side, room: h.room, yaw: h.yaw })); // prettier-ignore
-    if (h && YARD.takes(side, h.at)) return buzz(side, 0.8, 30);
+    if (h && HELD.takes(side, h.at)) return buzz(side, 0.8, 30);
     if (CLASP.takes(side)) return;
     const q = H.reached(place([l.o[0], l.o[1] + up1(), l.o[2]], base()));
     if (q) return (buzz(side, 0.7, 30), H.takeUp(q));
@@ -598,7 +624,7 @@ const HEADSET = (() => {
     if (how === "all" || how === "at") return how === "all";
     const m = pose.transform.matrix,
       q = palms[side];
-    return !(q && (q.grip || (side === H.rod() && !!H.line()))) && -(d[0] * m[8] + d[1] * m[9] + d[2] * m[10]) > (pointed[side] ? 0.6 : 0.72) ? (pointed[side] = true) : (pointed[side] = false); // prettier-ignore
+    return !(q && (q.grip || HELD.holds(side) || JAM.on || (side === H.rod() && !!H.line()))) && -(d[0] * m[8] + d[1] * m[9] + d[2] * m[10]) > (pointed[side] ? 0.6 : 0.72) ? (pointed[side] = true) : (pointed[side] = false); // prettier-ignore
   };
   const pointed = {};
   const hung = b => {
@@ -970,6 +996,7 @@ const HEADSET = (() => {
       const row = (v, n, a) => (Array.isArray(v) && v.length === n && v.every(x => ok(x, a)) ? v : null);
       return [q[0], q[1], ...[2, 3].map(i => (Array.isArray(q[i]) && [0, 1, 2].every(j => ok(q[i][j], 2.5)) ? q[i].slice(0, 3) : null)), row(q[4], 6, 1.1), row(q[5], 6, 2.5), row(q[6], 6, 2.5), row(q[7], 22, 7), row(q[8], 3, 2.5), row(q[9], 10, 1), row(q[10], 3, 7), row(q[11], 6, 1.5)]; // prettier-ignore
     },
+    hands: friend,
     // a friend's hips and feet, on what is about to be drawn of them
     stand: (m, b, q) => {
       if (!q || !m || !(q[4] || q[5] || q[6] || (q[7] && q[8]))) return;
@@ -986,8 +1013,7 @@ const HEADSET = (() => {
         const e = w[7],
           back = V.norm(e.slice(2, 5)),
           right = V.norm(V.cross(V.len(V.cross(e.slice(5, 8), back)) > 0.05 ? e.slice(5, 8) : [0, 1, 0.01], back)),
-          hands = {};
-        for (const [s, i] of [[1, 2], [-1, 3]]) { const j = s > 0 ? 8 : 15; if (w[i] && V.len(e.slice(j, j + 3)) > 0.1) hands[s] = { p: V.add(at, V.mul(out(w[i]), z)), f: V.norm(e.slice(j, j + 3)), t: V.norm(e.slice(j + 3, j + 6)), fist: clamp(e[j + 6], 0, 1), curl: w[9] ? w[9].slice(s > 0 ? 0 : 5, s > 0 ? 5 : 10) : undefined }; } // prettier-ignore
+          hands = friend(b);
         if (WEAR.on(m, { k: b.k * clamp(e[1], 0.4, 1.6), eye: V.add(at, V.mul(w[8], z)), basis: [right, V.cross(back, right), back], yaw: b.yaw + e[0], floor: at[1], hands, legs: !b.act, steps, keep: b })) {
           const look = q[10] && GESTURE.face(...q[10]);
           if (look && !b.act) m.pose = Object.assign({}, m.pose, { look });

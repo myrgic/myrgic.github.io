@@ -33,8 +33,8 @@ const GRIP = (() => {
   // ---- what is asked for
   // a hand of somebody's goes to a place for so long. side: 1 the left, -1 the right, 0 whichever is nearer
   const hold = (b, side, at, secs, k = 1, still = false) => {
-    // (with a headset on my hands are where mine are, whatever anybody here has for them to do; but for an instrument)
-    if (HEADSET.on && b === A.st.me && !at.mine && !JAM.on) return side || 1;
+    // (with a headset on my hands are where mine are, whatever anybody here has for them to do)
+    if (HEADSET.on && b === A.st.me && !at.mine) return side || 1;
     const p = at.own ? null : typeof at === "function" ? at(0) : at,
       s = side || (Math.sin(b.yaw) * (p[2] - b.z) - Math.cos(b.yaw) * (p[0] - b.x) < 0 ? 1 : -1);
     held = held.filter(q => q.b !== b || q.side !== s);

@@ -320,6 +320,15 @@ const STONES = (() => {
     mine().pile = R.L.slice(0, MOST).map(q => [q.k, r2(q.w), r2(q.h), r2(q.d), r2(q.a), r2(q.u)]);
     H.keep();
   };
+  // built with one's own hands (cairn.js)
+  const byHand = n => {
+    const S = mine();
+    if (n <= (S.hand || 0)) return;
+    S.hand = n;
+    if (n >= 10) H.wish("Ten stones high");
+    H.toast("Your highest with your own hands.", n + " stones");
+    H.keep();
+  };
   // the pile from the save, as it was: [which stone, how wide, high and deep, how it is turned, how far to one side]
   const kept = () => {
     const L = mine().pile;
@@ -378,6 +387,7 @@ const STONES = (() => {
       old = undefined;
     },
     go,
+    byHand,
     stop,
     tick,
     drive,

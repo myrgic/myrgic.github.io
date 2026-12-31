@@ -1,6 +1,6 @@
 // The wheel: up to eight things round a middle, one of which one points at with a stick and takes with any button. A thumb pressed on either stick has it come up, in a headset, where it hangs before one, and with a controller; on a keyboard R does.
 // It is made for sticks that have been about: what was pointed at last stays chosen when the stick springs back, so nothing has to be held and pressed at once; a stick that rests a little to one side is taken as resting, from where it was when the wheel came up; one has to go well into the next slice before it changes; and a button that gives two presses for one gives one.
-//   RADIAL.open(list), RADIAL.shut()     list: () => [{name, sign (see `sign`), run, more: () => list, on: () => is it so already, dial: {get, set, name}}]
+//   RADIAL.open(list), RADIAL.shut()     list: () => [{name, sign (see `sign`), run, hue: a colour of its own, shuts: it is done with even if it has an on, more: () => list, on: () => is it so already, dial: {get, set, name}}]
 //   RADIAL.stick(x, y, dt)              right and down are more than 0, as a controller says it
 //   RADIAL.take(), RADIAL.back()         the chosen one; one step back, or shut
 // more: another wheel behind it. dial: up and down with the stick turns something from 0 to 1 for as long as one likes, and a press keeps it. isles.js says what is on it (`wheel` there), headset.js hangs it up. Author: rivet.
@@ -68,7 +68,7 @@ const RADIAL = (() => {
     else {
       q.run();
       // (what is switched on or off stays to be seen; anything else is done with)
-      if (q.on || q.stays) fill(top());
+      if ((q.on || q.stays) && !q.shuts) fill(top());
       else shut();
     }
     rest = null;
@@ -150,6 +150,11 @@ const RADIAL = (() => {
     return o;
   };
   const draw = (g, q, x, y, z, c) => {
+    // (a small picture that is there already: an instrument's)
+    if (q && q.getContext) {
+      g.imageSmoothingEnabled = false;
+      return g.drawImage(q, x - z * 0.55, y - z * 0.55, z * 1.1, z * 1.1);
+    }
     const o = q && sign(q);
     if (!o) return;
     g.save();
@@ -242,7 +247,7 @@ const RADIAL = (() => {
         x = c + Math.cos(a) * 172,
         y = c + Math.sin(a) * 172,
         on = q.on && q.on();
-      draw(g, q.sign, x, y - 10, at ? 56 : 48, c1);
+      draw(g, q.sign, x, y - 10, at ? 56 : 48, (!at && !dial && q.hue) || c1);
       let f = 15;
       g.fillStyle = c1;
       do g.font = font(f, 700);

@@ -799,9 +799,10 @@ const TOGETHER = (() => {
       else if (m.t === "sail" && people.has(i)) {
         SAILRACE.heard(i, m);
         all(Object.assign({}, m, { i }), false, l);
-      } else if ((m.t === "smoke" || m.t === "wild") && people.has(i)) {
-        // (round the fire, and what is out there to catch: for everybody)
-        if (m.t === "wild") BUGS.shared(i, m);
+      } else if (/^(smoke|wild|held)$/.test(m.t) && people.has(i)) {
+        // (round the fire, what is out there to catch, and what somebody has in their hands: for everybody)
+        if (m.t === "held") HELD.heard(i, m);
+        else if (m.t === "wild") BUGS.shared(i, m);
         else GREEN.smoked(i, m);
         all(Object.assign({}, m, { i }), false, l);
       } else if (m.t === "screen" && people.has(i)) {
@@ -878,6 +879,7 @@ const TOGETHER = (() => {
       else if (m.t === "score") GAMES.told(m);
       else if (m.t === "smoke") GREEN.smoked(whole(m.i, 0, MOST) || 0, m);
       else if (m.t === "wild") BUGS.shared(whole(m.i, 0, MOST) || 0, m);
+      else if (m.t === "held") HELD.heard(whole(m.i, 0, MOST) || 0, m);
       else if (m.t === "sail") SAILRACE.heard(whole(m.i, 0, MOST) || 0, m);
       else if (m.t === "boats") TRAFFIC.heard(m);
       else if (m.t === "screen") SCREEN.heard(m, null);

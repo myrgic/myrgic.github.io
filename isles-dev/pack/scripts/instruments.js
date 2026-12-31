@@ -483,7 +483,12 @@ const INSTR = (() => {
     }
     if (kind === "gurdy") {
       const z = front(-9, -4) + 1.1 * u;
-      return frame([0.75 * u, low(6.3, 0.66) + 0.5 * h * u, z], [1, 0.14 + nod + 0.2 * h, 0.04], [0, 0.42, 0.9], u);
+      return frame(
+        [0.75 * u, (now.vr ? low(3.2, 0.34) : low(6.3, 0.66)) + 0.5 * h * u, z],
+        [1, 0.14 + nod + 0.2 * h, 0.04],
+        [0, 0.42, 0.9],
+        u,
+      );
     }
     if (kind === "chimes") {
       const z = front(-10, -5) + 2.5 * u;
@@ -718,6 +723,7 @@ const INSTR = (() => {
   };
   // how far the bellows are open: out over a bar and in over the next, with a push on every note
   const open = (g, now, q) => {
+    if (now.own && now.own.o) return now.own.o; // (as far as somebody's own two hands are apart)
     const b = (now.beat || 0) / 4,
       w = b - Math.floor(b),
       tri = w < 0.5 ? w * 2 : 2 - w * 2,
@@ -731,6 +737,7 @@ const INSTR = (() => {
     return { at: [-s * o * Math.cos(a * 0.6), -Math.sin(a) * 0.9 * (o - 1.3), 0.1], out: [-s * Math.cos(a), -Math.sin(a), 0.12] }; // prettier-ignore
   };
   const crank = now => {
+    if (now.own && now.own.a !== undefined) return now.own.a;
     const b = now.beat || 0;
     return -((b + 0.1 * Math.sin(b * TAU)) * Math.PI + ease(now.flair) * TAU * 3);
   };
@@ -765,6 +772,18 @@ const INSTR = (() => {
     return { tip, hand, age, v: c ? c.v : 0, long };
   };
 
+  // Where hands belong on it, for whoever has their own (a headset): from here to there for the left one and for the right one, in its own measure. For what is blown it is one's mouth
+  const belong = (b, kind) => {
+    const g = who(b.name),
+      F = fitted(kind, g),
+      neck = (x, z) => [[x, F.low, z], [x, F.top, z]]; // prettier-ignore
+    if (kind === "lute" || kind === "banjo") return [neck(0.4, 0), [[0, -1, 0.9], [0, 1.6, 0.9]]]; // prettier-ignore
+    if (kind === "fiddle") return [neck(-0.1, -0.5), [[F.bow[0], 0.2, 1], [F.bow[1], 0.2, 1]]]; // prettier-ignore
+    if (kind === "bass") return [neck(0.1, 0.7), [[0, F.pluck - 1.5, 1.4], [0, F.pluck + 1.5, 1.4]]]; // prettier-ignore
+    if (kind === "gurdy") return [[[1.1, 0.4, 1], [1.1, 3.8, 1]], [[0, -4.5, -0.2], [0, -4.6, -0.2]]]; // prettier-ignore
+    if (kind === "squeezebox") return [[[-1.2, 0, -0.6], [-4.6, -0.8, -0.6]], [[1.2, 0, -0.6], [4.6, -0.8, -0.6]]]; // prettier-ignore
+    return null;
+  };
   // ---- and what is seen of it. push(mesh, matrix); hands: where they are now, in the world, left and right
   const rod = (a, c, w, d = w) => {
     const y = sub(c, a),
@@ -789,6 +808,18 @@ const INSTR = (() => {
     if (P) {
       if (kind !== "bass") P = b3.mm(limb(L[g.body]), P);
       P = b3.mm(m.M, P);
+      // (whoever has hands of their own, with a headset on: a squeezebox is between them, wherever they are, and as wide as they are apart; and a crank goes where the hand does)
+      now.own = undefined;
+      if (now.vr && kind === "squeezebox") {
+        const x = norm(sub(h[1], h[0])),
+          up = norm(sub([0, 1, 0], mul(x, x[1])));
+        P = frame(mix(h[0], h[1], 0.5), up, cross(x, up), k);
+        now.own = { o: clamp(len(sub(h[0], h[1])) / k / 2 - 0.3, 1.2, 4.4) };
+      } else if (now.vr && kind === "gurdy") {
+        const d = sub(h[1], [P[12], P[13], P[14]]),
+          c = i => b3.dot([P[i], P[i + 1], P[i + 2]], d) / (P[i] ** 2 + P[i + 1] ** 2 + P[i + 2] ** 2);
+        if (len(sub(h[1], b3.at(P, [0, -4.5, -0.2]))) < 4 * k) now.own = { a: Math.atan2(c(8) + 0.2, c(0)) };
+      }
       // (it comes out of nowhere, and grows)
       if (now.k < 1) P = b3.mm(P, b3.trs([0, 0, 0], 0, Math.max(0.05, ease(now.k) + 0.25 * hump(now.k))));
     }
@@ -996,7 +1027,7 @@ const INSTR = (() => {
         if (near && q.on) out.dot(b3.at(F, [0, 1.3, 0.8 + ((now.pos * 3) % 1) * 1.6]), 0.5 * k, [1, 1, 1], 0.45 * (1 - ((now.pos * 3) % 1)), { s: 4 }); // prettier-ignore
       }
     }
-    return { tip, k, hot, flash, q };
+    return { tip, k, hot, flash, q, P, mouth: b3.at(m.M, b3.at(limb(L[g.head]), g.mouth)), h };
   };
   // ---- small, for the page: the same models, drawn here corner by corner into a few dots
   const SMALL = new Map();
@@ -1091,6 +1122,7 @@ const INSTR = (() => {
     track,
     at,
     hold,
+    belong,
     draw,
     hue,
     icon,
