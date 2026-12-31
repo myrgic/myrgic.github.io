@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "bbccef9"
+  "commit": "9b6d46e"
  },
  "files": [
   {
@@ -1723,8 +1723,8 @@
   {
    "path": "scripts/packs.js",
    "mediaType": "text/javascript",
-   "bytes": 49626,
-   "sha256": "dd77d98d051e43073725fe945f8ca05c952f1fccd89262e8352f3d46e68d5d2e",
+   "bytes": 49907,
+   "sha256": "170d00c6e49a286fe0223d594d8ab9aa87431701b64c04fcff2c082e7b95aafd",
    "annotations": {
     "order": 73
    }
@@ -2518,15 +2518,15 @@
   {
    "path": "text/builtin/tidepool.json",
    "mediaType": "application/json",
-   "bytes": 1304,
-   "sha256": "8521bfa8f6c8e41702b5e2d08b06cf1baf599c1917b0268229298570514901a6",
+   "bytes": 1349,
+   "sha256": "26b5002c5d2fe39c621c3eda407cfe863de4a6ec43ba1f727211168a09846511",
    "annotations": {}
   },
   {
    "path": "text/builtin/whalebone.json",
    "mediaType": "application/json",
-   "bytes": 29347,
-   "sha256": "ead406bc8c3ba082ddda36661701af67b3d96175f8b8f06fda632e33d02ee6e7",
+   "bytes": 29390,
+   "sha256": "925b17817437c2fb50546ad61341427f4b877b06f8c2693521793de47e9f60a5",
    "annotations": {}
   },
   {
@@ -2567,8 +2567,8 @@
   {
    "path": "text/residents/cogpack.json",
    "mediaType": "application/json",
-   "bytes": 310430,
-   "sha256": "f3313c362a88691a33089e2edfd0c83aa91df461c3d6490b2a0c5d51b1641802",
+   "bytes": 310477,
+   "sha256": "a46531edf75e2fe4a9cdc1751ddbf565cb280f9b0dcd87dd3210841e9729ce88",
    "annotations": {}
   },
   {
@@ -2588,8 +2588,8 @@
   {
    "path": "text/residents/ornithpack.json",
    "mediaType": "application/json",
-   "bytes": 7236,
-   "sha256": "a018120e1d2b49e62ef47a30d348fcf66f4e59d5fa6f47404fca8b2a34f46d66",
+   "bytes": 7283,
+   "sha256": "0a3b1c3683a25fc0a4babd843d14e409ced9a130618043ae12026179d17fafce",
    "annotations": {}
   },
   {
@@ -2609,8 +2609,8 @@
   {
    "path": "text/residents/slowpack.json",
    "mediaType": "application/json",
-   "bytes": 218502,
-   "sha256": "6eb4166831d62dffc145014365a925a010ba3a8a8fa32d95906ef8ac9215044a",
+   "bytes": 218536,
+   "sha256": "65caf9958f8226619d623362e45bff7a3a1151d001a3220a41ecd5ba6a4d0cae",
    "annotations": {}
   },
   {
