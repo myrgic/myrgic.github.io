@@ -2937,6 +2937,15 @@ const ISLES = (() => {
       .sort((a, b) => dist(a, st.me) - dist(b, st.me))
       .slice(0, 4)
       .map(o => [o.x, o.z, o.yaw, SEA + SWELL.at(o.x, o.z) - hull(o)[13]]);
+    // nor over the decks of the ships nearest to the camera, when a wave stands higher than they do
+    {
+      const e = { x: s.cam.eye[0], z: s.cam.eye[2] };
+      s.hulls = sailing()
+        .filter(o => DECK.PLAN[o.kind] && dist(o, e) < 900)
+        .sort((a, b) => dist(a, e) - dist(b, e))
+        .slice(0, 2)
+        .map(o => ({ M: hull(o), long: DECK.PLAN[o.kind].long, beam: DECK.PLAN[o.kind].beam }));
+    }
     {
       const i = I.L.find(i => i.id === "loose");
       if (i && dist(i, st.me) < A.afar(1500)) {

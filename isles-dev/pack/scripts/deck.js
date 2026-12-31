@@ -79,6 +79,8 @@ const DECK = (() => {
     };
     const top = my[my.length - 1];
     return {
+      long,
+      beam,
       // (before the door of the cabin)
       door: [0, -(aft - 4)],
       free,
