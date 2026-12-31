@@ -40,6 +40,13 @@ const STACK = (() => {
         shapes: typeof CRADLE_SHAPES === "undefined" ? null : CRADLE_SHAPES,
         on: "isles-chaz-dev:",
       },
+      // (Chaz, 2026-12-31: "Could we try doing a pass to build patchwork as a normal human height". Beside the small one until one of them is chosen, and by itself, for a pack holds eight characters)
+      {
+        layer: "trial",
+        pack: PATCHWORK_PACK,
+        shapes: typeof PATCHWORK_SHAPES === "undefined" ? null : PATCHWORK_SHAPES,
+        on: "isles-chaz-dev:",
+      },
       { layer: "example", pack: TIDEPOOL_PACK, about: "An example with one of everything in it, to try and to copy." },
       {
         layer: "example",

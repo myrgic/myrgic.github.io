@@ -849,7 +849,9 @@ const PACKS = (() => {
     };
     const shipped = () =>
       came.map(({ pack: v, always, about }) => {
-        const copy = act("Save as a file", () => save(v)),
+        // (whole: the pack that is in the page has only the names of its shapes)
+        const shapes = RESIDENTS.shapes(v.id),
+          copy = act("Save as a file", () => save({ ...v, ...(shapes && { shapes }) })),
           s = el(
             "section",
             "pack",
@@ -857,7 +859,7 @@ const PACKS = (() => {
             el(
               "p",
               "",
-              always && on().some(q => q.pack.id === v.id)
+              always && on().some(q => RESIDENTS.instead(q.pack, v))
                 ? "Your own copy is played with instead of this one."
                 : about,
             ),
@@ -878,7 +880,7 @@ const PACKS = (() => {
           go.setAttribute("aria-label", "Try it: " + v.name);
           row.append(go);
         }
-        row.append(copy, send(v));
+        row.append(copy, ...(v.share === false ? [] : [send(v)]));
         s.append(row);
         return s;
       });

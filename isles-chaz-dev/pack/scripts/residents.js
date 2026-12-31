@@ -48,7 +48,8 @@ const RESIDENTS = (() => {
     // does this pack of a player's take the place of that one of ours? It does by its id, and that of a trial by its island as well: whoever had it as a file before it was here has it once
     instead: (theirs, p) =>
       theirs.id === p.id ||
-      (STACK.packs("trial").includes(p) && (theirs.islands || []).some(i => i && p.islands.some(o => o.id === i.id))),
+      (STACK.packs("trial").includes(p) &&
+        (theirs.islands || []).some(i => i && (p.islands || []).some(o => o.id === i.id))),
     // what they say of their own accord, where that isn't in a pack
     says: id => of(id).says || [],
     // whose pack that is: the resident's id, or ""
