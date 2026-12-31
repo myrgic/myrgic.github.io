@@ -2,7 +2,7 @@
  "apiVersion": "pack.oracle-modeller/v0",
  "kind": "Pack",
  "name": "isles",
- "version": "0.14.0",
+ "version": "0.15.0",
  "type": "game",
  "engine": ">=0.2.0 <0.3.0",
  "description": "A sea full of islands, and room for yours.",
@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "79de9bc"
+  "commit": "87cbb26"
  },
  "files": [
   {
@@ -138,17 +138,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-engrams/engrams-2.webp",
+   "path": "news/2026-12-27-a-plotting-room/a-plotting-room.webp",
    "mediaType": "image/webp",
-   "bytes": 34584,
-   "sha256": "c58b19b638b840309fec713dfcdc79a3cb1c84f8e56a155f7b0aa06070c60a97",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-engrams/engrams.webp",
-   "mediaType": "image/webp",
-   "bytes": 62322,
-   "sha256": "2ed7195bc6bd9d7cfd2db4bfdf692e5e144b2f44e040f7d019a09fe229b358e9",
+   "bytes": 30062,
+   "sha256": "bfe059ff407f02850f1d0bcc5ba201267734fd0d3787cd970e11169c79e122fc",
    "annotations": {}
   },
   {
@@ -180,59 +173,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-28-isles-0-14/field-guide.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 3272737,
-   "sha256": "350d0969c14b4ab3ee0ebb490ec98e96d091700105a01518fec2c293d35eb203",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/field-guide.webp",
-   "mediaType": "image/webp",
-   "bytes": 32738,
-   "sha256": "377a686bb7b550f36231cace160690a47ea888e633350c4130db05f4e0777036",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/music.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 2694521,
-   "sha256": "4e61e13be99f3b4d6d0b3a066495b997969a8bde51cbaa861e49d6bb028b8f51",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/music.webp",
-   "mediaType": "image/webp",
-   "bytes": 72640,
-   "sha256": "b61fd822eef7098eda299e0a314070c5b5a710ab9fee2af2d26ec093343e2037",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/two-islands.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 2105143,
-   "sha256": "b32224006c4c68dfc07645a26febbf73ed72e56c1c6beb39bae19e9fe4b50bdb",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/two-islands.webp",
-   "mediaType": "image/webp",
-   "bytes": 46566,
-   "sha256": "200febaacad935674dfd3e428c292bbe87a52904e8e7242dabd605bc9decf016",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-28-retro-sprites/retro-sprites.webp",
    "mediaType": "image/webp",
    "bytes": 112716,
    "sha256": "21ac716985800bbb69409c45bf4c45a1603a49f5326a886a0242829044b2e3c0",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-show-an-agent-s-link-as-a-qr-code/show-an-agent-s-link-as-a-qr-code.webp",
-   "mediaType": "image/webp",
-   "bytes": 37940,
-   "sha256": "84f11c076e57929600ab497aa639c8813ababdbbd0bc3483cbbc26d7008d683e",
    "annotations": {}
   },
   {
@@ -506,6 +450,62 @@
    "mediaType": "image/webp",
    "bytes": 66196,
    "sha256": "84778b1be0d0f092e4d3714dddf1e2c6f31e18b58db997038e592b7c8220b566",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/a-new-sea.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 3427694,
+   "sha256": "a24b034c4dc977dd8f1b671752d264ad54e3d03f24effbe31b53aaa5005d0b63",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/a-new-sea.webp",
+   "mediaType": "image/webp",
+   "bytes": 44338,
+   "sha256": "89fa040f7123e86a37d17a820ccf0c73faffd425f7ac00b52b012707bbc7002f",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/isles-0-15-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 56746,
+   "sha256": "1062cb5a2f2e9f6c1dbe713794efff25b3c262da13f4f7ec557be0083b04b365",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/isles-0-15-3.webp",
+   "mediaType": "image/webp",
+   "bytes": 29644,
+   "sha256": "8cf6981f4c6256ed0cbb8f1488ba3c1e33773099a8cb89af79561eec26f9bf8b",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/isles-0-15-4.webp",
+   "mediaType": "image/webp",
+   "bytes": 56032,
+   "sha256": "5349d28741239278560510a982bfd17404144cd3b6477be766c7c6540b8ebcc6",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/isles-0-15.webp",
+   "mediaType": "image/webp",
+   "bytes": 31166,
+   "sha256": "ab7eb77fa0644e239291c667ec3b8219dc45df5326277a0b2848239cc44a0a1b",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/own-eyes.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 3116783,
+   "sha256": "11aea91209b7bb762eb1672aabff3354ad28af959a5670e04f438ab157edb3c1",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-isles-0-15/own-eyes.webp",
+   "mediaType": "image/webp",
+   "bytes": 44714,
+   "sha256": "23fa3ec73d1a2892d4ec4ad0f1776c2c02ba6f2cb3809550b517afed31df53b1",
    "annotations": {}
   },
   {
@@ -1999,8 +1999,8 @@
   {
    "path": "scripts/screen.js",
    "mediaType": "text/javascript",
-   "bytes": 15971,
-   "sha256": "be90e833d991c480a966ff3b272e87494ed4ee5b57a72977bc9429c036880aac",
+   "bytes": 16254,
+   "sha256": "f24578481d08fc33c9463a378190262680259401c384f8fb263d604312c3df64",
    "annotations": {
     "order": 87
    }
@@ -2404,8 +2404,8 @@
   {
    "path": "scripts/voice.js",
    "mediaType": "text/javascript",
-   "bytes": 19910,
-   "sha256": "24002fbaed58d0f3e7ba8249f0353ffc7b915ca4dd50c3c37cb8625431c68d9b",
+   "bytes": 20062,
+   "sha256": "b6132069a425c10207f14504bc21616a33f1bc18c22452e802c6e2b2ba3d301c",
    "annotations": {
     "order": 88
    }
@@ -2541,8 +2541,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 120292,
-   "sha256": "1c8066d9a781317f9c9e94fc4642c2cbe2be5081b9fbe7073bdfe9d9ff8347cc",
+   "bytes": 122119,
+   "sha256": "a085f07f6362e7ee786932731b74a68eac12dd2d4fa6b33f441fb8d8badd7a07",
    "annotations": {}
   },
   {

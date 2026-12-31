@@ -147,12 +147,14 @@ const SCREEN = (() => {
       N.wide.connect(C.destination);
       sound();
     }
-    v.play().catch(e => e && e.name === "NotAllowedError" && (says = "Press anywhere to begin."));
+    // (some browsers give nothing back here)
+    Promise.resolve(v.play()).catch(e => e && e.name === "NotAllowedError" && (says = "Press anywhere to begin.")); // prettier-ignore
   };
   // what is on, for everybody: said by whoever is at home; a guest asks them
-  const put = (u, by) => {
+  // (mine: I gave the link myself, on this page. Never told from a name, for names come from others)
+  const put = (u, by, mine = false) => {
     now = u ? { u, by } : null;
-    ok = !!u && (known(u) || by === "");
+    ok = !!u && (mine || known(u));
     says = "";
     retry = 0;
     quit();
@@ -165,7 +167,7 @@ const SCREEN = (() => {
       return H.toast("That isn't a link this can open. It begins with https, or is VRCDN's rtspt.", "The big screen");
     if (u) ((S().mine = String(t).trim().slice(0, 400)), H.keep());
     if (TOGETHER.visiting()) return (TOGETHER.send({ t: "screen", u }), H.toast(u ? "Sent to whoever is at home." : "Asked to turn it off.", "The big screen")); // prettier-ignore
-    put(u, "");
+    put(u, "", true);
     share();
   };
   const make = () => {
@@ -269,7 +271,12 @@ const SCREEN = (() => {
           name,
         );
       } else if (!now || now.u !== u)
-        put(u, u ? String(m.by || (TOGETHER.people.get(0) || {}).who || "a friend").slice(0, 16) : "");
+        put(
+          u,
+          u
+            ? (typeof m.by === "string" && m.by.trim().slice(0, 16)) || (TOGETHER.people.get(0) || {}).who || "a friend"
+            : "",
+        );
     },
     // (for somebody who has just come over)
     tell: share,
