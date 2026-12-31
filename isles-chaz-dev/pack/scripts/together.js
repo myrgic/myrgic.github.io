@@ -1382,7 +1382,7 @@ const TOGETHER = (() => {
       }
       for (const l of links.values())
         if (!l.mind && !l.wait) for (const m of [...FLEET.news(l), ...COURIER.news(l)]) l.send(m);
-      const L = [...(AWAY.on ? H.S.put : H.put()), ...FLEET.things()],
+      const L = [...(AWAY.on ? H.S.put : H.put()).map(p => p.slice(0, 5)), ...FLEET.things()],
         s = JSON.stringify(L);
       if (s !== putWas) {
         putWas = s;

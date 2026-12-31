@@ -223,6 +223,27 @@ const MADE = (() => {
       ...(room ? { room } : null),
     };
   };
+  // what this game may not know of all that, in a save (unread.js). An older map was brought over, and is in `was`
+  const ISLE = {
+      of: { patrol: { atom: true }, room: { atom: true } },
+      // (its land is one thing: one that somebody else's pack had drawn doesn't come back once it was shaped here)
+      group: ["lay", "map", "r"],
+      but: (k, v) => k === "map" && !!MAPS.old(v),
+    },
+    // (what somebody looks like is one thing: who has been given another look since has all of the new one)
+    FOLK = { group: ["body", "head", "pal", "mesh", "model", "look", "stood"] },
+    HOW = {
+      of: {
+        isles: { id: q => q.id, each: ISLE },
+        folk: { id: q => q.id, each: FOLK },
+        rooms: {
+          each: {
+            of: { things: { odd: t => Array.isArray(t) && typeof t[0] === "string" && !has(DECOR.KINDS, t[0]) } },
+          },
+        },
+      },
+      skip: ["was", "hands"],
+    };
   const list = (L, f, n) => {
     const seen = new Set();
     return (Array.isArray(L) ? L.slice(0, n) : []).map(f).filter(q => q && !seen.has(q.id) && seen.add(q.id));
@@ -620,9 +641,9 @@ const MADE = (() => {
         p[k] = to.x + dx * s;
         p[k + 1] = to.z + dz * s;
       };
-    for (const p of H.S.put || []) along(p, 1);
+    for (const p of [...(H.S.put || []), ...UNREAD.things]) along(p, 1);
     along(H.S.at, 0, 30, true);
-    for (const b of [H.S.boat, ...(H.S.fleet || [])]) along(b, 0, 60);
+    for (const b of [H.S.boat, ...(H.S.fleet || []), ...UNREAD.boats]) along(b, 0, 60);
     // (the edges of a room of one's own that is drawn on the ground there: rooms.js, which looks again when the list is another)
     if (Array.isArray(H.S.rooms) && H.S.rooms.some(t => t && (t.at || t.pts))) {
       const rooms = H.S.rooms.map(t => JSON.parse(JSON.stringify(t)));
@@ -723,15 +744,20 @@ const MADE = (() => {
       const o = /^i_[a-z0-9]{4,12}$/.test(id) && MAPS.old(m);
       if (o) was[id] = o;
     }
-    H.S.made = {
-      isles: list(q.isles, cleanIsle, MOST.isles),
-      folk: list(q.folk, cleanFolk, MOST.folk),
-      ...(Object.keys(was).length ? { was } : null),
-      // (what I changed on the islands that come with the game: changes.js)
-      ours: CHANGES.cleanAll(q.ours),
-      // (and how I have furnished the houses: decor.js)
-      rooms: DECOR.cleanAll(q.rooms),
-    };
+    H.S.made = UNREAD.part(
+      "made",
+      q,
+      q => ({
+        isles: list(q.isles, cleanIsle, MOST.isles),
+        folk: list(q.folk, cleanFolk, MOST.folk),
+        ...(Object.keys(was).length ? { was } : null),
+        // (what I changed on the islands that come with the game: changes.js)
+        ours: CHANGES.cleanAll(q.ours),
+        // (and how I have furnished the houses: decor.js)
+        rooms: DECOR.cleanAll(q.rooms),
+      }),
+      HOW,
+    );
     H.S.made.hands = tidy(q.hands);
     CHANGES.lay(H.S.made.ours);
     // (packs come before the save is looked through, so that who lives with one of theirs is known)
@@ -2072,6 +2098,7 @@ const MADE = (() => {
     islePage,
     cleanFolk,
     cleanIsle,
+    ISLE,
     bodies,
     heads,
     paints,

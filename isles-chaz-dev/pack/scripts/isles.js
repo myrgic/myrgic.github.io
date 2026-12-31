@@ -58,7 +58,12 @@ const ISLES = (() => {
   const load = () => {
     try {
       const t = localStorage.getItem(KEY);
-      if (t) S = Object.assign(fresh(), OLDSAVES.mend(JSON.parse(t)));
+      if (t) {
+        const q = JSON.parse(t),
+          yard = q.yard;
+        S = Object.assign(fresh(), OLDSAVES.mend(q));
+        UNREAD.part("yard", yard, () => S.yard, BOATS.HOW);
+      }
     } catch (e) {
       kept = false;
     }
@@ -165,7 +170,7 @@ const ISLES = (() => {
         // (the pictures lie in a drawer of their own, once they are safe there: ALBUM)
         localStorage.setItem(
           KEY,
-          JSON.stringify(S, (k, v) => (v === S.album && ALBUM.safe ? undefined : v)),
+          JSON.stringify(UNREAD.whole(S), (k, v) => (v === S.album && ALBUM.safe ? undefined : v)),
         );
         ALBUM.keep();
         kept = true;
@@ -181,7 +186,9 @@ const ISLES = (() => {
       }
   };
   const putOut = () =>
-    A.st.props.filter(p => !p.fixed).map(p => [p.name, +p.x.toFixed(1), +p.z.toFixed(1), p.size, +p.yaw.toFixed(2)]);
+    A.st.props
+      .filter(p => !p.fixed)
+      .map(p => [p.name, +p.x.toFixed(1), +p.z.toFixed(1), p.size, +p.yaw.toFixed(2), ...(p.more || [])]);
   const log = t => {
     LOG.write("journal", t);
     S.log.unshift([Date.now(), t]);
@@ -1778,9 +1785,12 @@ const ISLES = (() => {
     });
     // Whatever is on the list (W.things) is as large as the list says, whoever put it out and whenever: what lay here before the list was put right, and what a friend with an older version sends, comes out at its size too. setUp: at any size, for what belongs to an island
     A.setUp = A.place;
-    A.place = (n, x, z, k, yaw) => {
-      const t = W.things.find(t => t.id === n);
-      return A.setUp(n, x, z, !t ? k : t.scales && k >= 0.4 ? Math.min(4, k) : t.k, yaw);
+    // (more: what a newer game has written behind it. It stays with the thing, and is written down again: putOut)
+    A.place = (n, x, z, k, yaw, ...more) => {
+      const t = W.things.find(t => t.id === n),
+        p = A.setUp(n, x, z, !t ? k : t.scales && k >= 0.4 ? Math.min(4, k) : t.k, yaw);
+      if (p && more.length) p.more = more;
+      return p;
     };
     HIFI.start(A);
     // (what everybody has, also whoever played before there was any)
@@ -1918,9 +1928,10 @@ const ISLES = (() => {
       S.at = root(woke);
       [m.x, m.z] = S.at;
     }
-    for (const p of S.put) {
-      A.place(...p);
-    }
+    // (what this game has no model of stays where it is, unseen: unread.js)
+    const strange = S.put.filter(p => !A.place(...p));
+    UNREAD.things = strange;
+    S.put = S.put.filter(p => !strange.includes(p));
     FLEET.lay();
     A.replant();
     A.settleIn(m);
@@ -1935,6 +1946,7 @@ const ISLES = (() => {
     const e = [HOME.dx * (HOME.end - 13) - HOME.dz * 14, HOME.dz * (HOME.end - 13) + HOME.dx * 14];
     {
       const old = [S.boat, ...(S.fleet || [])].filter(Boolean),
+        unknown = old.filter(q => typeof q[3] === "string" && !SHIPS[q[3]]),
         at1 = k => {
           const [x, z, yaw] = BOATS.BERTH[k];
           return afloat(k, HOME.x + x, HOME.z + z, yaw);
@@ -1962,6 +1974,7 @@ const ISLES = (() => {
       Object.assign(boat, all[k]);
       fleet.length = 0;
       for (const n in all) if (n !== k) fleet.push(all[n]);
+      UNREAD.boats = unknown;
     }
     // (and the boat with one, or there would be no way off)
     if (woke && ![boat, ...fleet].some(o => Math.hypot(o.x - woke.x, o.z - woke.z) < woke.end + 60))

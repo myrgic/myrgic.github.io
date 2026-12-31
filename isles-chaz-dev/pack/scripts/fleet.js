@@ -56,7 +56,7 @@ const FLEET = (() => {
     H = Object.create(h);
     const q = (H.S.chart && typeof H.S.chart === "object" && H.S.chart) || {},
       seen = new Set((H.S.made ? H.S.made.isles : []).map(i => i.id));
-    H.S.chart = {
+    const read = q => ({
       key: KEY.test(q.key) ? q.key : fresh(),
       // (what a constellation knows me by. The other one goes to friends, who could speak there in my name with it)
       seal: KEY.test(q.seal) ? q.seal : fresh(),
@@ -66,7 +66,23 @@ const FLEET = (() => {
       L: (Array.isArray(q.L) ? q.L.slice(0, MOST.kept) : [])
         .map(clean)
         .filter(e => e && !seen.has(e.isle.id) && seen.add(e.isle.id)),
-    };
+    });
+    // (one that is among mine has come home, and isn't kept here as well)
+    const home = e => !!e && !!e.isle && seen.has(e.isle.id),
+      L = Array.isArray(q.L) ? q.L.filter(e => !home(e)) : [];
+    H.S.chart = UNREAD.part("chart", H.S.chart ? { ...q, L } : undefined, () => read({ ...q, L }), {
+      skip: ["key", "seal", "me"],
+      of: {
+        fleet: { only: f => f.id },
+        L: {
+          id: e => e.isle && e.isle.id,
+          // (once they have set it out anew, what they say now holds)
+          each: {
+            of: { put: { odd: p => Array.isArray(p) && !cleanPut([p], 1e6).length, still: true }, isle: MADE.ISLE },
+          },
+        },
+      },
+    });
     CREW.load({
       get S() {
         return H.S;

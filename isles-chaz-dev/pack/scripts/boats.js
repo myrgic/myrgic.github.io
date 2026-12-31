@@ -959,7 +959,17 @@ const BOATS = (() => {
     }, true); // prettier-ignore
     for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => (down = null), true);
   };
+  // what of the yard this game may not know (unread.js): boats, what one has for them, and how each looks
+  const HOW = {
+    of: {
+      boats: { odd: k => typeof k === "string" && !Object.hasOwn(FLEET, k) },
+      own: { each: { odd: id => typeof id === "string" && !SLOTS.some(s => s.L.some(q => q[0] === id)) } },
+      look: { each: { atom: true } },
+      names: { open: true },
+    },
+  };
   return {
+    HOW,
     start, pier, pierAt, inTheWay, hues, called, trim, fire, guns, heard, paint, gear, glow, code, read, clean, has, shop, dress, done, eye, drive, tick, scene, goods, choose, slotTo, buy,
     FLEET, SLOTS, FIT, SOLID, WHO, STAGE, WALK, BERTH, DOCK,
     get on() {

@@ -130,6 +130,26 @@ const PET = (() => {
     a.n >= 0 &&
     [a.d, a.id].every(v => typeof v === "string" && /^[\w-]{1,24}$/.test(v)) &&
     (Object.hasOwn(DOES, a.a) || a.a === "call" || (a.a === "send" && Object.hasOwn(PLACES, a.w)));
+  // an act as it should be, but for what was done, or where to: a newer game's (unread.js keeps it)
+  const odd = a =>
+    !!a &&
+    !sound(a) &&
+    typeof a.a === "string" &&
+    (a.a === "send" ? typeof a.w === "string" && !Object.hasOwn(PLACES, a.w) : !Object.hasOwn(DOES, a.a)) &&
+    sound({ ...a, a: "call" });
+  // how the rest of what this game doesn't know is told from what is only spoilt, in what a save holds
+  const later = x => {
+    // (what is older than what was settled is settled: join)
+    const since = x && Number.isInteger(x.upto) ? x.upto : 0,
+      done = x && x.base && Array.isArray(x.base.done) ? x.base.done : [],
+      far = q => !!q && typeof q.w === "string" && !Object.hasOwn(PLACES, q.w),
+      acts = (x && Array.isArray(x.acts) ? x.acts : []).filter(a => odd(a) && a.t > since),
+      sent = acts.filter(a => a.a === "send"),
+      out = x && x.base && far(x.base.trip) ? [x.base.trip] : [],
+      keys = new Set([...done.filter(far), ...out].map(q => q.key).concat(sent.map(a => a.d + "/" + a.n)));
+    // (a trip that is still remembered has to be remembered as paid, too, or it would be paid once more)
+    return { of: { acts: { odd: a => odd(a) && a.t > since }, paid: { odd: k => keys.has(k) }, base: { of: { done: { odd: far }, trip: { atom: true } }, skip: ["count"] } }, skip: ["upto"] }; // prettier-ignore
+  };
   // two lists are one: everything that is in either, once. What is older than what the further one has settled is settled
   // (till: nothing later than this, for a clock that runs years ahead would hold everybody else's up)
   const join = (a, b, till = 1e8) => {
@@ -186,8 +206,12 @@ const PET = (() => {
     x = obj(x);
     J.acts = list(x.acts).filter(sound);
     const B = obj(x.base);
+    // (what a newer game has done has its number too, and no other act may have that one)
+    for (const a of list(x.acts)) if (odd(a)) J.base.count[a.d] = Math.max(J.base.count[a.d] || 0, a.n + 1);
     if (!time(x.upto)) return J;
     J.upto = x.upto;
+    // (such as was kept from later: to do it on top of what came after it would call somebody home who left since)
+    J.acts = J.acts.filter(a => a.t > J.upto);
     for (const [id, p] of Object.entries(obj(B.pets)))
       if (name(id) && p && num(p.food, 0, FULL) && num(p.joy, 0, FULL) && num(p.close, 0, 1e6) && time(p.at)) {
         const last = Object.entries(obj(p.last)).filter(([k, v]) => Object.hasOwn(DOES, k) && time(v));
@@ -198,7 +222,8 @@ const PET = (() => {
     J.base.done = list(B.done).filter(
       q => trip(q) && time(q.to) && [q.shells, q.learn, q.gift].every(v => num(v, 0, 1000)),
     );
-    for (const [d, n] of Object.entries(obj(B.count))) if (name(d) && num(n, 0, 1e9)) J.base.count[d] = n;
+    for (const [d, n] of Object.entries(obj(B.count)))
+      if (name(d) && num(n, 0, 1e9)) J.base.count[d] = Math.max(J.base.count[d] || 0, n);
     return J;
   };
   // one more. t never goes back, whatever the clock says, or what was done later would come first (a clock that was ahead is right's business)
@@ -209,5 +234,24 @@ const PET = (() => {
     J.acts.push(q);
     return q;
   };
-  return { PLACES, DOES, HEARTS, EACH, MOST, FULL, LOW, none, now, one, act, join, settle, right, heal, sound, hash };
+  return {
+    PLACES,
+    DOES,
+    HEARTS,
+    EACH,
+    MOST,
+    FULL,
+    LOW,
+    none,
+    now,
+    one,
+    act,
+    join,
+    settle,
+    right,
+    heal,
+    later,
+    sound,
+    hash,
+  };
 })();

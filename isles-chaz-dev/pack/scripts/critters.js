@@ -122,6 +122,16 @@ const CRITTERS = (() => {
     return S;
   };
 
+  // what of it a newer game, or a pack that isn't here, may have put there: a move, and what one holds. By who has it, wherever they stand (unread.js)
+  const mates = {
+    id: m => m.id,
+    each: {
+      of: { m: { odd: v => typeof v === "string" && !has(MOVES, v), most: MOVE } },
+    },
+  };
+  // (whoever waits for a pack, and whom I am after, heal has put by itself)
+  const LATER = { of: { team: mates, box: mates }, among: ["team", "box"], skip: ["aside", "run", "later"] };
+
   // ---- from one page to another
   // where it came from, as far as that can be read
   const origin = f => {
@@ -365,6 +375,7 @@ const CRITTERS = (() => {
     make,
     all,
     heal,
+    LATER,
     sound,
     receive,
     check,

@@ -145,7 +145,8 @@ const MAKER = (() => {
         if (stay) TOUR.stop();
         const old = was && I.L.find(i => i.id === was.id),
           on = old ? A.st.props.filter(p => !p.fixed && I.at(p.x, p.z) === old) : [],
-          who = old ? A.st.herd.filter(b => b.isle === old) : [];
+          who = old ? A.st.herd.filter(b => b.isle === old) : [],
+          unseen = old ? UNREAD.things.filter(p => I.at(p[1], p[2]) === old) : [];
         LAYING.carry(f, was && was.id);
         if (!was && now) stepOff(I.L.find(i => i.id === now.id));
         // (what stands there and whoever is there go with it; on land that is smaller now, nearer to the middle)
@@ -169,6 +170,7 @@ const MAKER = (() => {
           }
         } else {
           A.st.props = A.st.props.filter(p => !on.includes(p));
+          UNREAD.things = UNREAD.things.filter(p => !unseen.includes(p));
           if (was && H.S.home === was.id) delete H.S.home;
           if (was && H.S.moved) for (const n in H.S.moved) if (H.S.moved[n] === was.id) delete H.S.moved[n];
           if (was && H.S.rooms) H.S.rooms = H.S.rooms.filter(r => r.isle !== was.id);
@@ -189,6 +191,7 @@ const MAKER = (() => {
     // somebody is changed, and has another id: whatever was theirs goes over to it
     swap: (was, id) => {
       EIDOLONS.gone(was, id);
+      UNREAD.swap(was, id);
       const other = q => q.split("+").map(n => (n === was ? id : n));
       for (const k of Object.keys(H.S.bonds))
         if (k.split("+").includes(was)) {

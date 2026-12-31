@@ -228,13 +228,16 @@ const SETTINGS = (() => {
     file.append(inp);
     save.onclick = () => {
       keep();
-      PRESS.save(JSON.stringify(H.S), "isles.json");
+      PRESS.save(JSON.stringify(UNREAD.whole(H.S)), "isles.json");
     };
     inp.onchange = async () => {
       try {
-        const q = JSON.parse(await inp.files[0].text());
+        const t = await inp.files[0].text(),
+          q = JSON.parse(t);
         if (q.v !== 1 || !q.fish) throw 0;
-        await once(() => another(Object.assign(fresh(), OLDSAVES.mend(q))));
+        // (it is brought up to date when it opens, and goes there as it came: what isn't known here would be lost on the way. Here it is only tried)
+        OLDSAVES.mend(JSON.parse(t));
+        await once(() => another({ album: [], ...q }));
       } catch (e) {
         tell("That isn't a file from the isles.");
       }
