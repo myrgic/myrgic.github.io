@@ -559,8 +559,8 @@ const MARKET = (() => {
     const V = A.b3,
       eye = s.cam.eye,
       d = Math.hypot(eye[0] - AT[0], eye[2] - AT[1]);
-    // (a sign over whoever would like something)
-    if (!H.g.aboard)
+    // (a sign over whoever would like something; not in the picture on the wall, where nobody can bring it)
+    if (!H.g.aboard && !WALLPAPER.on)
       for (const b of A.st.herd) {
         const q =
           !b.guest &&

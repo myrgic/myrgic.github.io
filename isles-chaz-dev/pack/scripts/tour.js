@@ -11,6 +11,7 @@ const TOUR = (() => {
     was = null,
     dim = 0,
     lead = null,
+    pace = 1,
     last = "";
   const calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion:reduce)").matches;
   const start = h => {
@@ -205,7 +206,7 @@ const TOUR = (() => {
       veil(true);
     }
     if (on) {
-      on.t += dt;
+      on.t += dt * pace;
       // (less motion: every shot stands where it began, whoever made it)
       if (calm && !on.stands) {
         const e = on.eye(0);
@@ -223,6 +224,12 @@ const TOUR = (() => {
     calm,
     // f(round) gives the next shot, or nothing for one of ours; null: ours alone
     follow: f => void (lead = f),
+    // how fast it goes round: 0.5 is half as fast, and each shot twice as long (wallpaper.js)
+    slow: k => void (pace = k),
+    // is it dark between two shots?
+    get dark() {
+      return dim > 0;
+    },
     // the shot that is on, and on to the next one
     get shot() {
       return on;

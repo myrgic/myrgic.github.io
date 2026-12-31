@@ -1,24 +1,28 @@
 // The same for everybody, for a page that is only there to be measured (?benchmark in the address, before any #). It runs before anything of the game and does two things. Without that word it does nothing.
+// A page that only hangs on the wall (?wallpaper: packs/isles/ui/wallpaper.js) gets the first of the two, begun with a copy of the isles kept here, without the keys to their door and to their agents. So it can stand open beside the game.
 //   1. Nothing is read from what this browser keeps of the real game, and nothing is written there: the page gets a storage of its own that is gone when it closes, and databases and channels under other names (a worker has its own: packs/isles/world/land/stream.js sees to that). For the same reason nothing is fetched from the old address (moving.js), and an invitation in the address waits until the game is played again.
 //   2. Chance falls the same way each time, and the clock begins at noon on the same day of June, so that the same is in the picture today and next month.
 // What is measured, and in what sizes and settings: packs/isles/ui/dev/benchmark.js. Test: tests/isles-benchmark.js.
 (function (g) {
-  if (!g.document || !g.location || !new URLSearchParams(g.location.search).has("benchmark")) return;
-  const PRE = "benchmark:",
+  if (!g.document || !g.location) return;
+  const asked = new URLSearchParams(g.location.search),
+    wall = !asked.has("benchmark") && asked.has("wallpaper");
+  if (!wall && !asked.has("benchmark")) return;
+  const PRE = wall ? "wallpaper:" : "benchmark:",
+    COPIED = /^(isles1|isles1packs|isles\.(open|name|mark))(\.\d+)?$/,
     real = { date: Date, kept: null, hash: g.location.hash };
   if (real.hash)
     try {
       g.history.replaceState(null, "", g.location.pathname + g.location.search);
     } catch (e) {}
-  const drawer = () => {
-    const M = new Map(),
-      A = {
-        getItem: k => (M.has(String(k)) ? M.get(String(k)) : null),
-        setItem: (k, v) => void M.set(String(k), String(v)),
-        removeItem: k => void M.delete(String(k)),
-        clear: () => M.clear(),
-        key: i => [...M.keys()][i] ?? null,
-      };
+  const drawer = (M = new Map()) => {
+    const A = {
+      getItem: k => (M.has(String(k)) ? M.get(String(k)) : null),
+      setItem: (k, v) => void M.set(String(k), String(v)),
+      removeItem: k => void M.delete(String(k)),
+      clear: () => M.clear(),
+      key: i => [...M.keys()][i] ?? null,
+    };
     return new Proxy(Object.create(null), {
       get: (t, k) => (typeof k === "symbol" ? undefined : k === "length" ? M.size : k in A ? A[k] : M.get(k)),
       set: (t, k, v) => (A.setItem(k, v), true),
@@ -32,9 +36,22 @@
   try {
     real.kept = g.localStorage;
   } catch (e) {} // (a browser that keeps nothing: then the last result isn't kept either)
+  const copy = new Map();
+  if (wall)
+    try {
+      for (let i = 0; i < real.kept.length; i++)
+        if (COPIED.test(real.kept.key(i))) copy.set(real.kept.key(i), real.kept.getItem(real.kept.key(i)));
+    } catch (e) {}
   for (const n of ["localStorage", "sessionStorage"]) {
-    const D = drawer();
-    Object.defineProperty(g, n, { value: D, configurable: true });
+    const D = drawer(n === "localStorage" ? copy : undefined);
+    try {
+      Object.defineProperty(g, n, { value: D, configurable: true });
+    } catch (e) {
+      // (a dev page whose fence doesn't know the word yet, tools/dev-site/apart.js: it goes on with that page's own, and the game itself keeps nothing)
+      if (!wall) throw e;
+      g.__ISLES_WALLPAPER__ = Object.freeze({ apart: "" });
+      return;
+    }
     // (better no measuring than somebody's save written over)
     if (g[n] !== D) throw new Error("The benchmark can't be kept apart from the saves in this browser.");
   }
@@ -64,6 +81,10 @@
   }
   // (another tab that plays the real game is none of this page's business)
   g.addEventListener("storage", e => e.stopImmediatePropagation(), true);
+  if (wall) {
+    g.__ISLES_WALLPAPER__ = Object.freeze({ apart: PRE });
+    return;
+  }
 
   let s = 7;
   Math.random = () => {
@@ -3805,7 +3826,7 @@ const $=i=>document.getElementById(i),TAU=Math.PI*2,cv=$("c"),clamp=(v,a,b)=>Mat
 // a pack's script puts its game in GAME, where this page is the ground of one (packs/README.md). What the game has no word on is as it is without one
 const G=typeof GAME==="undefined"?null:GAME;if(G){const usual={land(){},soft:()=>false,ink:()=>.5,keen:(x,y,dt,hard)=>hard,drive:()=>false,key:()=>false,scene(){},tick(){},after(){}};for(const k in usual)if(!(k in G))G[k]=usual[k]}
 const bootTrace=globalThis.__ISLES_BOOT_TRACE__,runtimeTrace=globalThis.__ISLES_RUNTIME_TRACE__;bootTrace?.begin("area.models.merge");Object.assign(HD_MONS,HD_ANIMALS);for(const n in HD_ANIMALS){MON_FACE[n]=HD_ANIMALS[n].face;MON_STANCE[n]=HD_ANIMALS[n].stance}bootTrace?.end("area.models.merge",Object.keys(HD_ANIMALS).length);
-bootTrace?.watchWebGL(cv);bootTrace?.begin("area.webgl");const PHONE=typeof HANDS!=="undefined"?HANDS.phone:matchMedia("(pointer:coarse)").matches,UNSEEN=globalThis.ISLES_UNSEEN===true,R=UNSEEN?b3Unseen():b3Renderer(cv,{shadow:PHONE?1024:2048,keep:!PHONE}); /* (UNSEEN: a host with no screen, tools/isles-host/host.js, says so before any of this. The same rules on the same land, and no picture is made) */bootTrace?.end("area.webgl");if(!R){bootTrace?.finish("webgl.unavailable");$("sorry").hidden=false;return}
+bootTrace?.watchWebGL(cv);bootTrace?.begin("area.webgl");const PHONE=typeof HANDS!=="undefined"?HANDS.phone:matchMedia("(pointer:coarse)").matches,UNSEEN=globalThis.ISLES_UNSEEN===true,R=UNSEEN?b3Unseen():b3Renderer(cv,{shadow:PHONE||/CrKey/.test(navigator.userAgent)?1024:2048,keep:!PHONE}); /* (UNSEEN: a host with no screen, tools/isles-host/host.js, says so before any of this. The same rules on the same land, and no picture is made) */bootTrace?.end("area.webgl");if(!R){bootTrace?.finish("webgl.unavailable");$("sorry").hidden=false;return}
 // the browser may take the picture away: a graphics card that starts anew, or too many pages that draw. Nothing that is drawn after that is seen, and all that was laid on the card is gone, so it doesn't come back by itself. A game can say what to do (G.lost)
 cv.addEventListener("webglcontextlost",()=>{if(G&&G.lost)G.lost();else{$("sorry").textContent="The browser has stopped drawing this page. Load it again.";$("sorry").hidden=false}});
 // how high each stands: ten units are a metre (a person: about 17). The largest are kept a little under their real height, or there would be no room for anybody else; who is not here gets 11
@@ -4078,7 +4099,7 @@ const move=dt=>{
 let last=0,seen=1/60,pace=1/60,late=0,odd=false,even=false,still=false,ease=0,came=0,half=false,done=false,before=0;
 // and the other way: whoever has room to spare gets more (R.more in src/b3dgl.js), one step at a time, each after some seconds without a late picture and with little to do in each. If it was too much it is taken back by one, and tried twice more, much later
 // What a machine starts with goes by what draws its pictures, or the first minute would be things turning up one after another. If it can't keep up it is told so soon enough (below)
-const CHIP=R.chip||"",START=/swiftshader|llvmpipe|software/i.test(CHIP)?0:/RTX|Radeon(\(TM\))? (RX|Pro) ?(W?[6-9]\d{3})|Arc.*[AB][57]\d0|Apple M\d+ (Pro|Max|Ultra)/i.test(CHIP)?3:/GTX (9[78]|1[06]\d)0|Radeon(\(TM\))? RX ?(4[78]|5[5-9])\d|Radeon RX 5\d{3}|Apple M\d|Quadro|Arc/i.test(CHIP)?2:PHONE?(/Adreno.*[78][3-9]\d|Xclipse|Mali-G7[1-9]\d|Immortalis|Apple GPU/i.test(CHIP)?1:0):1,TOP=PHONE?2:3;
+const CHIP=R.chip||"",START=/swiftshader|llvmpipe|software|Mali-(G3|G5|T|4)\d*|PowerVR|VideoCore/i.test(CHIP)?0:/RTX|Radeon(\(TM\))? (RX|Pro) ?(W?[6-9]\d{3})|Arc.*[AB][57]\d0|Apple M\d+ (Pro|Max|Ultra)/i.test(CHIP)?3:/GTX (9[78]|1[06]\d)0|Radeon(\(TM\))? RX ?(4[78]|5[5-9])\d|Radeon RX 5\d{3}|Apple M\d|Quadro|Arc/i.test(CHIP)?2:PHONE?(/Adreno.*[78][3-9]\d|Xclipse|Mali-G7[1-9]\d|Immortalis|Apple GPU/i.test(CHIP)?1:0):1,TOP=PHONE?2:3;
 let work=0,calm=0,most=TOP,fixed=-1,rest=0,tries=0;const rich=n=>{R.more(n);calm=0;late=0},detail=v=>{fixed=v===""||v===undefined?-1:+v;most=TOP;rich(fixed>=0?fixed:START)}; // (detail: 0 to 3, or "" to find out by itself)
 let MOST=1/60,due=0;const cap=n=>MOST=1/Math.max(20,Math.min(60,+n||60)); // (never more than sixty pictures a second, whatever the screen can show: all the rest is only heat)
 const shows=dt=>{T+=dt;move(dt);const s=frame(...size());if(G)G.after();return s};

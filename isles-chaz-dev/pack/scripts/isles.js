@@ -135,7 +135,7 @@ const ISLES = (() => {
   })();
   // true: it is safe there now
   const keep = () => {
-    if (!A || leaving) return false;
+    if (!A || leaving || WALLPAPER.on) return false;
     if (settling() && SLOTS.begun()) return false; // (they were begun in another tab while this one still asks)
     if (!SLOTS.same()) {
       if (!gone)
@@ -788,11 +788,12 @@ const ISLES = (() => {
     if (moved || DOING.is("table")) quiet = 0;
     else quiet += dt;
     if (T - A.touch() < 0.1 || ARRIVAL.on || BOT.acting) quiet = 0;
-    const away = quiet > 50 && !$("book").open && !HEADSET.on;
+    const away = quiet > 50 && !$("book").open && !HEADSET.on && !WALLPAPER.on;
     document.body.classList.toggle("idle", away);
     ROUTINE.tick(dt);
     WATCH.tick(dt, moved);
-    TOUR.tick(dt, WATCH.on ? 999 : quiet, WATCH.on ? WATCH.may() : away && !WYRM.up && !SWIM.on && !AWAY.on && !INDOORS.inside && !g.line && !WATCH.walks()); // prettier-ignore
+    WALLPAPER.tick(dt);
+    TOUR.tick(dt, WATCH.on || WALLPAPER.on ? 999 : quiet, WALLPAPER.on ? WALLPAPER.may() : WATCH.on ? WATCH.may() : away && !WYRM.up && !SWIM.on && !AWAY.on && !INDOORS.inside && !g.line && !WATCH.walks()); // prettier-ignore
     if (away && !g.aboard && !TOUR.on) st.yaw += dt * 0.018;
     if (UI.titled) portray(dt);
     BOT.tick(dt);
@@ -2330,6 +2331,7 @@ const ISLES = (() => {
       show: () => show("news"),
       busy: () =>
         !!globalThis.__ISLES_BENCHMARK__ ||
+        WALLPAPER.on ||
         UI.titled ||
         settling() ||
         N.visiting() ||
@@ -2994,7 +2996,10 @@ const ISLES = (() => {
     bootTrace?.end("isles.systems.start");
     bootTrace?.begin("isles.ui.save");
     // (who one is comes before what has happened, and before an invitation)
-    if (!globalThis.__ISLES_BENCHMARK__ && ((!S.last && S.setup === undefined) || settling())) {
+    if (WALLPAPER.on) {
+      S.setup = 1; // (nobody is asked who they are)
+      launch(WALLPAPER);
+    } else if (!globalThis.__ISLES_BENCHMARK__ && ((!S.last && S.setup === undefined) || settling())) {
       S.setup = 0;
       // (the page in words asks in its own way)
       if (!PLAIN.on) {
@@ -3064,6 +3069,7 @@ const ISLES = (() => {
     lost: () => {
       const e = $("lost");
       if (!e.hidden) return;
+      if (WALLPAPER.on) return WALLPAPER.lost();
       if ($("book").open) $("book").close();
       $("lostkept").hidden = !keep();
       $("again").onclick = () => location.reload();
