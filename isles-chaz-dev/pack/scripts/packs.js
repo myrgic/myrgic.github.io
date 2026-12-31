@@ -142,6 +142,9 @@ const PACKS = (() => {
         ? q[k]
         : no(at + k, "has to be a number from " + lo + " to " + hi);
     };
+    // true, or not there at all
+    const yes = (q, k, at) =>
+      !has(q, k) ? {} : q[k] === true || q[k] === 1 ? { [k]: true } : (no(at + k, "has to be true, or left out"), {});
     // one or more out of these
     const some = (q, k, at, from, need) => {
       if (!has(q, k)) return need ? no(at + k, "is missing: one or more of " + list(from)) : undefined;
@@ -174,12 +177,14 @@ const PACKS = (() => {
         if (r.problems) for (const t of r.problems.slice(0, 8)) no(at + "model", t);
         return { model: r.model };
       }
-      if (!from.includes(q.like)) return (no(at + "like", "has to be one of " + list(from)), {});
+      // (one called as ours is looks like it, if nothing else is said: a copy of our own packs is a pack)
+      const like = has(q, "like") ? q.like : q.id;
+      if (!from.includes(like)) return (no(at + "like", "has to be one of " + list(from)), {});
       const c = q.colours;
-      if (c === undefined) return { like: q.like };
+      if (c === undefined) return { like };
       if (!Array.isArray(c) || c.length > 12 || c.some(v => typeof v !== "string" || !/^(#[0-9a-f]{6})?$/i.test(v)))
         return (no(at + "colours", 'has to be a list of up to 12 like "#2f6f74", or "" to leave one as it is'), {});
-      return { like: q.like, colours: c.map(v => v.toLowerCase()) };
+      return { like, colours: c.map(v => v.toLowerCase()) };
     };
 
     fields(o, "", [
@@ -316,7 +321,7 @@ const PACKS = (() => {
       return L.map((t, i) => words(L, String(i), at + "say.", 120, true));
     };
     pack.fish = many("fish", MOST.fish, (q, at, id) => {
-      fields(q, at.slice(0, -1), ["id", "name", "like", "colours", "model", "at", "on", "w", "cm", "say"]);
+      fields(q, at.slice(0, -1), ["id", "name", "like", "colours", "model", "at", "on", "wet", "w", "cm", "say"]);
       const [lo, hi] = Array.isArray(q.cm) ? q.cm : [];
       if (![lo, hi].every(v => typeof v === "number" && v >= 1 && v <= 500) || lo > hi || q.cm.length !== 2)
         no(at + "cm", "has to be [shortest, longest], from 1 to 500");
@@ -326,13 +331,27 @@ const PACKS = (() => {
         ...looks(q, at, ours.fish),
         at: some(q, "at", at, [...ours.isles, "sea"]),
         on: some(q, "on", at, HOURS),
+        ...yes(q, "wet", at),
         w: number(q, "w", at, 0.5, 30, 10),
         cm: [lo, hi],
         say: words(q, "say", at, 160, true),
       };
     });
     pack.visitors = many("visitors", MOST.visitors, (q, at, id) => {
-      fields(q, at.slice(0, -1), ["id", "name", "like", "colours", "model", "tall", "at", "on", "need", "say"]);
+      fields(q, at.slice(0, -1), [
+        "id",
+        "name",
+        "like",
+        "colours",
+        "model",
+        "tall",
+        "at",
+        "on",
+        "winter",
+        "cold",
+        "need",
+        "say",
+      ]);
       return {
         id,
         name: words(q, "name", at, 28, true),
@@ -340,6 +359,8 @@ const PACKS = (() => {
         tall: number(q, "tall", at, 3, 40, 12),
         at: some(q, "at", at, ours.isles, true),
         on: some(q, "on", at, HOURS),
+        ...yes(q, "winter", at),
+        ...(has(q, "cold") && { cold: some(q, "cold", at, ours.isles) }),
         need: number(q, "need", at, 0, 20, 0),
         say: says(q, at),
       };
@@ -991,8 +1012,8 @@ A CHARACTER  {"isles": "character/2", "id", "name", "lives": an island of ours o
   With a shape of its own: "body": {"by": "shapes", "stand", "walk", "outline", "parts"}, "colours", "face": {"eyes", "mouth", "marks"}, each as the guide under Create, Characters, Load one has it, and "standin": {"body", "head"} of ours, for a game that can't show it.
   Or as the game saves one (Save as a file): all that is in the file, with an "id" and "lives" beside it.
 
-A FISH  {"id", "name", "at": islands or "sea" (nothing: anywhere), "on": hours (nothing: any), "w": how common, 0.5 to 30, "cm": [shortest, longest], "say": the journal's word on it, and how it looks}
-A VISITOR  {"id", "name", "at": islands, "on": hours, "need": how much has to be put out there before it comes, "tall": 3 to 40, "say": 1 to ${MOST.says} lines, and how it looks}
+A FISH  {"id", "name", "at": islands or "sea" (nothing: anywhere), "on": hours (nothing: any), "wet": true if it bites only in the rain, "w": how common, 0.5 to 30, "cm": [shortest, longest], "say": the journal's word on it, and how it looks}
+A VISITOR  {"id", "name", "at": islands, "on": hours, "winter": true if it comes only in winter, but for the islands in "cold", "need": how much has to be put out there before it comes, "tall": 3 to 40, "say": 1 to ${MOST.says} lines, and how it looks}
 A CRITTER (they are met, caught, looked after, and battle)  {"id": a letter first, "name", "title": two or three words on what it is, "t": its nature, "knack" if you like: ${Object.keys(BUGDATA.knacks).join(", ")}, "is": [health, hit, guard, quick] (ours have 30 to 120), "learns": [[level, move], ...] (one at level 1 at least; moves of the pack's and ours), "grows": [another of the pack's or ours, level], "where": places it is met, or [] for none, "hours", "often": 0 to 10 (ours are mostly 1 to 4), "big": 0.3 to 3, "say": the journal's word on it, and how it looks}
   Natures: ${Object.keys(BUGDATA.natures).join(", ")}. Places: ${Object.keys(BUGDATA.wild).join(", ")}, and the pack's islands.
   "wild": {an island of the pack's: [from level, to level]} says how strong they are there.

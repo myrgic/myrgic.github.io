@@ -1,4 +1,4 @@
-// Visitors: who comes to an island where enough has been put out, what they do there, and what they leave when they go. Who there is stands in words.js (W.guests).
+// Visitors: who comes to an island where enough has been put out, what they do there, and what they leave when they go. Who there is stands in builtin/visitors/pack.json (W.guests here, by stock.js).
 //   VISITORS.putOn(i)          how many things of mine stand on the island i
 //   VISITORS.may(q, i, tod)    would q (of W.guests) come to i at this time of day? VISITORS.come(q, i) brings them
 //   VISITORS.guest(b, dt)      what one of them does, every moment. In the end they go

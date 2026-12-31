@@ -1,5 +1,6 @@
 // The packs the game is made of, all of them, in one list. Whoever asks which there are asks here: residents.js (who lives here), packs.js (what is always on, and what comes with the game to be tried), and isles.js for eigenform.js.
 // Each has a layer:
+//   stock      lists of the game's own, such as its fish: stock.js puts them in, under the words they have in every save
 //   things     what stands on an island of the game's own and can be used there
 //   resident   somebody with a folder of their own in residents/ (residents.js says what `who` and `there` are). One without a pack looks like a model of ours and lives on an island of ours
 //   island     an island of ours that comes as a pack, in builtin/
@@ -10,6 +11,8 @@
 "use strict";
 const STACK = (() => {
   const ALL = [
+      { layer: "stock", pack: FISH_PACK },
+      { layer: "stock", pack: VISITORS_PACK },
       { layer: "things", pack: HEARTH_PACK },
       { layer: "resident", who: WINGNUT },
       { layer: "resident", who: ROOK },

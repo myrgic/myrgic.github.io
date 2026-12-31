@@ -6,7 +6,7 @@
 //   FISHING.line(L, dt)        what a line does, every moment
 //   FISHING.tackle(s, m, L, out)   the rod, the line, the float, and what hangs on it, in the picture
 //   FISHING.spot()             where the letter in the bottle says to dig: g.dig. FISHING.dig() digs there
-// A line is {b, phase, t, at: [x, z], f: the fish}. Mine is g.line, and is kept there; the others have theirs in b.fishing. What is felt of it and how one pulls is in rod.js. Which fish there are stands in words.js (W.fish).
+// A line is {b, phase, t, at: [x, z], f: the fish}. Mine is g.line, and is kept there; the others have theirs in b.fishing. What is felt of it and how one pulls is in rod.js. Which fish there are stands in builtin/fish/pack.json (W.fish).
 // For isles.js: FISHING.start({g, ...}) before the first line.
 "use strict";
 const FISHING = (() => {
