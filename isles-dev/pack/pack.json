@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "246c472"
+  "commit": "fafdf0e"
  },
  "files": [
   {
@@ -35,8 +35,8 @@
   {
    "path": "models/animals.json",
    "mediaType": "application/json",
-   "bytes": 3541078,
-   "sha256": "e9734fd1332a1576b7154c8119bb71c293e3bd3afbba94dbfa37bd8b4337c360",
+   "bytes": 3540858,
+   "sha256": "219cedf8a24faa72033fa51fc301469fde24f39d40515e6c103a699c79f3654c",
    "annotations": {}
   },
   {
@@ -138,6 +138,13 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-27-a-plotting-room/a-plotting-room.webp",
+   "mediaType": "image/webp",
+   "bytes": 30062,
+   "sha256": "bfe059ff407f02850f1d0bcc5ba201267734fd0d3787cd970e11169c79e122fc",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-27-engrams/engrams-2.webp",
    "mediaType": "image/webp",
    "bytes": 34584,
@@ -173,73 +180,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-28-isles-0-14/field-guide.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 3272737,
-   "sha256": "350d0969c14b4ab3ee0ebb490ec98e96d091700105a01518fec2c293d35eb203",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/field-guide.webp",
-   "mediaType": "image/webp",
-   "bytes": 32738,
-   "sha256": "377a686bb7b550f36231cace160690a47ea888e633350c4130db05f4e0777036",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/music.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 2694521,
-   "sha256": "4e61e13be99f3b4d6d0b3a066495b997969a8bde51cbaa861e49d6bb028b8f51",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/music.webp",
-   "mediaType": "image/webp",
-   "bytes": 72640,
-   "sha256": "b61fd822eef7098eda299e0a314070c5b5a710ab9fee2af2d26ec093343e2037",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/two-islands.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 2105143,
-   "sha256": "b32224006c4c68dfc07645a26febbf73ed72e56c1c6beb39bae19e9fe4b50bdb",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-isles-0-14/two-islands.webp",
-   "mediaType": "image/webp",
-   "bytes": 46566,
-   "sha256": "200febaacad935674dfd3e428c292bbe87a52904e8e7242dabd605bc9decf016",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-28-retro-sprites/retro-sprites.webp",
    "mediaType": "image/webp",
    "bytes": 112716,
    "sha256": "21ac716985800bbb69409c45bf4c45a1603a49f5326a886a0242829044b2e3c0",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-rook-moves-in/rook-moves-in-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 67788,
-   "sha256": "13e1b2d5ba0c8cfccac363aad51293271ffe0a0b30412bf49c87c6e063d7597d",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-rook-moves-in/rook-moves-in-3.webp",
-   "mediaType": "image/webp",
-   "bytes": 74872,
-   "sha256": "cfcc4139c30f5816e025f8f936d6df80340eda4205ffb5d2cf8865fe8a0ef3c1",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-rook-moves-in/rook-moves-in.webp",
-   "mediaType": "image/webp",
-   "bytes": 58672,
-   "sha256": "83b95ef8e38d18c9f80051c3c12af079827852a1210a2820bc2d3725ab3c9f5b",
    "annotations": {}
   },
   {
@@ -714,15 +658,15 @@
   {
    "path": "news/2026-12-31-nice-shoes-mate/nice-shoes-mate.mp4",
    "mediaType": "video/mp4",
-   "bytes": 767985,
-   "sha256": "4981fdeefd3bcc469b0066d31b676cfc431f6eec594692b68ea00fa10b2ee7bd",
+   "bytes": 1070810,
+   "sha256": "0759dac2e7fddb86fb37eb259c7ea2e2f76485d5339b6cc006361ab122b856a4",
    "annotations": {}
   },
   {
    "path": "news/2026-12-31-nice-shoes-mate/nice-shoes-mate.webp",
    "mediaType": "image/webp",
-   "bytes": 26114,
-   "sha256": "90ced7a8680e6b0ddaced7dc748f07d033103c7cf054ebc5a06e6d6b311d9254",
+   "bytes": 54512,
+   "sha256": "bbc85ea042cd4be6b028311b8dba6c59bdde5b984ccf4d511ff701b00b8bf07f",
    "annotations": {}
   },
   {
@@ -2625,8 +2569,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 127133,
-   "sha256": "919a78a6d92a8a5b56417077d09237287a2e3746112b690060819cddddebd195",
+   "bytes": 124371,
+   "sha256": "be6a3e56815efe4a862ef8f17fd912fe2b7a5adc1655a035c5758418ae69eeaa",
    "annotations": {}
   },
   {
