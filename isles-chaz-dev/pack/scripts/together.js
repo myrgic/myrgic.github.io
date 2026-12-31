@@ -880,6 +880,7 @@ const TOGETHER = (() => {
       else if (m.t === "wild") BUGS.shared(whole(m.i, 0, MOST) || 0, m);
       else if (m.t === "sail") SAILRACE.heard(whole(m.i, 0, MOST) || 0, m);
       else if (m.t === "boats") TRAFFIC.heard(m);
+      else if (m.t === "patrol") PATROL.heard(m);
       else if (m.t === "screen") SCREEN.heard(m, null);
       else if (m.t === "hush") LURK.heard(m);
       else if (COURIER.heard(m, (people.get(0) || {}).who || "A friend", l, true)) return;

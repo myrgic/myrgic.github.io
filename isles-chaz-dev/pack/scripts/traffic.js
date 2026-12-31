@@ -289,8 +289,8 @@ const TRAFFIC = (() => {
       const q = SAILRACE.on ? null : near();
       return q && T - q.said > 9 ? Object.assign(["Hail " + (q.name[0] === "T" ? "the" + q.name.slice(3) : "the " + q.name), () => hail(q)], { on: q.crew[0] }) : null;
     },
-    // (all: those in a race as well, which go through the water but hold nobody up)
-    hulls: all => (H && !AWAY.on ? [...list.map(q => q.o), ...(all ? SAILRACE.hulls() : [])] : []),
+    // (those that patrol an island are among them: patrol.js. all: those in a race as well, which go through the water but hold nobody up)
+    hulls: all => (H && !AWAY.on ? [...list.map(q => q.o), ...PATROL.hulls(), ...(all ? SAILRACE.hulls() : [])] : []),
     get list() {
       return list;
     },

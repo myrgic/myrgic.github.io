@@ -229,6 +229,22 @@ const ISLES = (() => {
         [-2.8, -4.4, -0.2, "", 2.4],
       ],
     },
+    // (nobody has her, and nobody goes aboard: she patrols an island, patrol.js. The places to sit are there because every boat has them)
+    benchy: {
+      name: "the tugboat",
+      long: 29,
+      wide: 14.5,
+      room: 0,
+      draught: 5.2,
+      go: [32, 44],
+      turn: 0.8,
+      zoom: 2.4,
+      cast: 20,
+      aft: 26,
+      lamps: [[0, 34, -4.5]],
+      helm: [0, -4, 0, "", 13],
+      seats: [[0, 12, 0, "", 12]],
+    },
     sloop: {
       name: "the sloop",
       long: 34,
@@ -305,7 +321,14 @@ const ISLES = (() => {
     },
   };
   // How large each is on the isles, where somebody is 17 high. What is aboard (helm, seats, lamps, deck.js) stays in the ship's own measure and goes with her; how long and wide she is, how deep and how much water she wants are in the isles'
-  for (const [n, k] of Object.entries({ rowboat: 1.25, skiff: 1.4, sloop: 1.5, brigantine: 1.75, galleon: 1.9 })) {
+  for (const [n, k] of Object.entries({
+    rowboat: 1.25,
+    skiff: 1.4,
+    benchy: 1.15,
+    sloop: 1.5,
+    brigantine: 1.75,
+    galleon: 1.9,
+  })) {
     const q = SHIPS[n];
     q.size = k;
     for (const v of ["long", "wide", "room", "draught", "aft"]) q[v] *= k;
@@ -2170,6 +2193,7 @@ const ISLES = (() => {
     ABOARD.scene(s, out, sailing());
     DRIFT.scene(s, out);
     TRAFFIC.scene(s, out);
+    PATROL.scene(s, out);
     SAILRACE.scene(s, out);
     SHELLS.scene(s, out);
     MARKET.scene(s, out);
@@ -2845,6 +2869,7 @@ const ISLES = (() => {
     DRIFT.tick(dt);
     RIG.tick(dt);
     TRAFFIC.tick(dt);
+    PATROL.tick(dt);
     SAILRACE.tick(dt);
     SHELLS.tick(dt);
     // (going aboard, taking a picture and looking about each change how far off the camera is, and undo it again: whatever they make of it between them, it isn't left inside somebody's head)
@@ -5955,6 +5980,7 @@ const ISLES = (() => {
     DRIFT.start(more);
     more.place = place;
     TRAFFIC.start(more);
+    PATROL.start(more);
     SAILRACE.start(more);
     WATERS.start(more);
     SWELL.start(more);

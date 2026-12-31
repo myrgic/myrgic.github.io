@@ -432,5 +432,12 @@ const MESHES = (() => {
       }
       return q.built;
     };
-  return { check, keep, forget, read, put, isRef, lend, body };
+  // the same as a boat (patrol.js): the name it is drawn by, or "" if its pack isn't here
+  const boat = ref => {
+    if (!here.has(ref)) return "";
+    const k = "boat:" + ref;
+    if (!has(HD_MONS, k)) put(k, here.get(ref).raw);
+    return k;
+  };
+  return { check, keep, forget, read, put, isRef, lend, body, boat };
 })();

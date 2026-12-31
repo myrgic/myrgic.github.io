@@ -195,6 +195,7 @@ const MADE = (() => {
     const lay = has(SHORES.LENT, q.lay) ? SHORES.LENT[q.lay] : null,
       map = lay ? null : MAPS.clean(q.map),
       room = DECOR.clean(q.room),
+      patrol = PATROL.clean(q.patrol),
       r = lay ? lay.r : num(q.r, 30, WIDEST, 46);
     return {
       id: q.id,
@@ -213,6 +214,8 @@ const MADE = (() => {
       ...(lay ? { lay: q.lay } : null),
       // (a raft at its landing stage that goes to Greenhorn Isle: greenhorn.js)
       ...(q.raft === 1 ? { raft: 1 } : null),
+      // (a boat that goes round it: patrol.js)
+      ...(patrol ? { patrol } : null),
       ...(map ? { map } : null),
       // (how its house is furnished, when it comes from a pack or from a friend. What whoever plays does to a house of theirs is in S.made.rooms)
       ...(room ? { room } : null),

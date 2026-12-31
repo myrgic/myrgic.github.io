@@ -252,12 +252,22 @@ const PACKS = (() => {
       // (a land of its own, written as data: lands.js. By its name only the game itself knows it)
       if (G) rest.lay = LANDS.put(G);
       else if (LANDS.isName(rest.lay)) delete rest.lay;
+      // (a boat of the pack's own that goes round it, by its word)
+      const own =
+        rest.patrol && typeof rest.patrol === "object" && has(rest.patrol, "shape") ? rest.patrol.shape : null;
+      if (own !== null) {
+        const [whose, word] = String(own).includes(":") ? String(own).split(":") : [pack.id, String(own)];
+        rest.patrol = { ...rest.patrol, shape: whose + ":" + word };
+        if (!MESHES.isRef(whose + ":" + word) || (whose === pack.id && !made.includes(word)))
+          no(at + "patrol.shape", "has to be one of the pack's shapes: " + (list(made) || "it has none"));
+      }
       const c = MADE.cleanIsle(Object.assign(rest, { id: "i_" + short(id), n: undefined }));
       if (!c)
         return no(
           at.slice(0, -1),
           "wants a look (" + list(Object.keys(MADE.LOOKS)) + "), and x and z from " + -I.edge + " to " + I.edge,
         );
+      if (has(q, "patrol") && !c.patrol) no(at + "patrol", 'has to be {"boat": one of ' + list(PATROL.BOATS) + "}");
       if (G) {
         delete c.lay;
         c.ground = G.ground;
@@ -1004,7 +1014,7 @@ One JSON file, UTF-8, ${MOST.bytes} letters at most. It holds data and no code. 
 Everything in a list has an "id" of its own there: keep that as well, for saves know things by it.
 Our islands: ${ours.isles.join(", ")}. Hours: ${HOURS.join(", ")}.
 
-AN ISLAND  {"id", "name", "x", "z": from ${-I.edge} to ${I.edge} (Hearth Isle is at 0, 0; one that lies in the way drifts to open water), "r": 30 to ${MADE.WIDEST}, "look": ${Object.keys(MADE.LOOKS).join(", ")}, "hill": flat, low, high, peak (or "ground": a land of its own, below), "sand", "land": "#rrggbb", "grow": {${Object.keys(MADE.GROWS).join(", ")}: 1 or 2}, "raft": 1 for the raft to Greenhorn Isle at its landing stage}
+AN ISLAND  {"id", "name", "x", "z": from ${-I.edge} to ${I.edge} (Hearth Isle is at 0, 0; one that lies in the way drifts to open water), "r": 30 to ${MADE.WIDEST}, "look": ${Object.keys(MADE.LOOKS).join(", ")}, "hill": flat, low, high, peak (or "ground": a land of its own, below), "sand", "land": "#rrggbb", "grow": {${Object.keys(MADE.GROWS).join(", ")}: 1 or 2}, "raft": 1 for the raft to Greenhorn Isle at its landing stage, "patrol": {"boat": ${PATROL.BOATS.join(", ")}, "out": 0 to 200, so much farther off} for a boat that goes round and round it, and with "shape": a word out of "shapes" (below) she looks like that}
   "grow" with "cabin": 1, 2 or 3 (a cabin, a cottage, a hut) puts a house on it, and "room" furnishes that: {"look": {${Object.keys(DECOR.PARTS).join(", ")}: "#rrggbb"}, "things": [[kind, x, z, size, turn, "#rrggbb", "#rrggbb"], ...]}, x and z from the middle of the room with the door at +z, turn 0, 1.5708, 3.1416 or 4.7124. The easy way: furnish a house in the game and press Copy this room. Kinds: ${Object.keys(DECOR.KINDS).join(", ")}.
 ${LANDS.guide()}
 
