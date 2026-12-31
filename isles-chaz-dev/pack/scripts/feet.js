@@ -396,6 +396,8 @@ const FEET = (() => {
       if (moored().some(e => hullAt(e, x, z))) return true;
       // (near where she lies she may be close in, but never across a landing stage)
       const close = far(o, { x, z }) < 24;
+      // (what stands in the open sea: isles.js keeps every hull 7 off it, the steps of a way are wide, and a large ship swings out in a turn. All of it, and not only what is near whoever plays)
+      if (MARKS.any(x, z, far(o, { x, z }) < 24 + R * 0.6 ? 8 : 12 + R * 0.4)) return true;
       if (!close)
         for (let k = 0; k < 8; k++)
           if (I.h(x + Math.sin(k * 0.785) * r, z + Math.cos(k * 0.785) * r) > -4.2) return true;
