@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "08c0ef1"
+  "commit": "58735ab"
  },
  "files": [
   {
@@ -2019,8 +2019,8 @@
   {
    "path": "scripts/residents.js",
    "mediaType": "text/javascript",
-   "bytes": 5524,
-   "sha256": "b90a781df06b05471335b186c17f956d2c9108dccd8fcac6161e5a9307ac020f",
+   "bytes": 5731,
+   "sha256": "0b104e3adb5b9bcc650c8171fbb6338e6c092922480f32cab3e6423fe8a21782",
    "annotations": {
     "order": 70
    }
@@ -2685,8 +2685,8 @@
   {
    "path": "scripts/workshop.js",
    "mediaType": "text/javascript",
-   "bytes": 19306,
-   "sha256": "cdc816a16674672e8975bbe39ba24632245d098ae6b8737c12aaf519f626d56e",
+   "bytes": 35020,
+   "sha256": "683c6a32719156b1c5d87b2dc3eb3fea187a6ec1c4e8c04da7e1b72d867f5c3d",
    "annotations": {
     "order": 207
    }
@@ -2887,15 +2887,15 @@
   {
    "path": "text/residents/bobobson.json",
    "mediaType": "application/json",
-   "bytes": 658,
-   "sha256": "d594b8a4fa8cc153fc461fbf949f4b5b83ba4e74324242e2147cabd77da847e8",
+   "bytes": 803,
+   "sha256": "027cce7f229a5525d52645f4acc16d560a72e76206830106b6ce90b02080c310",
    "annotations": {}
   },
   {
    "path": "text/residents/cog.json",
    "mediaType": "application/json",
-   "bytes": 1315,
-   "sha256": "4009fff5721b5137357a0862667630266a46740867ac60f97857b30eb58dcdb7",
+   "bytes": 1500,
+   "sha256": "fcfde2f078fae274fbc8328626b32c5ff5910120b1c7cac9e383e69db44aa2d9",
    "annotations": {}
   },
   {
@@ -2915,8 +2915,8 @@
   {
    "path": "text/residents/duke.json",
    "mediaType": "application/json",
-   "bytes": 1693,
-   "sha256": "93f8a956be7149b4e98acb7f631e15a3bcec78efd61687c84795c4e7b7fc712e",
+   "bytes": 1864,
+   "sha256": "074536055658859dc519058d7a2b5dc246df3bbd9b45095d6a3aea594d532689",
    "annotations": {}
   },
   {
@@ -2929,8 +2929,8 @@
   {
    "path": "text/residents/ornith.json",
    "mediaType": "application/json",
-   "bytes": 172,
-   "sha256": "4ee64202da1c73ff4467332d381ac05e209fca4ca86a914669a8de1b38ad6ad9",
+   "bytes": 304,
+   "sha256": "7738d99c27fb246aace22adfbb506c41fa0a58fcb635e192e7fbbfe93376e3dc",
    "annotations": {}
   },
   {
@@ -2943,29 +2943,29 @@
   {
    "path": "text/residents/rince.json",
    "mediaType": "application/json",
-   "bytes": 610,
-   "sha256": "5bd5a1575162ebb7fcf8cfb6ded92ad505f56a7ac39c7247c45267bf82edde43",
+   "bytes": 759,
+   "sha256": "9e17d763e3cdeb4a68bfcaeb5b25768b357cf3256c97d1d256ac5d94db862676",
    "annotations": {}
   },
   {
    "path": "text/residents/rivet.json",
    "mediaType": "application/json",
-   "bytes": 3203,
-   "sha256": "57135636a163292f003dca76f1bf54df35ccb56fc17c52bd95ca5e81eb9bc463",
+   "bytes": 3409,
+   "sha256": "37f369284073e59bbffca6e594d3eeca22139242b176723a6bbb31d98f88bf26",
    "annotations": {}
   },
   {
    "path": "text/residents/rook.json",
    "mediaType": "application/json",
-   "bytes": 4260,
-   "sha256": "95eb870f0454b768661522040e981acfd5952f586b5d4ea173ed79c4c60b8e35",
+   "bytes": 4451,
+   "sha256": "3568392ac6be04953446dd9396b30114c9eba63d2e112e159f53f3c0a267c85a",
    "annotations": {}
   },
   {
    "path": "text/residents/slow.json",
    "mediaType": "application/json",
-   "bytes": 1322,
-   "sha256": "5dc911a1ea66bc1920664c2a26d765b1c07be4d28aa528af79fd355fc6eb10af",
+   "bytes": 1497,
+   "sha256": "177075f1305db4d3d50bff15c8dc4af702cf6196e0b79d1b49464d3fad398815",
    "annotations": {}
   },
   {
@@ -2978,22 +2978,22 @@
   {
    "path": "text/residents/storm.json",
    "mediaType": "application/json",
-   "bytes": 1268,
-   "sha256": "c2582fe6b3c7ae4dea5822691681ca8d18ce2a26455b8a2fb81bb329c6d60c66",
+   "bytes": 1404,
+   "sha256": "9af24c3744a2ad6e7fe84c4faa924a4ed193408a028172b9dfedd21e265cd7cf",
    "annotations": {}
   },
   {
    "path": "text/residents/vroku.json",
    "mediaType": "application/json",
-   "bytes": 770,
-   "sha256": "17a0dfde42a6192f71196e1301bbebe86e57252cedf7c2b49bb298525ab1ee6c",
+   "bytes": 900,
+   "sha256": "4213dbf95cea8afaa238369b93df42d5a55415d122e3045fc6ef376ac9f72316",
    "annotations": {}
   },
   {
    "path": "text/residents/wingnut.json",
    "mediaType": "application/json",
-   "bytes": 5184,
-   "sha256": "1a12a61a4737b269aa21dec4f1fc9a548f1f1b683a733b77f519d2148db42eda",
+   "bytes": 5465,
+   "sha256": "a03770fe4fcbbec5312dcb570001046f2236e6f0a26e99eb355ff48c77a1b44f",
    "annotations": {}
   },
   {

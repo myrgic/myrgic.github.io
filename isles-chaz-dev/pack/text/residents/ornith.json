@@ -1,1 +1,1 @@
-{"apiVersion":"pack.oracle-modeller/v0","kind":"Words","name":"ORNITH","data":{"id":"ornith","name":"Ornith","quirk":"eager","beside":"cog","home":"loose","hue":"#2b3a63"}}
+{"apiVersion":"pack.oracle-modeller/v0","kind":"Words","name":"ORNITH","data":{"id":"ornith","name":"Ornith","quirk":"eager","beside":"cog","home":"loose","hue":"#2b3a63","bench":{"tool":["level","a spirit level"],"say":["It's level. I looked from both sides.","The bubble likes the middle. So do I."]}}}
