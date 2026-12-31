@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "cb82910"
+  "commit": "0192793"
  },
  "files": [
   {
@@ -701,8 +701,8 @@
   {
    "path": "scripts/changes.js",
    "mediaType": "text/javascript",
-   "bytes": 21680,
-   "sha256": "b2877eeed51d41aafef64cd277af454ceaca4ec325ac979866486b36264293da",
+   "bytes": 21690,
+   "sha256": "bf70f40282a2599f71377151d8c29bc9c5f160602005b592270c36f129b2cac9",
    "annotations": {
     "order": 70
    }
@@ -1142,8 +1142,8 @@
   {
    "path": "scripts/grid.js",
    "mediaType": "text/javascript",
-   "bytes": 18966,
-   "sha256": "9a6c1b9d23841027708441a5d6434dc13bc64bff37c14e94b5e1c12659e5d545",
+   "bytes": 18885,
+   "sha256": "ce31022fb5dceea218f59c17cc90ca9cc453bacd9a98a8c74a024f94b49ea9cb",
    "annotations": {
     "order": 65
    }
@@ -1313,8 +1313,8 @@
   {
    "path": "scripts/land.js",
    "mediaType": "text/javascript",
-   "bytes": 99521,
-   "sha256": "d7711dc18a2397822e5079fb509208a1fea8fe5bf5a96b2b32657a8e709e40c7",
+   "bytes": 99423,
+   "sha256": "b66cffe63ae9c271605405e0509af9ebe2891598d54b4013c589de346236b843",
    "annotations": {
     "order": 69
    }
@@ -1322,8 +1322,8 @@
   {
    "path": "scripts/land2.js",
    "mediaType": "text/javascript",
-   "bytes": 41668,
-   "sha256": "40da4916d7b08429ba48cb0dffeb4aa584821cd33d9325c9444bde67a9c55d13",
+   "bytes": 41678,
+   "sha256": "809e20202db32ffa466a135080961d5e12b4e7a0e2521b48ea9fe9ef59ac6c3e",
    "annotations": {
     "order": 64
    }
@@ -1331,8 +1331,8 @@
   {
    "path": "scripts/lands.js",
    "mediaType": "text/javascript",
-   "bytes": 36836,
-   "sha256": "1adb4d104637db67ac5559686c663ce87aacb4df9df1a06f2497c082596f05e8",
+   "bytes": 37623,
+   "sha256": "bf74674a2675105b62f3061f1598f8e408b66e2648b856a0b4db2808810632a8",
    "annotations": {
     "order": 63
    }
@@ -1628,8 +1628,8 @@
   {
    "path": "scripts/oldland.js",
    "mediaType": "text/javascript",
-   "bytes": 57799,
-   "sha256": "1f6cf5ed44e957f3153b8bf1fb3997a815587884fb7a232469aede92f60b922a",
+   "bytes": 54863,
+   "sha256": "ac5ec38e4d061ab2c4c9e45297dd06b8f0ee320f3196ce69a7699f05039bf2c3",
    "annotations": {
     "order": 67
    }
@@ -2496,8 +2496,8 @@
   {
    "path": "text/builtin/hearth.json",
    "mediaType": "application/json",
-   "bytes": 1801,
-   "sha256": "226deba43bbd0a69c3c48f71a6b4e769825c8b380107f9247e90c7cf23928dc9",
+   "bytes": 5146,
+   "sha256": "d3aab890da811b928ba2661b98cd65c52599744d54d6c4fa69f99324b2c2aa4e",
    "annotations": {}
   },
   {

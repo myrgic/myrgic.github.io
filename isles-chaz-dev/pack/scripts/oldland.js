@@ -24,12 +24,6 @@ const OLDLAND = (() => {
         b = v * v * (3 - 2 * v);
       return ((hash(i, j) * (1 - a) + hash(i + 1, j) * a) * (1 - b) + (hash(i, j + 1) * (1 - a) + hash(i + 1, j + 1) * a) * b) * 2 - 1; // prettier-ignore
     },
-    // a table of rock: its foot, how far out its lower step reaches and how high that is, and the same for the upper
-    hump = (q, foot, r1, h1, r2, h2) =>
-      Math.max(
-        foot + (h1 - foot) * sm(r1 + 6, r1 - 6, q) - 60 * sm(r1 + 8, r1 + 26, q),
-        q < r1 - 8 ? h1 + (h2 - h1) * sm(r2 + 6, r2 - 7, q) : -99,
-      ),
     rough = (x, z) => noise(x / 34, z / 34) * 0.65 + noise(x / 13 + 7, z / 13) * 0.35,
     // round about a middle: so far out, at such an angle (0: toward Hearth Isle, a quarter turn: toward +x)
     P = (a, r, y) => [Math.sin(a) * r, Math.cos(a) * r, y],
@@ -234,44 +228,7 @@ const OLDLAND = (() => {
       falls: [{ at: [-86, -8, 31], to: [-92, 26, 15], w: 5 }],
     },
 
-    // The hill behind the village: two steps, great stones at its back that are seen from any other island, a way up to where one can look at all of it, a way through to a beach nobody sees from the bay. South of `edge` the ground is squares of a map (hearthgrid.js), and this leaves it alone
-    hearth: {
-      r: 372,
-      core: 240,
-      cell: 6,
-      edge: -150,
-      blocks: 60,
-      lush: true,
-      worn: true,
-      rock: 0xc4ac8c,
-      base: (x, z, flat) => {
-        const y = flat(x, z);
-        if (z > -146) return y;
-        const n = rough(x, z),
-          q = Math.hypot((x + 20) / 1.8, z + 228) + 5 * n,
-          p = Math.hypot(x + 62, z + 236) + 3 * n;
-        let t = Math.max(y, y + (28 + 2.5 * n - y) * sm(63, 53, q), q < 56 ? 28 + 30 * sm(27, 19, p) : -99);
-        // (the fall's pool, and how it gets to the sea)
-        t += (-2.6 - t) * Math.max(sm(17, 10, Math.hypot(x + 156, z + 206)), z < -200 && x < -150 ? sm(9, 5, Math.abs(z + 206 - (x + 156) * 0.42)) : 0); // prettier-ignore
-        return y + (t - y) * sm(-147, -156, z);
-      },
-      ways: [
-        { p: [[32, -152, 3.4], [40, -170, 6], [60, -184, 10], [79, -200, 15], [91, -228, 21], [79, -256, 26], [56, -262, 28.3]], w: 7.5 }, // prettier-ignore
-        { p: [[56, -262, 28.3], [26, -248, 28.6], [-6, -238, 29], [-24, -238, 30], ...spiral([-62, -236], 1.7, -2.6, 36, 31, 31, 54), at([-62, -236], -2.9, 14, 57)], w: 6.5 }, // prettier-ignore
-        { p: [[-20, -156, 3.4], [-15, -190, 4], [-8, -228, 4.6], [-6, -262, 4.4], [-4, -300, 3.4], [-4, -318, 2.6]], w: 9, under: [0.45, 3.55], high: 19 }, // prettier-ignore
-      ],
-      spans: [],
-      falls: [{ at: [-121, -212, 27.5], to: [-148, -206, -1], w: 8 }],
-      // [x, z, half as wide, half as deep, how high, which way, how far back it leans, how far down its foot is]
-      stones: [
-        [-78, -296, 31, 23, 106, 0.2, 0.1, -3], [-124, -266, 24, 18, 80, 0.9, 0.12, -2], [-34, -300, 21, 17, 72, -0.2, 0.08, -2], [18, -290, 18, 14, 44, -0.5, 0.1, 0],
-        [-48, -170, 15, 11, 32, 3.3, 0.1, -1], [12, -174, 15, 11, 27, 3, 0.1, -1], [-92, -178, 19, 14, 38, 3.5, 0.12, -2], [176, -160, 15, 12, 24, 0.6, 0, -2], [192, -146, 8, 6, 10, 1.6, 0, -1],
-        [-362, 60, 14, 11, 27, 0.4, 0.05, -2], [-346, 46, 9, 7, 12, 1.2, 0, -1], [-334, 98, 7, 6, 8, 2.2, 0, -1],
-        [-168, 236, 13, 10, 15, 0.7, 0, -3], [-150, 222, 6, 5, 6, 1.7, 0, -1], [-206, 206, 8, 7, 9, 2.3, 0, -1], [202, 268, 12, 10, 14, 0.3, 0, -4], [222, 262, 6, 5, 7, 1, 0, -2],
-        [286, 96, 13, 10, 17, 1.5, 0, -2], [300, 82, 7, 5, 8, 0.6, 0, -2], [-244, -96, 12, 9, 13, 1.2, 0, -3], [96, 98, 7, 6, 8, 0.4, 0, -2], [84, 106, 4, 3, 4, 2, 0, -2],
-      ], // prettier-ignore
-    },
-    // (the nine others come out of their packs, by way of SHORES.ALL: below, where it says what grows)
+    // (our ten come out of their packs: below, where it says what grows)
   };
   // (round a middle of its own)
   function at([x, z], a, r, y) {
@@ -536,11 +493,16 @@ const OLDLAND = (() => {
 
   // ---- what grows there. K: the kinds of land.js, one: (x, z) of the world -> whether something may stand there
   const GROWS = {
-    hearth: { palm: 34, leafy: 16, pine: 0, bush: 26, tuft: 160, flower: 60, leaf: [0x4fa348, 0x7cc454], tip: 0xc8e88c, dots: [0xff8aa8, 0xffe070] }, // prettier-ignore
     crown: { palm: 42, leafy: 30, pine: 0, bush: 60, tuft: 300, flower: 120, leaf: [0x3f9a4c, 0x74c04c], tip: 0xd8e880, dots: [0xff8a6c, 0xffd860] }, // prettier-ignore
     ears: { palm: 0, leafy: 24, pine: 54, bush: 50, tuft: 300, flower: 90, leaf: [0x3a8c5c, 0x5cb47c], tip: 0xa8e0a0, dots: [0xb8a0ff, 0xffffff] }, // prettier-ignore
     stair: { palm: 32, leafy: 22, pine: 14, bush: 55, tuft: 320, flower: 120, leaf: [0x8aa83c, 0xb8c850], tip: 0xf0e08c, dots: [0xff9c5c, 0xfff0a0] }, // prettier-ignore
   };
+  // Hearth's hill, which stands on its map: north of `edge` this is the ground, and south of it the map is (`own.hill` in its pack, and map.json beside that)
+  for (const { id, own } of HOMES)
+    if (own && own.hill) {
+      LAND[id] = LANDS.hill(id, own.hill);
+      GROWS[id] = LAND[id].grows;
+    }
   for (const [id, N] of Object.entries(SHORES.ALL)) shaped(id, { r: N.r, core: N.core, rock: N.rock, ice: N.ice, glow: N.glow }, N, PLAN.K); // prettier-ignore
   // One worn block of stone: nearly a box, with every edge gone round. (x, y, z): the middle of its foot; a, b: half as wide and as deep as it is; h: how high; yaw, and how far it leans back
   const block = (M, x, y, z, a, b, h, yaw, lean, tone, moss, r) => {

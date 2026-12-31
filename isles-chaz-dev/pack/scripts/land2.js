@@ -1,7 +1,7 @@
 // The two islands that came later: Cold Comfort, where it is always winter, and Soggy Bottom, a marsh with lily pads one can walk on. land.js knows where they lie and asks here how their land rises (B3_MORE.rise) and what stands on them (B3_MORE.build). Author: wingnut.
 "use strict";
 // Where things are, on each of our ten islands: how wide it is, what stands where, which ways lead there and what the signs say. It is written in the island's own pack, builtin/ID/pack.json, under "there" (builtin/README.md says what each word means), and here it becomes one table. Everything that is built or done at a place of its own asks here, PLAN.palm.WRECK, so that an island can be laid out anew in one file. [toward the water, across] on those marked uv, [x, z] on the others, always from the middle.
-// (Hearth's signs, lamps and what stands about are on its map, hearthgrid.js: GRID.lay puts them here)
+// (Hearth's signs, lamps and what stands about are on its map, builtin/hearth/map.json: GRID.lay puts them here)
 const HOMES = STACK.packs("stock").flatMap(p => JSON.parse(JSON.stringify(p.islands || [])));
 const PLAN = {};
 // where those who live on the islands stand (locals.js), from the middle of each, plainly by x and z: nothing grows there

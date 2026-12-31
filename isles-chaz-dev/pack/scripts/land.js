@@ -1,6 +1,4 @@
 // The isles: one sea with our islands in it and those a player raises (made.js), for isles.js. An arena like those of src/b3darena.js, only wide: B3_ISLES.L says where each island lies, B3_ISLES.h(x, z) how high the ground is anywhere (the sea floor too), B3_ISLES.SEA where the water stands. Author: wingnut.
-// (in node only, and in one line, for area/pack.js leaves it out of the page)
-// prettier-ignore
 const B3_ISLES = (() => {
   const H = b3.hex,
     mix = b3.mix,

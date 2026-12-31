@@ -494,6 +494,19 @@ const LANDS = (() => {
       core: r,
     };
   };
+  // a hill that stands on a map, as oldland.js has one. Its height knows x, z and flat, how high the map is there
+  const hill = (id, { height, rock, look, grow, ways, falls, ...rest }) => {
+    const no = (at, text) => {
+        throw new Error("The hill of " + id + ", " + at + ": " + text);
+      },
+      y = formula(height, ["x", "z", "flat"], "height", { no, cost: 0 }, -1e6, 1e6);
+    return {
+      ...{ ways, spans: [], falls, ...rest },
+      base: (x, z, flat) => y(x, z, flat(x, z)),
+      rock: num(rock),
+      grows: { palm: 0, leafy: 0, pine: 0, bush: 0, tuft: 0, flower: 0, ...grow, leaf: look.leaf.map(num), tip: num(look.tip), dots: look.dots.map(num) }, // prettier-ignore
+    };
+  };
   for (const p of STACK.packs("stock")) for (const i of p.islands || []) if (i.ground) SHORES.own(i.id, ours(i));
 
   // ---- those that are here, in SHORES.LENT beside the residents': by "=" and a sum over what is written, so that the same land is the same one everywhere
@@ -610,5 +623,24 @@ const LANDS = (() => {
   "ways": [{"p": [[u, v, height], ...], "w": half as wide}] paths cut into the land, "streets": [[[u, v], ...]] paths people walk, "planks", "spans": bridges, "falls", "wet", "still": water, "level": [[u, v, how far round]], "house": [u, v], "clear", "built": where nothing grows, "lamps": [[u, v]], "spots": [[how far out, which way, a line on it]] where something is hidden, "r", "top", "berth", "rock", "green", "blocks", "look", "grow".
   "paint": [[red, green, blue], ...], and "shapes", what is built, ${MOST.shapes} and ${MOST.triangles} triangles at most: a place is [x, height, z] from the middle of the island, a colour the number of one in "paint". ${shapes.join(", ")}. "is" in the last says what it is made of: ${Object.keys(IS).join(", ")}. "stands": [[x, z, how far round, from, to]] is what one can't walk through.`;
 
-  return { MOST, WORDS, SHAPES, IS, check, guide, put, nameOf, of, here, all, take, isName, asked, ready, heard, over };
+  return {
+    MOST,
+    WORDS,
+    SHAPES,
+    IS,
+    check,
+    guide,
+    hill,
+    put,
+    nameOf,
+    of,
+    here,
+    all,
+    take,
+    isName,
+    asked,
+    ready,
+    heard,
+    over,
+  };
 })();

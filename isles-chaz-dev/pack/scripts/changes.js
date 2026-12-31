@@ -1,4 +1,4 @@
-// What a player has changed on one of our islands (Create, Islands): kept apart from the island's own map (hearthgrid.js and so on), as a layer that lies over it. So whatever changes on the map in a later version of the game still comes through, and to have the island as it was the layer is taken off.
+// What a player has changed on one of our islands (Create, Islands): kept apart from the island's own map (builtin/hearth/map.json and so on), as a layer that lies over it. So whatever changes on the map in a later version of the game still comes through, and to have the island as it was the layer is taken off.
 // It is kept and sent as {ground, grows, level}, a letter for each of the 128 × 128 tiles, row by row from the north-west, with a number before a letter that comes more than once ("340.12p"), and whatever is left out at the end is as it was:
 //   ground  . as it was, g grass, s sand, p a path, v paving, w water, b water with a bridge over it, r steps up to the level beside them
 //   grows   . as it was, x cleared, or one of THINGS (map.js): that, and nothing else, stands on the tile
