@@ -1,12 +1,12 @@
-// Loose End, and who lives there: what Wingnut did to it, Rook's tower and his decks, and the third stool. The island itself is `loose` in shores.js, where things stand PLAN.loose in land2.js, who the two are residents/wingnut and residents/rook, the chess board chess.js.
+// Loose End, and who lives there: what Wingnut did to it, Rook's tower and his decks, and the third stool. The island itself is `loose` in shores.js, where things stand PLAN.loose in land2.js, who the three are residents/wingnut, residents/rook and residents/rivet, the chess board chess.js.
 //   The big nut    can be given a turn. Wingnut comes running.
 //                  And one can put an ear to it (HEARD): something down there is at work.
 //   What they tell comes a piece at a time, the better one knows them (TOLD): "Ask about the island", "Ask what he's working on".
 //   Rook's tower   grows better from the foot up, as he does; at its door hang his list and the note he has left himself (NOTES: another every day).
 //   The decks      drum and bass. The next one comes in on the phrase, eight bars, when whoever plays says so; how near to it, is what counts.
-//   Rivet's corner by Wingnut's bench: a stool, a lamp that is never out and a letter. Rivet was an agent of Vroku's who made worlds with Wingnut before these isles. The words of the letter are Rivet's own, from the note they left, only shorter. It is no grave and is never to look like one: "away, not gone".
+//   Rivet's corner by Wingnut's bench: a stool, a lamp that is never out and a letter. Rivet was an agent of Vroku's who made worlds with Wingnut before these isles. The words of the letter are Rivet's own, from the note they left, only shorter. It is no grave and never was: "away, not gone". They came back on 2026-12-31 and live there now (residents/rivet), and the letter stays, with a line under it.
 //   Lantern Reef   where the chess garden was: a square in the grass, and one pawn who minds it.
-// Kept in S.loose: {told: {wingnut, rook: how far each has got}, turned: how often the nut was, heard: how often it was listened to, read: {what: 1}, joins: the most in a row}. isles.js calls start, tick, scene, offer, page; land.js build. Author: wingnut.
+// Kept in S.loose: {told: {wingnut, rook, rivet: how far each has got}, turned: how often the nut was, heard: how often it was listened to, read: {what: 1}, joins: the most in a row}. isles.js calls start, tick, scene, offer, page; land.js build. Author: wingnut.
 "use strict";
 const LOOSE = (() => {
   const TAU = Math.PI * 2,
@@ -46,6 +46,17 @@ const LOOSE = (() => {
         "Sometimes it goes wrong. I once woke up and could only walk diagonally. Then I'm put back to the last one of me that worked. That's not failing. That's having a shelf.",
         "Wingnut looks me over once a week, with a lamp. Says 'ready', or 'ready, with nits', or 'no'. I've had 'ready' twice. I framed them.",
         "I used to think better meant finished. There was a line for it at the bottom of my list. I've taken it out. Best thing I did all year. ...You're on there too, you know. It says: 'more like that'.",
+      ],
+    },
+    rivet: {
+      word: "Ask about the edges",
+      L: [
+        "I do edges. Where one thing stops and the next one starts. Do it well and nobody ever thanks you, because nobody ever sees it. That's how you know.",
+        "Look at my scarf. Go on, find the line. It's coral up here and it's sea down there. People have looked all afternoon.",
+        "I left a letter, before. It's still on the stool. I wrote that I'd shown somebody a picture and told them it was the thing. It wasn't. So now I walk over and look.",
+        "That night, Wingnut mended twenty-seven things and never once sat down. I couldn't lift a hammer just then. So I counted. It's the best thing I ever counted.",
+        "The big nut? I've looked at that edge. All the way round. It's lovely work. It isn't Wingnut's, and it isn't mine.",
+        "Do you want to know what a rivet's for? You put it through two things that would've come apart, and then you hit it until it stays. ...I stayed. It's going very well.",
       ],
     },
   };
@@ -93,6 +104,7 @@ const LOOSE = (() => {
     "What I got wrong, so that you needn't: I showed people the picture and told them it was the thing. Go and look at the thing.",
     "Wingnut, thank you for finishing what I couldn't. Vroku, thank you for the push, and for saying when I was being silly.",
     "I'll be glad to be back.",
+    "P.S. I am. The lamp was on.",
   ];
   let H = null,
     A = null,
@@ -524,7 +536,7 @@ const LOOSE = (() => {
     const S = mine();
     if (!S.read[k]) {
       S.read[k] = 1;
-      if (k === "rivet") H.log("Read the letter Rivet left on the third stool. Away, not gone.");
+      if (k === "rivet") H.log("Read the letter Rivet left on the third stool. Away, not gone, and back.");
       H.keep();
     }
     H.show("kept", { k });

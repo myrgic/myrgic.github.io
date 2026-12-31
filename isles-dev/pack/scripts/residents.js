@@ -11,9 +11,10 @@
 "use strict";
 const RESIDENTS = (() => {
   const ALL = [
-      // (these two live on an island of ours, and look as their models do: they have no pack)
+      // (these three live on an island of ours, and look as their models do: they have no pack)
       { who: WINGNUT },
       { who: ROOK },
+      { who: RIVET },
       { who: COG, pack: COG_PACK, there: COG_THERE },
       { who: SLOW, pack: SLOW_PACK },
       // (and he has looks of his own, and lives on Cog's island)
