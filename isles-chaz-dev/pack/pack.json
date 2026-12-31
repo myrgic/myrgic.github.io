@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "a2ccff8"
+  "commit": "faeaf96"
  },
  "files": [
   {
@@ -811,12 +811,21 @@
    }
   },
   {
+   "path": "scripts/daily.js",
+   "mediaType": "text/javascript",
+   "bytes": 12507,
+   "sha256": "f6530fd3fa0d844962d7cc4a81ee6fd7a83ec0623239a471a901cff14c928450",
+   "annotations": {
+    "order": 267
+   }
+  },
+  {
    "path": "scripts/dealer.js",
    "mediaType": "text/javascript",
    "bytes": 2725,
    "sha256": "708ba5d9278932d3193ba37ad1a436d572009e2747c97c498ed953d9a6c5d30b",
    "annotations": {
-    "order": 268
+    "order": 269
    }
   },
   {
@@ -1014,7 +1023,7 @@
    "bytes": 15742,
    "sha256": "954c6cf86e1f320bb90e8b611b953e22724e7744c15d407ce285d5e42dc99194",
    "annotations": {
-    "order": 271
+    "order": 272
    }
   },
   {
@@ -1230,7 +1239,7 @@
    "bytes": 4609,
    "sha256": "228100eb12bf829ec786f20e2df3d74c2c9cd39ad18976628a81391d92dff57d",
    "annotations": {
-    "order": 267
+    "order": 268
    }
   },
   {
@@ -1263,10 +1272,10 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 207096,
-   "sha256": "ef016edd669409a994062cb0605b76f0f6c667f3cecdaf446af89a28af9096eb",
+   "bytes": 196679,
+   "sha256": "2a213643f2d1313b554dbbd226489172e4081b08452ab3e1028ca32b62d9b5f6",
    "annotations": {
-    "order": 273
+    "order": 274
    }
   },
   {
@@ -1329,7 +1338,7 @@
    "bytes": 9310,
    "sha256": "ce9b271436710d76ed39bd584ebc3cf8dbfe5a1c44d534d0834335b30479a69e",
    "annotations": {
-    "order": 269
+    "order": 270
    }
   },
   {
@@ -1464,7 +1473,7 @@
    "bytes": 10246,
    "sha256": "b6192a6278393e381226e191307a30683bb1a5092da73502f27edfb02d789dfc",
    "annotations": {
-    "order": 270
+    "order": 271
    }
   },
   {
@@ -1617,7 +1626,7 @@
    "bytes": 17515,
    "sha256": "b621eccd937c7b5381e4ae96ae142a4d1b9a45d2c8dfc0de222f8aee616cfb82",
    "annotations": {
-    "order": 272
+    "order": 273
    }
   },
   {
@@ -1650,8 +1659,8 @@
   {
    "path": "scripts/pages.js",
    "mediaType": "text/javascript",
-   "bytes": 18143,
-   "sha256": "b32c5bf026f45257433c6113e68a012de37884675fb1fa65c260fb30f51b8eea",
+   "bytes": 18125,
+   "sha256": "c6c892b0a51e2b8836e832328b4dc64bd894c4de800a115f521fcdba3f8ae9d9",
    "annotations": {
     "order": 262
    }
