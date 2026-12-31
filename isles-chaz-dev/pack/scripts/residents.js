@@ -41,8 +41,14 @@ const RESIDENTS = (() => {
       const r = ALL.find(r => r.who.id === id);
       return r && r.there && has(r.there, place) ? r.there[place] : null;
     },
-    // (and an island of ours that nobody lives on)
-    packs: () => STACK.packs("resident", "island"),
+    // (and an island of ours that nobody lives on, and one that is tried out in this build)
+    packs: () => STACK.packs("resident", "island", "trial"),
+    // the ready-made shapes that came with one of these, or null
+    shapes: id => (STACK.of("trial").find(q => q.pack.id === id) || {}).shapes || null,
+    // does this pack of a player's take the place of that one of ours? It does by its id, and that of a trial by its island as well: whoever had it as a file before it was here has it once
+    instead: (theirs, p) =>
+      theirs.id === p.id ||
+      (STACK.packs("trial").includes(p) && (theirs.islands || []).some(i => i && p.islands.some(o => o.id === i.id))),
     // what they say of their own accord, where that isn't in a pack
     says: id => of(id).says || [],
     // whose pack that is: the resident's id, or ""

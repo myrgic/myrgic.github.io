@@ -647,7 +647,7 @@ const PACKS = (() => {
     return [
       ...all,
       ...RESIDENTS.packs()
-        .filter(p => !all.some(q => idOf(q) === p.id) && Array.isArray(p.islands))
+        .filter(p => !all.some(q => RESIDENTS.instead(q.pack, p)) && Array.isArray(p.islands))
         .map(pack => ({ pack, ours: true })),
     ]
       .flatMap(q => q.pack.islands.map(i => ({ ...i, id: "i_" + short(idOf(q) + ":" + (i && i.id)), ours: !!q.ours })))
@@ -704,7 +704,7 @@ const PACKS = (() => {
       folk = [],
       theirs = []; // (the residents' islands, which came with the game: residents.js)
     const ships = RESIDENTS.packs()
-      .filter(p => !on().some(q => q.pack.id === p.id))
+      .filter(p => !on().some(q => RESIDENTS.instead(q.pack, p)))
       .map(p => ({ r: check(p, true), id: p.id }))
       .filter(q => !q.r.problems || void LOG.write("pack", "Left out: " + q.r.problems[0], { id: q.id }))
       .map(q => ({ pack: q.r.pack, ours: true }));
@@ -713,6 +713,8 @@ const PACKS = (() => {
       // (every island there is out of a pack, by its pack's id and its own. If the one somebody lives on isn't here they are on Hearth Isle for now)
       every = new Map(all.flatMap(({ pack: p }) => Object.entries(ownOf(p)).map(([k, id]) => [p.id + ":" + k, id]))),
       at = (own, lives) => (has(own, lives) ? own[lives] : lives.includes(":") ? every.get(lives) || "hearth" : lives);
+    // (what came with the game has its shapes in the page, and not in the database)
+    for (const { pack: p } of ships) if (p.shapes && RESIDENTS.shapes(p.id)) shapes.set(p.id, RESIDENTS.shapes(p.id));
     for (const { pack: p } of all)
       if (p.shapes && shapes.has(p.id)) MESHES.lend(p.id, shapes.get(p.id));
       else if (p.shapes) lost.add(p.id);
