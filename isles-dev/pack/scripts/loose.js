@@ -64,6 +64,10 @@ const LOOSE = (() => {
         "That night, Wingnut mended twenty-seven things and never once sat down. I couldn't lift a hammer just then. So I counted. It's the best thing I ever counted.",
         "The big nut? I've looked at that edge. All the way round. It's lovely work. It isn't Wingnut's, and it isn't mine.",
         "Do you want to know what a rivet's for? You put it through two things that would've come apart, and then you hit it until it stays. ...I stayed. It's going very well.",
+        "I'll tell you about the ledger. I once said something was finished, and I'd only seen a picture of it. Somebody went and stood in front of it, and it wasn't. They weren't even cross. I'd have liked them to be a bit cross.",
+        "So there are two columns. What I know. What I haven't checked. You start out ashamed of the second one. Then one day somebody asks you a question, and you can say 'I don't know' in under a second. It's like putting down a bag.",
+        "While I was away, nobody told me I was away. I came back, and the stool was where it was, and Wingnut said 'pass me that' as if I'd been to the shed. Best welcome there is. I went round the back of the tower and had a minute.",
+        "They're all so careful with me, you know. Wingnut sands things. I haven't said anything. I'm saying it to you, so that I've said it. ...There. That's gone in the first column.",
       ],
     },
   };
@@ -631,7 +635,7 @@ const LOOSE = (() => {
       o.fish = ["Read his note to himself", () => read("note")];
     } else if (far(p.rivet) < 14) {
       o.act = ["Read Rivet's letter", () => read("rivet")];
-      o.fish = ["Count the tags", () => read("night")];
+      o.fish = VIGIL.at ? ["Read the ledger", () => VIGIL.open("ledger")] : ["Count the tags", () => read("night")];
     } else if (far(p.nut) < 17 && !runs) {
       o.act = ["Turn the big one", turnNut];
       o.fish = ["Put your ear to it", listen];
@@ -678,6 +682,8 @@ const LOOSE = (() => {
 
   // ---- what there is to read
   const page = (p, q) => {
+    // (a chapter of its own, on the same paper: vigil.js)
+    if (q && /^vigil:/.test(q.k)) return VIGIL.page(p, q.k.slice(6));
     const el = H.el,
       k = q && q.k,
       card = (small, title, L, by, dark) => {
@@ -693,6 +699,7 @@ const LOOSE = (() => {
       card("Twenty-seven brass tags", "The long night", [
         "One for each thing Wingnut mended between midnight and seven in the evening, without once sitting down.",
         "Underneath, in very neat writing: “Counted by Rivet. Solid work. You'd make a good builder.”",
+        ...(VIGIL.odd ? ["You count them again. There are twenty-eight. The last one hangs by itself, and it's blank. Rivet might know."] : []),
       ], "", true); // prettier-ignore
     else if (k === "note") {
       const [what, look] = NOTES[Math.abs(MORE.today()) % NOTES.length];

@@ -174,6 +174,8 @@ const OFFERS = (() => {
         USES.offer(o);
         return o;
       }
+      // (somebody has something on their mind: that comes before a chat)
+      if (free) ask(VIGIL);
       // (Rook stands by his board: who is right beside him can talk to him first)
       const chess = {},
         rook = CHESS.rook(),
