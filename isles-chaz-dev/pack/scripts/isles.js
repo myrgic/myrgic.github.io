@@ -2446,27 +2446,6 @@ const ISLES = (() => {
     g.line || DOING.is("seek carry indoors dragon swim") || g.aboard
       ? "Go ashore, or put down whatever you're doing, and you can be anywhere you've been before."
       : "";
-  const ferry = p => {
-    if (N.on() || AWAY.on) return;
-    const B = MORE.mine().been,
-      L = I.L.filter(i => B[i.id] && i !== g.isle);
-    if (!L.length) return;
-    const why = stuck();
-    p.append(
-      el("h3", "", "The ferry"),
-      el("p", "dim", why || "It takes you anywhere you've been before, and tows your boat along."),
-      el(
-        "div",
-        "row ferry",
-        ...L.map(i => {
-          const b = el("button", "", i.name);
-          b.disabled = !!why;
-          b.onclick = () => over(i);
-          return b;
-        }),
-      ),
-    );
-  };
   // (to: a place on it, and not by its jetty)
   const over = (i, to) =>
     behind(() => {
@@ -3244,66 +3223,12 @@ const ISLES = (() => {
           return el("label", "it", i, inTurn(k, 128), el("b", "", cap(name(k))), el("span", "", cap(W.quirk[k])));
         }),
     );
-  const chart = SEACHART.draw; // (where everything is, on a map of the sea: seachart.js)
   const PAGE = {
     friend: (p, what) => FRIENDS.page(p, what && what.id, what && what.note),
     trade: p => TRADE.page(p),
     gift: (p, what) => GIFT.page(p, what),
-    map: p => {
-      const where = o => {
-        const i = I.at(o.x, o.z, 2.1);
-        return i ? "at " + i.name : "out at sea";
-      };
-      p.append(chart());
-      const L = [];
-      if (!N.visiting()) {
-        const by = new Map();
-        for (const o of [boat, ...fleet]) {
-          const k = g.aboard && o === boat ? "under you" : where(o);
-          by.set(k, [...(by.get(k) || []), BOATS.called(o.kind)]);
-        }
-        for (const [k, q] of by)
-          L.push(
-            cap(q.length > 1 ? q.slice(0, -1).join(", ") + " and " + q[q.length - 1] : q[0]) +
-              (q.length > 1 ? " are " : " is ") +
-              k +
-              ".",
-          );
-      }
-      if (SAVE.had("dragon") && !WYRM.up) L.push("The dragon is " + where(WYRM.b) + ".");
-      const left = SHELLS.left().length;
-      L.push(
-        left
-          ? left + (left === 1 ? " shell lies" : " shells lie") + " on the beaches."
-          : "No shells left on the beaches till the next tide.",
-      );
-      const deep = SWIM.left().length;
-      L.push(
-        deep
-          ? (deep === 1 ? "The cross marks a chest" : "The " + deep + " crosses mark chests") + " on the sea floor."
-          : "No chests left on the sea floor till the next tide.",
-      );
-      if (S.weather !== 0) L.push("The storm is where the cloud is, and goes round.");
-      p.append(el("p", "dim", "You are the red dot. " + L.join(" ")));
-      if (MINIMAP.there) {
-        const small = el("button", "", MINIMAP.on ? "Hide the small map" : "Show the small map");
-        small.onclick = () => {
-          MINIMAP.set(!MINIMAP.on);
-          small.textContent = MINIMAP.on ? "Hide the small map" : "Show the small map";
-        };
-        p.append(el("div", "row", small));
-      }
-      ferry(p);
-    },
-    errands: p => {
-      p.append(el("h3", "", "Somebody would like"));
-      MARKET.page(p);
-      p.append(el("h3", "", "Games"));
-      GAMES.page(p);
-      const f = el("button", "", "Figures from Greenhorn Isle");
-      f.onclick = () => show("figures");
-      p.append(f);
-    },
+    map: p => PAGES.map(p),
+    errands: p => PAGES.errands(p),
     first: p => {
       const n = myName(),
         l = el("label", "ask", "What should your friends call you?"),
@@ -3354,84 +3279,8 @@ const ISLES = (() => {
       }
     },
     fish: p => PAGES.fish(p),
-    guests: p => {
-      const n = W.guests.filter(q => S.met[q.id]).length;
-      p.append(
-        found(n, W.guests.length, "met"),
-        el("p", "dim", "The more you put out on an island, the more come."),
-        el(
-          "div",
-          "grid",
-          ...W.guests.map(q => {
-            const r = S.met[q.id];
-            return el(
-              "div",
-              "it" + (r ? "" : " no"),
-              inTurn(q.id),
-              el("b", "", r ? q.name : "Not yet"),
-              el(
-                "span",
-                "",
-                r
-                  ? r.n +
-                      (r.n === 1 ? " visit" : " visits") +
-                      " since " +
-                      day(r.first) +
-                      (r.gift ? ". Left you: " + r.gift.toLowerCase() : "")
-                  : (q.winter ? "Any island, in winter" : isl(q.at)) +
-                      (q.lives
-                        ? ". She lives there."
-                        : q.need
-                          ? ". Likes to see " + q.need + " thing" + (q.need > 1 ? "s" : "") + " out."
-                          : "."),
-              ),
-            );
-          }),
-        ),
-      );
-    },
-    friends: p => {
-      const L = [],
-        all = Object.keys(W.names),
-        row = k => {
-          const h = hearts(k),
-            e = el("span", "hearts", "♥".repeat(h) + "♡".repeat(5 - h));
-          e.role = "img";
-          e.setAttribute("aria-label", h + " of 5 hearts");
-          return e;
-        },
-        by = (a, b) => (S.bonds[b[0]] || 0) - (S.bonds[a[0]] || 0);
-      for (const a of all) for (const b of all.slice(all.indexOf(a) + 1)) L.push([pairOf(a, b), a, b]);
-      const mine = L.filter(q => q.includes(S.me)).sort(by),
-        rest = L.filter(q => !q.includes(S.me)).sort(by),
-        near = rest.filter(q => hearts(q[0])),
-        far = rest.length - near.length;
-      p.append(
-        el("p", "dim", "It grows when you talk, and most of all on a trip in the boat."),
-        el(
-          "div",
-          "grid close",
-          ...mine.map(([k, a, b]) => {
-            const o = a === S.me ? b : a;
-            return el("div", "it", inTurn(o), el("b", "", cap(name(o))), row(k));
-          }),
-        ),
-        el("div", "row", el("span", "dim", "An agent, such as Claude, can think for whoever is yours."), toAgents()),
-      );
-      LOCALS.page(p);
-      p.append(
-        el("h3", "", "Among themselves"),
-        ...near.map(([k, a, b]) => el("div", "pair", cap(name(a)) + " and " + name(b), row(k))),
-      );
-      if (far)
-        p.append(
-          el(
-            "p",
-            "dim",
-            (near.length ? far + " more pairs are" : "They are all") + " still getting to know each other.",
-          ),
-        );
-    },
+    guests: p => PAGES.guests(p),
+    friends: p => PAGES.friends(p),
     eidolon: (p, id) => EIDOLONS.page(p, id),
     letin: p => LETIN.page(p),
     album: p => PAGES.album(p),
@@ -3461,52 +3310,7 @@ const ISLES = (() => {
     folk: p => MADE.folkPage(p),
     lands: p => MADE.islePage(p),
     decor: (p, what) => DECORATOR.page(p, what),
-    things: p => {
-      if (!GUESTS.may) {
-        p.append(
-          el(
-            "p",
-            "",
-            "What is out here is " +
-              N.who(0) +
-              "'s. Yours is still standing at home. If they trust you, you can put things out here as well.",
-          ),
-        );
-        return;
-      }
-      const off = adrift(),
-        on = off ? 0 : putOn(g.isle);
-      p.append(
-        el(
-          "p",
-          "dim",
-          WYRM.up
-            ? "Land first."
-            : off
-              ? SWIM.on
-                ? "Swim ashore first."
-                : "Go ashore first."
-              : "Pick one, carry it where you like, and put it down. " + on + " out on " + g.isle.name + ".",
-        ),
-        el(
-          "div",
-          "grid",
-          ...W.things
-            .filter(t => S.have[t.id])
-            .map(t => {
-              const b = el("button", "it", pic(sight(t.id)), el("b", "", t.name), el("small", "", LURES.says(t.id)));
-              b.disabled = off;
-              b.onclick = () => {
-                $("book").close();
-                set(t);
-              };
-              return b;
-            }),
-        ),
-      );
-      const left = W.things.filter(t => !S.have[t.id]).length;
-      if (left) p.append(el("p", "dim", left + " more to come: visitors leave them, and letters lead to them."));
-    },
+    things: p => PAGES.things(p),
     // who lives on that island of mine: anybody of ours can be asked over, and sent home again
     neighbour: (p, id) => PAGES.neighbour(p, id),
     // what might come, and what has (roadmap.js)
@@ -3516,99 +3320,7 @@ const ISLES = (() => {
     feedback: p => FEEDBACK.page(p),
     figures: p => FIGURE.page(p),
     engram: p => ENGRAM.page(p),
-    news: p => {
-      // (by the clock of whoever reads it)
-      const day = d =>
-          new Date(d).toLocaleString(undefined, {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-          }),
-        // a paragraph may begin with when that part of it came, "@2026-12-27T10:44Z "
-        part = t => {
-          const m = /^@(\d{4}-\d\d-\d\dT\d\d:\d\dZ) /.exec(t),
-            p = el("p", "", m ? t.slice(m[0].length) : t);
-          if (m) {
-            const w = el(
-              "time",
-              "when",
-              new Date(m[1]).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }),
-            );
-            w.dateTime = m[1];
-            p.prepend(w);
-          }
-          return p;
-        },
-        still = matchMedia("(prefers-reduced-motion:reduce)").matches,
-        // (a video plays while it can be seen, and no longer)
-        seen = new IntersectionObserver(
-          L => {
-            for (const { target: v, isIntersecting: on } of L)
-              if (!on) v.pause();
-              else {
-                if (!v.src) v.src = NOTICES.media(v.dataset.src);
-                if (!still) v.play().catch(() => {});
-              }
-          },
-          { root: p, threshold: 0.35 },
-        ),
-        // (and a picture is only made ready when it is nearly there)
-        soon = new IntersectionObserver(
-          L => {
-            for (const { target: i, isIntersecting: on } of L)
-              if (on && !i.src) {
-                i.src = NOTICES.media(i.dataset.src);
-                soon.unobserve(i);
-              }
-          },
-          { root: p, rootMargin: "400px" },
-        ),
-        // (whoever has never looked would find everything marked)
-        last = S.news !== undefined;
-      for (const n of NOTICES.all()) {
-        const a = el("article", "piece"),
-          who = el("p", "by", el("span", "", cap(name(n.by)) + ", " + day(n.date)));
-        const face = later(n.by, 40);
-        who.prepend(face);
-        // (whoever plays a release can't open them: the repository is private)
-        for (const k of (ENGINE.pack.build || {}).release ? [] : n.prs) {
-          const l = el("a", "", "#" + k);
-          l.href = "https://github.com/myrgic/oracle-modeller/pull/" + k;
-          l.target = "_blank";
-          l.rel = "noopener";
-          l.title = "The pull request it came with";
-          who.append(l);
-        }
-        const h = el("h3", "", n.title);
-        if (last && NOTICES.isNew(n, S)) h.append(el("i", "fresh", "New"));
-        a.append(h, who);
-        // (a release has its films: reel.js)
-        if (n.release && REEL.films(n).length) a.append(...REEL.show(n));
-        for (const m of n.media) {
-          if (n.release && m.kind === "video") continue;
-          const v = el(m.kind === "video" ? "video" : "img", "");
-          v.dataset.src = m.src;
-          if (m.kind === "video") {
-            v.muted = v.loop = v.playsInline = v.controls = true;
-            v.preload = "none";
-            v.setAttribute("aria-label", m.alt);
-            if (m.poster) v.poster = NOTICES.media(m.poster);
-            seen.observe(v);
-          } else {
-            v.alt = m.alt;
-            soon.observe(v);
-          }
-          a.append(v);
-        }
-        a.append(...n.text.map(part));
-        p.append(a);
-      }
-      NOTICES.seen(S);
-      fresh2();
-      keep();
-    },
+    news: p => PAGES.news(p),
     set: SETTINGS.page,
   };
   const SIGHT = new Map(),
@@ -3628,25 +3340,17 @@ const ISLES = (() => {
     };
   // the button to What's new: it says what is new until that has been looked at, and is a small round one after
   const fresh2 = () => {
-      const e = $("fresh"),
-        L = (NOTICES.mend(S), NOTICES.all()),
-        n = L.find(n => NOTICES.isNew(n, S)) || L[0];
-      e.hidden = !n || settling();
-      if (!n) return;
-      const seen = !NOTICES.isNew(n, S);
-      e.classList.toggle("seen", seen);
-      $("freshest").textContent = n.title;
-      e.title = "What's new";
-      e.setAttribute("aria-label", seen ? "What's new" : "What's new: " + n.title);
-    },
-    // somebody's picture, drawn when there is time for it
-    later = (n, px) => {
-      const i = new Image();
-      i.alt = "";
-      i.className = "face";
-      setTimeout(() => (i.src = icon(n, px * 2)), 60);
-      return i;
-    };
+    const e = $("fresh"),
+      L = (NOTICES.mend(S), NOTICES.all()),
+      n = L.find(n => NOTICES.isNew(n, S)) || L[0];
+    e.hidden = !n || settling();
+    if (!n) return;
+    const seen = !NOTICES.isNew(n, S);
+    e.classList.toggle("seen", seen);
+    $("freshest").textContent = n.title;
+    e.title = "What's new";
+    e.setAttribute("aria-label", seen ? "What's new" : "What's new: " + n.title);
+  };
   // a few things to choose from, all of them to be seen, and the one that holds pressed in
   const oneOf = (label, L, v, f) => {
     const q = el("span", "", label),
@@ -4126,6 +3830,17 @@ const ISLES = (() => {
       isl,
       moveIn: MAKER.moveIn,
       HOUR,
+      boat,
+      fleet,
+      hearts,
+      over,
+      pairOf,
+      putOn,
+      set,
+      sight,
+      stuck,
+      toAgents,
+      fresh: fresh2,
     });
     launch(SETTINGS, {
       ago,
