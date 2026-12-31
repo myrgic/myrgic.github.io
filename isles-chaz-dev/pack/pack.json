@@ -2,7 +2,7 @@
  "apiVersion": "pack.oracle-modeller/v0",
  "kind": "Pack",
  "name": "isles",
- "version": "0.15.0",
+ "version": "0.15.1",
  "type": "game",
  "engine": ">=0.2.0 <0.3.0",
  "description": "A sea full of islands, and room for yours.",
@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "4b5a370"
+  "commit": "2df07ed"
  },
  "files": [
   {
@@ -135,20 +135,6 @@
    "mediaType": "application/json",
    "bytes": 466721,
    "sha256": "bfbf4fa9c3b7bf2fe35204d07ae5582e94882c653028d7b080f1b58a91579f68",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
-   "mediaType": "image/webp",
-   "bytes": 13888,
-   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-28-tell-us-what-you-think/tell-us-what-you-think.webp",
-   "mediaType": "image/webp",
-   "bytes": 31738,
-   "sha256": "2792166b8a5a1f5ad83bba276c5605e19af756466a259571361ee1ad2da08cb3",
    "annotations": {}
   },
   {
@@ -436,6 +422,20 @@
    "mediaType": "image/webp",
    "bytes": 28356,
    "sha256": "eef7efdb0acf1f685f134a4100144a697154b7e5b09ff9742acae73269b1f595",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-isles-0-15-1/walk-on.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 3185392,
+   "sha256": "19f029ea370c9781e6e16624a97e2edd4f4a4bd23f6edafc7b33ab30237c453c",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-isles-0-15-1/walk-on.webp",
+   "mediaType": "image/webp",
+   "bytes": 34592,
+   "sha256": "1f07c2f0a64f38bd8a5cdafcd46b5a696daaedcf6071265f7420301f1e1e62c2",
    "annotations": {}
   },
   {
@@ -2759,8 +2759,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 122104,
-   "sha256": "e9e76369b2d32b8ab2ab40b419434d758a12b5f30dd894e7b9ec8f4a60bae5e9",
+   "bytes": 122581,
+   "sha256": "c53509068e58e74b0fdfc7d6f39a660a865f4dfcca903868d1f56736b4fcde39",
    "annotations": {}
   },
   {
