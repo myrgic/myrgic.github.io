@@ -2344,7 +2344,7 @@ const ISLES = (() => {
     now = Object.assign({}, o);
     FOLDS.set(every, one);
     if (one) {
-      [o.act, o.fish, o.deck] = [every[0] || null, null, null];
+      [o.act, o.fish, o.deck] = [every[FOLDS.chosen()] || null, null, null];
       now.act = o.act;
     }
     for (const k of ["act", "fish", "deck"]) {
@@ -3537,6 +3537,10 @@ const ISLES = (() => {
     // (before the hands: they go where the instrument has them in this same picture)
     JAM.tick(dt, moved);
     N.limbs();
+    RADIAL.tick(dt);
+    swing(dt);
+    hints(dt);
+    LOCO.tick(dt, moved);
     OSC.tick(dt);
     GRIP.tick(dt, moved);
     PHOTO.gaze();
@@ -3729,6 +3733,7 @@ const ISLES = (() => {
   const drive = (dx, dz, run, dt) => {
     const on = Math.hypot(dx, dz) > 0.12,
       m = A.st.me;
+    if (RADIAL.on) return (A.go(m, 0, 0, false, dt), true);
     // (through a door to somewhere else: whatever was being played is over, and he stays where he has come to)
     if (AWAY.on) for (const q of [SURF, SLED, STONES, ARCHERY]) if (q.on) q.stop(true);
     if (STUDIO.drive()) return true;
@@ -3736,6 +3741,7 @@ const ISLES = (() => {
     if (BOATS.drive(dx)) return true;
     if (LOST.showing) return true;
     if (SURF.drive(dx, dz, dt)) return true;
+    if (LOCO.holds) return (A.go(A.st.me, 0, 0, false, dt), true);
     if (STONES.drive(dx, dz, dt)) return true;
     if (SLED.drive(dx, dz, dt)) return true;
     if (BUGS.on || CARDTABLE.on || CHESS.on || REGATTA.on || BOARD.on || (SEEK.on && SEEK.state.t < 0)) return true;
@@ -4478,6 +4484,7 @@ const ISLES = (() => {
                   pick("You are this tall", [["", "Measure me"], ...[150, 160, 170, 180, 190, 200].map(v => [String(v), v + " cm"])], String(S.vrTall || ""), v => ((S.vrTall = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
                   pick("Match me by", [["", "My height"], ["arms", "My arms"]], S.vrBy || "", v => ((S.vrBy = v), keep(), HEADSET.measure())), // prettier-ignore
                   pick("How large you feel", [["0.6", "Much smaller"], ["0.7", "Smaller"], ["", "As it comes"], ["1", "Larger"], ["1.15", "Much larger"]], String(S.vrSize || ""), v => ((S.vrSize = +v || 0), keep(), HEADSET.measure())), // prettier-ignore
+                  pick("Hand gestures move your face", GESTURE.HOW, S.vrFace || "", v => ((S.vrFace = v), keep())), // prettier-ignore
                   pick("Lines out of your hands", [["", "When you point"], ["at", "Only at things"], ["all", "Always"]], S.vrLine || "", v => ((S.vrLine = v), keep())), // prettier-ignore
                   pick("On the monitor", [["", "Nothing"], ["on", "What I see"]], S.vrShow === "on" ? "on" : "", v => ((S.vrShow = v), keep())), // prettier-ignore
                   pick("Other programs (OSC)", [["", "Off"], ["1", "On"]], String(S.osc || ""), v => ((S.osc = +v || 0), keep())), // prettier-ignore
@@ -4796,18 +4803,19 @@ const ISLES = (() => {
           told = el("p", "dim", ""),
           said = {
             a: "Yes",
-            b: "Back, jump",
+            b: S.padJump === "b" ? "Back, jump" : "Back, get up",
+            n: S.padJump === "b" ? "Get up, or the third button" : "Jump, or the third button",
             w: "The second button, or the bag. In the water, dive",
-            n: "More, or the third button",
-            l: "Further off. In here, the tab or part before",
-            r: "Nearer. In here, the next tab or part",
-            zl: "Dive, in the water and on the dragon. On foot, what you can always do",
-            zr: "Jump, come up, climb",
+            l: "Turns to the thing before that you can do here. Held, further off. In here, the tab or part before",
+            r: "Turns to the next thing you can do here. Held, nearer. In here, the next tab or part",
+            zl: "Looks the way you're facing. In the water and on the dragon, down",
+            zr: "The second button. In the water and on the dragon, up",
+            l3: "Either stick pressed in: the menu in a ring",
             minus: "Map",
             plus: "The menu",
           },
           draw = () => {
-            const n = k => A.padName(k);
+            const n = k => (k === "l3" ? "Stick" : A.padName(k));
             told.textContent = "Press a button on it, and here is what it does.";
             box.replaceChildren(
               el("dl", "how", ...Object.entries(said).flatMap(([k, t]) => [el("dt", "", n(k)), el("dd", "", t)]), el("dt", "", "Cross"), el("dd", "", "Wave, sit, cheer, think. In here, and wherever there is something to choose, from one thing to the next, as with the left stick")), // prettier-ignore
@@ -4828,6 +4836,7 @@ const ISLES = (() => {
           ...pick("Buttons", [["nintendo", "Nintendo"], ["xbox", "Xbox"], ["ps", "PlayStation"]], padKind(), v => ((S.pad = v), set())), // prettier-ignore
           ...pick("If yes and back are the wrong way round", [["", "They aren't"], ["1", "Swap them"]], S.padSwap ? "1" : "", v => ((S.padSwap = v ? 1 : 0), set())), // prettier-ignore
         );
+        rows.append(...pick("Jump with", [["", A.padName("n")], ["b", A.padName("b")]], S.padJump || "", v => ((S.padJump = v), set()))); // prettier-ignore
         draw();
         const e = el("section", "", el("h3", "", "Controller"), rows, told, box);
         return e;
@@ -6654,6 +6663,16 @@ const ISLES = (() => {
       sizes: () => (A.replant(), keep()),
       toast: (t, w) => toast(t, null, w),
     });
+    RADIAL.start({ pad: k => A.padName(k), tick: () => SOUND.tap(), click: () => HEADSET.buzz("left", 0.25, 9) });
+    LOCO.start({
+      api: A,
+      S,
+      say: t => toast(t),
+      // (said by hand how low: then it goes by one's own head no longer)
+      byHand: () => S.locoHead && ((S.locoHead = 0), keep()),
+      // (on: is it still so?)
+      may: on => !(g.aboard || g.line || SWIM.on || WYRM.up || JAM.on || CARRY.on || STONES.on || ARCHERY.on || CHESS.on || CARDTABLE.on || PHOTO.on || BUGS.on || USES.on || TAG.on || SEEK.on || REGATTA.on || SURF.on || SLED.on || UI.titled) && (on || !A.st.me.up), // prettier-ignore
+    });
     OSC.start({ api: A, S, say: (b, t) => say(b, t), crew: () => g.crew });
     YARD.start({ api: A, isles: I, toast: (t, w) => toast(t, null, w) });
     CLASP.start({
@@ -6695,6 +6714,7 @@ const ISLES = (() => {
       takeUp,
       press,
       show,
+      wheel: () => RADIAL.open(wheel),
       S,
       // (what a hand is at: the nearest there is to do within its reach)
       reached: p => {
@@ -7959,6 +7979,30 @@ const ISLES = (() => {
   // ---- a controller (area.js). What a button is to do here: the keys it presses, for each of its parts. Where something is to be chosen b always goes back, and never says yes
   // whose buttons they are, till somebody says: Nintendo's, but for a Steam Deck, whose letters are an Xbox's
   let padId = "";
+  // what is on the wheel (radial.js): how one sits, what one shows, where one sees from, and the pages of the book
+  const wheel = () => {
+    const pose = ([k, q]) => ({ name: q.name, sign: "pose:" + k, on: () => LOCO.on === k && !LOCO.up, run: () => LOCO.take(k) }), // prettier-ignore
+      page = (name, p, sign) => ({ name, sign: sign || "=[data-tab=" + p + "]", run: () => show(p) }),
+      mood = n => ({ name: cap(n), sign: "=[data-mood=" + n + "]", run: () => A.strike(A.st.me, n) }),
+      last = LOCO.POSES[S.locoLast] ? S.locoLast : "chair";
+    return [
+      LOCO.on
+        ? { name: "Get up", sign: "M12 20V5M5.500 11.500L12 5l6.500 6.500", run: () => LOCO.take("") }
+        : { name: LOCO.POSES[last].name, sign: "pose:" + last, run: () => LOCO.take(last) },
+      { name: "Poses", sign: "pose:cross", more: () => Object.entries(LOCO.POSES).map(pose) },
+      LOCO.on && { name: "How low", sign: "M12 3.500v17M8 7.500l4-4 4 4M8 16.500l4 4 4-4", dial: { name: "of the way down", get: () => LOCO.half, set: v => (LOCO.half = v) } }, // prettier-ignore
+      LOCO.on && { name: "Stay put", sign: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2", on: () => LOCO.lock, run: () => (LOCO.lock = !LOCO.lock) }, // prettier-ignore
+      LOCO.on && HEADSET.on && { name: "By my head", sign: "M12 4a5 5 0 1 0 .01 0M4 21c1-4.500 4-6 8-6s7 1.500 8 6", on: () => !!S.locoHead, run: () => ((S.locoHead = S.locoHead ? 0 : 1), keep()) }, // prettier-ignore
+      !HEADSET.on && { name: "Moods", sign: "=[data-mood=wave]", more: () => ["wave", "cheer", "dance", "laugh", "flex", "think", "sleep"].map(mood) }, // prettier-ignore
+      !LOCO.on && { name: "Photo", sign: "=#photo", run: () => $("photo").click() },
+      HEADSET.on && !LOCO.on && { name: "Mirror", sign: "M12 3.500c4 0 6 3 6 6.500s-2 6.500-6 6.500S6 13.500 6 10s2-6.500 6-6.500M12 16.500v4M8.500 20.500h7M9.500 10.500l3-3.500", run: () => HEADSET.mirror() }, // prettier-ignore
+      !LOCO.on && page("Music", "music", "M9 17.500V5.500l10-2v12M9 17.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0M19 15.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0"), // prettier-ignore
+      !LOCO.on && !HEADSET.on && !$("call").hidden && { name: "Dragon", sign: "M3.500 13c3.500-6 6-7.500 8.500-7.500S17 7 20.500 13c-2-1-3.500-1-5 .5-1-1-2.300-1.500-3.500-1.500s-2.500.5-3.500 1.500C7 12 5.500 12 3.500 13zM12 12v6.500", run: () => $("call").click() }, // prettier-ignore
+      !LOCO.on && !AWAY.on && { name: "Look", sign: "M2.500 12c2.500-4.500 6-6.500 9.500-6.500s7 2 9.500 6.500c-2.500 4.500-6 6.500-9.500 6.500S5 16.500 2.500 12zM12 9a3 3 0 1 0 .01 0", more: () => [!HEADSET.on && { name: "My view", sign: "M12 4a5 5 0 1 0 .01 0M4 21c1-4.500 4-6 8-6s7 1.500 8 6", run: () => VIEW.next() }, GLASS.may && { name: "Spyglass", sign: "M4 14.500l11-6 3 5.500-11 6zM15 8.500l3-1.500 3 5.500-3 1.500", run: () => GLASS.open() }, { name: "Go home", sign: "M4 11.500L12 5l8 6.500M6.500 10v9h11v-9M10.500 19v-5h3v5", run: homeward }] }, // prettier-ignore
+      { name: "Book", sign: "M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20", more: () => [page("Map", "map", "M3.500 6.500l5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2zM9 4.500v13M15 6.500v13"), page("Bag", "things"), page("Journal", "fish"), page("Who I am", "team", "M12 4a4.200 4.200 0 1 0 .01 0M4 20.500c1-5 4-6.500 8-6.500s7 1.500 8 6.500"), page("Settings", "set")] }, // prettier-ignore
+      HEADSET.on && !LOCO.on && { name: "Measure me", sign: "M3.500 8.500h17v7h-17zM7.500 8.500V12M12 8.500v4.500M16.500 8.500V12", run: () => HEADSET.measure() }, // prettier-ignore
+    ];
+  };
   const padKind = () => S.pad || (/28de|valve/i.test(padId) ? "xbox" : "nintendo");
   const choosing = () => BUGS.on || CHESS.on || CARDTABLE.on || BOARD.on || BOATS.on;
   const pad = k => {
@@ -7966,6 +8010,7 @@ const ISLES = (() => {
     if (!$("lost").hidden) return ["KeyE"];
     if (UI.titled) return ["Enter"];
     if (PANEL.on && k === "b") return (PANEL.shut(), ["None"]);
+    if (RADIAL.pad(k)) return ["None"];
     if (ARRIVAL.on) return /^(b|plus)$/.test(k) ? ["Escape"] : ["KeyE"];
     if (CARDTABLE.on) return (padCards(k), ["None"]);
     const way = { up: ["ArrowUp"], down: ["ArrowDown"], left: ["ArrowLeft"], right: ["ArrowRight"] }[k];
@@ -7983,12 +8028,69 @@ const ISLES = (() => {
     if (!$("gh").hidden) return k === "n" ? ["KeyR"] : null;
     if (FOLDS.pad(k)) return ["None"];
     const there = id => !$(id).hidden && !!$(id).offsetParent;
-    if (k === "n") return there("deck") ? ["KeyR"] : ["KeyX"];
+    if (k === "r3" || k === "l3") return (RADIAL.open(wheel), ["None"]);
+    // (a short press: the next thing A can do; held, the camera nearer or further off, area.js)
+    if (k === "l" || k === "r") return (FOLDS.turn(k === "r" ? 1 : -1), ["None"]);
+    // on foot it is as on Nintendo's own: A does, X jumps, B puts away and gets up, Y is the second thing or the bag, ZL looks where one looks
+    if (footed()) {
+      const jump = S.padJump === "b" ? "b" : "n";
+      if (k === jump) return ["Space"];
+      if (k === "b" || k === "n") {
+        if (LOCO.on && !LOCO.up) LOCO.take("");
+        else if (seated()) $("getup").click();
+        else if (/^(sit|sleep|dance|flex|think)/.test(A.st.me.act || "")) A.strike(A.st.me, "");
+        return ["None"];
+      }
+      if (k === "zl") return ((swung = 1), ["None"]);
+      if (k === "zr") return there("fish") ? ["KeyF"] : ["None"];
+      if (k === "w") return there("fish") ? ["KeyF"] : there("call") ? ["KeyG"] : ["KeyB"];
+    }
+    if (k === "n") return there("deck") ? ["KeyR"] : ["Space"];
     // (in the water the second button takes one down, as the trigger does: there is no bag to look into there)
-    if (k === "w") return there("fish") ? ["KeyF"] : SWIM.on ? ["KeyC"] : there("call") ? ["KeyG"] : ["KeyI"];
-    if (k === "r3") return ["KeyP"];
+    if (k === "w") return there("fish") ? ["KeyF"] : SWIM.on ? ["KeyC"] : there("call") ? ["KeyG"] : ["KeyB"];
     return null;
   };
+  // on one's own feet, and nothing going on that has buttons of its own
+  const footed = () => document.body.classList.contains("one") && !SWIM.on && !WYRM.up && !SURF.on && !SLED.on && !STONES.on && !ARCHERY.on; // prettier-ignore
+  const seated = () => ["attable", "atfire", "shooting"].some(k => document.body.classList.contains(k));
+  let swung = 0,
+    rested = 0;
+  // the camera swings round behind one, for as long as that takes or till the stick has it again
+  const swing = dt => {
+    if (!swung) return;
+    const st = A.st,
+      d = A.turn(st.me.yaw + Math.PI - st.yaw);
+    st.yaw += d * (1 - Math.exp(-dt * 11));
+    swung -= dt;
+    if (Math.abs(d) < 0.02 || swung < 0.3) swung = 0;
+  };
+  // what the other buttons do, in small, over A: for a moment after one has stopped, and never while one is on the way
+  const hints = dt => {
+    const e = $("hints"),
+      on = document.body.classList.contains("padded") && footed() && !RADIAL.on && !$("book").open;
+    rested = A.stick.x || A.stick.y ? 0 : rested + dt;
+    const up = (LOCO.on && !LOCO.up) || seated() || /^(sit|sleep)$/.test(A.st.me.act || ""),
+      L = !on ? [] : up ? [[S.padJump === "b" ? "n" : "b", "Get up"]] : rested > 1.2 && rested < 9 ? [[S.padJump === "b" ? "b" : "n", "Jump"], ["w", "Bag"], ["stick", "Menu"]] : [], // prettier-ignore
+      t = L.join();
+    if (e.dataset.t === t) return;
+    e.dataset.t = t;
+    if (!L.length) return void e.classList.remove("on");
+    e.classList.add("on");
+    e.replaceChildren(
+      ...L.map(([k, w]) => {
+        const q = document.createElement("span"),
+          b = document.createElement("b");
+        b.dataset.k = k;
+        if (k === "stick") b.innerHTML = STICK;
+        else b.textContent = A.padName(k);
+        q.append(b, w);
+        return q;
+      }),
+    );
+  };
+  // (a stick from the side, and the thumb that comes down on it)
+  const STICK = '<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M12 20v-6M6.500 14h11M12 3v6M9 6.500l3 3 3-3"/></svg>'; // prettier-ignore
+
   // the same table with a controller. While one plays each thing to be done has a button of its own (page.html shows them); while one stakes, the cross goes from stake to stake. + gets up at any time, b only when nothing is at stake
   const padCards = k => {
     const L = [...document.querySelectorAll("#cardtags button.ct:not(:disabled)")],
@@ -8019,6 +8121,36 @@ const ISLES = (() => {
       return true;
     }
     quiet = 0;
+    if (RADIAL.on && !e.repeat && RADIAL.key(e)) return (e.preventDefault(), true);
+    // R is for the radial menu. Where R does something already a short press does that, and it comes up if R is held
+    if (
+      k === "KeyR" &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !UI.titled &&
+      !ARRIVAL.on &&
+      !$("book").open &&
+      !choosing() &&
+      !CARDTABLE.on &&
+      !BUGS.on &&
+      !CHESS.on &&
+      !PHOTO.on &&
+      !REGATTA.on
+    ) {
+      e.preventDefault();
+      if (e.repeat) return true;
+      if (!now.deck || g.line) return (RADIAL.open(wheel), true);
+      if (!e.isTrusted) return (press("deck"), true);
+      const up = u => {
+          if (u.code !== "KeyR") return;
+          clearTimeout(late);
+          removeEventListener("keyup", up);
+          if (now.deck) press("deck");
+        },
+        late = setTimeout(() => (removeEventListener("keyup", up), RADIAL.open(wheel)), 330);
+      addEventListener("keyup", up);
+      return true;
+    }
     if (ARRIVAL.key(e)) return true;
     if (PANEL.key(e)) return true;
     if (BUGS.key(e) || CHESS.key(e) || REGATTA.key(e) || BOARD.key(e)) return true;

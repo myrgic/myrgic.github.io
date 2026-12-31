@@ -341,5 +341,5 @@ const WEAR = (() => {
     o.yaw = look + clamp(turned(o.yaw - look), -1.15, 1.15);
     return o.yaw;
   };
-  return { on, faces, eye };
+  return { on, faces, eye, wrist: (name, s) => (known(name) || { wrists: [] }).wrists.find(w => w.side === s) || null };
 })();

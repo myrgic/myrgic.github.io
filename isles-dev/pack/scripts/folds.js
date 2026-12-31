@@ -14,6 +14,8 @@ const FOLDS = (() => {
     L = [], // all there is to do here, the likeliest first
     key = "",
     at = 0,
+    pickd = "", // what a controller has turned to, in words: what A does then (turn)
+    quick = null,
     from = null,
     held = 0,
     skip = false,
@@ -128,6 +130,11 @@ const FOLDS = (() => {
     sack.hidden = true;
     sack.setAttribute("role", "group");
     sack.setAttribute("aria-label", "What you can always do");
+    quick = el("div");
+    quick.id = "quick";
+    quick.hidden = true;
+    quick.setAttribute("aria-hidden", "true");
+    $("do").append(quick);
     $("do").after(lots, sack);
     $("moody").setAttribute("aria-label", "You: wave, sit, a photo, music, the dragon");
     $("moody").onclick = () => (sack.hidden ? unpack() : shut(), H.back());
@@ -180,6 +187,7 @@ const FOLDS = (() => {
     if (!on) {
       L = [];
       fold();
+      quick.hidden = true;
       $("more").hidden = true;
       return;
     }
@@ -187,6 +195,23 @@ const FOLDS = (() => {
     const k = L.map(q => q[0].replace(/\d+/g, "")).join("|");
     $("more").hidden = L.length < 2;
     $("more").querySelector("span").textContent = "+" + (L.length - 1);
+    // (whoever has a controller sees all of it at once, small, over the button: L and R go along it)
+    const c = chosen(),
+      padded = document.body.classList.contains("padded");
+    if (!padded) pickd = "";
+    quick.hidden = !padded || L.length < 2;
+    if (!quick.hidden && quick.dataset.k !== k + c) {
+      quick.dataset.k = k + c;
+      quick.replaceChildren(
+        el("b", "l"),
+        ...L.map((q, i) => {
+          const e = el("i", i === c ? "at" : "");
+          e.append(H.drawing(q[0]));
+          return e;
+        }),
+        el("b", "r"),
+      );
+    }
     if (k !== key) {
       key = k;
       if (!lots.hidden) {
@@ -194,6 +219,15 @@ const FOLDS = (() => {
         else draw();
       }
     }
+  };
+  const plain = q => q[0].replace(/\d+/g, ""),
+    chosen = () => Math.max(0, pickd ? L.findIndex(q => plain(q) === pickd) : 0);
+  // L and R of a controller: the next thing there is to do here is what A does then. -> was there another
+  const turn = d => {
+    if (L.length < 2 || !document.body.classList.contains("one")) return false;
+    pickd = plain(L[(chosen() + d + L.length) % L.length]);
+    H.sound("tab");
+    return true;
   };
   // the marks: over whom or what one could tap. mine: where a thing is on the screen, or null
   const tick = (show, mine) => {
@@ -226,7 +260,7 @@ const FOLDS = (() => {
           H.take(q);
           H.back();
         };
-        e.el.classList.toggle("first", q === L[0]);
+        e.el.classList.toggle("first", q === L[chosen()]);
         e.el.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`;
       }
     for (const [b, e] of marks)
@@ -292,5 +326,5 @@ const FOLDS = (() => {
   };
   // what lies folded behind the button, for whoever goes by words and not by the screen (feet.js)
   const behind = () => L.slice(1).map(q => ({ t: q[0], e: { click: () => (fold(), H.take(q)) } }));
-  return { start, set, tick, press, pad, unfolded, fold, shut, behind };
+  return { start, set, turn, chosen, tick, press, pad, unfolded, fold, shut, behind };
 })();

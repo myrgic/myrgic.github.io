@@ -147,7 +147,7 @@ const OSC = (() => {
     out[7] = f7;
     out[8] = at(q.head.p);
     out[9] = curls;
-    out[10] = [q.gest.left[0], q.gest.right[0]];
+    out[10] = [q.gest.left[0], q.gest.right[0], b === A.st.me ? GESTURE.chosen(H.S.vrFace) : 0];
     const L = Object.values(q.track).filter(t => t.p).sort((a, b) => a.p[1] - b.p[1]); // prettier-ignore
     if (L.length > 1) {
       const F = L.slice(0, 2).sort((a, b) => a.p[0] - b.p[0]);
@@ -155,10 +155,8 @@ const OSC = (() => {
       out[6] = [...at(F[1].p), ...norm([turn(F[1].r).z[0], 0, turn(F[1].r).z[2] || 1e-6])];
     }
     const hip = L.slice(2).sort((a, b) => Math.abs(a.p[1] - 0.95) - Math.abs(b.p[1] - 0.95))[0];
-    if (hip) {
-      const m = turn(hip.r);
-      out[4] = [...m.y, ...m.z];
-    }
+    // (from straight under the head to where they are: all of the body below the neck goes along)
+    if (hip) out[4] = [0, -1, 0, ...norm(at(hip.p).map((v, i) => v - out[8][i]))];
     return out;
   };
   // ---- programs beside the page, by a small bridge on the player's own computer. Only when they have turned it on, and only for their own body and those who live here
@@ -196,13 +194,20 @@ const OSC = (() => {
       listen();
       for (const q of due) if (q.t <= T) hear(q.b, q.a, q.v);
       due = due.filter(q => q.t > T);
+      // (sat down somewhere, loco.js: the same bundle)
+      if (LOCO.on && !HEADSET.on) {
+        const m = A.st.me;
+        if (!ALL.has(m)) ALL.set(m, Object.assign(fresh(), { still: true }));
+        ALL.get(m).till = T + 1;
+      }
       for (const [b, q] of ALL) {
         // (whoever has a headset on is moved by that)
         if (T > q.till || (b === A.st.me && HEADSET.on)) {
           forget(b);
           continue;
         }
-        HEADSET.pose(b, (b.oscs = bundle(b, q, dt)));
+        const s = LOCO.on && b === A.st.me;
+        HEADSET.pose(b, (b.oscs = q.still && s ? LOCO.bundle() : s ? LOCO.bundle(bundle(b, q, dt)) : bundle(b, q, dt)));
       }
     },
     // onto what is about to be drawn of them
@@ -211,7 +216,10 @@ const OSC = (() => {
         const m = b.oscs && s.mons.find(m => m.who === b.id && m.name === b.name);
         if (!m) continue;
         HEADSET.stand(m, b, b.oscs);
-        const look = q.mouth > 0 ? "talk" : q.face || GESTURE.face(q.gest.left[0], q.gest.right[0]);
+        const look =
+          q.mouth > 0
+            ? "talk"
+            : q.face || (b === A.st.me && GESTURE.face(q.gest.left[0], q.gest.right[0], GESTURE.chosen(H.S.vrFace)));
         if (look) m.pose = Object.assign({}, m.pose, { look });
       }
     },

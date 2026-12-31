@@ -1,5 +1,5 @@
 // What a hand does with its fingers: the eight gestures of VRChat, by the same numbers and made with the same fingers, so that whoever comes from there need not learn anything (docs.vrchat.com/docs/touch, creators.vrchat.com/avatars/animator-parameters, looked up 2026-12-31).
-// It goes by three things a controller knows: is the grip closed, is a finger on the trigger, does the thumb rest on something. GESTURE.of({grip, trigger, on, thumb}) gives {id: 0 to 7, w: how hard, 0 to 1}; GESTURE.curl(id, w, holds) how far each finger is closed, from the thumb to the little one; GESTURE.face(left, right) the look on whoever makes them, or "".
+// It goes by three things a controller knows: is the grip closed, is a finger on the trigger, does the thumb rest on something. GESTURE.of({grip, trigger, on, thumb}) gives {id: 0 to 7, w: how hard, 0 to 1}; GESTURE.curl(id, w, holds) how far each finger is closed, from the thumb to the little one; GESTURE.face(left, right, how) the look on whoever makes them, or "": how is what they have chosen (HOW), and to begin with that is nothing, for one wants to point at something without pulling a face (Vroku's side, 2026-12-31).
 // headset.js reads a player's own; osc.js takes them from outside, and for whoever an agent plays. wear.js bends the fingers. Author: rivet.
 "use strict";
 const GESTURE = (() => {
@@ -35,5 +35,23 @@ const GESTURE = (() => {
   };
   // (fingers take a moment)
   const ease = (was, to, dt) => (was ? was.map((v, i) => v + (to[i] - v) * (1 - Math.exp(-dt * 22))) : to.slice());
-  return { NAMES, of, curl, ease, face: (l, r) => LOOKS[r] || LOOKS[l] || "" };
+  // [what is kept in the save, in words]: the number of each goes to friends
+  const HOW = [["", "No"], ["all", "Yes"], ["eyes", "Only the eyes"], ["mouth", "Only the mouth"]], // prettier-ignore
+    face = (l, r, how) => {
+      const k = how > 0 && (LOOKS[r] || LOOKS[l]);
+      return k ? k + ["", "", "Eyes", "Mouth"][how] : "";
+    };
+  return {
+    NAMES,
+    HOW,
+    of,
+    curl,
+    ease,
+    face,
+    chosen: k =>
+      Math.max(
+        0,
+        HOW.findIndex(q => q[0] === (k || "")),
+      ),
+  };
 })();

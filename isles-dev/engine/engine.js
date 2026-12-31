@@ -3045,6 +3045,8 @@ function b3Coarse(g,cells=62,most=.7){if(g.card||!g.V||!(g.nBase>9000))return nu
   const of=v=>{if(rep[v]>=0)return rep[v];const k=key(v*9);let r=at.get(k);if(r===undefined)at.set(k,r=v);return rep[v]=r};
   for(let i=0;i<g.nBase;i+=3){const a=of(I[i]),b=of(I[i+1]),d=of(I[i+2]);if(a!==b&&b!==d&&a!==d)out.push(a,b,d)}return out.length<g.nBase*most?Uint32Array.from(out):null}
 // Whoever has a mouth drawn on their face can open it to talk: two more looks, wide and half, made here from the mouth they have, in its own colour (packs/isles/voice.js says when). A beak or a grin that is part of the skin stays as it is
+// (and a smile of the eyes alone, or of the mouth: packs/isles/gesture.js)
+function b3Halves(D){const L=D.looks&&D.looks.happy,eye=q=>!!(D.st[q[0]]&&D.st[q[0]][8]);if(!L||D.halves)return;D.halves=true;for(const [k,f] of [["happyEyes",eye],["happyMouth",q=>!eye(q)]]){const H=L.filter(f);if(H.length)D.looks[k]=H}}
 function b3Talks(D){if(D.talks!==undefined)return D.talks;D.talks=false;const st=D.st||[],e=st.filter(s=>s[8]);if(!e.length)return false;const m=st.findIndex(s=>!s[8]&&Math.abs(s[1])<.01&&s[0]===e[0][0]&&s[2]<e[0][2]);if(m<0)return false;const c=(/[A-Z]/.exec(st[m][7])||["K"])[0];D.looks=Object.assign({},D.looks,{talk:[[m,0,[["e",[0,-.32,.74,.62],c]],".KKK./.KKK./.KKK.".replace(/K/g,c)]],mumble:[[m,0,[["e",[0,-.2,.62,.27],c]],".KKK.".replace(/K/g,c)]]});return D.talks=true}
 function b3MonMesh(name){
   const M=B3_E.monModel(name);if(!M)return null;const D=M.D,V=[],I=[],put=(p,n,part,mat,flat)=>{if(!(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]>.25))n=[0,1,0];V.push(p[0],p[1],p[2],n[0],n[1],n[2],part,mat,flat);return V.length/9-1},skins=[];let flip=0;
@@ -3075,7 +3077,7 @@ function b3MonMesh(name){
     for(let j=0;j<h4;j++)for(let i=0;i<w4;i++){const ch=F[j][i];if(ch==="."||ch===undefined)continue;if(tight&&!(dep[Math.round((j+.5)/4)*(w+1)+Math.round((i+.5)/4)][1]<9))continue; /* (no skin behind it: past the edge of the head) */ const m=ch.charCodeAt(0)-65,q=[j*(w4+1)+i,(j+1)*(w4+1)+i,(j+1)*(w4+1)+i+1,j*(w4+1)+i+1].map(o=>put(Q[o],d,k,m,1));I.push(q[0],q[1],q[2],q[0],q[2],q[3])}};
   for(const [k,c,p] of D.ln||[]){const P=M.parts[k];for(let i=0;i+3<p.length;i+=3){const a=[p[i],p[i+1],p[i+2]],b=[p[i+3],p[i+4],p[i+5]];const nn=q=>{let bd=1e9,bi=0;for(let j=0;j<P.c.length;j+=1){const e=(P.p[j*3]-q[0])**2+(P.p[j*3+1]-q[1])**2+(P.p[j*3+2]-q[2])**2;if(e<bd){bd=e;bi=j}}return[P.B3[bi*3],P.B3[bi*3+1],P.B3[bi*3+2]]};
       const n=b3.norm(b3.add(nn(a),nn(b))),t=b3.norm(b3.sub(b,a)),s=b3.mul(b3.cross(n,t),.2),o=b3.mul(n,.09),e=b3.mul(t,.1),q=[b3.add(b3.sub(b3.sub(a,s),e),o),b3.add(b3.add(b3.sub(b,s),e),o),b3.add(b3.add(b3.add(b,s),e),o),b3.add(b3.sub(b3.add(a,s),e),o)].map(v=>put(v,n,k,c,2));I.push(q[0],q[1],q[2],q[0],q[2],q[3])}}
-  let H0=0;for(const P of M.parts)for(let i=1;i<P.p.length;i+=3)H0=Math.max(H0,P.p[i]);const ST=B3_E.monFace(name,D.st,H0);b3Talks(D);const LK=D.looks||null,own=new Set();if(LK)for(const k in LK)for(const q of LK[k])if(!ST[q[0]][8])own.add(q[0]);
+  let H0=0;for(const P of M.parts)for(let i=1;i<P.p.length;i+=3)H0=Math.max(H0,P.p[i]);const ST=B3_E.monFace(name,D.st,H0);b3Talks(D);b3Halves(D);const LK=D.looks||null,own=new Set();if(LK)for(const k in LK)for(const q of LK[k])if(!ST[q[0]][8])own.add(q[0]);
   // (own: a mouth that some look changes. It is drawn with the eyes, not with the skin)
   const as=(s,q)=>stamp(...s.slice(0,8),q?B3_E.facePaint(q[2],!!q[1]):s[9],q?undefined:s[10],s[12]),group=(k,blink)=>ST.forEach((s,i)=>{const q=k&&LK&&LK[k]&&LK[k].find(e=>e[0]===i);if(!s[8]&&!own.has(i))return;if(q)as(s,q);else if(blink&&s[8])stamp(...s.slice(0,7),s[8],null,s[10]);else as(s)});
   ST.forEach((s,i)=>{if(!s[8]&&!own.has(i))as(s)});const nOpen=I.length;group();const nShut=I.length;group("shut",true);const nEnd=I.length,looks={};if(LK)for(const k in LK)if(k!=="shut"){const a=I.length;group(k);looks[k]=[a,I.length]}
@@ -5414,7 +5416,9 @@ const padded=dt=>{hear();const all=pads1(),g=all.length?theirs(all.find(g=>g.map
   // where one goes from thing to thing the stick does it as well as the cross, and held it goes on
   if(steps){if(!way&&l>.55)way=Math.abs(x)>Math.abs(y)?(x>0?"right":"left"):y>0?"down":"up";if(!way)gp.again=null;else if(!gp.again||gp.again.way!==way||(gp.again.t-=dt)<0){const first=!gp.again||gp.again.way!==way;gp.again={way,t:first?.38:.12};const L=padDown(way,-1,bookNow());for(const c of L){padKey("keydown",c);padKey("keyup",c)}}}else gp.again=null;
   const is=k=>[...held1.keys()].some(b=>gp.role[b]===k);
-  if(!book&&(is("l")||is("r")))nearer(Math.exp((is("l")?1:-1)*dt*1.3))};
+  // (a short press on one of them may be for something else, FOLDS.turn in packs/isles/folds.js: only held do they bring the camera nearer)
+  gp.near=!book&&(is("l")||is("r"))?(gp.near||0)+dt:0;
+  if(gp.near>.28)nearer(Math.exp((is("l")?1:-1)*dt*1.3))};
 // The beat. seen: how long the screen takes from one picture to the next; pace: how long we do. A phone that shows 120 a second gets every second one: an even 60 looks smoother than whatever it could just about manage, and stays cool. One that shows 90 gets them all, and half of them if it can't keep up
 // a moment goes by: what the hands do (keys, stick, controller), and all the rest. The picture is another matter
 const move=dt=>{
