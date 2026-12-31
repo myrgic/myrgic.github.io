@@ -1,11 +1,7 @@
 // Who lives on the islands (tools/blender/locals.py): one or two to an island, where they stand, what they say, what they like to be given, and the one thing one can do with them there. They are friends like the others: bonds are kept as for anybody (isles.js, bond), and Mossy, Nettle and Madam Tuppence are counted among them. To add one: a model, a line in L, and if it is something new to do, an entry in DO. Kept in S.locals: {who: {met, day, gave, won, h}}.
 "use strict";
 const LOCALS = (() => {
-  Object.assign(HD_MONS, HD_LOCALS);
-  for (const n in HD_LOCALS) {
-    MON_FACE[n] = HD_LOCALS[n].face;
-    MON_STANCE[n] = HD_LOCALS[n].stance;
-  }
+  MODELS.add(HD_LOCALS);
   const TAU = Math.PI * 2,
     // isle, at: from its middle; size; likes: what is in one's bag; do: in DO
     L = {
@@ -869,7 +865,8 @@ const LOCALS = (() => {
       // (she needs a moment to turn round, and one is let slide to a stop)
       if (X.look && X.seen > 0.5 && m.amp > 0.35 && l > 9) {
         X.hits++;
-        SOUND.ui("off");
+        // (the last time is heard as it is lost)
+        if (X.hits <= 3) SOUND.ui("off");
         if (X.hits > 3) lost(b, "I saw you four times. You are a very loud person. I like it.");
         else {
           H.say(b, H.fresh(["I saw that.", "Your left foot. Back you go.", "Statues don't have elbows that do that."]));
@@ -955,7 +952,7 @@ const LOCALS = (() => {
   };
   const scene = (s, out) => {
     for (const q of bits) out.dot(q.p, 0.75, q.c, 1 - q.t / q.l, { s: 2, add: 0.8 });
-    if (AWAY.on || SWIM.under || INDOORS.inside) return;
+    if (DOING.hidden()) return;
     const eye = s.cam.eye,
       V = A.b3;
     for (const [k, b] of B) {
@@ -1046,7 +1043,7 @@ const LOCALS = (() => {
             out.dot([p[0], y + 0.5 + n * 2.4 + (now ? Math.sin(T * 4 + n) * 0.4 : 0), p[1]], (q[2] || 3) * (1.1 - n * 0.2), X.c, now ? 0.95 - n * 0.25 : 0.35, { s: 6, lie: 1 }); // prettier-ignore
       });
   };
-  // under Friends: those one has met on the islands, and how close one is
+  // under Islanders: those one has met on the islands, and how close one is
   const page = p => {
     const M = [...Object.keys(L).filter(k => of(k).met), ...Object.keys(OLD).filter(k => (H.S.bonds || {})[H.pair(k)])],
       el = H.el;

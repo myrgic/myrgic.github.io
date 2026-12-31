@@ -130,7 +130,7 @@ const GLASS = (() => {
     shut: () => {
       if (!X) return;
       const st = A.st;
-      if (st.me.act === "spy") H.rest(st.me);
+      if (st.me.act === "spy") GETABOUT.rest(st.me);
       [st.pitch, st.zoom] = X.was;
       st.yaw = X.yaw;
       X = null;
@@ -210,7 +210,7 @@ const GLASS = (() => {
       for (const b of L) {
         const m = s.mons.find(q => q.who === b.id && q.name === b.name);
         if (!m || !m.pose) continue;
-        const p = H.hands(m, 1),
+        const p = DRAWN.hands(m, 1),
           k = b.size / 16;
         s.world.push({ m: mesh(), M: b3.trs([p[0] - Math.sin(b.yaw) * k, p[1] + 0.3 * k, p[2] - Math.cos(b.yaw) * k], b.yaw, k, 0) }); // prettier-ignore
       }

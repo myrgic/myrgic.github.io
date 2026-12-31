@@ -254,7 +254,7 @@ const CONSTELLATION = (() => {
     if ((await PACKS.sum(t)) !== p.sum) throw new Error("It came over damaged. Try again in a moment.");
     const r = await PACKS.add(t);
     if (r.problems) throw new Error(r.problems[0]);
-    H.toast(r.more || "It is there once your isles have loaded again: Settings, Packs.", p.name);
+    H.toast(r.more || "It is there once your isles have loaded again: Create, Packs.", p.name);
   };
   const packRows = () => {
     const own = PACKS.list,
@@ -358,15 +358,10 @@ const CONSTELLATION = (() => {
     const packs = packRows();
     if (packs.length) L.push(el("h3", "", "Packs in " + now.name), ...packs);
     const out = el("button", "", "Leave it");
-    out.onclick = () => {
-      if (out.dataset.sure) {
-        leave();
-        draw(true);
-      } else {
-        out.dataset.sure = 1;
-        out.textContent = "Sure? You need its link to come back";
-      }
-    };
+    PRESS.twice(out, "Sure? You need its link to come back", () => {
+      leave();
+      draw(true);
+    });
     L.push(el("div", "row", out));
     return L;
   };

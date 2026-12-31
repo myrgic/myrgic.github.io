@@ -184,7 +184,7 @@ const LEND = (() => {
       T.home(
         "They play with " +
           n +
-          ", and that can't be sent. Ask them for the file, load it under Settings, Packs, and come again.",
+          ", and that can't be sent. Ask them for the file, load it under Create, Packs, and come again.",
       );
       return;
     }
@@ -294,7 +294,7 @@ const LEND = (() => {
                 // (one that its own author made anew takes the place of the one I have)
                 const older = PACKS.list.some(o => o.pack.id === q.id && !COURIER.newer(JSON.parse(q.text), o.pack)),
                   r = older
-                    ? { problems: ["You have another version of it. Remove that one first, under Settings, Packs."] }
+                    ? { problems: ["You have another version of it. Remove that one first, under Create, Packs."] }
                     : await PACKS.add(q.text);
                 if (!r.problems) q.text = "";
                 H.toast(

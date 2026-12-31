@@ -3,11 +3,7 @@
 // In the save: S.chess {level: how hard Rook tries (0 to 3), won, lost, drawn, kept: a game one got up from}. Author: wingnut.
 "use strict";
 const CHESS = (() => {
-  Object.assign(HD_MONS, HD_CHESS);
-  for (const n in HD_CHESS) {
-    MON_FACE[n] = HD_CHESS[n].face;
-    MON_STANCE[n] = HD_CHESS[n].stance;
-  }
+  MODELS.add(HD_CHESS);
   const C = CHESSRULES,
     ROOK = -1,
     SQ = 6,
@@ -154,7 +150,7 @@ const CHESS = (() => {
       const old = Math.max(0, G.L.length - 1);
       set(replay(G.L.slice(0, shownN === G.n ? G.L.length : old)));
       shownN = G.n;
-      shownL = shownN === G.n && men.done !== undefined ? men.done : old;
+      shownL = old;
       last = G.L[shownL - 1] || null;
       done = 0;
     }

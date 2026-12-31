@@ -138,7 +138,7 @@ const DRIFT = (() => {
     ];
   };
   const scene = (s, out) => {
-    if (AWAY.on || H.visiting() || SWIM.under || INDOORS.inside) return;
+    if (H.visiting() || DOING.hidden()) return;
     const V = A.b3,
       e = s.cam.eye,
       night = H.g.tod === "night",

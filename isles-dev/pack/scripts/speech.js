@@ -1,5 +1,6 @@
 // What is said over somebody's head or in the box at the foot of the picture, which of their lines it is, and the notes at the top. What there is to say stands in words.js.
 //   SPEECH.say(b, text, secs, bang, who)   b says it, for so many seconds. bang: a cry and no sentence
+//   SPEECH.aside(b, text)    the same for somebody who is only there for a while, at the table or by the fire: nobody else over hears it, and it is there at once
 //   SPEECH.lineOf(b, ctx)     something b would say, by who they are, the hour and the weather. ctx: a list of W.lines that fits just now
 //   SPEECH.fresh1(L)          one of L, and not one of the last seventy while there is another. told: those
 //   SPEECH.toast(t, img, b)   a note: b is its heading. SPEECH.tick(dt) takes it away again
@@ -42,6 +43,15 @@ const SPEECH = (() => {
     g.says.push({ b, el, t: secs, box: near, text, who });
     TOGETHER.said(b, text, bang);
     SOUND.talk(b, text);
+  };
+  const aside = (b, t) => {
+    g.says = g.says.filter(s => s.b !== b || (s.el.remove(), false));
+    const e = document.createElement("div");
+    e.className = "say";
+    e.textContent = t;
+    document.getElementById("says").append(e);
+    g.says.push({ b, el: e, t: 2.2 + t.length * 0.035 });
+    SOUND.talk(b, t);
   };
   const lineOf = (b, ctx) => {
     const q = W.quirk[b.name],
@@ -91,6 +101,7 @@ const SPEECH = (() => {
     told,
     fresh1,
     say,
+    aside,
     lineOf,
     toast,
   };

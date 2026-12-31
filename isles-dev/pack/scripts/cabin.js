@@ -241,7 +241,8 @@ const CABIN = (() => {
   };
   // ---- going below, and up again
   const enter = () => {
-    if (AWAY.on || !H.g.aboard || H.g.line) return;
+    // (not in a friend's boat before the captain has seen one there: a no would not reach anybody below, and coming up one would sit in a seat that nobody gave)
+    if (AWAY.on || !H.g.aboard || H.g.line || (H.g.unsure && H.g.riding === 0)) return;
     was = { o: H.ship() };
     AWAY.go(place);
   };
@@ -349,7 +350,7 @@ const CABIN = (() => {
         ["f_dragon", ((H.S.sky || {}).best || 0) > 0],
         ["f_angler", !!H.S.below],
         ["f_seraph", !!H.S.above],
-        ["d_chest", ((H.S.sunk || {}).got || []).length > 2],
+        ["d_chest", SWIM.opened > 2],
       ];
       F.forEach(([n, got], k) => got && s.mons.push(H.thing("cb" + k, n, V.trs([-W / 2 + 3.4, n[0] === "d" ? 15 : 14.4, 12.5 - k * 5.4], Math.PI / 2, Array(3).fill(n[0] === "d" ? 0.62 : 0.58))))); // prettier-ignore
       s.mons.push(H.thing("cbg", "w_gramophone", V.trs([-33, 0, -20], 0.7, [0.8, 0.8, 0.8])));

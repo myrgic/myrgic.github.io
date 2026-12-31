@@ -5,7 +5,7 @@
 //   HELD.give(kind)           one out of nowhere into my hand; HELD.away() puts it back there
 //   HELD.takes(side, p), drops by itself when the fist opens, HELD.holds(side), HELD.of(side)
 //   HELD.heard(i, m)          what a friend says (together.js). n goes up with every hand it goes through: the highest is right
-// yard.js has its coconuts here, cairn.js its stones, locals.js the hammer of the forge. isles.js calls start, tick, scene, offer. Without a headset one holds a thing in one's right hand. Author: rivet.
+// yard.js has its coconuts here, cairn.js its stones, locals.js the hammer of the forge. isles.js calls start and tick, picture.js scene, offers.js offer. Without a headset one holds a thing in one's right hand. Author: rivet.
 "use strict";
 const HELD = (() => {
   const { add, sub, mul, len, norm, cross } = b3,

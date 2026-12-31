@@ -88,7 +88,7 @@ const BAG = (() => {
           id = n + s;
         if (!turned.has(id)) {
           if (turned.size > 90) turned.clear();
-          turned.set(id, H.portrait(n, 160, -0.5 + (s / TURNS) * Math.PI * 2));
+          turned.set(id, ICONS.portrait(n, 160, -0.5 + (s / TURNS) * Math.PI * 2));
         }
         im.src = turned.get(id);
       },
@@ -895,9 +895,9 @@ const BAG = (() => {
         el(
           "div",
           "threefold",
-          H.found(N.filter(k => S.seen[k]).length, N.length, "seen"),
-          H.found(N.filter(k => S.got[k]).length, N.length, "caught"),
-          H.found(N.filter(k => (S.gold || {})[k]).length, N.length, "shiny"),
+          BOOK.found(N.filter(k => S.seen[k]).length, N.length, "seen"),
+          BOOK.found(N.filter(k => S.got[k]).length, N.length, "caught"),
+          BOOK.found(N.filter(k => (S.gold || {})[k]).length, N.length, "shiny"),
         ),
         el(
           "p",
@@ -995,7 +995,7 @@ const BAG = (() => {
             const b = press(
               "it",
               () => H.take(t),
-              H.pic(H.sight(t.id)),
+              BOOK.pic(BOOK.sight(t.id)),
               el("b", "", t.name),
               el("small", "", LURES.says(t.id)),
             );
@@ -1012,7 +1012,7 @@ const BAG = (() => {
                 el(
                   "div",
                   "it",
-                  H.pic(q.pic),
+                  BOOK.pic(q.pic),
                   el("b", "", q.name + (q.n > 1 ? " × " + q.n : "")),
                   el("small", "", q.say),
                 ),

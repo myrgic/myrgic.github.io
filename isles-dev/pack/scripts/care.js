@@ -29,7 +29,7 @@ const CARE = (() => {
       const q = H.S.pets;
       if (!q || q !== own) {
         const paid = q && Array.isArray(q.paid) ? q.paid.filter(k => typeof k === "string") : [];
-        own = H.S.pets = Object.assign(PET.heal(q), { paid });
+        own = H.S.pets = UNREAD.part("pets", q || undefined, q => Object.assign(PET.heal(q), { paid }), PET.later(q));
       }
       return PET.right(own, minute());
     },

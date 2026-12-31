@@ -1,4 +1,4 @@
-// Penguin bowling on Cold Comfort: down the hill on the sledge, over the ice, and into ten penguins, who don't mind. Three goes. The sledge is moved by the ground alone (it rolls the way the hill falls, and leaves it where it drops away); whatever meets on the ice is a round thing with a weight. isles.js calls start, tick, drive, scene, eye, offer. In the save: S.sled {best}. Author: wingnut.
+// Penguin bowling on Cold Comfort: down the hill on the sledge, over the ice, and into ten penguins, who don't mind. Three goes. The sledge is moved by the ground alone (it rolls the way the hill falls, and leaves it where it drops away); whatever meets on the ice is a round thing with a weight. It signs in with plays.js, which says what is called when. In the save: S.sled {best}. Author: wingnut.
 "use strict";
 const SLED = (() => {
   const { add, mix } = b3,
@@ -481,3 +481,4 @@ const SLED = (() => {
     },
   };
 })();
+PLAYS.add("sled", SLED);

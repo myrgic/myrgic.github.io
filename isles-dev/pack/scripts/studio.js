@@ -18,15 +18,12 @@ const STUDIO = (() => {
     if (r.problems) return ((figure.why = r.problems), null);
     const G = r.built,
       name = "studio_" + ++n;
-    HD_MONS[name] = G.D;
-    MON_M[name] = { D: G.D, front: G.front, parts: G.parts };
-    MON_FACE[name] = G.face;
-    MON_STANCE[name] = G.D.stance;
+    MODELS.built(name, G);
     return { name, model: r.model };
   };
   const forget = name => {
     if (!name) return;
-    for (const o of [HD_MONS, MON_M, MON_FACE, MON_STANCE]) delete o[name];
+    MODELS.drop(name);
     A.forget(name);
   };
 
@@ -798,7 +795,7 @@ const STUDIO = (() => {
     scene,
     figure,
     // (for a kit's own pages)
-    tools: { change, settle: settleSlide, firm: () => !X || firm(), page, pose, strip, slider, tile, act, icon, svg, walks, tallness, look: v => (X.near = v ? { v, t: 4 } : null) }, // prettier-ignore
+    tools: { change, shown: SHOWN, settle: settleSlide, firm: () => !X || firm(), page, pose, strip, slider, tile, act, icon, svg, walks, tallness, look: v => (X.near = v ? { v, t: 4 } : null) }, // prettier-ignore
     get on() {
       return !!X;
     },

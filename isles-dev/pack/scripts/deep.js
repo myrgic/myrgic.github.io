@@ -1,11 +1,7 @@
 // What there is to find in the sea, besides the chests (swim.js): off every island something lies on the ground, with clams about it that have a pearl in them for whoever is quick; and those who live there: a turtle that takes one along, mantas, jellyfish, seahorses, and a whale that goes by. Kept in S.deep: {found: [which], pearls: {clam: the day}, rode}.
 "use strict";
 const ABYSS = (() => {
-  Object.assign(HD_MONS, HD_DEEP);
-  for (const n in HD_DEEP) {
-    MON_FACE[n] = HD_DEEP[n].face;
-    MON_STANCE[n] = HD_DEEP[n].stance;
-  }
+  MODELS.add(HD_DEEP);
   const TAU = Math.PI * 2,
     { mix, mul } = b3,
     hx = b3.hex,
@@ -548,12 +544,7 @@ const ABYSS = (() => {
         );
       return greys.get(n);
     };
-  const WHO = [
-    ["duke", "think"],
-    ["rince", "wave"],
-    ["bobobson", "flex"],
-    ["vroku", "cheer"],
-  ];
+  const WHO = [];
   for (const [id, [n, act]] of Object.entries(RESIDENTS.each("statue"))) WHO.splice(n, 0, [id, act]);
   const scene = (s, o) => {
     const on = SWIM.on;

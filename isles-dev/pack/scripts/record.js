@@ -156,7 +156,12 @@ const RECORD = (() => {
       go: () => true,
       gone: () => true,
     },
-    // (what the other one did, in a battle between two pages)
+    // who settled what the other side did, if an agent plays there (minding.js): [by whom, after how many seconds, of how many it had]. "mind" is the agent, "clock" what is done for one that didn't answer in time. Null if it isn't known: friends say nothing of it, and older records and pages don't have it
+    settled = v =>
+      Array.isArray(v) && ["mind", "clock"].includes(v[0]) && [v[1], v[2]].every(n => whole(n) && n < 1000)
+        ? v.slice(0, 3)
+        : null,
+    // (what the other one did, in a battle between two pages. Who settled it comes after that, and changes nothing)
     fits = d =>
       Array.isArray(d) &&
       typeof d[0] === "string" &&
@@ -238,9 +243,9 @@ const RECORD = (() => {
     return {
       ...{ name, like, at, on, who, seed, tough, more: much, first, wild: !!r.wild },
       hp: r.hp.slice(),
-      did: r.did.map(d => d.slice(0, 3)),
+      did: r.did.map(d => (d[0] === "they" && settled(d[3]) ? [...d.slice(0, 3), settled(d[3])] : d.slice(0, 3))),
       ...q,
     };
   };
-  return { V, RULES, begin, play, table, open };
+  return { V, RULES, begin, play, table, open, settled };
 })();

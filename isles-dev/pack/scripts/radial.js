@@ -3,7 +3,7 @@
 //   RADIAL.open(list), RADIAL.shut()     list: () => [{name, sign (see `sign`), run, hue: a colour of its own, shuts: it is done with even if it has an on, more: () => list, on: () => is it so already, dial: {get, set, name}}]
 //   RADIAL.stick(x, y, dt)              right and down are more than 0, as a controller says it
 //   RADIAL.take(), RADIAL.back()         the chosen one; one step back, or shut
-// more: another wheel behind it. dial: up and down with the stick turns something from 0 to 1 for as long as one likes, and a press keeps it. isles.js says what is on it (`wheel` there), headset.js hangs it up. Author: rivet.
+// more: another wheel behind it. dial: up and down with the stick turns something from 0 to 1 for as long as one likes, and a press keeps it. keys.js says what is on it (`wheel` there), headset.js hangs it up. Author: rivet.
 "use strict";
 const RADIAL = (() => {
   const TAU = Math.PI * 2,

@@ -356,17 +356,8 @@ const CREW = (() => {
       ),
       ...L.map(k => {
         const who = (f.names || {})[k] || "A friend",
-          b = act(
-            "Take out",
-            () => {
-              if (b.dataset.sure) say(k, "").then(() => H.show("lands"));
-              else {
-                b.dataset.sure = 1;
-                b.textContent = "Sure? They keep the packs they have";
-              }
-            },
-            "Take out: " + who,
-          );
+          b = act("Take out", null, "Take out: " + who);
+        PRESS.twice(b, "Sure? They keep the packs they have", () => say(k, "").then(() => H.show("lands")));
         return el("div", "pair", who, el("div", "row", b));
       }),
     ];

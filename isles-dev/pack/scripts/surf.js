@@ -1,4 +1,4 @@
-// Surfing, from any surfboard that stands by the sea: one long wave round the island. Whoever slides down its face gains speed and whoever climbs loses it; over the lip one flies, and can turn in the air, as long as the board points ahead again when it comes down. Behind comes the foam, faster and faster. isles.js calls start, tick, drive, scene, eye, offer. In the save: S.surf {best}. Author: wingnut.
+// Surfing, from any surfboard that stands by the sea: one long wave round the island. Whoever slides down its face gains speed and whoever climbs loses it; over the lip one flies, and can turn in the air, as long as the board points ahead again when it comes down. Behind comes the foam, faster and faster. It signs in with plays.js, which says what is called when. In the save: S.surf {best}. Author: wingnut.
 "use strict";
 const SURF = (() => {
   const { add, mul, mix, smooth } = b3,
@@ -492,3 +492,4 @@ const SURF = (() => {
     },
   };
 })();
+PLAYS.add("surf", SURF);

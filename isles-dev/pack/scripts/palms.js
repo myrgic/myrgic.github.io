@@ -1,6 +1,6 @@
 // What hands do when they meet, for whoever has a headset on and whoever stands before them: a high five and a fist bump with a friend or with somebody who lives here, two mugs that clink, a sip, and a wave that is understood as one. Nobody presses anything. Each page sees it for itself, out of where the hands are (HEADSET.hand, HEADSET.hands), and whoever sees it first says so to the others.
 //   PALMS.tick(dt), PALMS.scene(s, out), PALMS.lifted()   who of those who live here holds a hand up to mine just now
-// Whoever lives here holds a hand up when one holds an open one up to them, high and not far off, for a moment. isles.js calls all of it. Author: rivet.
+// Whoever lives here holds a hand up when one holds an open one up to them, high and not far off, for a moment. isles.js calls tick, picture.js scene. Author: rivet.
 "use strict";
 const PALMS = (() => {
   const { add, sub, mul, mix, len, norm } = b3,

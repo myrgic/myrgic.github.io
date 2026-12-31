@@ -19,7 +19,7 @@ const BOT = (() => {
     WHO = str(
       "leave it out or name the current character ID to use the player's own body. Or somebody of the player's who lives here, such as cog: then it is that body, as far as the player allows",
     ),
-    OWN = ["look", "see", "wait", "reflex", "go", "do", "say", "stop", "cards", "critters", "osc", "land"], // (the words a seat has too, that the player's body knows)
+    OWN = ["look", "see", "wait", "reflex", "routine", "go", "do", "say", "stop", "cards", "critters", "osc", "land"], // (the words a seat has too, that the player's body knows)
     BY_NAME = ["start", "isles", "eidolon", "draw"];
   let H = null,
     A = null,
@@ -85,7 +85,7 @@ const BOT = (() => {
         t.name === "do"
           ? 'Do one of the things look says you can do, in those words ("Talk to Rince", "Fish", "Pull!", "Row out", "Go ashore", wave, sit, jump). With who: wave, cheer, dance, laugh, flex, sit, think, sleep, jump, fish, use, join music, leave music, board or leave boat.'
           : t.name === "go"
-            ? 'Go to somebody or somewhere: a name, a place or an island from look, a way such as "30 north", or "x,z" (x goes east, z south). On foot, or steering when you have a boat. To another island: go to boat, do what it offers, go to the island, and do "Go ashore". With another body, the ferry is taken by itself.'
+            ? 'Go to somebody or somewhere: a name, a place or an island from look, a way such as "30 north", or "x,z" (x goes east, z south). On foot, or steering when you have a boat. To another island: go to boat, do what it offers, go to the island, and do "Go ashore". Or go to dock and do "Speedboat to" with its name: Captain Bill takes you there, wherever your boat is. With another body, the ferry is taken by itself.'
             : t.name === "cards"
               ? t.description +
                 " Own body: actions are submitted to the real player chair; call look again for the result."
@@ -206,7 +206,7 @@ const BOT = (() => {
   const minds = new Set();
   const mind = id => {
     if (minds.has(id)) return SEAT.get(id);
-    if (EIDOLONS.awake(id)) throw new Error("Another agent thinks for them just now.");
+    if (!EIDOLONS.free(id)) throw new Error("Another agent thinks for them just now.");
     const seat = EIDOLONS.wake(id, { name: "an agent on this page", start: () => {}, stop: () => minds.delete(id) });
     minds.add(id);
     return seat;
@@ -250,9 +250,10 @@ const BOT = (() => {
   // ---- moving the player's own body. The player's hands come first
   const steer = hands => {
     const F = FEET.made;
-    if (!F || !acting) return null;
+    if (!F || !(acting || F.routine.going)) return null;
     if (hands) {
       mine(false);
+      F.routine.end("You have taken over.");
       F.disarm("the player has taken over.");
       if (F.on()) F.over(false, "The player has taken over and walks by hand.");
       return null;
@@ -289,7 +290,7 @@ const BOT = (() => {
     if (at - now > 8000) return not("Not so fast: let others get a word in.");
     told = at;
     if (at > now) await wait(at - now);
-    if (!acting) return not(OFF);
+    if (!acting && !(FEET.made && FEET.made.routine.going)) return not(OFF);
     // (the player may have walked by hand while this waited: the words are the agent's all the same)
     mine(true);
     TOGETHER.speak(t);
@@ -312,6 +313,10 @@ const BOT = (() => {
     },
     reflex: a => {
       const r = FEET.get().reflex(a, speak);
+      return { text: r.text, isError: !r.ok };
+    },
+    routine: a => {
+      const r = ROUTINE.tool(FEET.get().sayer(speak).routine, a);
       return { text: r.text, isError: !r.ok };
     },
     stop: () => {
@@ -540,6 +545,7 @@ const BOT = (() => {
           if (
             ["go", "do", "say"].includes(name) ||
             (name === "reflex" && args.then) ||
+            (name === "routine" && args.what !== "look") ||
             (["cards", "critters"].includes(name) && args.what.trim().toLowerCase() !== "look")
           )
             mine(true);

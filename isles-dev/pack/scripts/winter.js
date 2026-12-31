@@ -14,8 +14,7 @@ const WINTER = (() => {
       [0.4, 0.8, 1],
       [0.55, 1, 0.5],
       [1, 0.5, 0.85],
-    ],
-    prints = [];
+    ];
   let H = null,
     A = null,
     T = 0,
@@ -159,7 +158,6 @@ const WINTER = (() => {
     if (on()) {
       quarrel(dt);
     }
-    for (let k = prints.length - 1; k >= 0; k--) if ((prints[k].t += dt) > 50) prints.splice(k, 1);
   };
   // ---- snowballs. One goes where whoever throws it looks, and a little toward the nearest one there; whoever is hit throws back
   const balls = [],
@@ -316,7 +314,7 @@ const WINTER = (() => {
           if (Math.random() < 0.5) H.say(o, H.fresh(H.words.lines.snowhit));
         } else {
           H.say(o, o.guest ? H.pick(o.guest.say) : H.fresh(H.words.lines.snowhit));
-          H.face(o, b.by);
+          GETABOUT.face(o, b.by);
           if (o.act === "sleep") o.stop = true;
           // (nobody who fishes puts the rod down for it, nor does the owl)
           if (!o.guest && !o.fishing && owed.length < 3 && (b.by === A.st.me || Math.random() < 0.6)) {
@@ -365,8 +363,8 @@ const WINTER = (() => {
       m = A.st.me;
     A.strike(m, "cheer");
     SOUND.chime();
-    if (t) H.toast("It's under Create. There's another here tomorrow.", null, t.name + "!");
-    else H.toast(H.pick(H.words.presents), null, "A present");
+    if (t) SPEECH.toast("It's under Create. There's another here tomorrow.", null, t.name + "!");
+    else SPEECH.toast(H.pick(H.words.presents), null, "A present");
     H.log(t ? "Opened a present: " + t.name.toLowerCase() + "." : "Opened a present under the tree.");
     H.wish("A present under the tree");
     H.keep();
@@ -374,15 +372,6 @@ const WINTER = (() => {
   const scene = (s, out) => {
     if (!on()) return;
     s.snow = [H.ember.x, H.ember.z, H.ember.r * 1.25, 1];
-    for (const p of prints)
-      for (const e of [-0.45, 0.35])
-        out.dot(
-          [p.x + Math.sin(p.w) * e * p.k, p.y + 0.3, p.z + Math.cos(p.w) * e * p.k],
-          (e > 0 ? 0.85 : 0.65) * p.k,
-          [0.6, 0.69, 0.9],
-          0.75 * Math.min(1, (50 - p.t) / 15),
-          { s: 1, add: 0, lie: 1 },
-        );
     for (const b of [
       ...balls,
       ...Object.keys(inHand)
@@ -429,7 +418,6 @@ const WINTER = (() => {
     scene,
     wind,
     TREE,
-    prints,
     balls,
   };
 })();

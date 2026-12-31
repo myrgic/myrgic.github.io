@@ -1,13 +1,7 @@
 // High Tide, the island where Mossy grows weed, and so can you. By hand, and all of it to be seen: a bed is dug, something is put in it, it wants water, topping and now and then somebody shooed off it, it is snipped when the ring closes, carried to the shed in armfuls, hung on the lines, and put in jars. A jar is sold over Mossy's counter or sat down with, with whichever piece you like best, and whoever is near. A strain is a palette and a few numbers: to add one, add it to STRAINS. Kept in S.green: {know, beds, hung, arms, jars, own, use, sow, xp, met, best}. The models are tools/blender/green.py. Author: wingnut.
 "use strict";
 const GREEN = (() => {
-  for (const L of [HD_GREEN]) {
-    Object.assign(HD_MONS, L);
-    for (const n in L) {
-      MON_FACE[n] = L[n].face;
-      MON_STANCE[n] = L[n].stance;
-    }
-  }
+  MODELS.add(HD_GREEN);
   HD_MONS.d_brownie = HD_GREEN.s_brownie;
   const TAU = Math.PI * 2,
     // from the middle of High Tide, plainly by x and z
@@ -410,7 +404,7 @@ const GREEN = (() => {
   const level = () => 1 + Math.floor(Math.sqrt(mine().xp / 12)),
     place = i => [isle.x + BEDS[i][0], isle.z + BEDS[i][1]],
     glass = i => i > 11,
-    here = () => !!isle && H.g.isle === isle && !AWAY.on && !INDOORS.inside && !SWIM.on && !H.g.aboard && !WYRM.up,
+    here = () => !!isle && H.g.isle === isle && !DOING.off(),
     // whose garden it is: mine, or that of whoever I visit, as they last said it was
     plot = () =>
       H.visiting() ? sum || (sum = { beds: BEDS.map(() => null), own: {}, sow: "haze", hung: [] }) : mine(),
@@ -1353,7 +1347,7 @@ const GREEN = (() => {
     c.to = c.to.map((v, i) => v + (to[i] - v) * e);
   };
   const eye = () =>
-    X && X.fire && !MOMENTS.with(A.st.me) && X.t > 0
+    X && X.fire && !MOMENTS.on && X.t > 0
       ? {
           eye: [Math.sin(X.cam.a) * X.cam.r, ground(0, 0) + X.cam.h, Math.cos(X.cam.a) * X.cam.r],
           to: X.cam.to,
@@ -1703,7 +1697,6 @@ const GREEN = (() => {
           );
           b.onclick = () => {
             G.use = k;
-            SOUND.ui("on");
             H.keep();
             H.show("garden");
           };
@@ -1974,7 +1967,7 @@ const GREEN = (() => {
       }
     }
     sight(s, out);
-    if (AWAY.on || SWIM.under || INDOORS.inside || d > A.afar(1500)) return;
+    if (DOING.hidden() || d > A.afar(1500)) return;
     // the tower, which is seen from anywhere
     {
       const [x, z] = at(TOWER),

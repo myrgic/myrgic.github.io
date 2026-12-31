@@ -172,6 +172,24 @@ const SOUND = (() => {
         [784, 0, 0.09, 0.06],
         [523, 0.06, 0.14, 0.06],
       ],
+      // something chosen or switched, and off again; something that went well, and something that can't be had
+      on: [
+        [659, 0, 0.07, 0.06],
+        [988, 0.05, 0.12, 0.05],
+      ],
+      off: [
+        [587, 0, 0.08, 0.06],
+        [392, 0.06, 0.14, 0.055],
+      ],
+      good: [
+        [784, 0, 0.1, 0.06],
+        [988, 0.07, 0.1, 0.06],
+        [1319, 0.14, 0.26, 0.055],
+      ],
+      no: [
+        [330, 0, 0.09, 0.07],
+        [294, 0.09, 0.14, 0.065],
+      ],
       coin: [[1568 + Math.random() * 60, 0, 0.05, 0.03]],
       land: [
         [392, 0, 0.3, 0.06],
@@ -263,6 +281,27 @@ const SOUND = (() => {
     const v = 0.05 * (0.25 + far(x, z, 420));
     note(620, 1.35, v, { bend: 2.6, soft: 0.2 });
     puff(2600, 1.5, 0.9, v * 0.8);
+  };
+  // a small steamer's whistle, twice: three notes at once, and the steam with them
+  const toot = (x, z) => {
+    const v = 0.05 * (0.25 + far(x, z, 420));
+    for (const [at, long] of [
+      [0, 0.22],
+      [0.34, 0.8],
+    ]) {
+      for (const hz of [523, 659, 784]) note(hz, long, v * 0.6, { at, soft: 0.05 });
+      puff(2400, 1.2, long, v * 0.6, "bandpass", null, at);
+    }
+  };
+  // a cat that is being stroked: in, and out a little lower, each a row of small beats
+  const purr = (x, z) => {
+    const v = 0.3 * (0.2 + far(x, z, 60));
+    for (let k = 0; k < 24; k++) {
+      const at = k * 0.043 + (k > 11 ? 0.06 : 0),
+        w = Math.sin((((k % 12) + 1) / 13) * Math.PI);
+      note(k > 11 ? 58 : 66, 0.045, v * w, { type: "triangle", at });
+      puff(k > 11 ? 260 : 330, 1.1, 0.035, v * w * 0.5, "bandpass", null, at);
+    }
   };
   const boom = (x, z) => {
     const v = 0.25 + far(x, z, 420);
@@ -602,6 +641,20 @@ const SOUND = (() => {
     ease(N.wind.g, 0.015, dt);
     ease(N.wind.f, 420 + 90 * Math.sin(T * 0.9), dt);
   };
+  // below in a ship: the sea, through her planks. (And no rain: the weather stands still for whoever is below, and a shower would never end)
+  const berth = dt => {
+    for (const n of ["wash", "wash2", "fire", "rumble", "rain", "rain2"]) ease(N[n].g, 0, dt);
+    ease(N.swell.g, 0.13 + 0.06 * Math.sin(T * 0.7), dt);
+    ease(N.wind.g, 0.01, dt);
+    ease(N.wind.f, 300 + 60 * Math.sin(T * 0.9), dt);
+  };
+  // under the big nut: next to nothing. A little air, down the thread
+  const hollow = dt => {
+    for (const n of ["swell", "wash", "wash2", "fire", "rain", "rain2"]) ease(N[n].g, 0, dt);
+    ease(N.rumble.g, 0.03, dt);
+    ease(N.wind.g, 0.012, dt);
+    ease(N.wind.f, 260 + 40 * Math.sin(T * 0.4), dt);
+  };
   const tick = dt => {
     T += dt;
     if (!C || !N || (C.state === "suspended" && !C.startRendering)) return;
@@ -619,7 +672,11 @@ const SOUND = (() => {
           ? city(dt)
           : AWAY.id === "greenhorn"
             ? strand(dt)
-            : below(dt, g);
+            : AWAY.id === "cabin"
+              ? berth(dt)
+              : AWAY.id === "workshop"
+                ? hollow(dt)
+                : below(dt, g);
     // how near the water: 1 at its edge, less inland, and out at sea more of the swell than of the wash
     let shore = 1e9;
     for (const i of I.L) shore = Math.min(shore, Math.abs(I.out(i, m.x, m.z) - 1) * i.r);
@@ -815,6 +872,8 @@ const SOUND = (() => {
     buzz: safe(buzz),
     door: safe(door),
     boom: safe(boom),
+    toot: safe(toot),
+    purr: safe(purr),
     thunder: safe(thunder, "air"),
     fathom: safe(fathom),
     maw: safe(maw),

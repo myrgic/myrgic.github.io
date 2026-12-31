@@ -142,7 +142,7 @@ const PHOTO = (() => {
   };
   const goes = () => {
     for (const b of X.L) {
-      if (b.photo && b.act) H.rest(b);
+      if (b.photo && b.act) GETABOUT.rest(b);
       b.photo = null;
       b.hold = 0.5;
     }
@@ -160,7 +160,7 @@ const PHOTO = (() => {
       a = L[(i + 1) % L.length];
     if (b.act !== a) {
       if (a) H.pose(b, a);
-      else if (b.act) H.rest(b);
+      else if (b.act) GETABOUT.rest(b);
     }
   };
 
@@ -365,7 +365,7 @@ const PHOTO = (() => {
     X.off = [0, 0];
     st.zoom = 1;
     st.pitch = Z.mode ? 0.16 : LEVEL;
-    if (m.act) H.rest(m);
+    if (m.act) GETABOUT.rest(m);
     if (Z.mode) m.look = st.yaw;
   };
   const sets = (k, i) => {
@@ -456,7 +456,7 @@ const PHOTO = (() => {
     shut: () => {
       if (!X) return;
       goes();
-      if (A.st.me.act) H.rest(A.st.me);
+      if (A.st.me.act) GETABOUT.rest(A.st.me);
       [A.st.pitch, A.st.zoom] = X.was;
       X.box.hidden = true;
       X = null;
@@ -616,7 +616,8 @@ const PHOTO = (() => {
       if (s.cam && Math.abs(roll) > 0.001) s.cam = Object.assign({}, s.cam, { roll });
       // (one doesn't see oneself through it)
       if (Z.who > 1 || !Z.mode) {
-        const no = Z.who === 2 || (!Z.mode && Z.who < 2) ? [m] : [m, ...H.bodies()],
+        // (in my hands there is no such choice: what was chosen for the stand waits till it is back there)
+        const no = Z.who === 2 || !Z.mode ? [m] : [m, ...H.bodies()],
           is = new Set(no.map(b => b.id + b.name));
         s.mons = s.mons.filter(q => !is.has(q.who + q.name));
       }
@@ -630,7 +631,7 @@ const PHOTO = (() => {
         const m = s.mons.find(q => q.who === b.id && q.name === b.name);
         if (!m || !m.pose || (b === A.st.me && X && Z.mode < 2)) continue;
         const self = b.act === "selfie",
-          p = H.hands(m, self ? 1 : undefined),
+          p = DRAWN.hands(m, self ? 1 : undefined),
           k = (b.size / 16) * 1.05;
         s.world.push({ m: thing(), M: b3.trs([p[0], p[1] + 0.5 * k, p[2]], b.yaw + (self ? Math.PI : 0), k, 0) });
       }

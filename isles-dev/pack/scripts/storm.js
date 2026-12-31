@@ -3,11 +3,7 @@
 // Storm is one of the friends (words.js: names, npc) and walks about; Echo stands where she is put (locals.js). Kept in S.storm: {got: [which], door, whole: when, rolled: the day, seen: how many Echo has remarked on}.
 "use strict";
 const STORM = (() => {
-  Object.assign(HD_MONS, HD_STORM);
-  for (const n in HD_STORM) {
-    MON_FACE[n] = HD_STORM[n].face;
-    MON_STANCE[n] = HD_STORM[n].stance;
-  }
+  MODELS.add(HD_STORM);
   const TAU = Math.PI * 2,
     { mul, mix } = b3,
     P = PLAN.gold,
@@ -277,7 +273,7 @@ const STORM = (() => {
     if (A.st.me.act !== "dance") A.strike(A.st.me, "dance");
   };
   const eye = () => {
-    if (!show || show.t < 0.2 || MOMENTS.with(A.st.me)) return null;
+    if (!show || show.t < 0.2 || MOMENTS.on) return null;
     const [x, z] = at(P.STAGE),
       y = A.high(x, z),
       w = innerWidth < innerHeight,

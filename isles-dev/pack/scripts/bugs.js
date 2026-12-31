@@ -1,11 +1,7 @@
-// Bugs: found about the islands, caught under a jar, and set against each other on the round table with everybody standing round. All of it is seen from where the bugs are: a lens held close, the table as wide as a field (tabletop.js), and whoever leans over it as tall as a church and quite out of focus. The bugs themselves, their moves and who brings them are bugdata.js; their models tools/blender/bugs.py. isles.js calls start, tick, stage, scene, offer, key. Kept in S.bugs: {team, box, seen, got, won}, a bug being {id, k: kind, lv, xp, m: its moves}: critters.js. Author: wingnut.
+// Bugs: found about the islands, caught under a jar, and set against each other on the round table with everybody standing round. All of it is seen from where the bugs are: a lens held close, the table as wide as a field (tabletop.js), and whoever leans over it as tall as a church and quite out of focus. The bugs themselves and their moves are builtin/critters/pack.json, who brings them is bugdata.js; their models tools/blender/bugs.py. isles.js calls start, tick, stage, scene, offer, key. Kept in S.bugs: {team, box, seen, got, won}, a bug being {id, k: kind, lv, xp, m: its moves}: critters.js. Author: wingnut.
 "use strict";
 const BUGS = (() => {
-  Object.assign(HD_MONS, HD_BUGS);
-  for (const n in HD_BUGS) {
-    MON_FACE[n] = HD_BUGS[n].face;
-    MON_STANCE[n] = HD_BUGS[n].stance;
-  }
+  MODELS.add(HD_BUGS);
   const { bugs: D, moves: MV, natures: NT } = BUGDATA,
     TAU = Math.PI * 2,
     { add, sub, mul, mix, len, norm } = b3,
@@ -68,15 +64,13 @@ const BUGS = (() => {
       if (!m.s) return m.k;
       const n = m.k + "_shiny";
       if (!HD_MONS[n]) {
-        HD_MONS[n] = Object.assign({}, HD_MONS[m.k], {
+        MODELS.like(n, m.k, {
           // (a shape out of a pack may have such colours of its own: meshes.js)
           pal: HD_MONS[m.k].odd || HD_MONS[m.k].pal.map(c => other(c, D[m.k].turn || 150)),
         });
         // (one with a shape written out in a pack has nothing packed to open again: made.js, know)
         const M = monModel(m.k);
         if (M) MON_M[n] = Object.assign({}, M, { D: HD_MONS[n] });
-        MON_FACE[n] = MON_FACE[m.k];
-        MON_STANCE[n] = MON_STANCE[m.k];
       }
       return n;
     },
@@ -88,7 +82,7 @@ const BUGS = (() => {
 
   // ---- the numbers
   // (every one of them has an id once a save was looked through, and one whose kind isn't here is put aside and kept)
-  SAVE.part("bugs", q => q && CRITTERS.heal(q));
+  SAVE.part("bugs", q => q && UNREAD.part("bugs", q, CRITTERS.heal, CRITTERS.LATER));
   const mine = () => H.S.bugs || (H.S.bugs = CRITTERS.heal()),
     // (what one of them is, and what it could have learnt by when, is critters.js; what the numbers are, duel.js)
     { next, can, make } = CRITTERS,
@@ -1431,6 +1425,7 @@ const BUGS = (() => {
           if (!q) return "cut";
           if (q[1] !== "gone") fdo = q.slice(1);
           if (B.again && fdo && !can2(fdo)) return "cut";
+          yield* settles(q, them);
           if (!fdo || fdo[0] === "go") {
             yield* tell(fdo ? them + " calls it a day." : them + " had to go.", 0.5);
             return fdo ? "won" : "left";
@@ -1491,11 +1486,12 @@ const BUGS = (() => {
           if (!L.some(m => B.fhp.get(m) > 0)) return "won";
           const q = yield* chosen(["they"], function* () {
             const i = yield* hears("next", falln++, peer, them);
-            return i ? ["they", "next", i[0]] : ["they", "gone"];
+            return i ? ["they", "next", i[0], ...i.slice(2)] : ["they", "gone"];
           });
           if (!q) return "cut";
           if (q[1] === "gone") return "left";
           if (q[1] !== "next" || !can2(q.slice(1))) return B.again ? "cut" : "left";
+          yield* settles(q, them);
           yield* theirs(q[2], them);
         } else {
           if (++idx >= L.length) return "won";
@@ -1517,6 +1513,26 @@ const BUGS = (() => {
         yield* goesIn(q[1]);
       }
     }
+  }
+  // whether an agent on the other side chose this, or it was done for one that didn't answer in time. The second is always said; the first when a battle is watched again, for while one plays one sees them think
+  function* settles([, what, , by], them) {
+    if (!by || what === "gone") return;
+    const [who, s, most] = by,
+      n = s + (s === 1 ? " second" : " seconds");
+    if (who === "clock")
+      yield* tell(
+        them +
+          " didn't answer within " +
+          most +
+          " seconds. " +
+          (what === "go"
+            ? "So it ends here."
+            : what === "next"
+              ? "The next one goes in by itself."
+              : "The clock chose this move."),
+        0.4,
+      );
+    else if (B.again) yield* tell(them + " chose this" + (s ? " after " + n : " at once") + ".", -0.2);
   }
   // what the one on the other page has chosen. Null: gone, or it was given up waiting
   function* hears(what, n, peer, them) {
@@ -1781,7 +1797,9 @@ const BUGS = (() => {
         m.a === "next"
           ? at(a)
           : a === "go" || (a === "move" && typeof b === "string" && Object.hasOwn(MV, b)) || (a === "swap" && at(b));
-    return ok ? [a, b] : null;
+    // (who settled it, if an agent plays there. Only told, never gone by)
+    const by = RECORD.settled(m.by);
+    return ok ? (by ? [a, b, by] : [a, b]) : null;
   };
   const meets = (id, team, dice, first, early = new Map()) => {
     const [mineL, L] = level(carry(mine().team), team);
@@ -1793,6 +1811,7 @@ const BUGS = (() => {
       dice: dice || 1,
       mine: mineL,
       box: early,
+      gone: "", // why there is no battle after all, though I said yes (folds, below)
       here: () => H.people().some(p => p.id === id),
       tell: (a, n, w) => H.tell(id, { t: "bug", a, n, w }),
     };
@@ -1811,7 +1830,8 @@ const BUGS = (() => {
     if (!p || !m || typeof m !== "object") return;
     if (m.a === "ask") {
       const team = sound(m.team);
-      if (!team) return;
+      // (a critter out of a pack that isn't here: they would wait more than a minute for an answer)
+      if (!team) return no("strange");
       if (B || enter.busy || H.busy() || CARDTABLE.on || !mine().team.length)
         return no(mine().team.length ? "busy" : "none");
       asked = { id, team, name: p.name, till: T + 40 };
@@ -1820,16 +1840,35 @@ const BUGS = (() => {
     } else if (m.a === "yes" && asking && asking.id === id) {
       const team = sound(m.team);
       if (team && Number.isInteger(m.dice)) asking.said = { team, dice: m.dice >>> 0, early: new Map() };
+      else {
+        // (theirs has one that I don't know. They sit at the table already)
+        asking.said = { no: "theirs" };
+        H.tell(id, { t: "bug", a: "no", pack: 1 });
+      }
     } else if (m.a === "no") {
       if (asking && asking.id === id)
-        asking.said = { no: m.why === "none" ? "none" : m.why === "late" ? "late" : "busy" };
+        asking.said = { no: ["none", "late", "strange"].includes(m.why) ? m.why : "busy" };
       if (asked && asked.id === id) asked = null;
+      // (they took their question back while my yes was on its way, or can't play with what I have)
+      if (!m.why && ties && ties.id === id && !ties.box.size)
+        ties.gone = m.pack
+          ? "One of yours comes out of a pack that " + p.name + " doesn't have. Try it with others in your team."
+          : p.name + " has thought better of it.";
     } else {
       // (whoever has said yes may have chosen before the table is laid here)
       const w = word(m),
         box = ties && ties.id === id ? ties.box : asking && asking.id === id && asking.said ? asking.said.early : null;
       if (w && box && !box.has(m.a + m.n)) box.set(m.a + m.n, w);
     }
+  };
+  // the table is laid here and the other one isn't coming: that is said, and it ends, whatever I was about to choose
+  const folds = why => {
+    ties = null;
+    B.asking = false;
+    B.agentPrompt = null;
+    $("bugask").hidden = true;
+    chart(false);
+    B.co = tell(why, 0.8);
   };
   // yes, let's
   const yes = () => {
@@ -1869,9 +1908,13 @@ const BUGS = (() => {
           ? p.name + " has no bugs yet."
           : r && r.no === "late"
             ? p.name + " didn't answer."
-            : r
-              ? p.name + " is in the middle of something."
-              : "Another time, then.",
+            : r && r.no === "strange"
+              ? "One of yours comes out of a pack that " + p.name + " doesn't have. Try it with others in your team."
+              : r && r.no === "theirs"
+                ? "One of theirs comes out of a pack that you don't have."
+                : r
+                  ? p.name + " is in the middle of something."
+                  : "Another time, then.",
         0.5,
       );
       return null;
@@ -2640,6 +2683,7 @@ const BUGS = (() => {
         card(B.foe);
         floats(d);
       }
+      if (B.co && ties && ties.gone) folds(ties.gone);
       if (B.co && B.again && B.again.stop) {
         const { done } = B.again;
         leave();
@@ -2727,7 +2771,7 @@ const BUGS = (() => {
           /^(Arrow|Key[WASD]$|Digit[1-4]$)/.test(k) ||
           (k === "Digit5" && !document.body.classList.contains("padded"))
         ) {
-          const pad = { Digit1: "ArrowUp", Digit2: "ArrowDown", Digit3: "ArrowDown" }[k];
+          const pad = { Digit1: "ArrowLeft", Digit2: "ArrowUp", Digit3: "ArrowDown", Digit4: "ArrowRight" }[k]; // (a controller's cross, as PADKEY in area.js has it)
           if (/^Digit/.test(k) && !document.body.classList.contains("padded")) {
             const b = $("bugask").querySelectorAll("button")[+k[5] - 1];
             if (b && !b.disabled) b.click();
@@ -2738,7 +2782,7 @@ const BUGS = (() => {
                 ? [0, -1]
                 : /Down|KeyS/.test(g)
                   ? [0, 1]
-                  : /Left|KeyA/.test(g) || k === "Digit4"
+                  : /Left|KeyA/.test(g)
                     ? [-1, 0]
                     : [1, 0],
               far = L.map(q => {

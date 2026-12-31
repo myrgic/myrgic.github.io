@@ -2,11 +2,7 @@
 // The models are tools/blender/animals.py (the boats) and boats.py (all else). A look is {slot: id}, one for each boat, in S.yard.look; friends are told it as a line of letters (`code`). isles.js calls start, paint, gear, scene, tick, drive, eye; land.js calls pier; counter.js sells the boats. Author: wingnut
 "use strict";
 const BOATS = (() => {
-  Object.assign(HD_MONS, HD_BOATS);
-  for (const n in HD_BOATS) {
-    MON_FACE[n] = HD_BOATS[n].face;
-    MON_STANCE[n] = HD_BOATS[n].stance;
-  }
+  MODELS.add(HD_BOATS);
   const TAU = Math.PI * 2,
     clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
     $ = id => document.getElementById(id);
@@ -123,7 +119,7 @@ const BOATS = (() => {
         ["storm", "Weather coming", 180, ["#5c6884", "#2c3048", "#a88c84", "#f084b4", "#c8d4ec", "#f084b4", "#c8d0e0"]],
         ["night", "Black and gold", 260, ["#34303c", "#1c1a24", "#8c6448", "#f0b850", "#f0b850", "#f0b850", "#f8cc60"]],
         ["neon", "Neon", 320, ["#2c2448", "#14101f", "#4c4470", "#f03ca8", "#3cf0e0", "#3cf0e0", "#f03ca8"], "Somewhere it's always night, and the signs are on. They'd know this pink.", () => !!H.S.city], // prettier-ignore
-        ["gilt", "All of it gold", 900, ["#f0b850", "#a06830", "#e8c078", "#fff0b8", "#fff8dc", "#fff8dc", "#ffe08c"], "I'd need to see gold to match it. Bring up three chests from the sea floor.", () => ((H.S.sunk || {}).got || []).length > 2], // prettier-ignore
+        ["gilt", "All of it gold", 900, ["#f0b850", "#a06830", "#e8c078", "#fff0b8", "#fff8dc", "#fff8dc", "#ffe08c"], "I'd need to see gold to match it. Bring up three chests from the sea floor.", () => SWIM.opened > 2], // prettier-ignore
       ],
     },
     {
@@ -869,10 +865,10 @@ const BOATS = (() => {
     shooting(dt);
     if (!X) return;
     X.t += dt;
-    if (AWAY.on || INDOORS.inside || BUGS.on || H.g.aboard || SWIM.on) done();
+    if (DOING.is("away indoors bugs aboard swim")) done();
   };
   const scene = (s, out) => {
-    if (AWAY.on || SWIM.under || INDOORS.inside) return;
+    if (DOING.hidden()) return;
     smoking(out);
     const i = home(),
       e = s.cam.eye,
@@ -963,7 +959,17 @@ const BOATS = (() => {
     }, true); // prettier-ignore
     for (const n of ["pointerup", "pointercancel"]) addEventListener(n, () => (down = null), true);
   };
+  // what of the yard this game may not know (unread.js): boats, what one has for them, and how each looks
+  const HOW = {
+    of: {
+      boats: { odd: k => typeof k === "string" && !Object.hasOwn(FLEET, k) },
+      own: { each: { odd: id => typeof id === "string" && !SLOTS.some(s => s.L.some(q => q[0] === id)) } },
+      look: { each: { atom: true } },
+      names: { open: true },
+    },
+  };
   return {
+    HOW,
     start, pier, pierAt, inTheWay, hues, called, trim, fire, guns, heard, paint, gear, glow, code, read, clean, has, shop, dress, done, eye, drive, tick, scene, goods, choose, slotTo, buy,
     FLEET, SLOTS, FIT, SOLID, WHO, STAGE, WALK, BERTH, DOCK,
     get on() {

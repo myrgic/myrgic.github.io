@@ -1,13 +1,7 @@
 // What came to the isles with Soggy Bottom and Cold Comfort: snow and steam over there, ice to slide on, pads to jump from, trees to shake, what lies about to be picked up, hats, and what a good meal does for one. What is sold and cooked is market.js, the cups league.js. Kept in S.more: {day, shaken, tide, got, pantry, buff, hats, wear, been, tick}. Author: wingnut.
 "use strict";
 const MORE = (() => {
-  for (const L of [HD_LIFE, HD_WARES, HD_REALMS]) {
-    Object.assign(HD_MONS, L);
-    for (const n in L) {
-      MON_FACE[n] = L[n].face;
-      MON_STANCE[n] = L[n].stance;
-    }
-  }
+  for (const L of [HD_LIFE, HD_WARES, HD_REALMS]) MODELS.add(L);
   const TAU = Math.PI * 2,
     TIDE = 3 * 3600e3,
     // what lies about, and where
@@ -55,8 +49,7 @@ const MORE = (() => {
     hop = 0,
     falls = [],
     shown = "";
-  const day = () => CLOCK.today().toDateString(),
-    // the same all day (or all tide), and another for each k
+  const // the same all day (or all tide), and another for each k
     dice = (n, k = 0) => {
       const v = Math.sin(n * 12.9898 + k * 78.233 + 4.1) * 43758.5453;
       return v - Math.floor(v);
@@ -78,7 +71,7 @@ const MORE = (() => {
     }
     return S;
   };
-  const adrift = () => H.g.aboard || WYRM.up || SWIM.on || AWAY.on || INDOORS.inside;
+  const adrift = DOING.off;
   const add = (id, n = 1) => {
     const P = mine().pantry;
     P[id] = Math.max(0, (P[id] || 0) + n);
@@ -630,7 +623,6 @@ const MORE = (() => {
             );
           b.onclick = () => {
             wear(H.S.me, who === H.S.me ? "" : h.id);
-            SOUND.ui("on");
             H.show("hats");
           };
           return b;

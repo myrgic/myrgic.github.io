@@ -11,12 +11,7 @@ const REGATTA = (() => {
     BEAT = 1.12,
     // how well they keep time, how strong they are, and how much of it they keep for the end
     CREW = {
-      rince: [0.8, 1.02, 0.1],
-      vroku: [0.8, 1, 0.12],
-      bobobson: [0.68, 1.07, 0],
-      duke: [0.84, 0.93, 0.05],
       ...RESIDENTS.each("rows"),
-      storm: [0.9, 1.0, 0.2],
     };
   let H = null,
     A = null,
@@ -568,7 +563,7 @@ const REGATTA = (() => {
         const o = r.o,
           b = r.b,
           at = H.hull(o);
-        s.mons.push(H.vessel("race" + r.lane, o));
+        s.mons.push(DRAWN.vessel("race" + r.lane, o));
         b.act = X.phase === "done" && r.glad ? "cheer" : X.phase === "row" || X.phase === "done" ? "row" : "bench";
         b.ways = { reach: 0, glad: 0, low: 0, look: 0, lean: 0, clock: (((o.ph % TAU) + TAU) % TAU) / 2.6, bare: 1 };
         b.actK = 1;

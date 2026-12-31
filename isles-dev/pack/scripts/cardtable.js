@@ -55,14 +55,10 @@ const CARDTABLE = (() => {
     },
     // who is on the court cards
     COURT = {
-      "K♠": "duke",
-      "K♥": "vroku",
-      "K♦": "rince",
       ...Object.fromEntries(Object.entries(RESIDENTS.each("court")).map(([id, c]) => [c, id])),
       "Q♥": "fox",
       "Q♦": "owl",
       "Q♣": "stag",
-      "J♠": "bobobson",
       "J♥": "raccoon",
       "J♣": "bear",
     },
@@ -113,7 +109,6 @@ const CARDTABLE = (() => {
     const who = COURT[r + s],
       P = who && PIC.get(who);
     if (who) {
-      for (let y = 12; y < 62; y++) for (let x = 16; x < 36 + 0; x++) if (x < 0) G[y][x] = PAPER;
       for (let y = 14; y < 60; y++)
         for (let x = 15; x < 38; x++) {
           const e = Math.min(x - 15, 37 - x, y - 14, 59 - y);
@@ -248,7 +243,7 @@ const CARDTABLE = (() => {
       for (const [c, n] of Object.entries(COURT))
         if (n === who && FACE.has(c)) (A.R.drop(FACE.get(c).m), FACE.delete(c));
     };
-    i.src = H.icon(who, 88);
+    i.src = ICONS.icon(who, 88);
   };
   const COL = new Map(),
     col = h => {

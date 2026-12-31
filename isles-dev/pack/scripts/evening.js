@@ -56,6 +56,7 @@ const EVENING = (() => {
     walked = 0,
     was = null,
     look = 0,
+    clear = 0, // (how often in a row nobody stood behind the card)
     drawn = "";
   const eve = () => (H && H.S.eve) || null,
     at = () => KEYS.find(k => !eve().did[k]);
@@ -104,6 +105,20 @@ const EVENING = (() => {
         row,
       ),
     );
+  };
+  // on a small screen the card goes out of the way of somebody one can speak to who stands behind it, or it hides whoever it says to go and talk to. It stays where it has a button that is needed, and while the keyboard is on it
+  const aside = () => {
+    const box = $("eve");
+    if (box.hidden) return;
+    const r = box.getBoundingClientRect(),
+      hides =
+        (innerHeight <= 500 || innerWidth <= 640) &&
+        !box.contains(document.activeElement) &&
+        !STEPS[at()]?.go &&
+        r.width > 0 &&
+        H.behind(r);
+    clear = hides ? 0 : clear + 1;
+    box.classList.toggle("aside", hides || (clear < 3 && box.classList.contains("aside")));
   };
   // skipped, wherever it had got to. An island that is raised already stays, and stays home
   const end = () => {
@@ -194,6 +209,7 @@ const EVENING = (() => {
       if (eve().did.raise && !H.S.home) for (const k of KEYS.slice(KEYS.indexOf("raise"))) delete eve().did[k];
       if (H.S.home && H.out() >= ENOUGH) did("things");
       draw();
+      aside();
     },
   };
 })();

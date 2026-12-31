@@ -122,6 +122,16 @@ const CRITTERS = (() => {
     return S;
   };
 
+  // what of it a newer game, or a pack that isn't here, may have put there: a move, and what one holds. By who has it, wherever they stand (unread.js)
+  const mates = {
+    id: m => m.id,
+    each: {
+      of: { m: { odd: v => typeof v === "string" && !has(MOVES, v), most: MOVE } },
+    },
+  };
+  // (whoever waits for a pack, and whom I am after, heal has put by itself)
+  const LATER = { of: { team: mates, box: mates }, among: ["team", "box"], skip: ["aside", "run", "later"] };
+
   // ---- from one page to another
   // where it came from, as far as that can be read
   const origin = f => {
@@ -162,7 +172,7 @@ const CRITTERS = (() => {
   // ---- kinds from somewhere else
   // a pack's own word for something is pack:word everywhere else. Within it, its own go before ours
   const full = (pack, k, own) => (typeof k === "string" && !k.includes(":") && has(own, k) ? pack + ":" + k : k);
-  // book: {moves: {word: move}, kinds: {word: kind}, wild: {place: [from, to]}}, as in bugdata.js. What is wrong with it, in words: all of it, not only the first.
+  // book: {moves: {word: move}, kinds: {word: kind}, wild: {place: [from, to]}}, as BUGDATA has them. What is wrong with it, in words: all of it, not only the first.
   // A kind looks like `model`, a shape that is there, or has one of its own: in HD_MONS as pack:word before it is added, and among `shapes` (words) if it is only on its way there
   const check = (pack, book, shapes = []) => {
     const bad = [],
@@ -331,9 +341,7 @@ const CRITTERS = (() => {
       q.learns = q.learns.map(([lv, v]) => [lv, full(pack, v, moves)]);
       if (q.grows) q.grows = [full(pack, q.grows[0], kinds), q.grows[1]];
       if (o.model !== undefined) {
-        HD_MONS[k] = Object.assign({}, HD_MONS[o.model], o.pal ? { pal: o.pal.slice() } : null);
-        MON_FACE[k] = MON_FACE[o.model];
-        MON_STANCE[k] = MON_STANCE[o.model];
+        MODELS.like(k, o.model, o.pal ? { pal: o.pal.slice() } : null);
       }
       // (made anew when one is met, for the colours may be others now)
       delete HD_MONS[k + "_shiny"];
@@ -367,6 +375,7 @@ const CRITTERS = (() => {
     make,
     all,
     heal,
+    LATER,
     sound,
     receive,
     check,

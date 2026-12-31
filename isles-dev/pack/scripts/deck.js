@@ -208,7 +208,7 @@ const DECK = (() => {
   };
   const rnd = (a, b = 0) => b + Math.random() * (a - b);
   const set = (b, o, L, line) => {
-    H.place(b, L.x, L.z, L.yaw - o.yaw, o, L.y);
+    SAILING.place(b, L.x, L.z, L.yaw - o.yaw, o, L.y);
     if (line) b.yaw = b.want = L.yaw;
     b.x = b.deck[12];
     b.y = b.deck[13];
@@ -321,7 +321,7 @@ const DECK = (() => {
     if (at.climb) return null;
     if (at.nest) return [(near = "Climb down"), climb];
     if (at.y < HIGH - 1 && Math.hypot(at.x - P.mast[0], at.z - P.mast[1]) < 6.5) return [(near = "Climb up"), climb];
-    if (at.y < HIGH - 1 && Math.hypot(at.x - P.door[0], at.z - P.door[1]) < 6)
+    if (at.y < HIGH - 1 && Math.hypot(at.x - P.door[0], at.z - P.door[1]) < 6 && !(H.g.unsure && H.g.riding === 0))
       return [(near = "Go below"), () => CABIN.enter()];
     if (!mine()) return [(near = "Sit down again"), back];
     if (Math.hypot(at.x - P.wheel[0], at.z - P.wheel[1]) < 7.5)

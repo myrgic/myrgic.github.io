@@ -380,7 +380,7 @@ const WYRM = (() => {
     }
   };
   const hello = () => {
-    H.met(b);
+    VISITORS.met(b);
     H.say(b, "You may stay. ...Oh, get on, then.");
     SAVE.first("dragon");
     H.log("Made friends with the dragon.");

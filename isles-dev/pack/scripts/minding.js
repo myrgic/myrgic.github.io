@@ -23,7 +23,22 @@ const MINDING = (() => {
     A = null,
     going = null;
   const fighting = id => !!(peer.has(id) && peer.get(id).fighters),
-    offerTo = id => [...peer.values()].find(p => !p.fighters && p.ids[1] === id);
+    offerTo = id => [...peer.values()].find(p => !p.fighters && p.ids[1] === id),
+    aboard = id => H.g.crew.some(b => b.name === id && b.held);
+  // A seat on deck cannot use critters. Keep it addressable so a question is answered,
+  // rather than silently lost, but never open a battle for it there.
+  const refuse = (id, from) => {
+      const no = { a: "no", why: "busy" };
+      if (from === null) setTimeout(() => BUGS.heard(ME + id, no));
+      else H.N.to(from, { t: "duel", mind: id, ...no });
+    },
+    declineAboard = (id, x) => {
+      if (!x || !x.asked) return;
+      x.asked = false;
+      // (a number may now belong to another friend)
+      if (x.with === null || x.p === friend(x.with)) refuse(id, x.with);
+      H.nudge(id, "You boarded the boat, so the battle request was declined.");
+    };
   const nature = t => (NT[t] ? NT[t].name : "no nature"),
     line = m => nm(m) + ", " + nature(D[m.k].t) + ", level " + m.lv;
 
@@ -62,6 +77,7 @@ const MINDING = (() => {
         told: 0,
         falls: 0,
         fell: null,
+        made: "",
         since: 0,
         late: 0,
         left: false,
@@ -74,6 +90,11 @@ const MINDING = (() => {
     tell = (id, m, from = null) => {
       const x = X(id);
       if (m.a === "ask") {
+        if (aboard(id)) {
+          if (x.asked && x.with === from && (from === null || x.p === friend(from))) declineAboard(id, x);
+          else refuse(id, from);
+          return;
+        }
         // (they have asked, and are waiting for the answer already)
         if (x.asked && x.with === from) return;
         // (one at a time, and from one friend no more than a few in a minute. BUGS is still busy asking, so the answer comes a moment later)
@@ -87,9 +108,7 @@ const MINDING = (() => {
           x.asked ||
           (from !== null && x.asks.filter(q => q.from === from).length >= MANY)
         ) {
-          const no = { a: "no", why: "busy" };
-          if (from === null) setTimeout(() => BUGS.heard(ME + id, no));
-          else H.N.to(from, { t: "duel", mind: id, ...no });
+          refuse(id, from);
           return;
         }
         x.asks.push({ t: now, from });
@@ -112,7 +131,11 @@ const MINDING = (() => {
               ? "They have no critters yet."
               : m.why === "busy"
                 ? "They are in the middle of something."
-                : "They don't want to just now.";
+                : m.why === "strange"
+                  ? "They don't know one of your critters: it comes out of a pack."
+                  : m.why === "theirs"
+                    ? "This game doesn't know one of theirs: it comes out of a pack."
+                    : "They don't want to just now.";
         } else x.asked = false;
       } else if (m.a === "do") x.told = Math.max(x.told, m.n + 1);
       // (whoever falls, on either side, is counted together, as BUGS does)
@@ -137,12 +160,19 @@ const MINDING = (() => {
       if (m.a === "ask") {
         const team = BUGS.sound(m.team);
         if (team) tell(id, { a: "ask", team }, i);
+        // (a critter out of a pack that isn't here: bugs.js)
+        else H.N.to(i, { t: "duel", mind: id, a: "no", why: "strange" });
       } else if (x.with !== i || x.p !== friend(i)) return;
       else if (m.a === "yes") {
         const team = BUGS.sound(m.team);
         if (x.waits && team && Number.isInteger(m.dice)) tell(id, { a: "yes", team, dice: m.dice >>> 0 }, i);
         // (too late, or a team this page doesn't know: they sit at the table by now, and are told)
-        else if (!x.on) H.N.to(i, { t: "duel", mind: id, a: "do", n: 0, w: ["go"] });
+        else if (!x.on) {
+          H.N.to(i, { t: "duel", mind: id, a: "no", pack: team ? 0 : 1 });
+          // (an older game goes by this)
+          H.N.to(i, { t: "duel", mind: id, a: "do", n: 0, w: ["go"] });
+          if (x.waits && !team) tell(id, { a: "no", why: "theirs" }, i);
+        }
       } else if (m.a === "no") {
         if (!x.on) tell(id, { a: "no", why: m.why }, i);
         // (they took their question back while the yes was on its way)
@@ -192,18 +222,39 @@ const MINDING = (() => {
       if (B.foe.hp <= 0) return x.fell !== B.foe && alive(B.foes, B.fhp).length ? "next" : "";
       return !x.left && B.me.hp > 0 && x.said <= x.told ? "do" : "";
     },
-    acts = (id, x, w) => {
+    // who has settled it, and when, goes along (RECORD.settled): "mind", the agent, or "clock", which does it for one that hasn't answered in time
+    by = (x, who) =>
+      who && {
+        by: [
+          who,
+          x.since ? Math.min(999, Math.round((performance.now() - x.since) / 1000)) : 0,
+          Math.round(LATE / 1000),
+        ],
+      },
+    acts = (id, x, w, who = "mind") => {
+      const m = by(x, who);
       if (due(x) === "next") {
         x.fell = x.B.foe;
-        say(id, { a: "next", n: x.falls++, w: [w[1]] });
-      } else say(id, { a: "do", n: x.said++, w });
+        say(id, { a: "next", n: x.falls++, w: [w[1]], ...m });
+      } else say(id, { a: "do", n: x.said++, w, ...m });
       x.since = 0;
+      // (and it is told what was done in its name)
+      x.made =
+        who === "clock"
+          ? "You didn't answer within " +
+            LATE / 1000 +
+            " seconds, so this was done for you: " +
+            (w[0] === "move" ? MV[w[1]].name : nm(x.B.foes[w[1]]) + " went in") +
+            "."
+          : "";
     },
     first = x => x.B.foes.findIndex(m => x.B.fhp.get(m) > 0),
     // it has had enough. What it has said already still holds, and one that has fallen is still followed by another: only then do they ask for its next word, which is this one. (Said again and again, for before the table is laid nobody hears it)
     leaves = (id, x) => {
-      if (due(x) === "next") acts(id, x, ["swap", first(x)]);
-      say(id, { a: "do", n: x.said, w: ["go"] });
+      // (after too long without a word it is the clock that ends it. Otherwise it isn't said who: a seat may have been taken away)
+      const who = x.late > 3 ? "clock" : null;
+      if (due(x) === "next") acts(id, x, ["swap", first(x)], who);
+      say(id, { a: "do", n: x.said, w: ["go"], ...by(x, who) });
       // (a friend's page hears it the first time, and here nothing more is waited for: they may not even be at their screen)
       if (x.T) {
         // (they may still play the turn both have chosen for. If one falls in that, their page asks who comes next, and only then hears that it is over)
@@ -238,7 +289,8 @@ const MINDING = (() => {
       const x = at.get(id);
       return !!(x && (x.asked || x.waits || x.on));
     },
-    available = b => b && H.sits(b.name) && KEEPERS.atTable(b) && !hostBusy(b.name) && !KEEPERS.busy(b.name),
+    available = b =>
+      b && !H.g.crew.includes(b) && H.sits(b.name) && KEEPERS.atTable(b) && !hostBusy(b.name) && !KEEPERS.busy(b.name),
     peerReady = p => p.bodies.every(b => H.held().includes(b) && available(b)),
     candidates = (id, b) =>
       available(b) && b.name === id && H.held().includes(b) && !peer.has(id) && !offerTo(id)
@@ -512,6 +564,7 @@ const MINDING = (() => {
           if (x.T) x.T.gone();
         } else if (x.on && now - x.idle > IDLE) x.left = true;
       }
+      if (x.asked && aboard(id)) declineAboard(id, x);
       if (x.asked && now > x.till) {
         x.asked = false;
         say(id, { a: "no", why: "late" });
@@ -553,7 +606,7 @@ const MINDING = (() => {
       else if (now - x.since > LATE) {
         // (nobody is kept waiting for ever, and after three times it is over)
         if (++x.late > 3) x.left = true;
-        else acts(id, x, d === "next" ? ["swap", first(x)] : ["move", x.B.foe.mon.m[0]]);
+        else acts(id, x, d === "next" ? ["swap", first(x)] : ["move", x.B.foe.mon.m[0]], "clock");
       }
     }
   };
@@ -599,7 +652,11 @@ const MINDING = (() => {
     battle = x => {
       const B = x.B,
         o = ["You are in a battle with " + them(x) + "."];
-      if (x.left) return "You have called it a day. The battle ends as soon as they see that.";
+      if (x.left)
+        return x.late > 3
+          ? "You haven't answered for too long, so the battle ends as soon as they see that."
+          : "You have called it a day. The battle ends as soon as they see that.";
+      if (x.made) o.push(x.made);
       if (B && B.me && B.me.hp > 0)
         o.push("Theirs: " + nm({ k: B.me.mon.k }) + ", " + nature(D[B.me.mon.k].t) + ", " + part(B.me) + ".");
       if (B && B.foe && B.foe.hp > 0) o.push("Yours: " + line(B.foe.mon) + ", " + part(B.foe) + ".");
@@ -728,6 +785,12 @@ const MINDING = (() => {
       A = h.api;
     },
     tick,
+    boarded: id => {
+      if (!aboard(id)) return;
+      declineAboard(id, at.get(id));
+      const p = peer.get(id) || offerTo(id);
+      if (p) checkPeer(p);
+    },
     people: () => (H.visiting() ? minds() : people()),
     // a message BUGS sends: true if it was for one of these
     tell: (to, m) => {

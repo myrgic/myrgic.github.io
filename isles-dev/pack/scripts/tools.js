@@ -175,7 +175,7 @@ const TOOLS = (() => {
           m = me();
         if (H.busy()) throw new Error("Get off first: on foot, and on the isles.");
         if (b.deck || b.rider) throw new Error(name + " is aboard.");
-        H.calm(b);
+        LAYING.calm(b);
         b.act = "";
         b.actK = 0;
         b.x = m.x + Math.sin(m.yaw + 0.6) * 10;

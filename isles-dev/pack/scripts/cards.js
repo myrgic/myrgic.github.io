@@ -534,14 +534,11 @@ const CARDS = (() => {
     }
   };
   // ---- the friends in the other chairs. They sit down when somebody does, make room for whoever comes over, and each plays as they are: stop: what they stand on (nobody waits for them, and they wait for the cards to land)
-  const WAYS = {
-      rince: { stop: 18, stake: [10, 10, 4], slow: 0.5, double: 1 },
-      vroku: { stop: 17, stake: [4, 10], slow: 1, double: 1 },
-      bobobson: { stop: 16, stake: [10, 2], slow: 0.7 },
-      duke: { stop: 17, stake: [4], slow: 1.4 },
+  // (USUAL: whoever has no way of their own)
+  const USUAL = { stop: 17, stake: [4], slow: 1.4 },
+    WAYS = {
       // (these rules run without the game too, in Node, where nobody lives)
       ...(typeof RESIDENTS === "undefined" ? {} : RESIDENTS.each("cards")),
-      storm: { stop: 18, stake: [4, 10], slow: 0.6, double: 1 },
     },
     CHAIRS = 3,
     any1 = L => L[any(L.length)];
@@ -563,10 +560,10 @@ const CARDS = (() => {
     const s = T.at;
     if (T.phase === "bets" && T.t > 0.3 && T.seats.some(q => !q.npc && q.bet)) {
       const q = T.seats.find(q => q.npc && !q.bet);
-      if (q) return T.bet(q.id, any1((WAYS[q.as] || WAYS.duke).stake));
+      if (q) return T.bet(q.id, any1((WAYS[q.as] || USUAL).stake));
     }
     if (!s || !s.npc) return;
-    const w = WAYS[s.as] || WAYS.duke,
+    const w = WAYS[s.as] || USUAL,
       h = T.now,
       q = count(h.hand),
       up = count([T.dealer[0]]).n;

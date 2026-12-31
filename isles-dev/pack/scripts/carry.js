@@ -48,6 +48,7 @@ const CARRY = (() => {
         : [m.x + Math.sin(m.yaw) * 4, m.y + 2, m.z + Math.cos(m.yaw) * 4],
       u: 0,
       off: !!from,
+      more: from && from.more, // (what a newer game has written behind it)
       yaw: from ? from.yaw : m.yaw + Math.PI,
       at: null,
       sway: [0, 0],
@@ -153,7 +154,7 @@ const CARRY = (() => {
         if (q.u >= 1 && !q.done) {
           q.done = 1;
           drop(q.part);
-          const p = A.place(q.t, q.to[0], q.to[2], q.k, q.yaw2);
+          const p = A.place(q.t, q.to[0], q.to[2], q.k, q.yaw2, ...(q.more || []));
           // (on somebody else's isles: they are asked, and say what stands there from then on)
           if (p && H.theirs()) {
             p.fixed = 2;

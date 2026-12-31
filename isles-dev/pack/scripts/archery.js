@@ -1,4 +1,4 @@
-// Archery in Pinewood, with Juniper: eight arrows, five targets between the trees, each further off than the last. An arrow drops as it flies and the wind takes it, so one aims a little high and a little to one side. isles.js calls start, tick, drive, scene, eye, offer. In the save: S.archery {best, rounds}. Author: wingnut.
+// Archery in Pinewood, with Juniper: eight arrows, five targets between the trees, each further off than the last. An arrow drops as it flies and the wind takes it, so one aims a little high and a little to one side. It signs in with plays.js, which says what is called when. In the save: S.archery {best, rounds}. Author: wingnut.
 "use strict";
 const ARCHERY = (() => {
   const { add, sub, mul, norm, cross, mix } = b3,
@@ -330,10 +330,8 @@ const ARCHERY = (() => {
     X.a += A.turn(A.st.yaw - X.y0) * k - (c * dx - s * dz) * dt * 0.42;
     X.e = clamp(X.e - (A.st.pitch - X.p0) * k - (s * dx + c * dz) * dt * 0.34, -0.3, 0.6);
     X.a = X.a0 + clamp(A.turn(X.a - X.a0), -0.75, 0.75);
-    if (!HEADSET.on) {
-      A.st.yaw = X.y0;
-      A.st.pitch = X.p0;
-    }
+    A.st.yaw = X.y0;
+    A.st.pitch = X.p0;
     A.go(A.st.me, 0, 0, false, dt);
     return true;
   };
@@ -481,3 +479,4 @@ const ARCHERY = (() => {
     },
   };
 })();
+PLAYS.add("archery", ARCHERY, { far: 600 });

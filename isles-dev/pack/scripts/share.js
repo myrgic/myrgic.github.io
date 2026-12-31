@@ -10,7 +10,7 @@
 "use strict";
 const SHARE = (() => {
   const GAME = "https://myrgic.com/isles/",
-    MOST = 8e6, // (letters in a file that comes: as in packs.js)
+    MOST = 24e6, // (letters in a file that comes: as in packs.js, `file`, and in area/sw.js)
     touch = HANDS.phone,
     $ = i => document.getElementById(i),
     enc = encodeURIComponent;
@@ -255,13 +255,7 @@ const SHARE = (() => {
     row.nextElementSibling.setAttribute("role", "status");
     row.nextElementSibling.textContent = t;
   };
-  const save = (blob, name) => {
-    const a = H.el("a", "");
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
-  };
+  const { save } = PRESS;
   const file = async (name, text, title) => {
     const f = fileOf(name, text);
     if (f && (await menu({ files: [f], title }))) return;

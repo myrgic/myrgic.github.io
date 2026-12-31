@@ -56,7 +56,7 @@ const FLEET = (() => {
     H = Object.create(h);
     const q = (H.S.chart && typeof H.S.chart === "object" && H.S.chart) || {},
       seen = new Set((H.S.made ? H.S.made.isles : []).map(i => i.id));
-    H.S.chart = {
+    const read = q => ({
       key: KEY.test(q.key) ? q.key : fresh(),
       // (what a constellation knows me by. The other one goes to friends, who could speak there in my name with it)
       seal: KEY.test(q.seal) ? q.seal : fresh(),
@@ -66,7 +66,23 @@ const FLEET = (() => {
       L: (Array.isArray(q.L) ? q.L.slice(0, MOST.kept) : [])
         .map(clean)
         .filter(e => e && !seen.has(e.isle.id) && seen.add(e.isle.id)),
-    };
+    });
+    // (one that is among mine has come home, and isn't kept here as well)
+    const home = e => !!e && !!e.isle && seen.has(e.isle.id),
+      L = Array.isArray(q.L) ? q.L.filter(e => !home(e)) : [];
+    H.S.chart = UNREAD.part("chart", H.S.chart ? { ...q, L } : undefined, () => read({ ...q, L }), {
+      skip: ["key", "seal", "me"],
+      of: {
+        fleet: { only: f => f.id },
+        L: {
+          id: e => e.isle && e.isle.id,
+          // (once they have set it out anew, what they say now holds)
+          each: {
+            of: { put: { odd: p => Array.isArray(p) && !cleanPut([p], 1e6).length, still: true }, isle: MADE.ISLE },
+          },
+        },
+      },
+    });
     CREW.load({
       get S() {
         return H.S;
@@ -305,14 +321,9 @@ const FLEET = (() => {
       },
       f = chart().fleet;
     if (f) {
-      const out = act("Leave it", () => {
-        if (out.dataset.sure) {
-          join(null);
-          H.show("lands");
-        } else {
-          out.dataset.sure = 1;
-          out.textContent = "Sure? Their islands stay on your chart";
-        }
+      const out = PRESS.twice(act("Leave it"), "Sure? Their islands stay on your chart", () => {
+        join(null);
+        H.show("lands");
       });
       return [
         el("h3", "", "Your fleet: " + f.name),
@@ -402,13 +413,9 @@ const FLEET = (() => {
         if (e.out) row.append(act("Go there", () => H.go(e.isle.id)));
         const b = act(e.out ? "Put away" : "Put in the sea", () => again(() => (e.out = e.out ? 0 : 1)));
         b.disabled = !e.out && n >= MOST.out;
-        const off = act("Take off the chart", () => {
-          if (off.dataset.sure) again(() => (chart().L = L.filter(q => q !== e)));
-          else {
-            off.dataset.sure = 1;
-            off.textContent = "Sure? It comes back when you next meet";
-          }
-        });
+        const off = PRESS.twice(act("Take off the chart"), "Sure? It comes back when you next meet", () =>
+          again(() => (chart().L = L.filter(q => q !== e))),
+        );
         row.append(b, off);
         return el(
           "div",

@@ -186,7 +186,7 @@ const COUNTER = (() => {
     T += dt;
     if (!X) return;
     X.t += dt;
-    if (AWAY.on || INDOORS.inside || BUGS.on || H.g.aboard || SWIM.on) return close();
+    if (DOING.is("away indoors bugs aboard swim")) return close();
   };
   // he walks up to the counter by himself and stands there; the stick goes along the shelf
   const drive = (dx, dz, dt) => {

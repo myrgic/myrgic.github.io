@@ -5,12 +5,7 @@ const UI = (() => {
     still = matchMedia("(prefers-reduced-motion:reduce)"),
     // whose name stands on what colour, dark enough for white letters
     HUES = {
-      vroku: "#0b6fc4",
-      rince: "#b34d17",
-      bobobson: "#33333d",
-      duke: "#13734c",
       ...RESIDENTS.each("hue"),
-      storm: "#c2407c",
       echo: "#2c62b0",
     };
   let H = null,
@@ -121,6 +116,7 @@ const UI = (() => {
     const e = $("arrive");
     $("arrived").textContent = name;
     $("arrivedAt").textContent = small;
+    $("arrivedAt").hidden = !small;
     e.hidden = false;
     pop(e);
     bannerT = 3.4;
@@ -364,6 +360,19 @@ const UI = (() => {
     agents:
       '<rect x="4.5" y="8" width="15" height="11.5" rx="4"/><path d="M12 8V4.5M9 13v1M15 13v1M2.5 12.5v3M21.5 12.5v3"/><circle cx="12" cy="3.7" r=".9"/>',
     things: '<path d="M12 3.5l8 4.2v8.6l-8 4.2-8-4.2V7.7zM4 7.7l8 4.3 8-4.3M12 12v8.5"/>',
+    packs: '<path d="M4 8.5l8-4 8 4v8l-8 4-8-4zM4 8.5l8 4 8-4M12 12.500v8M8 6.500l8 4v3.500"/>',
+    set: '<circle cx="12" cy="8" r="3.500"/><path d="M5 20c.5-4.500 3-6.500 7-6.500s6.500 2 7 6.500"/>',
+    controls:
+      '<rect x="2.500" y="7" width="19" height="11" rx="5.500"/><path d="M8 10.500v4M6 12.500h4M15 11.500h.1M17.500 13.800h.1"/>',
+    picture:
+      '<rect x="3" y="4.500" width="18" height="12.500" rx="2.500"/><path d="M9 20.500h6M6.500 13.500l3.500-4 3 3 2-2 2.500 3"/>',
+    sound: '<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',
+    world:
+      '<path d="M6.500 16.500a4 4 0 0 1 .3-8 5.500 5.500 0 0 1 10.500 1.300 3.400 3.400 0 0 1 .2 6.700zM9 20h.1M13 20h.1M17 20h.1"/>',
+    help: '<circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.700a2.600 2.600 0 1 1 3.800 2.300c-.9.500-1.300 1-1.300 1.900M12 16.700h.1"/>',
+    news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h3.500"/>',
+    roadmap:
+      '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
     folk: '<circle cx="12" cy="12" r="8.5"/><path d="M9 10v.6M15 10v.6M8.5 14q3.5 3.2 7 0"/>',
     lands:
       '<path d="M3 18.5c3-2.5 5-2.5 9 0s6 2 9 0M8 16c.5-5 2-7.5 4-9M12 7c-1.5-2-4-2.5-6-1M12 7c0-2.5 2-4 4.5-3.5M12 7c2-.8 4.5 0 5.5 2.5"/>',

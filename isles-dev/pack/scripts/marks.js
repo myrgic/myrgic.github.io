@@ -378,9 +378,9 @@ const MARKS = (() => {
   };
   // What she ran on: a shelf that the sea washes over, low, broken at its edge and dark with weed, and the rocks on it that hold her. L: [x, z, how high, how wide]
   const shelf = (M, seed, L) =>
-    L.forEach(([x, z, h, r], k) => post(M, x, z, h, r, { seed: seed + k * 2, rows: 16, seg: 15, hue: SLATE, flat: 1, thick: 0.8, turn: k * 1.3, form: q => 1.05 - 0.2 * q })); // prettier-ignore
+    L.forEach(([x, z, h, r], k) => post(M, x, z, h, r, { seed: seed + k * 2, hue: SLATE, flat: 1, thick: 0.8 })); // prettier-ignore
   const reef = (M, seed, L) =>
-    L.forEach(([x, z, h, r], k) => post(M, x, z, h, r, { seed: seed + k, rows: 18, seg: 10, hue: k % 2 ? LIME : SLATE, lean: [r * 0.2, r * 0.1] })); // prettier-ignore
+    L.forEach(([x, z, h, r], k) => post(M, x, z, h, r, { seed: seed + k, hue: k % 2 ? LIME : SLATE, lean: [r * 0.2, r * 0.1] })); // prettier-ignore
   // tip: how she lies: [how far she is raised, how far her bow points down, how far she leans]. foot: what stays level about her
   const WRECKS = {
     stern: {

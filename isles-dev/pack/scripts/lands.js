@@ -1,9 +1,9 @@
 // A land out of a pack: how an island lies and what is built on it, written as data. A loaded pack goes from friend to friend by itself, so there is no code in it, and here is what it says instead: `"ground"` of an island (packs.js). It becomes a table like those in shores.js (LENT, "lands that aren't the nine's"), and from there on nothing asks where it came from.
 //   shore    how far inside the shore a place is, in units, below 0 out in the water. It knows u (from the middle of the island toward the water before its stage) and v (across that)
-//   height   how high it is there; it knows u, v and s, what shore came to
+//   height   how high it is there; it knows u, v and s, what shore came to. (And flat: how high two of ours were before they got such a land. For all others that is 3)
 //   grass    0 to 1, how green it is; it knows s, y (how high), u and v
 // Each of the three is a number, the name of something known, or a list: a word (WORDS, below) and what it is of. Or {"let": {"name": one of these, ...}, "be": one of these}: what is wanted more than once gets a name first, and each may use those before it. There are no loops and nothing calls itself, so whatever is written ends, and MOST says how long it may take
-//   ways, planks, spans, falls, wet, still, level, house, clear, built, streets, climb, lamps, lamp, great, spots, look, grow, rock, green, blocks, lush, r, top, dock, berth    as shores.js has them, colours as "#rrggbb"
+//   ways, planks, spans, falls, wet, still, level, house, clear, built, streets, climb, lamps, lamp, great, spots, look, grow, rock, green, blocks, lush, r, top, dock, berth    as shores.js says, colours as "#rrggbb"
 //   paint    [[red, green, blue], ...]: the colours of what is built, 0 to 1 and a little over. Shapes call them by their number in this list
 //   shapes   what is built, from the middle of the island as [x, height, z] (SHAPES, below). A tool writes them down: tools/isles-ground.js
 //   stands, trunks   what is in the way: [x, z, how far round], and from which height to which
@@ -12,7 +12,7 @@
 const LANDS = (() => {
   // (reach: how far from its middle anything of it may be, by its r, or it would lie over its neighbours. water: how long its brooks and pools are together, for each place in the sea near them is measured against all of them)
   const MOST = { r: 256, cost: 2400, names: 40, shapes: 6000, triangles: 60000, paint: 1500, stands: 1500, list: 60, reach: 1.3, water: 1200 }, // prettier-ignore
-    { sm, noise, beach, sheer, line } = SHORES,
+    { sm, noise, rag, hash, beach, sheer, line } = SHORES,
     has = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k),
     finite = v => typeof v === "number" && Number.isFinite(v),
     thing = q => !!q && typeof q === "object" && !Array.isArray(q);
@@ -42,6 +42,10 @@ const LANDS = (() => {
       slope: { n: [3, 3], cost: 2, of: sm },
       // ground is never quite even: -1 to 1, and another for every place
       noise: { n: [2, 2], cost: 6, of: noise },
+      // the same large and small at once, for an edge that is frayed: rag(u, v) is what most shores have, and it goes from -9 to 9
+      rag: { n: [2, 2], cost: 12, of: (a, b) => rag(a, b) },
+      // 0 to 1, thrown once for every pair of numbers and always the same for them
+      chance: { n: [2, 2], cost: 2, of: hash },
       // what comes down to the water, by how far inside the shore it is: over sand, or as a rock out of the sea
       beach: { n: [1, 1], cost: 4, of: beach },
       sheer: { n: [1, 1], of: sheer },
@@ -118,7 +122,8 @@ const LANDS = (() => {
         t.no(at + ".let", "has to be {name: formula}, " + MOST.names + " at most");
       else
         for (const k of Object.keys(L)) {
-          if (!/^[a-zA-Z][a-zA-Z0-9]{0,15}$/.test(k) || know.has(k)) {
+          // (`flat` came later: a pack from before may have a name of its own like that, and then it is that)
+          if (!/^[a-zA-Z][a-zA-Z0-9]{0,15}$/.test(k) || (know.has(k) && k !== "flat")) {
             t.no(at + ".let", '"' + k.slice(0, 20) + '" is no name, or is one that is taken');
             continue;
           }
@@ -350,7 +355,7 @@ const LANDS = (() => {
     for (const k of ["shore", "height"]) if (q[k] === undefined) no(k, "is missing");
     if (!P.length) {
       s = formula((g.shore = q.shore), ["u", "v"], "shore", t, -600, 600);
-      y = formula((g.height = q.height), ["u", "v", "s"], "height", t, -11, g.top);
+      y = formula((g.height = q.height), ["u", "v", "s", "flat"], "height", t, -11, g.top);
       grass = formula((g.grass = q.grass === undefined ? 1 : q.grass), ["s", "y", "u", "v"], "grass", t, 0, 1);
       if (t.cost > MOST.cost) no("", "its formulas take too long: " + t.cost + ", and " + MOST.cost + " are the most");
     }
@@ -421,11 +426,11 @@ const LANDS = (() => {
     if (!P.length) {
       // (somewhere before the stage there has to be ground to step on to, and none so far out that boats and other islands would meet it)
       let dry = 0;
-      for (let u = -g.r; u <= g.r; u += 4) if (s(u, 0) > 6 && y(u, 0, s(u, 0)) > 1) dry++;
+      for (let u = -g.r; u <= g.r; u += 4) if (s(u, 0) > 6 && y(u, 0, s(u, 0), 3) > 1) dry++;
       if (dry < 4) no("shore", "there is no land on the way from the stage to the middle of it");
       for (let k = 0; k < 48; k++) {
         const a = (k / 24) * Math.PI,
-          d = g.r * 1.12;
+          d = g.r * 1.17;
         if (s(cos(a) * d, sin(a) * d) > 0) {
           no("shore", 'reaches further out than "r" says');
           break;
@@ -446,7 +451,7 @@ const LANDS = (() => {
       look: { leaf: g.look.leaf.map(num), tip: num(g.look.tip), dots: g.look.dots.map(num) },
       ...(g.lamp ? { lamp: { ...g.lamp, post: num(g.lamp.post), light: g.lamp.light.map(num) } } : null),
       s,
-      y: (u, v, d) => y(u, v, d),
+      y: (u, v, d) => y(u, v, d, 3),
       grass,
       brought: g, // (it came as data: this)
       dress: (M, i, { beam, trunk, block, moss, r }) => {
@@ -464,6 +469,45 @@ const LANDS = (() => {
         for (const [x, z, w] of g.trunks) trunk(i.x + x, i.z + z, w);
       },
     });
+
+  // ---- the nine of ours: `ground` of their packs, and beside it `own`, for what only an island of ours says of its land (builtin/README.md). Whoever plays walks on them already, so nothing is looked through, and no height is cut off; and `flat` is how the island lay before (land.js)
+  const ours = ({ id, r, dock, ground: g, own }) => {
+    const t = {
+        no: (at, text) => {
+          throw new Error("The land of " + id + ", " + at + ": " + text);
+        },
+        cost: 0,
+      },
+      far = [-1e6, 1e6],
+      s = formula(g.shore, ["u", "v"], "shore", t, ...far),
+      y = formula(g.height, ["u", "v", "s", "flat"], "height", t, ...far),
+      grass = formula(g.grass, ["s", "y", "u", "v"], "grass", t, 0, 1),
+      { ways = [], planks = [], spans = [], falls = [], great = [], look, rock, ...rest } = g;
+    return {
+      ...rest,
+      ...own,
+      ...{ ways, planks, spans, falls, great, dock, s, grass },
+      y: (u, v, d, q) => y(u, v, d, q.flat),
+      rock: num(rock),
+      look: { leaf: look.leaf.map(num), tip: num(look.tip), dots: look.dots.map(num), bare: !!own.bare },
+      // (how far out it was level before it got its shore: what stood on it stands there)
+      core: r,
+    };
+  };
+  // a hill that stands on a map, as oldland.js has one. Its height knows x, z and flat, how high the map is there
+  const hill = (id, { height, rock, look, grow, ways, falls, ...rest }) => {
+    const no = (at, text) => {
+        throw new Error("The hill of " + id + ", " + at + ": " + text);
+      },
+      y = formula(height, ["x", "z", "flat"], "height", { no, cost: 0 }, -1e6, 1e6);
+    return {
+      ...{ ways, spans: [], falls, ...rest },
+      base: (x, z, flat) => y(x, z, flat(x, z)),
+      rock: num(rock),
+      grows: { palm: 0, leafy: 0, pine: 0, bush: 0, tuft: 0, flower: 0, ...grow, leaf: look.leaf.map(num), tip: num(look.tip), dots: look.dots.map(num) }, // prettier-ignore
+    };
+  };
+  for (const p of STACK.packs("stock")) for (const i of p.islands || []) if (i.ground) SHORES.own(i.id, ours(i));
 
   // ---- those that are here, in SHORES.LENT beside the residents': by "=" and a sum over what is written, so that the same land is the same one everywhere
   const sumOf = text => {
@@ -572,12 +616,31 @@ const LANDS = (() => {
   const words = Object.entries(WORDS).map(([w, { n }]) => w + " (" + (n[0] === n[1] ? n[0] : n[0] + " to " + n[1]) + ")"),
     shapes = Object.entries(SHAPES).map(([w, { of, more }]) => JSON.stringify([w, ...of]).slice(0, -1) + (Object.keys(more).length ? ", {" + Object.keys(more).join(", ") + "}" : "") + "]"); // prettier-ignore
   const guide =
-    () => `  "ground": {...} is a land of the pack's own, in the place of "r", "hill" and "map". Whalebone is one to copy (Settings, Packs, Save as a file), and tools/isles-ground.js in the game's repository makes the list of shapes out of a script of yours.
+    () => `  "ground": {...} is a land of the pack's own, in the place of "r", "hill" and "map". Whalebone is one to copy (Create, Packs, Save as a file), and tools/isles-ground.js in the game's repository makes the list of shapes out of a script of yours.
   Everything in it lies from the middle of the island: u toward the water before the landing stage, v across that.
   "shore" (how far inside the shore a place is, below 0 in the water; knows u, v), "height" (from -11 to "top"; knows u, v, s: what shore came to), "grass" (0 to 1; knows s, y: how high, u, v). Each is a number, a name, or a list: a word and what it is of, as in ["+", 5, ["noise", ["/", "u", 22], ["/", "v", 22]]]. {"let": {"name": formula, ...}, "be": formula} gives names to what is wanted more than once.
   Words, and of how many they are: ${words.join(", ")}, ["if", what, then, else], ["line", u, v, [[u, v, half as wide], ...]] (how far a place is from a line).
   "ways": [{"p": [[u, v, height], ...], "w": half as wide}] paths cut into the land, "streets": [[[u, v], ...]] paths people walk, "planks", "spans": bridges, "falls", "wet", "still": water, "level": [[u, v, how far round]], "house": [u, v], "clear", "built": where nothing grows, "lamps": [[u, v]], "spots": [[how far out, which way, a line on it]] where something is hidden, "r", "top", "berth", "rock", "green", "blocks", "look", "grow".
   "paint": [[red, green, blue], ...], and "shapes", what is built, ${MOST.shapes} and ${MOST.triangles} triangles at most: a place is [x, height, z] from the middle of the island, a colour the number of one in "paint". ${shapes.join(", ")}. "is" in the last says what it is made of: ${Object.keys(IS).join(", ")}. "stands": [[x, z, how far round, from, to]] is what one can't walk through.`;
 
-  return { MOST, WORDS, SHAPES, IS, check, guide, put, nameOf, of, here, all, take, isName, asked, ready, heard, over };
+  return {
+    MOST,
+    WORDS,
+    SHAPES,
+    IS,
+    check,
+    guide,
+    hill,
+    put,
+    nameOf,
+    of,
+    here,
+    all,
+    take,
+    isName,
+    asked,
+    ready,
+    heard,
+    over,
+  };
 })();

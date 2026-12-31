@@ -1,4 +1,4 @@
-// The isles come in two goes, so that nobody waits for all of them. The page itself lays out only the sea and the islands about whoever plays (`near`), and the others as rough shapes (`rough` in land.js). Meanwhile a worker, which runs the same scripts beside the page, lays out all of it, or takes it from the drawer where it put it last time; isles.js puts that in place of the first when nobody is in the middle of anything (`arrived`). It is handed over so that nothing of it is felt: a slice of it goes to the card with each picture (`tick`), and all that has to be worked out is worked out over there. Author: wingnut.
+// The isles come in two goes, so that nobody waits for all of them. The page itself lays out only the sea and the islands about whoever plays (`near`), and the others as rough shapes (`rough` in land.js). Meanwhile a worker, which runs the same scripts beside the page, lays out all of it, or takes it from the drawer where it put it last time; laying.js puts that in place of the first when nobody is in the middle of anything (`arrived`). It is handed over so that nothing of it is felt: a slice of it goes to the card with each picture (`tick`), and all that has to be worked out is worked out over there. Author: wingnut.
 // What is in the drawer (a database of its own, "isles.land" and where the page lies) is used only if all of this holds, and else it is laid out anew and put there again:
 //   - it was made by these very scripts: `key` is a sum over all of them, so a new version finds nothing it could take for its own
 //   - and of these isles: the islands players raised, what they changed on ours, and whether it is winter are in the key
@@ -7,9 +7,9 @@
 "use strict";
 const STREAM = (() => {
   // the scripts land is made of, in their order
-  const NEEDS = "chance residents slots relief map shores lands land2 grid oldland decor land changes chart made furniture indoors winter stream lost loose boats".split(" "), // prettier-ignore
+  const NEEDS = "chance models stack residents slots relief map shores lands land2 grid oldland decor land changes chart made furniture indoors winter stream lost loose boats".split(" "), // prettier-ignore
     // (and the data they read. The shapes of the boats are asked for by one of them, but land has none in it)
-    DATA = "HEARTH_GRID WORDS BUGDATA WINGNUT ROOK RIVET KULLT COG COG_PACK COG_THERE SLOW SLOW_PACK ORNITH ORNITH_PACK TIDEPOOL_PACK HANDHOLD_PACK".split(" "); // prettier-ignore
+    DATA = "HEARTH_GRID WORDS BUGDATA VROKU RINCE BOBOBSON DUKE STORM_WHO WINGNUT ROOK RIVET KULLT COG COG_PACK COG_THERE SLOW SLOW_PACK ORNITH ORNITH_PACK TIDEPOOL_PACK HANDHOLD_PACK CRADLE_PACK PATCHWORK_PACK HEARTH_PACK WHALEBONE_PACK FISH_PACK VISITORS_PACK CRITTERS_PACK PALM_PACK PINE_PACK EMBER_PACK LANTERN_PACK LOOSE_PACK MARSH_PACK FROST_PACK HIGH_PACK GOLD_PACK".split(" "); // prettier-ignore
   // (what the making of land leaves behind besides the land: lists that other scripts read. A new one gets a line here and nothing else; tools/isles-land.js says when one is missing)
   const LEAVES = () => [
     [B3_ISLES, "trees"], // what fruit may come down of
@@ -192,7 +192,10 @@ const STREAM = (() => {
       state = "building";
       W.postMessage({
         what: "land",
-        name: "isles.land:" + new URL("./", location.href).pathname,
+        name:
+          (globalThis.__ISLES_BENCHMARK__ ? "benchmark:" : globalThis.__ISLES_WALLPAPER__?.apart || "") +
+          "isles.land:" +
+          new URL("./", location.href).pathname,
         key,
         tod,
         state: isles,

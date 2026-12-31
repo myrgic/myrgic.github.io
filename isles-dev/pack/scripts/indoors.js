@@ -385,18 +385,6 @@ const INDOORS = (() => {
         q.ball(w / 2 - 1.6, 0.2, 5.6, 1.5, 1.4, H(0xf0c04a), { seg: 7, rows: 5, flat: true });
         for (let u = -w / 2 + 1.5; u <= w / 2 - 1.4; u += 3.2) q.solid(u, -0.4, 2.6);
       };
-      const wardrobe = (a, b, turn, col = H(0x8a5a34)) => {
-        const q = piece(a, b, turn);
-        q.box(0, 0, 0, 8.4, 18.4, 4.2, col);
-        q.box(0, 0.1, 18.4, 9.2, 0.8, 4.9, mul(col, 0.8));
-        for (const e of [-1, 1]) {
-          q.box(e * 2.05, 2.15, 1.4, 3.7, 15.8, 0.3, mix(col, [1, 1, 1], 0.14));
-          q.box(e * 2.05, 2.32, 2.4, 2.5, 6, 0.2, col);
-          q.box(e * 2.05, 2.32, 9.8, 2.5, 6.2, 0.2, col);
-          q.ball(e * 0.5, 2.6, 9, 0.35, 0.35, H(0xe8c04a), { seg: 6, rows: 4 });
-          q.solid(e * 2.2, 0, 2.3);
-        }
-      };
       const tallLamp = (a, b, col = H(0xf4e0b0)) => {
         const q = piece(a, b, 0);
         q.round(
@@ -780,7 +768,6 @@ const INDOORS = (() => {
             cushion,
             shelf,
             sofa,
-            wardrobe,
             tallLamp,
             dining,
             kitchen,

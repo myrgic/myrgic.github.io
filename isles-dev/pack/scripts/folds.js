@@ -12,7 +12,7 @@ const FOLDS = (() => {
     lots = null,
     sack = null,
     L = [], // all there is to do here, the likeliest first
-    key = "",
+    row = [], // and what stands in the list while it is unfolded: {q, k, key, off}. It keeps its order and its letters till it is folded up, however much changes round about
     at = 0,
     pickd = "", // what a controller has turned to, in words: what A does then (turn)
     quick = null,
@@ -22,34 +22,84 @@ const FOLDS = (() => {
     slid = null;
   const marks = new Map();
   const letter = q => (q === H.now().fish ? "F" : q === H.now().deck ? "R" : "");
-  const take = i => {
-    const q = L[i];
-    fold();
-    if (q) H.take(q);
-  };
-  const point = i => {
-    at = (i + L.length) % L.length;
-    [...lots.children].forEach((e, n) => e.classList.toggle("at", n === at));
-  };
-  const draw = () => {
-    lots.replaceChildren(
-      ...L.map((q, i) => {
-        const b = el("button", "");
-        b.append(H.drawing(q[0]), el("span", "", q[0]), el("kbd", "", i ? letter(q) || String(i + 1) : "E"));
-        b.setAttribute("role", "menuitem");
-        b.onclick = () => take(i);
-        return b;
-      }),
+  // the same thing to do, though its words may count something or say who comes along; but another friend is another thing
+  const same = q => {
+    const g = q.on && q.on.guest;
+    return (
+      (g ? q[0].replace(/^(Say hello) to .*/, "$1") : q[0])
+        .replace(/^(Row out|Sail .*?) with .*/, "$1")
+        .replace(/\d+/g, "") +
+      "|" +
+      (g ? g.id || g.name : "")
     );
-    point(Math.min(at, L.length - 1));
+  };
+  // each by a name of its own: two that are called the same are told apart by which comes first
+  const keyed = L => {
+    const m = new Map();
+    for (const q of L) {
+      const k = same(q);
+      let n = 1;
+      while (m.has(k + n)) n++;
+      m.set(k + n, q);
+    }
+    return m;
+  };
+  // (what can't be done any more stays where it is, and does nothing)
+  const take = i => {
+    const e = row[i];
+    if (!e || e.off) return;
+    fold();
+    H.take(e.q);
+  };
+  // E stands beside the line that is lit, and lights another only when somebody goes there. by: which way to go on past what can't be done any more; 0 stays right there
+  const point = (i, by = 1) => {
+    const n = row.length;
+    i = (i + n) % n;
+    for (let k = 0; by && k < n && row[i].off; k++) i = (i + by + n) % n;
+    at = i;
+    [...lots.children].forEach((e, n) => {
+      e.classList.toggle("at", n === at);
+      e.querySelector("kbd").textContent = n === at ? "E" : row[n].key;
+    });
+  };
+  const add = (q, k) => {
+    const i = row.length,
+      own = letter(q),
+      e = { q, k, off: false, key: own && !row.some(o => o.key === own) ? own : i < 9 ? String(i + 1) : "" },
+      b = el("button", "");
+    b.append(H.drawing(q[0]), el("span", "", q[0]), el("kbd", "", e.key));
+    b.setAttribute("role", "menuitem");
+    b.onclick = () => take(i);
+    row.push(e);
+    lots.append(b);
+  };
+  // something has changed while the list is unfolded: each line is put right where it stands, and what is new comes last. Nothing moves under a finger, and no number comes to mean something else
+  const mend = () => {
+    const now = keyed(L);
+    row.forEach((e, i) => {
+      const q = now.get(e.k),
+        b = lots.children[i];
+      now.delete(e.k);
+      if (q) e.q = q;
+      if (q && b.querySelector("span").textContent !== q[0]) b.querySelector("span").textContent = q[0];
+      if (e.off === !q) return;
+      e.off = !q;
+      b.classList.toggle("off", e.off);
+      b.setAttribute("aria-disabled", e.off);
+    });
+    for (const [k, q] of now) add(q, k);
+    // (what is lit stays lit, even if it can't be done any more: E does nothing then, and not the next thing)
+    if (row.every(e => e.off)) fold();
   };
   const open = () => {
     if (L.length < 2) return;
     shut();
-    at = 0;
     lots.hidden = false;
-    draw();
-    from = H.where();
+    lots.replaceChildren();
+    row = [];
+    for (const [k, q] of keyed(L)) add(q, k);
+    point(0);
+    from = { x: H.where().x, z: H.where().z };
     $("more").setAttribute("aria-expanded", "true");
     document.body.classList.add("unfolded");
     H.sound("tab");
@@ -158,7 +208,7 @@ const FOLDS = (() => {
       const b = document.elementFromPoint(e.clientX, e.clientY),
         i = b ? [...lots.children].indexOf(b.closest("#lots button")) : -1;
       slid = i < 0 ? null : i;
-      if (i >= 0) point(i);
+      if (i >= 0) point(i, 0);
     });
     for (const n of ["pointerup", "pointercancel"])
       addEventListener(n, () => {
@@ -192,11 +242,11 @@ const FOLDS = (() => {
       return;
     }
     L = all;
-    const k = L.map(q => q[0].replace(/\d+/g, "")).join("|");
     $("more").hidden = L.length < 2;
     $("more").querySelector("span").textContent = "+" + (L.length - 1);
     // (whoever has a controller sees all of it at once, small, over the button: L and R go along it)
-    const c = chosen(),
+    const k = L.map(q => q[0]).join("|"),
+      c = chosen(),
       padded = document.body.classList.contains("padded");
     if (!padded) pickd = "";
     quick.hidden = !padded || L.length < 2;
@@ -212,13 +262,7 @@ const FOLDS = (() => {
         el("b", "r"),
       );
     }
-    if (k !== key) {
-      key = k;
-      if (!lots.hidden) {
-        if (L.length < 2) fold();
-        else draw();
-      }
-    }
+    if (!lots.hidden) mend();
   };
   const plain = q => q[0].replace(/\d+/g, ""),
     chosen = () => Math.max(0, pickd ? L.findIndex(q => plain(q) === pickd) : 0);
@@ -286,7 +330,7 @@ const FOLDS = (() => {
     }
     if (/^(l|r|l3|r3)$/.test(k)) return false;
     if (box === lots) {
-      if (way) point(at + way[0] + way[1]);
+      if (way) point(at + way[0] + way[1], way[0] + way[1]);
       else if (k === "a") take(at);
       else fold();
       return true;
@@ -312,16 +356,21 @@ const FOLDS = (() => {
       if (!again && !$("mood").hidden) $("moody").onclick();
       return true;
     }
-    if (k === "KeyX" && !$("more").hidden && document.body.classList.contains("one")) {
+    if (k === "KeyX" && !($("more").hidden && lots.hidden) && document.body.classList.contains("one")) {
       if (!again) lots.hidden ? open() : point(at + 1);
       return true;
     }
     if (!sack.hidden && k === "Escape") return (shut(), true);
     if (lots.hidden) return false;
-    if (/^Arrow/.test(k)) return (point(at + (/Up|Left/.test(k) ? -1 : 1)), true);
+    if (/^Arrow/.test(k)) {
+      const by = /Up|Left/.test(k) ? -1 : 1;
+      return (point(at + by, by), true);
+    }
     if (k === "Escape") return (fold(), true);
     if (k === "KeyE" || k === "Enter") return (again || take(at), true);
-    if (/^Digit[1-9]$/.test(k) && L[k.slice(5) - 1]) return (again || take(k.slice(5) - 1), true);
+    // (a number or a letter means what stands beside it, and where nothing does, nothing)
+    if (/^Digit\d$/.test(k)) return (again || take(k.slice(5) - 1), true);
+    if (/^Key[FR]$/.test(k)) return (again || take(row.findIndex(e => e.key === k[3])), true);
     return false;
   };
   // what lies folded behind the button, for whoever goes by words and not by the screen (feet.js)

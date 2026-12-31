@@ -2,7 +2,7 @@
 "use strict";
 const PIECES = (() => {
   const F = typeof FORMS === "undefined" ? require("./forms.js").FORMS : FORMS,
-    S = typeof SHAPES === "undefined" ? require("./shape.js").SHAPES : SHAPES,
+    S = typeof SHAPES === "undefined" ? require("../body/shape.js").SHAPES : SHAPES,
     on = new Set(); // (the packs whose parts are here)
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k),
     num = (v, a, b) => typeof v === "number" && v >= a && v <= b;

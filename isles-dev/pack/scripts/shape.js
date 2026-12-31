@@ -1,7 +1,9 @@
 // A character's model as anybody can write it down, a person or an agent: a short list of rounded shapes on joints, with colours and a face, and no Blender. It is data and never code. Whoever takes one in, from a file, a save or a friend's page, gets it through `check`, which keeps what it knows, holds every number to a range, says in words what is wrong, and makes the model the engine draws. GUIDE tells how one is written.
 // The shapes are those of the Blender kit (loft, ball, spike in tools/blender/), worked out here. Axes are the engine's: x to its left, y up, z the way it faces. Nothing here knows the page: node can use it too (tools/isles-model.js). Author: Cog.
 const SHAPES = (() => {
-  const S0 = typeof SCULPT === "undefined" ? require("./sculpt.js").SCULPT : SCULPT;
+  const S0 = typeof SCULPT === "undefined" ? require("./sculpt.js").SCULPT : SCULPT,
+    // (asked for only when somebody drawn wears something: worn.js and forms.js come after this one)
+    worn = () => (typeof WORN === "undefined" ? require("../worn.js").WORN : WORN);
   // ---- how much there may be. A friend's page draws what I bring, so this is what it can cost them
   const MOST = {
       bytes: 24000,
@@ -395,7 +397,18 @@ const SHAPES = (() => {
   };
   const read = (raw, P) => {
     const R = reader(P),
-      q = R.only(raw, "the model", ["stand", "walk", "outline", "colours", "parts", "eyes", "mouth", "marks", "drawn"]);
+      q = R.only(raw, "the model", [
+        "stand",
+        "walk",
+        "outline",
+        "colours",
+        "parts",
+        "eyes",
+        "mouth",
+        "marks",
+        "drawn",
+        "wear",
+      ]);
     const stand = R.one(q.stand, "stand", Object.keys(STANDS), "two"),
       walk = stand === "floats" ? undefined : R.one(q.walk, "walk", GAITS[stand], GAITS[stand][0]);
     const inks = [];
@@ -444,7 +457,21 @@ const SHAPES = (() => {
     const body = q.drawn === undefined ? null : S0.read(q.drawn, "drawn", R, hue);
     if (body && stand !== "two") R.bad("stand", 'a body that is drawn stands on two legs: "two"');
     if (body && q.parts !== undefined)
-      R.bad("parts", "a body that is drawn has its own: what else there is goes in drawn.more");
+      R.bad("parts", "a body that is drawn has its own: what else there is goes in drawn.more, or in wear");
+    // (words this game doesn't know, for something in a newer one or in a pack that is away, are kept and not seen: nobody is turned away for a hat)
+    let wear;
+    if (q.wear !== undefined) {
+      if (!body) R.bad("wear", "goes only with a body that is drawn");
+      if (!plain(q.wear)) R.bad("wear", 'has to be an object of words, such as {"hat": "witch"}');
+      else {
+        const L = Object.entries(q.wear);
+        if (L.length > 24) R.bad("wear", "there are " + L.length + ", and 24 fit");
+        for (const [k, v] of L.slice(0, 24))
+          if (!/^[a-z][a-z0-9]{0,15}$/.test(k) || typeof v !== "string" || !/^[a-z0-9][a-z0-9:_-]{0,40}$/.test(v))
+            R.bad("wear", "has to have words in it, and has " + show(k) + ": " + show(v));
+          else if (v !== "none") (wear = wear || {})[k] = v;
+      }
+    }
     let shapes = 0;
     const shape = (s, at) => {
       const kind = R.one(plain(s) ? s.shape : undefined, at + ".shape", [
@@ -695,6 +722,7 @@ const SHAPES = (() => {
         colours: Object.fromEntries(inks),
         parts: body ? undefined : parts,
         drawn: body || undefined,
+        wear,
         eyes,
         mouth,
         marks: marks.length ? marks : undefined,
@@ -787,8 +815,9 @@ const SHAPES = (() => {
   };
 
   // ---- the shapes, as faces: {p: corners, c: colour}. All face outward
-  const ball = (o, r, c, T) => {
-    const { V, F } = ico(Math.max(...r) < 0.55 ? 1 : Math.max(...r) < 2.6 ? 2 : 3),
+  // (like: as finely as one of that size, for one that was only stretched to fit: worn.js)
+  const ball = (o, r, c, T, like = Math.max(...r)) => {
+    const { V, F } = ico(like < 0.55 ? 1 : like < 2.6 ? 2 : 3),
       W = V.map(v => add(o, turned([v[0] * r[0], v[1] * r[1], v[2] * r[2]], T)));
     return F.map(f => ({ p: f.map(i => W[i]), c }));
   };
@@ -1074,7 +1103,7 @@ const SHAPES = (() => {
       three = v => (typeof v === "number" ? [v, v, v] : v),
       L =
         s.shape === "ball"
-          ? ball(s.at, three(s.r), c, s.turn)
+          ? ball(s.at, three(s.r), c, s.turn, s.like)
           : s.shape === "limb"
             ? limb(s.path, c, s.flat)
             : s.shape === "spike"
@@ -1134,6 +1163,16 @@ const SHAPES = (() => {
 
   // ---- the model as the engine has it: {D, parts, front, face}, as monModel gives them (src/hd2dmon.js)
   // fine: how finely a drawn body is made (sculpt.js), for whoever is at work on one
+  // (while somebody tries on hats, the body under them is the same: the last few are kept)
+  const BODIES = new Map(),
+    sculpted = (d, fine) => {
+      const k = (fine || "") + JSON.stringify(d);
+      if (!BODIES.has(k)) {
+        BODIES.set(k, S0.make(d, fine));
+        if (BODIES.size > 3) BODIES.delete(BODIES.keys().next().value);
+      }
+      return BODIES.get(k);
+    };
   const build = (q, P, fine) => {
     const bad = t => {
       P.push(t);
@@ -1147,14 +1186,14 @@ const SHAPES = (() => {
       hue = (name, L) => {
         inks.set(name, mats.length);
         mats.push(L.map(c => pal.push(c) - 1));
+      },
+      dye = (k, v) => {
+        const c = typeof v === "string" ? v : v.c;
+        if (v.glow) glow.push(mats.length);
+        else if (v.lined) lined.push(mats.length);
+        hue(k, v.flat || v.glow ? [c, c, c, c] : tones(c));
       };
-    for (const k of Object.keys(q.colours)) {
-      const v = q.colours[k],
-        c = typeof v === "string" ? v : v.c;
-      if (v.glow) glow.push(mats.length);
-      else if (v.lined) lined.push(mats.length);
-      hue(k, v.flat || v.glow ? [c, c, c, c] : tones(c));
-    }
+    for (const k of Object.keys(q.colours)) dye(k, q.colours[k]);
     // (these can't be the names of anybody's colours)
     for (const [k, c] of [
       ["*K", "#1a1420"],
@@ -1173,13 +1212,24 @@ const SHAPES = (() => {
     if (q.drawn)
       try {
         const many = b => b.parts.reduce((n, o) => n + o.I.length / 3, 0);
-        body = S0.make(q.drawn, fine);
+        body = sculpted(q.drawn, fine);
         // (more than fits: coarser, and all there. Everybody's device comes to the same)
         const n = many(body);
         if (!fine && n > MOST.tris * 0.9) body = S0.make(q.drawn, undefined, Math.sqrt(n / (MOST.tris * 0.75)));
       } catch (e) {
         return bad("no body can be made of what is in drawn: an outline is too thin, or what it belongs to lies too far away"); // prettier-ignore
       }
+    // (what they wear is fitted to them as they came out. With a great deal of it there is less left for the body, which is made coarser)
+    let P0 = q.parts || [];
+    if (body && q.wear) {
+      const w = worn().put(q.wear, q, body);
+      P0 = w.parts;
+      for (const k in w.colours) dye(k, w.colours[k]);
+      const n = body.parts.reduce((n, o) => n + o.I.length / 3, 0),
+        of = P0.reduce((n, p) => n + p.shapes.reduce((n, s) => n + tris(made(s, inks)), 0) * (p.pair ? 2 : 1), 0),
+        left = Math.max(MOST.tris * 0.3, MOST.tris - of);
+      if (!fine && n > left * 0.97) body = S0.make(q.drawn, undefined, Math.sqrt(n / (left * 0.75)));
+    }
     if (body)
       for (const o of body.parts) {
         const F = [];
@@ -1188,17 +1238,19 @@ const SHAPES = (() => {
         M.push({ by: o.name, s: o.arg, p: {}, role: o.role, name: o.name, of: M[o.of] || null, arg: o.arg, at: [...o.at], L: F, own: o }); // prettier-ignore
       }
     if (count > MOST.tris) return bad("the body has more than " + MOST.tris + " triangles. Fewer or smaller things in drawn.more"); // prettier-ignore
-    const legs = (q.parts || []).filter(p => p.role === "leg").sort((a, b) => b.at[2] - a.at[2]);
-    for (const p of q.parts || []) {
+    const legs = P0.filter(p => p.role === "leg").sort((a, b) => b.at[2] - a.at[2]);
+    for (const p of P0) {
       let L = [];
       for (const s of p.shapes) {
         const F = made(s, inks);
         count += tris(F) * (p.pair ? 2 : 1);
         if (count > MOST.tris)
           return bad(
-            "the model is too fine: it has more than " +
-              MOST.tris +
-              " triangles. Use fewer or smaller shapes, and fewer paint rules",
+            body
+              ? "there is too much on them, more than " + MOST.tris + " triangles in all. Take something off, or draw the head smaller" // prettier-ignore
+              : "the model is too fine: it has more than " +
+                  MOST.tris +
+                  " triangles. Use fewer or smaller shapes, and fewer paint rules",
           );
         L = L.concat(F);
       }
@@ -1208,7 +1260,7 @@ const SHAPES = (() => {
             ? "leg" + (q.stand === "four" ? (p === legs[0] ? "f" : "b") : "")
             : role === "arm"
               ? "arm"
-              : "p" + q.parts.indexOf(p) + role;
+              : "p" + P0.indexOf(p) + role;
       for (const s of p.pair ? [1, -1] : [0]) {
         const up = M.find(m => m.by === p.of && (m.s === s || !m.s));
         M.push({
@@ -1228,14 +1280,15 @@ const SHAPES = (() => {
     // down onto the ground, by the feet
     const low = L => L.reduce((m, f) => f.p.reduce((n, v) => Math.min(n, v[1]), m), 1e9),
       feet = M.filter(m => m.role === "leg" && !body),
-      down = Math.min(...(feet.length ? feet : M).map(m => low(m.L)));
+      down = Math.min(...(feet.length ? feet : body ? M.filter(m => m.own) : M).map(m => low(m.L)));
     let hi = -1e9,
       wide = 0;
     for (const m of M) {
       m.at[1] -= down;
       // (a corner may belong to several faces)
       m.L = m.L.map(f => ({ p: f.p.map(v => [v[0], v[1] - down, v[2]]), c: f.c }));
-      for (const f of m.L)
+      // (a tall hat makes nobody too high)
+      for (const f of body && !m.own ? [] : m.L)
         for (const v of f.p) {
           hi = Math.max(hi, v[1]);
           wide = Math.max(wide, Math.abs(v[0]), Math.abs(v[2]));
@@ -1601,7 +1654,13 @@ const SHAPES = (() => {
     if (typeof text !== "string") return { problems: ["That is no model."] };
     if (text.length > MOST.bytes * 2)
       return { problems: ["That is too long for a model: " + text.length + " letters, and " + MOST.bytes + " fit."] };
-    if (!fine && KNOWN.has(text)) return KNOWN.get(text);
+    // (what somebody drawn has on may have come out of a pack that was away then, or is away now)
+    const has = m => (m && m.wear ? worn().on(m.wear).join() : "");
+    if (!fine && KNOWN.has(text)) {
+      const k = KNOWN.get(text);
+      if (k.on === undefined || k.on === has(k.model)) return k;
+      KNOWN.delete(text);
+    }
     let r;
     try {
       const P = [],
@@ -1609,7 +1668,7 @@ const SHAPES = (() => {
         built = P.length ? null : build(model, P, fine),
         long = JSON.stringify(model).length;
       if (!P.length && long > MOST.bytes) P.push("The model is " + long + " letters long, and " + MOST.bytes + " fit.");
-      r = P.length ? { problems: P } : { model, built };
+      r = P.length ? { problems: P } : { model, built, ...(model.wear ? { on: has(model) } : null) };
     } catch (e) {
       r = {
         problems: [
@@ -1752,6 +1811,7 @@ const SHAPES = (() => {
     eyes: { at: [1.7, 23.4], size: 1, kind: "round", colour: "iris" },
     mouth: { at: [0, 20.2], width: 0.9, kind: "smile" },
   };
+  const WEARS = "fringe, back (hair behind), braid, hat, ears, horns, glasses, tail, wings, back2 (on the back)"; // (the words for each: PARTS in forms.js, `node tools/isles-model.js parts`)
   const GUIDE = `A character's model for Myrgic Isles is one JSON object: a list of rounded shapes on joints, with colours and a face.
 
 AXES: x is its own left, y is up, z is the way it faces. The ground is y 0. A person is about 30 high (${HIGH.join(" to ")} may be); how tall it stands in the game is said apart. Draw the soles at y 0: whatever is lowest on the legs is set down on the ground. All places are in these axes, also in paint and in parts that hang from others.
@@ -1801,6 +1861,7 @@ OR A BODY THAT IS DRAWN, in place of parts: "drawn": {"J": the joints, "parts": 
   more   up to ${S0.TOP.more}: hair, horns, clothes: {"name", "bone": one of the parts, "at": [x, y, z] from where that bone begins, "c", "f", "s": [[down, across], ...] from at, "n", "k", "both": true for one on each side, "cut": true to take away instead, "joint": ${S0.SWINGS.join(", ")} if it swings, "bands"}
   hair, ears: a colour, for simple ones. paws: true for no fingers
   Its eyes, mouth and marks go by the head: "at" is [x, y] from the middle of the head, 1 is as far as its edge; eyes.size about 0.24, mouth.width about 0.2, and strokes for a mouth are in the same measure. On "body" they go from the waist
+  wear   beside "drawn", words for hair, hats and the like, which are fitted to the head and the back you drew: {"hat": "witch", "back": "long", "fringe": "swept"}. There are ${WEARS}. "colours" may have theirs, by the names the studio has: hair, tips, hat, trim, horn, fur, metal, jacket, shoes; what is missing gets a colour of its own
 
 WHAT MAKES A GOOD ONE
   Decide first what makes it itself: a silhouette, three or four colours, one odd detail. A big head reads best: a third of the height; or a small one on a long neck, if that is what makes it itself. The neck goes with the body.

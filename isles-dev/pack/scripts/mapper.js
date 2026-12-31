@@ -167,7 +167,7 @@ const MAPPER = (() => {
     return [g, u, t].join();
   };
 
-  // H: maker in isles.js; q: the island; ends: buttons for the foot of the page; names: GROWS in made.js
+  // H: MAKER.hand (maker.js); q: the island; ends: buttons for the foot of the page; names: GROWS in made.js
   const page = (p, { H, q, out, ends, names, raise }) => {
     const { el } = H;
     wide(q);
@@ -646,9 +646,10 @@ const MAPPER = (() => {
           "div",
           "look",
           el("div", "at", cv, el("div", "row", zoom, ...by)),
-          say,
-          walk,
+          // (right under the plan, where they stay however much there is to say, and "Make a way" next to what it is for)
           el("div", "row", back, forth, mend),
+          walk,
+          say,
         ),
         el(
           "div",

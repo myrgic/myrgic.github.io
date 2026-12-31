@@ -1,4 +1,4 @@
-// A new release, shown and not only told of: a card that says it is here, and its films, one after the other, with their sound. The films are the pictures of the entry in news/ that has a `release` (news/README.md). Some may have come after the release (notices.js). They are fetched when somebody presses play and not before; the one page that holds all of the game leaves them out. isles.js calls start and tick, and the page What's new calls show. Author: Cog.
+// A new release, shown and not only told of: a card that says it is here, and its films, one after the other, with their sound. The films are the pictures of the entry in news/ that has a `release` (news/README.md). Some may have come after the release (notices.js). They are fetched when somebody presses play and not before; the one page that holds all of the game leaves them out. isles.js calls start and tick, and the page News (paper.js) calls show. Author: Cog.
 "use strict";
 const REEL = (() => {
   const $ = i => document.getElementById(i),
@@ -53,7 +53,7 @@ const REEL = (() => {
     go.onclick = () => watch(n);
     no.onclick = () => {
       seen(n);
-      H.toast("It's under the megaphone whenever you like.");
+      H.toast("It's under News in the menu, whenever you like.");
     };
     box.replaceChildren(
       ...(F.length ? [b] : []),
@@ -237,5 +237,10 @@ const REEL = (() => {
     },
     show,
     films,
+    length: n => long(all(n)),
+    // is it to play as soon as its page is drawn? Showing it forgets that
+    get begins() {
+      return begin;
+    },
   };
 })();

@@ -39,6 +39,8 @@ const MARKET = (() => {
     },
     // (what only High Tide has is not asked for: not everybody has been)
     ODD = ["i_trim", "d_brownie"],
+    // (more than one of those that don't take an s)
+    MANY = { i_honey: "honey", i_lotus: "lotuses" },
     SAYS = [
       "Everything's a bargain if you squint, dearie.",
       "That? That's an antique. That's from this morning.",
@@ -92,13 +94,13 @@ const MARKET = (() => {
     });
   };
   const near = (x, z, r) => Math.hypot(A.st.me.x - x, A.st.me.z - z) < r;
-  const here = () => !AWAY.on && !INDOORS.inside && !SWIM.under;
+  const here = () => !DOING.hidden();
   const worth = (f, cm) =>
     Math.round(
       (f.w < 2 ? 90 : f.w <= 3 ? 34 : f.w < 8 ? 16 : f.w < 13 ? 9 : f.w < 18 ? 5 : 3) *
         (0.7 + (0.7 * (cm - f.cm[0])) / Math.max(1, f.cm[1] - f.cm[0])),
     );
-  // (isles.js, landed: I got one out)
+  // (fishing.js, landed: I got one out)
   const caught = (f, cm) => {
     if (f.id === "f_bottle") return;
     const q = mine().creel[f.id] || (mine().creel[f.id] = { n: 0, v: 0 });
@@ -403,7 +405,7 @@ const MARKET = (() => {
               ? DISHES[q.id][0]
               : BUGDATA.bugs[q.id].name;
       return q.n > 1
-        ? q.n + " " + n.toLowerCase().replace(/y$/, "ie") + (n === "Honey" ? "" : "s")
+        ? q.n + " " + (MANY[q.id] || n.toLowerCase().replace(/y$/, "ie") + "s")
         : q.kind === "bug"
           ? H.a(n, 1)
           : H.a(n);
@@ -557,8 +559,8 @@ const MARKET = (() => {
     const V = A.b3,
       eye = s.cam.eye,
       d = Math.hypot(eye[0] - AT[0], eye[2] - AT[1]);
-    // (a sign over whoever would like something)
-    if (!H.g.aboard)
+    // (a sign over whoever would like something; not in the picture on the wall, where nobody can bring it)
+    if (!H.g.aboard && !WALLPAPER.on)
       for (const b of A.st.herd) {
         const q =
           !b.guest &&

@@ -400,7 +400,7 @@ const HEADSET = (() => {
       return { r, u: V.cross(n, r) };
     };
   // the menu on the left hand: what is being said, what can be done here, and the pages of the book
-  const PAGES = [["Map", "map"], ["Bag", "things"], ["Journal", "fish"], ["Who I am", "team"], ["Settings", "set"], ["Mirror", ""]]; // prettier-ignore
+  const PAGES = [["Map", "map"], ["Bag", "things"], ["Journal", "journal"], ["Who I am", "team"], ["Settings", "set"], ["Mirror", ""]]; // prettier-ignore
   const wrist = { cv: null, v: 0, t: "", rows: [], over: -1 };
   const fold = t => (t.length > 150 ? t.slice(0, 148) + "…" : t).match(/.{1,34}(\s|$)|\S{34}/g) || [];
   const list = () => {
@@ -551,7 +551,7 @@ const HEADSET = (() => {
             const c = V.dot(V.norm(V.sub(t.p, from)), to);
             if (c > near1) ((near1 = c), (hit = { tag: t, word: t.textContent, t: far(t.p) }));
           }
-        const o = !hit && H.aimed(from, to);
+        const o = !hit && AIM.aimed(from, to);
         if (o) {
           const w = o.on;
           hit = { offer: o, word: o[0], t: far(w.deck ? [w.deck[12], w.deck[13] + (w.size || 9) / 2, w.deck[14]] : [w.x, (w.y || 0) + (w.up || 0) + (w.size || 9) / 2, w.z]) }; // prettier-ignore

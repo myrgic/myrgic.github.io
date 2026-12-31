@@ -5,7 +5,7 @@
 // SEAT.open({id, persona, may}) gives {id, name, persona, about(), tools, call(name, args), log, on(f), close()}. id: who, of those who live here. may: which of go, do, say (a list, or a function that gives one); looking, seeing, waiting and stopping are always allowed. isles.js calls start, tick, tags, greeted. Author: Cog.
 "use strict";
 const SEAT = (() => {
-  const FREE = ["look", "see", "wait", "listen", "reflex", "stop"],
+  const FREE = ["look", "see", "wait", "listen", "reflex", "routine", "stop"],
     ASKED = ["go", "do", "say"],
     MORE = ["land", "sail"], // (not allowed unless somebody has said so)
     CAN = [...ASKED, ...MORE],
@@ -73,6 +73,16 @@ const SEAT = (() => {
         seconds: { type: "number", minimum: 1, maximum: 300, description: "how long it stays set (60)" },
       },
       ["when"],
+    ),
+    tool(
+      "routine",
+      ROUTINE.ABOUT,
+      {
+        what: { type: "string", enum: ROUTINE.WHATS, description: "one of them" },
+        plan: str("begin: the plan, as JSON"),
+        note: str("what your body should remember for the next time, in a sentence"),
+      },
+      ["what"],
     ),
     tool(
       "go",
@@ -167,7 +177,7 @@ const SEAT = (() => {
     b.seat = undefined;
     b.hurry = false;
     CARDS.minds.up(b.name);
-    if (b.act) H.rest(b);
+    if (b.act) GETABOUT.rest(b);
   };
   const release = b => {
     b.held = false;
@@ -199,7 +209,7 @@ const SEAT = (() => {
   const end = i => ({ x: i.x + i.dx * (i.end - 6), z: i.z + i.dz * (i.end - 6), isle: i }),
     ground = p => H.isles.at(p.x, p.z, 1.7),
     places = b => {
-      const boarding = H.boatShore(b);
+      const boarding = BOARDING.boatShore(b);
       return {
         home: { x: H.homeOf(b).x + 12, z: H.homeOf(b).z + 12, isle: H.homeOf(b), near: 14 },
         // (what stands there to be used: uses.js, eigenform.js)
@@ -292,7 +302,7 @@ const SEAT = (() => {
       };
     // what it does by itself when something happens, set beforehand (reflex.js). It goes the way every tool goes, so nothing gets through that isn't allowed at that moment
     const NEAR = 16,
-      R = REFLEX.of({
+      Q = REFLEX.of({
         act: async (word, rest) => {
           if (word === "pull" && !(X.b && X.b.fishing)) return { ok: false, text: "Your line isn't in the water." };
           const [n, a] = {
@@ -340,6 +350,75 @@ const SEAT = (() => {
             : kind === "bite" && !!X.b.fishing && ROD.left(X.b.fishing) > 0 && !X.b.fishing.struck,
         tell: t => note(X.happened, t),
         wake,
+      }),
+      // and what it does by itself for a good while (routine.js), laid over that. The same way again, through call
+      R = ROUTINE.over(Q, {
+        id: () => id,
+        who: () => name,
+        act: (word, rest, done, run) => {
+          const n = { pull: "do", say: "say", do: "do", go: "go" }[word],
+            a = { pull: { what: "fish" }, say: { text: rest }, do: { what: rest.toLowerCase() }, go: { to: rest, ...(run ? { run } : {}) } }[word], // prettier-ignore
+            b = X.b,
+            was = X.trip,
+            fish = word === "do" && a.what === "fish" && b && !b.fishing;
+          if (word === "pull" && !(b && b.fishing)) return done({ ok: false, text: "Your line isn't in the water." });
+          const r = call(n, a, true);
+          // (a walk is over when it has arrived, and not when somebody would have stopped waiting for it)
+          const t = X.trip;
+          if (word === "go" && t && t !== was) {
+            const end = t.end;
+            t.end = r => (end(r), done(r));
+            return;
+          }
+          r.then(r => {
+            if (r.isError || !fish) return done({ ok: !r.isError, text: r.text });
+            X.cast = { b, t: 0, done };
+          });
+        },
+        halt: () => {
+          X.cast = null;
+          if (X.trip && X.trip.asked) {
+            over(false, "Stopped.");
+            if (X.b && !aboard(X.b)) still(X.b);
+          }
+        },
+        rest: () => {
+          // (a fish on the hook is let finish)
+          if (!X.b || !X.b.fishing || aboard(X.b)) return true;
+          if (X.b.fishing.struck || /^(bite|tussle|reel)$/.test(X.b.fishing.phase)) return false;
+          still(X.b);
+          return true;
+        },
+        knows: (word, rest) =>
+          word === "go"
+            ? !allowed().includes("go")
+              ? "You are not allowed to go just now."
+              : (f => (f && !f.no ? "" : (f && f.no) || "Nobody and nowhere here is called that."))(
+                  X.b && find(X.b, rest),
+                )
+            : Q.knows(word, rest),
+        near: name => Q.near(name),
+        idle: kind => (/^(bite|catch)$/.test(kind) && !(X.b && X.b.fishing) ? "Your line isn't in the water." : ""),
+        is: what =>
+          ({
+            dark: () => /^(dusk|night)$/.test(H.g.tod),
+            light: () => !/^(dusk|night)$/.test(H.g.tod),
+            wet: () => WEATHER.wet > 0.4,
+            dry: () => WEATHER.wet <= 0.4,
+          })[what](),
+        past: name => ROUTINE.past(id, name),
+        body: () => X.b,
+        look: () => look(true).text,
+        tell: t => note(X.happened, t),
+        wake: why => {
+          wake(why);
+          if (R.asking) event({ kind: "ask", from: "", own: false, text: why });
+        },
+        over: text => {
+          write("did", text);
+          event({ kind: "over", from: "", own: false, text });
+        },
+        changed: () => H.changed(id),
       });
     const over = (ok, text) => {
       const t = X.trip;
@@ -375,7 +454,7 @@ const SEAT = (() => {
         else H.send(b, [dock.x, dock.z], cross);
         return;
       }
-      const to = t.who ? H.beside(b, { x: p.x, z: p.z, isle: i }) || [p.x, p.z] : [p.x, p.z];
+      const to = t.who ? GETABOUT.beside(b, { x: p.x, z: p.z, isle: i }) || [p.x, p.z] : [p.x, p.z];
       H.send(b, to);
     };
     const there = t => {
@@ -539,7 +618,9 @@ const SEAT = (() => {
         if (X.fresh) wake("somebody spoke");
       }
     };
-    const look = () => {
+    // (peek: nothing of it counts as read)
+    const look = peek => {
+      peek = peek === true;
       const b = X.b,
         I = H.isles,
         o = [],
@@ -549,9 +630,12 @@ const SEAT = (() => {
           .filter(e => far(e.b, b) < 90)
           .sort((e, f) => far(e.b, b) - far(f.b, b))
           .slice(0, 8);
-      EIGENFORM.looked(b);
-      R.went(true);
-      X.fresh = false;
+      if (!peek) {
+        EIGENFORM.looked(b);
+        R.went(true);
+        X.fresh = false;
+        o.push(...R.brief());
+      }
       o.push(
         "You are " +
           q(name) +
@@ -612,10 +696,11 @@ const SEAT = (() => {
                 : "")
           : can.includes("sail") && !HELM.shut(b)
             ? "Boat: do board to take it out by yourself. Whoever plays can call it back at any time."
-            : H.boatOffer(b);
+            : BOARDING.boatOffer(b);
       if (boat) o.push(boat);
       const not = CAN.filter(k => !can.includes(k));
       if (not.length) o.push("Not allowed just now: " + not.join(", ") + ".");
+      if (peek) return { ok: true, text: o.join("\n") };
       if (X.happened.length) o.push("Happened since you last looked:", ...X.happened.splice(0).map(t => "- " + t));
       if (X.spoken.length || X.heard.length)
         o.push(
@@ -655,13 +740,16 @@ const SEAT = (() => {
       look,
       listen: readDirected,
       reflex: a => R.set(a),
+      routine: a => ROUTINE.tool(R, a),
       see,
       wait: ({ seconds = 20 }) =>
         new Promise(ok => {
-          const done = why => {
+          const done = (why, over) => {
             clearTimeout(t);
             const w = X.waits.indexOf(done);
             if (w >= 0) X.waits.splice(w, 1);
+            // (what was said meanwhile is for whoever thinks now)
+            if (over) return ok({ ok: false, text: "Somebody else thinks for this body now." });
             ok(X.b ? { ok: true, text: "Waited: " + why + ".\n\n" + look().text } : { ok: false, text: gone() });
           };
           const t = setTimeout(() => done("nothing new"), Math.max(1, Math.min(50, seconds)) * 1000);
@@ -737,8 +825,9 @@ const SEAT = (() => {
                     note(X.happened, "You are ashore at " + q(b.isle.name) + ": " + text);
                   },
                 })
-              : H.boatAct(b, what);
+              : BOARDING.boatAct(b, what);
           if (r.ok) {
+            if (what === "board" && aboard(b)) MINDING.boarded(id);
             JAM.seatLeave(b);
             over(false, "Stopped.");
             write("did", r.text);
@@ -807,7 +896,7 @@ const SEAT = (() => {
             k = id.length % 2 ? 1 : -1;
           H.send(b, [i.x + i.dx * u + i.dz * k * 2.4, i.z + i.dz * u - i.dx * k * 2.4], () => {
             b.look = b.yaw = b.want = Math.atan2(i.dz * k, -i.dx * k);
-            H.cast(b);
+            FISHING.cast(b);
             if (!b.fishing) return note(X.happened, "There is no water within reach of your line there.");
             ROD.told(
               b.fishing,
@@ -945,6 +1034,7 @@ const SEAT = (() => {
         return r;
       },
       stop: () => {
+        R.end("You stopped.");
         R.stop();
         over(false, "Stopped.");
         OSC.forget(X.b);
@@ -964,7 +1054,8 @@ const SEAT = (() => {
           : H.visiting()
             ? "Whoever plays is out visiting, and your body sleeps until they are home."
             : "Somebody else walks about in your body just now. Try again in a while.";
-    const call = async (n, args = {}) => {
+    // (own: the body goes on with its routine, and nobody has asked for anything)
+    const call = async (n, args = {}, own = false) => {
       const no = text => ({ text, isError: true }),
         t = TOOLS.find(t => t.name === n);
       if (!t) return no("There is no such tool.");
@@ -995,6 +1086,7 @@ const SEAT = (() => {
         return no("This listening scope has ended. Join and arm it again.");
       }
       if (!X.b) return no(gone());
+      if (!own && ["go", "do", "cards", "critters", "land"].includes(n) && args.what !== "look" && !(args.what === "fish" && X.b.fishing)) R.yield(); // prettier-ignore
       const result = DO[n](args),
         scope = D;
       const r = await result;
@@ -1017,12 +1109,22 @@ const SEAT = (() => {
         const L = allowed();
         return TOOLS.filter(t => L.includes(t.name));
       },
-      call,
+      call: (n, args) => call(n, args),
       log,
+      // what it does by itself (routine.js), for whoever shows it: {status, answer, going, asking, ...}
+      routine: R,
       // (something is still set to be done: then nobody has gone yet)
       get armed() {
         return R.armed;
       },
+      // (somebody else thinks for it from now on, and what it is doing goes on)
+      deaf: () => {
+        ears.clear();
+        endDirected();
+        for (const w of X.waits.splice(0)) w("", true);
+      },
+      // whether it is an agent's, for all to see
+      sign: agent => void (X.tag.textContent = name + (agent ? " (agent)" : "")),
       on: f => {
         ears.add(f);
         return () => ears.delete(f);
@@ -1032,6 +1134,7 @@ const SEAT = (() => {
         MINDING.gone(id, X.b);
         GROUNDWORK.forget(id);
         X.shut = true;
+        R.end("Whoever thought for it has left.");
         R.stop();
         endDirected();
         over(false, "This seat has been taken from you.");
@@ -1070,6 +1173,7 @@ const SEAT = (() => {
         over(false, "You were called over by " + whose(players()[0]) + ".");
         still(X.b);
         X.busy = false;
+        R.pause(45, "It has been called over, and goes on after that.");
         const p = { name: H.N.myName, near: 11, who: true, at: () => A.st.me, run: true, tries: 0 };
         X.trip = Object.assign(p, { end: () => {} });
         note(X.spoken, whose(players()[0]) + " calls you over, and you are on your way.");
@@ -1094,7 +1198,9 @@ const SEAT = (() => {
           X.b = b;
           if (b) take(b);
           // (last, for it ends a wait, and that looks about)
-          R.stop("your body was away for a while.");
+          Q.stop("your body was away for a while.");
+          X.cast = null;
+          if (b) R.displaced();
         }
         if (!b) return;
         // (it looks ahead again once it walks on)
@@ -1104,6 +1210,10 @@ const SEAT = (() => {
           b.gaze = { at: A.b3.add(e, A.b3.mul(GAZE.way(X.gaze.yaw, X.gaze.tilt), 40)), k: 1 };
         }
         listen();
+        const c = X.cast;
+        if (c && c.b.fishing) ((X.cast = null), c.done({ ok: true, text: "Your line is in the water." }));
+        else if (c && (c.t += dt) > 3 && !b.path)
+          ((X.cast = null), c.done({ ok: false, text: "You couldn't cast there." }));
         R.tick(dt);
         // (what its owner takes away is over at once, whatever was under way. Being called over is the owner's own doing)
         const L = allowed();
@@ -1176,9 +1286,9 @@ const SEAT = (() => {
     live: (b, dt) => {
       if (JAM.seatPlaying(b)) return JAM.live(b, dt);
       if (USES.holds(b)) return USES.live(b, dt);
-      if (H.walk(b, dt)) return;
-      H.idle(b, dt);
-      if (MOOD.SOON.includes(b.act) && !b.stop && (b.t -= dt) < 0) H.rest(b);
+      if (GETABOUT.walk(b, dt)) return;
+      GETABOUT.idle(b, dt);
+      if (MOOD.SOON.includes(b.act) && !b.stop && (b.t -= dt) < 0) GETABOUT.rest(b);
     },
     tick: dt => {
       clock += dt;

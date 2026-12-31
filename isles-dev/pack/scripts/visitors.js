@@ -1,4 +1,4 @@
-// Visitors: who comes to an island where enough has been put out, what they do there, and what they leave when they go. Who there is stands in words.js (W.guests).
+// Visitors: who comes to an island where enough has been put out, what they do there, and what they leave when they go. Who there is stands in builtin/visitors/pack.json (W.guests here, by stock.js).
 //   VISITORS.putOn(i)          how many things of mine stand on the island i
 //   VISITORS.may(q, i, tod)    would q (of W.guests) come to i at this time of day? VISITORS.come(q, i) brings them
 //   VISITORS.guest(b, dt)      what one of them does, every moment. In the end they go
@@ -13,7 +13,8 @@ const VISITORS = (() => {
     TAU = Math.PI * 2,
     SEA = I.SEA,
     { say, toast } = SPEECH;
-  let H, A, g, rnd, one, dist, log, wish, adrift, walk, idle, open, some, send;
+  const { walk, idle, open, some, send } = GETABOUT;
+  let H, A, g, rnd, one, dist, log, wish, adrift;
   const putOn = i => A.st.props.filter(p => !p.fixed && I.at(p.x, p.z) === i).length,
     may = (q, i, tod) =>
       !q.lives &&
@@ -123,7 +124,7 @@ const VISITORS = (() => {
   return {
     start(h) {
       H = h;
-      ({ A, g, rnd, one, dist, log, wish, adrift, walk, idle, open, some, send } = h);
+      ({ A, g, rnd, one, dist, log, wish, adrift } = h);
     },
     putOn,
     may,

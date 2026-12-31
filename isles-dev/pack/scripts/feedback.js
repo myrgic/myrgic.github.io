@@ -205,7 +205,7 @@ const FEEDBACK = (() => {
         "",
         "Something broken, an idea, something you like? It goes to the people who make Myrgic Isles, and friends who are over don't see it.",
       ),
-      el("div", "set", ...H.oneOf("What it is", KIND, draft.kind, v => (draft.kind = v))),
+      el("div", "set", ...BOOK.oneOf("What it is", KIND, draft.kind, v => (draft.kind = v))),
       label(text, "fbtext", "Your words"),
       text,
       label(answer, "fbanswer", "Want an answer? Say how to reach you"),
@@ -213,7 +213,7 @@ const FEEDBACK = (() => {
       el(
         "div",
         "set",
-        ...H.oneOf(
+        ...BOOK.oneOf(
           "Details that help to find a fault",
           [
             [false, "Leave out"],

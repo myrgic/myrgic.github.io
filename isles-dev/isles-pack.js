@@ -2,11 +2,11 @@
 // Makes a pack for Myrgic Isles out of a folder, in a repository of your own if you like, and seals it. One file with nothing to install, for Node 18 or later. It lies beside the game (myrgic.com/isles/play/isles-pack.js) and is not a part of it.
 //   node isles-pack.js new FOLDER              a folder to begin from
 //   node isles-pack.js build FOLDER [--out F]  one file, FOLDER/build/ID.json. That is the pack: load it, send it, put it on a page
-//   node isles-pack.js serve FOLDER            the same, again with every change, at an address on this computer. Give that to the game (Settings, Packs, Follow an address), and it keeps up while you work. --port N
+//   node isles-pack.js serve FOLDER            the same, again with every change, at an address on this computer. Give that to the game (Create, Packs, Follow an address), and it keeps up while you work. --port N
 //   node isles-pack.js send FOLDER             the same, and puts it into your constellation. Its link comes from ISLES_CONSTELLATION, so that it stays out of the history of your shell
 //   node isles-pack.js unsend FOLDER           takes it out of there again
 //   node isles-pack.js key                     your seal: its mark, and where its secret half lies
-// The folder: pack.json has the id, the name and so on ("share": false if nobody is to hand it on), and any lists you like. The lists may lie in folders as well, islands/, characters/, fish/, visitors/, critters/, moves/ and parts/, a file for each thing ({...}, whose id is the file's name if it has none) or for several ([...]). "with": ["../other-folder", "a-pack.json"] in pack.json takes in what others hold, so that one repository can make several packs, and several can make one. What may be in each is in the guide the game copies for you, under Settings, Packs; the game checks all of it, and this only the outline.
+// The folder: pack.json has the id, the name and so on ("share": false if nobody is to hand it on), and any lists you like. The lists may lie in folders as well, islands/, characters/, fish/, visitors/, critters/, moves/ and parts/, a file for each thing ({...}, whose id is the file's name if it has none) or for several ([...]). "with": ["../other-folder", "a-pack.json"] in pack.json takes in what others hold, so that one repository can make several packs, and several can make one. What may be in each is in the guide the game copies for you, under Create, Packs; the game checks all of it, and this only the outline.
 // The seal: whoever has your pack gets the next version from whoever has that, a friend or a constellation, and their game takes it only if your key sealed it. So the secret half (pack-key.json) stays with you, out of every repository, and you keep a copy: without it nobody can bring your packs up to date. ISLES_KEY_FILE says where else it is, and ISLES_PACK_KEY holds what is in it, for a machine that builds.
 // A sealed file says who made it only by that key. Nothing of the repository, its address or its history goes in. Author: Cog.
 "use strict";
@@ -248,7 +248,7 @@ const START = {
     id +
     "\n\nA pack for [Myrgic Isles](https://myrgic.com/isles/). `node isles-pack.js build .` makes `build/" +
     id +
-    ".json`, which is the pack. `node isles-pack.js serve .` lets your own game follow it while you work. How it is written is in the guide the game copies for you: Settings, Packs, Copy the guide.",
+    ".json`, which is the pack. `node isles-pack.js serve .` lets your own game follow it while you work. How it is written is in the guide the game copies for you: Create, Packs, Copy the guide.",
 };
 const fresh = at => {
   if (fs.existsSync(at) && fs.readdirSync(at).some(n => n !== ".git"))
@@ -300,7 +300,7 @@ const serve = async (at, out, port, k) => {
   });
   await new Promise((ok, no) => h.once("error", no).listen(port, "127.0.0.1", ok));
   say(
-    "\nIn the game: Settings, Packs, Follow an address:\n  http://localhost:" +
+    "\nIn the game: Create, Packs, Follow an address:\n  http://localhost:" +
       h.address().port +
       "/" +
       k.word +

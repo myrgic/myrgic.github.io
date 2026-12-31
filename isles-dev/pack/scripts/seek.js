@@ -1,8 +1,7 @@
 // Hide and seek in Pinewood: you count, they run, and then they are behind the trees somewhere. They can't keep quiet for long. isles.js calls start, go, stop, tick, scene, offer. Kept in S.sought: {best, n}. Author: wingnut.
 "use strict";
 const SEEK = (() => {
-  const { add, mul } = b3,
-    MANY = 4,
+  const MANY = 4,
     COUNT = 4.2,
     LONG = 90;
   let H = null,
@@ -43,7 +42,7 @@ const SEEK = (() => {
         .sort((a, b) => a[1] - b[1])
         .map(q => q[0]);
     // (somebody has cleared the wood: changes.js)
-    if (P.length < 2) return H.toast("There are too few trees left to hide behind.");
+    if (P.length < 2) return SPEECH.toast("There are too few trees left to hide behind.");
     X = { i, t: -COUNT, got: 0, say: 0, all: [], sum: null, end: 0 };
     X.all = P.slice(0, N.length).map((p, k) => {
       const b = A.being(N[k], p[0], p[1]);
