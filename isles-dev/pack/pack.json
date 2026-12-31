@@ -2,7 +2,7 @@
  "apiVersion": "pack.oracle-modeller/v0",
  "kind": "Pack",
  "name": "isles",
- "version": "0.15.0",
+ "version": "0.15.1",
  "type": "game",
  "engine": ">=0.2.0 <0.3.0",
  "description": "A sea full of islands, and room for yours.",
@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "fd9b031"
+  "commit": "350658c"
  },
  "files": [
   {
@@ -138,6 +138,13 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-27-a-plotting-room/a-plotting-room.webp",
+   "mediaType": "image/webp",
+   "bytes": 30062,
+   "sha256": "bfe059ff407f02850f1d0bcc5ba201267734fd0d3787cd970e11169c79e122fc",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-28-a-little-island-while-you-wait/a-little-island-while-you-wait.webp",
    "mediaType": "image/webp",
    "bytes": 51302,
@@ -145,10 +152,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-28-a-tidier-developer-mode/a-tidier-developer-mode.webp",
+   "path": "news/2026-12-28-cog-on-greenhorn-isle/cog-on-greenhorn-isle.webp",
    "mediaType": "image/webp",
-   "bytes": 111912,
-   "sha256": "aef254b5947acb5837de5a86f8b57e3fb204de68434c239cceeac5b14f3da7b6",
+   "bytes": 46150,
+   "sha256": "c6da4238daac4df96a1ba878980061a257fa0055e60f7a0cd4d457b3ff7d7231",
    "annotations": {}
   },
   {
@@ -632,6 +639,20 @@
    "mediaType": "image/webp",
    "bytes": 199066,
    "sha256": "55cca1d5fa56774167006709781fe61c29282c3dc9fc624562be3924c705af87",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-isles-0-15-1/walk-on.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 3185392,
+   "sha256": "19f029ea370c9781e6e16624a97e2edd4f4a4bd23f6edafc7b33ab30237c453c",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-isles-0-15-1/walk-on.webp",
+   "mediaType": "image/webp",
+   "bytes": 34592,
+   "sha256": "1f07c2f0a64f38bd8a5cdafcd46b5a696daaedcf6071265f7420301f1e1e62c2",
    "annotations": {}
   },
   {
@@ -2037,8 +2058,8 @@
   {
    "path": "scripts/seek.js",
    "mediaType": "text/javascript",
-   "bytes": 6543,
-   "sha256": "e4045e7eb14073ed08cd95f87d008c906ddcb141a5783727a0dc24d37d7739aa",
+   "bytes": 6618,
+   "sha256": "e27bd7b8b2eecc7102395d6215ddb77ead2d408fa88050d3b555211d56e8e3cc",
    "annotations": {
     "order": 112
    }
@@ -2534,8 +2555,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 122640,
-   "sha256": "885e5f4ae5ef2ac1f7ff2f123482eb8fcc0c0933ddd07f83f2b37814e48ffa54",
+   "bytes": 123754,
+   "sha256": "666c5b5fd9d502de5b75312ef0d42fd3343122d8f91b4c77b778d7d5e0a33fdb",
    "annotations": {}
   },
   {
