@@ -10,6 +10,7 @@ const LAYING = (() => {
     I = B3_ISLES,
     SEA = I.SEA,
     $ = i => document.getElementById(i);
+  const { onDock, root, some } = GETABOUT;
   let H,
     A,
     g,
@@ -19,9 +20,6 @@ const LAYING = (() => {
     ship,
     adrift,
     stow,
-    onDock,
-    root,
-    some,
     homeIsle,
     homeOf,
     fits,
@@ -212,9 +210,6 @@ const LAYING = (() => {
         ship,
         adrift,
         stow,
-        onDock,
-        root,
-        some,
         homeIsle,
         homeOf,
         fits,

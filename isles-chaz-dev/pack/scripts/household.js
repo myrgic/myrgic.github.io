@@ -8,7 +8,8 @@
 const HOUSEHOLD = (() => {
   const W = WORDS,
     TAU = Math.PI * 2;
-  let H, A, g, rnd, homeOf, homeIsle, some, root, stow, keep;
+  const { some, root } = GETABOUT;
+  let H, A, g, rnd, homeOf, homeIsle, stow, keep;
   const hush = b => {
       if (b) g.says = g.says.filter(s => s.b !== b || (s.el.remove(), false));
     },
@@ -114,7 +115,7 @@ const HOUSEHOLD = (() => {
   return {
     start(h) {
       H = h;
-      ({ A, g, rnd, homeOf, homeIsle, some, root, stow, keep } = h);
+      ({ A, g, rnd, homeOf, homeIsle, stow, keep } = h);
     },
     hush,
     drop,

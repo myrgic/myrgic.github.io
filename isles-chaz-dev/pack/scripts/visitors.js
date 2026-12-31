@@ -13,7 +13,8 @@ const VISITORS = (() => {
     TAU = Math.PI * 2,
     SEA = I.SEA,
     { say, toast } = SPEECH;
-  let H, A, g, rnd, one, dist, log, wish, adrift, walk, idle, open, some, send;
+  const { walk, idle, open, some, send } = GETABOUT;
+  let H, A, g, rnd, one, dist, log, wish, adrift;
   const putOn = i => A.st.props.filter(p => !p.fixed && I.at(p.x, p.z) === i).length,
     may = (q, i, tod) =>
       !q.lives &&
@@ -123,7 +124,7 @@ const VISITORS = (() => {
   return {
     start(h) {
       H = h;
-      ({ A, g, rnd, one, dist, log, wish, adrift, walk, idle, open, some, send } = h);
+      ({ A, g, rnd, one, dist, log, wish, adrift } = h);
     },
     putOn,
     may,

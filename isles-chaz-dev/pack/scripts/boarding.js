@@ -7,7 +7,8 @@ const BOARDING = (() => {
     SEA = I.SEA,
     TAU = Math.PI * 2,
     { ship, hull, taker, WHEELS } = SAILING;
-  let H, A, HOME, R0, SHIPS, boat, bond, byMe, cap, chatter, dist, g, keep, land, lineOf, log, name, onDock, one, open, rest, rnd, root, say, stow, take, toHull, toast, topic, wish; // prettier-ignore
+  const { land, onDock, open, rest, root } = GETABOUT;
+  let H, A, HOME, R0, SHIPS, boat, bond, byMe, cap, chatter, dist, g, keep, lineOf, log, name, one, rnd, say, stow, take, toHull, toast, topic, wish; // prettier-ignore
   const near4 = (m, k = boat.kind) =>
     N.people.size
       ? []
@@ -461,7 +462,7 @@ const BOARDING = (() => {
   return {
     start: h => {
       H = h;
-      ({ A, HOME, R0, ships: SHIPS, boat, bond, byMe, cap, chatter, dist, g, keep, land, lineOf, log, name, onDock, one, open, rest, rnd, root, say, stow, take, toHull, toast, topic, wish } = h); // prettier-ignore
+      ({ A, HOME, R0, ships: SHIPS, boat, bond, byMe, cap, chatter, dist, g, keep, lineOf, log, name, one, rnd, say, stow, take, toHull, toast, topic, wish } = h); // prettier-ignore
     },
     near4,
     names,

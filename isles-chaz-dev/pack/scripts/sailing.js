@@ -6,7 +6,8 @@ const SAILING = (() => {
     I = B3_ISLES,
     SEA = I.SEA,
     TAU = Math.PI * 2;
-  let H, A, SHIPS, boat, dist, fits, fleet, g, onDock; // prettier-ignore
+  const { onDock } = GETABOUT;
+  let H, A, SHIPS, boat, dist, fits, fleet, g; // prettier-ignore
   const deep = (x, z) =>
     I.h(x, z) < -4.6 &&
     !BOATS.inTheWay(x, z, 5) &&
@@ -228,7 +229,7 @@ const SAILING = (() => {
   return {
     start: h => {
       H = h;
-      ({ A, ships: SHIPS, boat, dist, fits, fleet, g, onDock } = h); // prettier-ignore
+      ({ A, ships: SHIPS, boat, dist, fits, fleet, g } = h); // prettier-ignore
     },
     deep,
     ship,

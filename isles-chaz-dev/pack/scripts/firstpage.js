@@ -5,7 +5,8 @@ const FIRST = (() => {
   const W = WORDS,
     N = TOGETHER,
     $ = id => document.getElementById(id);
-  let H, A, be, calm, cap, el, face, inTurn, keep, name, openSlot, reload, say, settling, show; // prettier-ignore
+  const { face } = GETABOUT;
+  let H, A, be, calm, cap, el, inTurn, keep, name, openSlot, reload, say, settling, show; // prettier-ignore
   // ---- the first evening: what you are called, and who you are. However the page is closed, what is picked on it holds
   let picked = null;
   const settled = () => {
@@ -135,7 +136,7 @@ const FIRST = (() => {
   return {
     start: h => {
       H = h;
-      ({ A, be, calm, cap, el, face, inTurn, keep, name, openSlot, reload, say, settling, show } = h);
+      ({ A, be, calm, cap, el, inTurn, keep, name, openSlot, reload, say, settling, show } = h);
     },
     page,
     settled,

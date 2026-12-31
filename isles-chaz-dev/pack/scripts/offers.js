@@ -9,6 +9,7 @@
 const OFFERS = (() => {
   const N = TOGETHER,
     $ = i => document.getElementById(i);
+  const { onDock, land } = GETABOUT;
   let H,
     A,
     g,
@@ -18,7 +19,6 @@ const OFFERS = (() => {
     adrift,
     HOME,
     dist,
-    onDock,
     toHull,
     byMe,
     near4,
@@ -35,7 +35,6 @@ const OFFERS = (() => {
     TABLE,
     atTable,
     crowd,
-    land,
     water;
   // (an offer that is about somebody, a boat or the dragon: a click on them takes it up as well)
   const about = (b, q) => Object.assign(q, { on: b });
@@ -455,7 +454,6 @@ const OFFERS = (() => {
         adrift,
         HOME,
         dist,
-        onDock,
         toHull,
         byMe,
         near4,
@@ -472,7 +470,6 @@ const OFFERS = (() => {
         TABLE,
         atTable,
         crowd,
-        land,
         water,
       } = h);
       hold();

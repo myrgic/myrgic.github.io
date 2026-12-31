@@ -7,7 +7,8 @@ const DEALER = (() => {
     N = TOGETHER,
     TABLE = { x: PLAN.hearth.TABLE[0], z: PLAN.hearth.TABLE[1] },
     DEALS = [TABLE.x, TABLE.z - 8.6]; // (he comes round by the right)
-  let H, A, HOME, dist, face, rest, send, adrift, log, wish;
+  const { face, rest, send } = GETABOUT;
+  let H, A, HOME, dist, adrift, log, wish;
   const near = () => !adrift() && dist(TABLE, A.st.me) < 16;
   // everybody who could sit down, the nearest first
   const company = () =>
@@ -45,7 +46,7 @@ const DEALER = (() => {
     near,
     start(h) {
       H = h;
-      ({ api: A, HOME, dist, face, rest, send, adrift, log, wish } = h);
+      ({ api: A, HOME, dist, adrift, log, wish } = h);
       CARDS.start(
         Object.setPrototypeOf(
           {
