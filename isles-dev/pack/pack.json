@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "43f73da"
+  "commit": "9182edc"
  },
  "files": [
   {
@@ -133,15 +133,22 @@
   {
    "path": "models/wares.json",
    "mediaType": "application/json",
-   "bytes": 468481,
-   "sha256": "64a505edec3ed70cebe43bb4c4eddb68e3d5fdf59ca1c0c14a8d87af9e7a42fe",
+   "bytes": 465229,
+   "sha256": "d14641d72e731f90f8a71bd990084e43cee68ad054a8a7fc5dfb2407f956319c",
    "annotations": {}
   },
   {
-   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
+   "path": "news/2026-12-27-better-map/better-map.webp",
    "mediaType": "image/webp",
-   "bytes": 13888,
-   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
+   "bytes": 18892,
+   "sha256": "569b8d4128ba59cd654d2aa0bfd335b4d5443b4acdc93a45da0a59634f98defc",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-a-hat-on-your-drawing/a-hat-on-your-drawing.webp",
+   "mediaType": "image/webp",
+   "bytes": 61152,
+   "sha256": "2fd6aadb131311b95fd3810153db09630cdacb4fa902adf2bfcaed6cdada28d2",
    "annotations": {}
   },
   {
@@ -152,10 +159,17 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-31-a-proper-body-in-vr/a-proper-body-in-vr.webp",
+   "path": "news/2026-12-30-your-own-sound-system/your-own-sound-system-2.webp",
    "mediaType": "image/webp",
-   "bytes": 199066,
-   "sha256": "55cca1d5fa56774167006709781fe61c29282c3dc9fc624562be3924c705af87",
+   "bytes": 33696,
+   "sha256": "ac21fa2fed8e9b6c5b46ceabb218b592ec0d133be5609b67ab3b8d220729a239",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-your-own-sound-system/your-own-sound-system.webp",
+   "mediaType": "image/webp",
+   "bytes": 46098,
+   "sha256": "be78f7799bc34989d1f37fb20d4b736624bd2483dfc7c9fc5c671e2541029193",
    "annotations": {}
   },
   {
@@ -331,6 +345,13 @@
    "mediaType": "image/webp",
    "bytes": 36976,
    "sha256": "2b30e68e60c7834bd449dc2835d65d397caeb41acd11233e09598c42a25a8792",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-a-camera-to-play-with/a-camera-to-play-with.webp",
+   "mediaType": "image/webp",
+   "bytes": 55746,
+   "sha256": "be5bcfa9a71579514c9681b09a2b798752762b0fa70e8c40f469d0980549a79b",
    "annotations": {}
   },
   {
@@ -2861,8 +2882,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 128814,
-   "sha256": "0cefbcf6f958cdeb028e414615b5aac39329a54c6dd244d94aaee3aa7688cf92",
+   "bytes": 129997,
+   "sha256": "fc19f4da4ba88fbb5b21cc911c85e02e287ea5145899f5427eec715cf9d1d5af",
    "annotations": {}
   },
   {
