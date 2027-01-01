@@ -208,8 +208,10 @@ const HEADSET = (() => {
         } else if (RADIAL.on && side === "right") on && RADIAL.back();
         else if (does === "pull") on && pull(side);
         else if (does === "grab") on && grab(side);
-        // (in a rowing race every other button rows, and there was no way out of it; and B leaves a telescope, as it does everything else)
-        else if (does === "book" && !open && REGATTA.on) on && REGATTA.up();
+        // (at chess, in a rowing race, at the cards and behind the camera the way out is a sign on the screen, and nobody sees that with a headset on: this does what it says)
+        else if (does === "book" && !open && /\b(attable|atfire|shooting)\b/.test(document.body.className))
+          on && document.getElementById("getup").click();
+        // (and B leaves a telescope, as it does everything else)
         else if (does === "KeyF" && !open && USES.on && USES.state.how === "scope") on && USES.up();
         else if (does === "book") on && (open ? H.shut() : (RADIAL.shut(), H.show("map")));
         // (over a page B goes back, and the rest is let be)

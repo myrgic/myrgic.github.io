@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "c783882"
+  "commit": "6be11ae"
  },
  "files": [
   {
@@ -1304,8 +1304,8 @@
   {
    "path": "scripts/headset.js",
    "mediaType": "text/javascript",
-   "bytes": 55983,
-   "sha256": "216aa641fff4e803e546f11473694d478c1c34c46494926d88490755e3245994",
+   "bytes": 56174,
+   "sha256": "a4f15cd1a74680e8488dac71c48c287a45b6cf043909a3f1ea403b71ee0d8487",
    "annotations": {
     "order": 248
    }
@@ -2204,8 +2204,8 @@
   {
    "path": "scripts/settings.js",
    "mediaType": "text/javascript",
-   "bytes": 27689,
-   "sha256": "6473241e0b147a17c8ddd05a92086ef1a63f397c1191a6486dd3fc6507c309fc",
+   "bytes": 27728,
+   "sha256": "c86e50a426a0da5939fe242bc5fd3e627a22b1bce81a7ce6f1532a1c1238fa9e",
    "annotations": {
     "order": 294
    }
