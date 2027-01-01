@@ -2125,8 +2125,10 @@ const ISLES = (() => {
           ...["toast", "words"]
             .map($)
             .filter(e => e && !e.hidden && e.checkVisibility && e.checkVisibility({ opacityProperty: true }))
-            .map(e => e.innerText.replace(/\s+/g, " ").trim()),
-          ...g.says.slice(-2).map(s => s.el.textContent),
+            // (a title and what is under it are two sentences)
+            .map(e => e.innerText.trim().replace(/([^.!?…:])\s*\n+/g, "$1. ").replace(/\s+/g, " ")), // prettier-ignore
+          // (who says it, for there is nobody's name beside it here; all of it at once, and not letter by letter)
+          ...g.says.slice(-2).map(s => (s.text ? cap(name(s.b.name)) + ": " + s.text : s.el.textContent)),
         ].filter(Boolean),
       takeUp,
       press,
@@ -2895,6 +2897,8 @@ const ISLES = (() => {
       wide: () => I.charted,
       thunder: v => !DOING.hidden() && SOUND.thunder(v),
       view: () => [A.camera().eye, A.st.yaw],
+      // is whoever plays on the way somewhere?
+      moves: () => A.st.me.amp > 0.05 || (g.aboard && Math.abs(boat.v || 0) > 3),
       // their head, from the front
       head: (n, px) => {
         const K = A.kindOf(n);

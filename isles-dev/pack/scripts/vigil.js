@@ -220,25 +220,37 @@ const VIGIL = (() => {
     const q = k === "rivet" ? BEGIN : PIECES[k],
       S = mine(),
       c = card(p, named(k), q.title, q.L, { who: k === "echo" ? "echo" : k }),
-      answers = H.el("div", "row answers");
-    for (const [n, [t, back]] of q.A.entries()) {
-      const b = H.el("button", "go", t);
+      answers = H.el("div", "row answers"),
+      // (whoever is one of them tells Rivet theirs, and it is Rivet then who says something back)
+      own = k !== "rivet" && k === A.st.me.name;
+    for (const [n, [t, back]] of (own ? q.A.slice(0, 1) : q.A).entries()) {
+      const b = H.el("button", "go", own ? "Tell Rivet" : t);
       b.onclick = () => {
-        c.append(H.el("p", "mine", "“" + t + "”"), H.el("p", "", back));
+        c.append(H.el("p", "mine", (own ? "Rivet: " : "") + "“" + t + "”"), H.el("p", "", back));
         S.said[k] = n;
         if (k === "rivet") {
           S.at = "asked";
           H.log("There's a twenty-eighth tag on Rivet's board. It's blank. Asking round.");
         } else {
           c.append(H.el("small", "", "In Rivet's ledger: " + q.note));
-          H.log(named(k) + " told me about " + q.title[0].toLowerCase() + q.title.slice(1) + ".");
+          H.log(
+            (own ? "Told Rivet" : named(k) + " told me") +
+              " about " +
+              q.title[0].toLowerCase() +
+              q.title.slice(1) +
+              ".",
+          );
           SOUND.ui("tab");
         }
         const who = body(k);
         if (who && k !== "echo") H.bond(A.st.me, who, 2);
         H.keep();
         answers.replaceChildren();
-        const g = H.el("button", "go", k === "rivet" ? "Take the tag" : all() ? "Take it to Rivet" : "Thank them");
+        const g = H.el(
+          "button",
+          "go",
+          k === "rivet" ? "Take the tag" : own ? "There" : all() ? "Take it to Rivet" : "Thank them",
+        );
         g.onclick = () => H.shut();
         answers.append(g);
         g.focus({ preventScroll: true });
@@ -257,7 +269,7 @@ const VIGIL = (() => {
     for (const k of WHO)
       p.append(
         has(k)
-          ? el("div", "memory kept small", el("h3", "", named(k) + ": " + PIECES[k].title), el("p", "", PIECES[k].note), el("p", "mine", "You said: “" + PIECES[k].A[S.said[k]][0] + "”")) // prettier-ignore
+          ? el("div", "memory kept small", el("h3", "", named(k) + ": " + PIECES[k].title), el("p", "", PIECES[k].note), el("p", "mine", (k === A.st.me.name ? "Rivet" : "You") + " said: “" + PIECES[k].A[S.said[k]][0] + "”")) // prettier-ignore
           : el("div", "memory small none", el("h3", "", named(k) + ": …")),
       );
     const L = el("ul", "ticks");
@@ -550,6 +562,7 @@ const VIGIL = (() => {
     else if (S.at === "asked") {
       for (const k of WHO) if (!has(k)) put(k, "Show " + named(k) + " the tag", () => open(k));
       if (all()) put("rivet", "Give Rivet all five", fits);
+      else if (self && self !== "rivet" && !has(self)) put("rivet", "Tell Rivet what you've got", () => open(self));
     } else if (S.at === "ready" && far(nut()) < 24) {
       const [x, z] = nut();
       o.act = Object.assign(["Wait here for the others", come], { on: { x, y: B3_ISLES.h(x, z), z, size: 16, spot: true } }); // prettier-ignore

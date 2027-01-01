@@ -125,7 +125,7 @@ const RADIAL = (() => {
     calm = matchMedia("(prefers-reduced-motion: reduce)"),
     look = { a: 0, on: 0, up: 0, deep: 0, s: -1 }, // where the light is, how bright, how far the wheel has come up
     SIGNS = new Map();
-  // a sign: "pose:chair" is somebody in that pose, out of the pose itself; "=#photo" the icon of that button of the page; anything else a path, 24 by 24
+  // a sign: "pose:chair" is somebody in that pose, out of the pose itself; "=#photo" the icon of that button of the page; "~Sit down" the one the game has for those words; anything else a path, 24 by 24
   const sign = q => {
     if (SIGNS.has(q)) return SIGNS.get(q);
     const P = new Path2D();
@@ -135,8 +135,8 @@ const RADIAL = (() => {
       if (!f) return null;
       for (const l of f.lines) l.forEach((v, i) => (i ? P.lineTo(...v) : P.moveTo(...v)));
       ((fill = new Path2D()), fill.arc(...f.head, 0, TAU));
-    } else if (q[0] === "=") {
-      const e = document.querySelector(q.slice(1) + " svg");
+    } else if (/^[=~]/.test(q)) {
+      const e = q[0] === "~" ? UI.drawing(q.slice(1)) : document.querySelector(q.slice(1) + " svg");
       if (!e) return null;
       for (const c of e.querySelectorAll("path,circle,rect")) {
         const n = k => +c.getAttribute(k) || 0;
@@ -408,6 +408,11 @@ const RADIAL = (() => {
   };
   return {
     start: h => (H = h),
+    // for what else is painted in this way: (on, sign, x, y, how large, colour), and the letters (headset.js)
+    draw,
+    font,
+    INK,
+    SUN,
     open,
     shut,
     take,
