@@ -538,6 +538,7 @@ const MOUTH = (function make() {
     return F;
   };
   // glide: over how many steps of two hundred a second one height goes into the next
+  const SNAP = 3.9587 * Math.sin(7.9174 * (0.62 - 0.4216));
   const render = (F, c, glide = 5) => {
     const N = F.length;
     if (!N) return new Float32Array(0);
@@ -622,13 +623,18 @@ const MOUTH = (function make() {
       // (no cords hold a note still: three slow waves that never meet)
       const s1 = i / RATE,
         flutter = c.flat ? 1 : 1 + 0.0035 * (Math.sin(79.8 * s1) + Math.sin(44.6 * s1) + Math.sin(29.5 * s1));
-      turn += (c.f0 * 2 ** (st / 12) * jit * flutter) / RATE;
+      const step = (c.f0 * 2 ** (st / 12) * jit * flutter) / RATE;
+      turn += step;
       if (turn >= 1) {
         turn -= 1;
         jit = 1 + rnd() * c.rough;
       }
       // the cords open slowly and shut at once; what is heard is how fast that changes
-      const g = turn < 0.4216 ? 1.863 * Math.sin(7.4515 * turn) : turn < 0.62 ? -3.9587 * Math.sin(7.9174 * (turn - 0.4216)) : 0; // prettier-ignore
+      let g = turn < 0.4216 ? 1.863 * Math.sin(7.4515 * turn) : turn < 0.62 ? -3.9587 * Math.sin(7.9174 * (turn - 0.4216)) : 0; // prettier-ignore
+      // (they shut at .62 of a turn, all at once: a step that falls between two samples is shared out between them, or there is a hiss of false notes about every high voice)
+      const late = (turn - 0.62) / step;
+      if (late >= 0 && late < 1) g -= SNAP * 0.5 * (1 - late) ** 2;
+      else if (late < 0 && late > -1) g += SNAP * 0.5 * (1 + late) ** 2;
       lp += (g - lp) * 0.92;
       let x = lp * L(AV) * 0.5 + rnd() * L(AH) * (turn < 0.62 ? 0.5 : 0.25) * (L(AV) < 0.4 ? WAY.air : 1);
       const n1 = L(NM),
