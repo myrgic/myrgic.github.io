@@ -1097,7 +1097,7 @@ function monPose(name,q0){
    
     // he blinks as he turns to look, and now and then besides
     winks=fine&&g.walk&&(ease&&gz<.14||(T+53)%167<7),legs=[];let up1=wk?wk.up+(g.up?up:0):up;
-  const W=[],L=[],hold=fine&&q0.stance!==false?monStance(name,g.plan,D.rig):null,rest=hold?(w=>1-w*w*(3-2*w))(Math.min(1,q0.wake===undefined?amp:q0.wake)):0,turn3=a=>mm3(ry3(a[1]*rest),mm3(rz3(a[2]*rest),rx3(a[0]*rest))),base=hold&&hold.root?mm3(turn3(hold.root),wk?wk.root:root):wk?wk.root:root,off=hold&&hold.at?hold.at.map(v=>v*rest):[0,0,0];roars=hold&&q0.roar&&D.rig.some(q=>q[5]==="jaw")?q0.roar:0;let hd=0,hr=0;
+  const W=[],L=[],hold=fine&&q0.stance!==false?monStance(name,g.plan,D.rig):null,rest=hold?(w=>1-w*w*(3-2*w))(Math.min(1,q0.wake===undefined?amp:q0.wake)):0,turn3=a=>mm3(ry3(a[1]*rest),mm3(rz3(a[2]*rest),rx3(a[0]*rest))),base=hold&&hold.root?mm3(turn3(hold.root),wk?wk.root:root):wk?wk.root:root,off=hold&&hold.at?hold.at.map(v=>v*rest):[0,0,0],roars=hold&&q0.roar&&D.rig.some(q=>q[5]==="jaw")?q0.roar:0;let hd=0,hr=0;
   if(wk&&amp){const s=Math.sin(Math.min(1.5,wk.w.stride*A1*amp));let sink=0;D.rig.forEach((r,i)=>{if(r[5]!=="leg")return;const G=legOf(D,i),l=r[3]-G.F[1],d=s*l*r[7];if(G.K)sink=Math.max(sink,l-Math.sqrt(Math.max(.1*l*l,G.most*G.most-d*d))-Math.max(0,.07*l-wk.w.bounce*amp*.7))});up1-=sink}
   D.rig.forEach(([n,of,x,y,z,role,arg,ak,flat],i)=>{let R=null,sq=1;
     if(wk&&(role==="arm"||role==="tail"||role==="head")){
