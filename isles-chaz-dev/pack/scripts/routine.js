@@ -788,10 +788,12 @@ const ROUTINE = (() => {
     "routines",
     q => {
       if (!own(q)) return undefined;
-      for (const o of Object.values(q))
-        if (own(o) && own(o.past))
-          for (const k of Object.keys(o.past)) o.past[k] = heal(own(o.past[k]) ? o.past[k] : {});
-      return q;
+      return UNREAD.part("routines", q, q => {
+        for (const o of Object.values(q))
+          if (own(o) && own(o.past))
+            for (const k of Object.keys(o.past)) o.past[k] = heal(own(o.past[k]) ? o.past[k] : {});
+        return q;
+      });
     },
     q => q,
   );

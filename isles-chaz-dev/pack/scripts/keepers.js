@@ -19,6 +19,20 @@ const KEEPERS = (() => {
     ids = new WeakMap(),
     nm = m => DUEL.nm(m),
     kind = m => BUGDATA.bugs[m.k];
+  // (all of them as soon as the save was read, so that what isn't known here is remembered before anybody looks through theirs)
+  SAVE.part(
+    "keepers",
+    q =>
+      q && typeof q === "object" && !Array.isArray(q)
+        ? UNREAD.part(
+            "keepers",
+            q,
+            q => Object.fromEntries(Object.entries(q).map(([who, s]) => [who, CRITTERS.heal(s)])),
+            { each: CRITTERS.LATER },
+          )
+        : undefined,
+    q => q,
+  );
   const book = who => {
     const obj = v => !!v && typeof v === "object" && !Array.isArray(v),
       all = obj(H.S.keepers) ? H.S.keepers : (H.S.keepers = {});

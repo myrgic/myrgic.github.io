@@ -67,7 +67,7 @@ const EVENING = (() => {
     for (const k of KEYS) if (q.did[k]) did[k] = 1;
     return { did, who: typeof q.who === "string" ? q.who.slice(0, 24) : "" };
   };
-  SAVE.part("eve", clean);
+  SAVE.part("eve", q => UNREAD.part("eve", q || undefined, clean));
   const how = () => {
     const c = document.body.classList;
     return c.contains("padded") ? "padded" : c.contains("touch") ? "touch" : "keys";
