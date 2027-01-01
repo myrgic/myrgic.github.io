@@ -222,7 +222,7 @@ const ISLES = (() => {
     // (when the lamps are up)
     dark = () => HOURS.lit > 0.5;
   // ---- words. Nothing is said twice while anybody could remember it
-  const { fresh1, say, toast } = SPEECH; // (speech.js)
+  const { float, fresh1, say, toast } = SPEECH; // (speech.js)
   // ---- getting about
   // (what is put out and is soft, or no higher than a knee, is walked through)
   const SOFT = new Set([
@@ -265,7 +265,7 @@ const ISLES = (() => {
   // ---- the boat goes where you point it
   // (how she lies in the water and sails: sailing.js. Who gets in and out, and the crew: boarding.js)
   const { ship, hull, stir, sailing, place, taker, sail, WHEELS } = SAILING;
-  const { names, board, join, ashore, touchdown, disembark, alight, ride, drift, crewed } = BOARDING;
+  const { names, board, join, ashore, touchdown, alight, ride, drift, crewed } = BOARDING;
   let steered = -9; // (when the player last did so themselves)
   // ---- what one can be in the middle of (doing.js). Something new that takes whoever plays away from walking about signs in here, or with its own DOING.add
   DOING.add({
@@ -370,12 +370,6 @@ const ISLES = (() => {
   // (little pictures of whoever and whatever there is: icons.js)
   const { icon, portrait } = ICONS;
   const { hands, thing, vessel } = DRAWN; // (drawn.js)
-  // a word that goes up and is gone
-  const float = (t, x, y, z, c = "") => {
-    const e = el("div", ("tag up " + c).trim(), t);
-    $("says").append(e);
-    g.says.push({ b: { x, y, z, up: 0 }, el: e, t: 1.1 });
-  };
   const { ringed, ripple } = PICTURE; // (what is in a picture, and in which order: picture.js)
   // home, or to an isle one has been to, at once: homeward.js
   const { go: homeward, over, shutIn, stuck } = HOMEWARD;
@@ -1285,37 +1279,7 @@ const ISLES = (() => {
         keep();
       },
     });
-    launch(SWIM, {
-      pick: one,
-      touch: HANDS.phone,
-      toast: (t, u, title) => toast(t, u, title),
-      earn: (n, x, y, z) => {
-        CARDS.earn(n);
-        float("+" + n, x, y, z);
-      },
-      ring: (x, z) => ringed(x, z, 0.25),
-      // whatever one is about is put by before going in
-      ready: () => {
-        stow();
-        g.waved = 0;
-        rest(A.st.me);
-      },
-      busy: () => DOING.is("indoors carry seek race tour") || !!g.line,
-      landed: from => {
-        const m = A.st.me,
-          i = (g.isle = I.at(m.x, m.z, 1.8) || g.isle);
-        disembark([m.x, m.z], i);
-        touchdown(i, from);
-        keep();
-      },
-      // on a landing stage
-      stage: (x, z) => I.L.some(i => onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 2),
-      // is a hull there, for somebody that deep in the water
-      hulls: (x, z, y) =>
-        [boat, ...(N.visiting() ? [] : fleet), ...[...N.people.values()].filter(p => p.ship.to).map(p => p.ship)].some(
-          o => toHull(o, { x, z }) < 1.5 && y > SEA - SHIPS[o.kind].draught - A.st.me.size * 0.3,
-        ),
-    });
+    launch(SWIM);
     gather();
     g.isle = I.at(m.x, m.z, 1.8) || HOME;
     spot();

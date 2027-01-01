@@ -3,6 +3,7 @@
 //   SPEECH.aside(b, text)    the same for somebody who is only there for a while, at the table or by the fire: nobody else over hears it, and it is there at once
 //   SPEECH.lineOf(b, ctx)     something b would say, by who they are, the hour and the weather. ctx: a list of W.lines that fits just now
 //   SPEECH.fresh1(L)          one of L, and not one of the last seventy while there is another. told: those
+//   SPEECH.float(t, x, y, z, c)   a word that goes up from there and is gone. c: a class of its own ("ouch")
 //   SPEECH.toast(t, img, b)   a note: b is its heading. SPEECH.tick(dt) takes it away again
 // For isles.js: SPEECH.start({g, ...}) before the first of them. g.says is what is being said, and is kept there.
 "use strict";
@@ -69,6 +70,14 @@ const SPEECH = (() => {
     for (const [l, w] of L) if ((r -= w) <= 0) return fresh1(l);
     return fresh1(W.lines.any);
   };
+  // a word that goes up and is gone
+  const float = (t, x, y, z, c = "") => {
+    const e = document.createElement("div");
+    e.className = ("tag up " + c).trim();
+    e.textContent = t;
+    document.getElementById("says").append(e);
+    g.says.push({ b: { x, y, z, up: 0 }, el: e, t: 1.1 });
+  };
   let toastT = 0;
   const toast = (t, img, b) => {
     LOG.write("notice", b ? b + ": " + t : t);
@@ -103,6 +112,7 @@ const SPEECH = (() => {
     say,
     aside,
     lineOf,
+    float,
     toast,
   };
 })();

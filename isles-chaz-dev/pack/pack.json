@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "b6c63ab"
+  "commit": "a75a048"
  },
  "files": [
   {
@@ -1462,8 +1462,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 89695,
-   "sha256": "0abc971a7920d227f03b23d365389c00d1e85eb426e6538100078633bdbc72b2",
+   "bytes": 88368,
+   "sha256": "653c1c7c6c683af91f02410a62dba7e0b5aac72c27eb5200e750d5bb3e1ae546",
    "annotations": {
     "order": 316
    }
@@ -2398,8 +2398,8 @@
   {
    "path": "scripts/speech.js",
    "mediaType": "text/javascript",
-   "bytes": 4168,
-   "sha256": "cb9488b9a185020cc2bf5facc037e7142683465411a41cfd294d5f01e3188acb",
+   "bytes": 4589,
+   "sha256": "a47f92d5d1ff91c889c34ddd726fc0b24d76d1f0f05d3c543ef710b10336786a",
    "annotations": {
     "order": 303
    }
@@ -2524,8 +2524,8 @@
   {
    "path": "scripts/swim.js",
    "mediaType": "text/javascript",
-   "bytes": 48492,
-   "sha256": "6439e5592fa48c2ffc0d7d81476271dc670b1228b87f43e415a736accf11a5a0",
+   "bytes": 49446,
+   "sha256": "27b4648f8298bcc5d9fec1be39d0fa19416755b5979b463cca5a31158be09308",
    "annotations": {
     "order": 250
    }
