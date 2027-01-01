@@ -1,4 +1,4 @@
-// The ten instruments of a jam (jam.js): how each is built, how it is held by whoever has hands, and how it is played. Nothing here is a loop that goes round: every hand goes by the notes that are written, is where it has to be when they sound, and is on its way to the next before that. A bow changes its way with each note and goes as far as the note is long, a mallet comes down on the bar that is heard, the bellows breathe with the bars of the tune.
+// The instruments of a jam (jam.js): how each is built, how it is held by whoever has hands, and how it is played. Nothing here is a loop that goes round: every hand goes by the notes that are written, is where it has to be when they sound, and is on its way to the next before that. A bow changes its way with each note and goes as far as the note is long, a mallet comes down on the bar that is heard, the bellows breathe with the bars of the tune.
 // INSTR.track(part, kind, song) is a part made ready for that: its notes in groups, with which hand and where. INSTR.hold(b, kind, track, now) puts b's hands to it, and INSTR.draw(...) draws it where the hands then are. now: {pos: seconds into the song, beat, k: how far it is out, flair: 0-1 through a trick, loud}. Author: wingnut.
 "use strict";
 const INSTR = (() => {
@@ -20,9 +20,20 @@ const INSTR = (() => {
       ["whistle", "Whistle", "High and clear"],
       ["horn", "Horn", "Loud, and proud of it"],
       ["chimes", "Chimes", "A bar for every note"],
+      ["guitar", "Electric guitar", "Loud, and holds on to a note"],
+      ["ebass", "Electric bass", "Felt as much as heard"],
+      ["keytar", "Keytar", "A synthesizer with a strap. Down low it growls"],
+      ["piano", "Piano", "Anything at all, with ten fingers"],
+      ["steel", "Steel pan", "A barrel that became an instrument"],
+      ["sax", "Saxophone", "Talks back"],
       ["drums", "Drums", "Keeps everybody together"],
       ["voice", "Your voice", "Sings the words, if the tune has any. On the drums it's a mouth as well"],
     ].map(([id, name, text]) => ({ id, name, text }));
+  // what is held and played in the same way as another: only how it is built and how it sounds is its own
+  const LIKE = { guitar: "lute", ebass: "lute", keytar: "lute", piano: "chimes", steel: "chimes", sax: "horn" },
+    way = kind => LIKE[kind] || kind,
+    // (these stand on the ground, and don't go with whoever plays)
+    STANDS = new Set(["bass", "piano", "steel"]);
   let A = null,
     H = null,
     kit = null;
@@ -172,6 +183,141 @@ const INSTR = (() => {
         for (const s of [1, -1]) for (const y of [15.0, 15.7]) M.box(s * 0.7, y, 0.5, 0.7, 0.24, 0.3, BRASS, 5, -1);
         M.box(0, 0, 0, 0.24, 1.3, 0.24, STEEL, 5, -1);
       }),
+      guitar: mesh(M => {
+        // (two horns, one longer than the other, and a white plate under the strings)
+        const e = [[0.1, -2.75], [1.3, -2.7], [2.15, -2.0], [2.3, -1.0], [1.85, -0.2], [1.75, 0.5], [2.1, 1.3], [1.95, 2.2], [1.35, 2.45], [0.95, 1.55], [0.5, 1.15], [-0.5, 1.15], [-0.9, 1.5], [-1.2, 2.9], [-1.75, 3.05], [-2.1, 2.3], [-1.85, 0.8], [-1.8, 0], [-2.3, -0.9], [-2.3, -1.9], [-1.5, -2.6]]; // prettier-ignore
+        plate(M, e, -0.34, 0.24, hex(0x1f4fa8), hex(0x3f86ec), { trim: hex(0x2f6fd8), kind: 5, back: hex(0x2f6fd8) });
+        plate(M, [[0.5, 1.0], [1.25, 1.1], [1.55, 0], [1.75, -1.3], [1.1, -1.9], [0.1, -1.2], [-0.9, -1.2], [-1.2, 0.3], [-0.9, 1.2], [-0.5, 1.0]], 0.24, 0.3, BONE, BONE); // prettier-ignore
+        for (const y of [-0.9, 0.05, 0.8]) M.box(0, y - 0.15, 0.36, 1.1, 0.3, 0.14, BLACK, 0, -1);
+        M.box(0, -1.9, 0.36, 1.05, 0.5, 0.26, STEEL, 5, -1);
+        for (const [x, y] of [[1.35, -1.0], [1.15, -1.5]]) M.box(x, y, 0.36, 0.3, 0.3, 0.2, BONE, 0, -1); // prettier-ignore
+        M.box(0, 1.0, 0.12, 0.6, 6.6, 0.3, PALE, 0, -1);
+        M.box(0, 1.0, 0.3, 0.56, 6.6, 0.08, hex(0x6a3f2a), 0, -1);
+        for (let i = 0; i < 9; i++) M.box(0, 1.5 + i * 0.64, 0.36, 0.56, 0.07, 0.05, STEEL, 5, -1);
+        plate(
+          M,
+          [
+            [-0.3, 7.5],
+            [0.3, 7.5],
+            [0.62, 8.2],
+            [0.2, 9.6],
+            [-0.35, 9.7],
+            [-0.45, 8.3],
+          ],
+          -0.05,
+          0.2,
+          mul(PALE, 0.8),
+          PALE,
+        );
+        for (let i = 0; i < 5; i++) M.box(-0.55, 8.0 + i * 0.34, 0.08, 0.34, 0.18, 0.18, STEEL, 5, -1);
+      }),
+      ebass: mesh(M => {
+        const e = [[0, -3.1], [1.4, -2.95], [2.15, -2.1], [2.1, -1.0], [1.6, -0.1], [1.75, 0.9], [2.0, 1.8], [1.6, 2.4], [0.95, 1.5], [0.45, 1.05], [-0.45, 1.05], [-0.9, 1.7], [-1.3, 3.6], [-1.85, 3.7], [-2.05, 2.6], [-1.75, 0.9], [-1.8, -0.4], [-2.2, -1.4], [-2.0, -2.5], [-1.2, -3.0]]; // prettier-ignore
+        plate(M, e, -0.36, 0.26, hex(0x3a1c16), hex(0xe08a34), { trim: hex(0x7c3418), kind: 5, back: hex(0x5a2a1a) });
+        for (const y of [-0.6, 0.35]) M.box(0, y - 0.25, 0.36, 1.25, 0.5, 0.18, BLACK, 0, -1);
+        M.box(0, -2.2, 0.38, 1.1, 0.6, 0.3, STEEL, 5, -1);
+        for (const y of [-1.6, -2.1]) M.box(1.3, y, 0.38, 0.34, 0.34, 0.24, BLACK, 0, -1);
+        M.box(0, 1.0, 0.12, 0.66, 8.2, 0.34, mul(WOOD, 0.75), 0, -1);
+        M.box(0, 1.0, 0.33, 0.6, 8.2, 0.08, BLACK, 0, -1);
+        for (let i = 0; i < 9; i++) M.box(0, 1.7 + i * 0.8, 0.39, 0.6, 0.08, 0.05, STEEL, 5, -1);
+        plate(M, [[-0.33, 9.1], [0.33, 9.1], [0.7, 9.8], [0.45, 11.3], [-0.3, 11.5], [-0.5, 10.0]], -0.06, 0.24, hex(0x5a2a1a), hex(0x7c3418)); // prettier-ignore
+        for (let i = 0; i < 4; i++) M.box(-0.72, 9.7 + i * 0.44, 0.1, 0.56, 0.26, 0.24, STEEL, 5, -1);
+      }),
+      keytar: mesh(M => {
+        // (its keys look forward, the low ones by the neck)
+        plate(M, [[1.35, -3.9], [1.5, 3.3], [0.7, 3.9], [0.55, 6.6], [0.1, 7.0], [-0.35, 6.6], [-0.5, 3.8], [-1.3, 3.0], [-1.55, -3.6], [-0.4, -4.3]], -0.5, 0.2, hex(0xb8266e), hex(0xf04a96), { trim: hex(0xd83884), kind: 5, back: hex(0x8a1c54) }); // prettier-ignore
+        M.box(0.45, -3.5, 0.26, 1.7, 6.4, 0.12, BLACK, 0, -1);
+        for (let i = 0; i < 14; i++) M.box(0.5, -3.42 + i * 0.45, 0.36, 1.5, 0.4, 0.14, BONE, 0, -1);
+        for (let i = 0; i < 13; i++) if (![2, 6, 9].includes(i)) M.box(0.12, -3.12 + i * 0.45, 0.47, 0.8, 0.24, 0.12, BLACK, 0, -1); // prettier-ignore
+        for (let i = 0; i < 4; i++) M.box(-0.95, -2.9 + i * 0.6, 0.27, 0.34, 0.34, 0.14, [hex(0x50dcf0), hex(0xffd850), hex(0x7cf08a), hex(0xff8c3c)][i], 1, -1); // prettier-ignore
+        M.box(-0.95, 0.2, 0.26, 0.5, 1.7, 0.1, hex(0x50dcf0), 1, -1);
+        for (let i = 0; i < 3; i++) M.box(0.1, 4.4 + i * 0.7, 0.26, 0.5, 0.4, 0.12, BONE, 0, -1);
+      }),
+      // (keys on his side, and low, so that he is to be seen over it)
+      piano: mesh(M => {
+        M.box(0, -1.35, 0.55, 11.6, 1.05, 3.5, hex(0x2c2a36), 5, -1);
+        M.box(0, -0.3, 1.65, 11.6, 0.42, 1.3, hex(0x3a3848), 5, -1);
+        M.box(0, -0.3, 0.98, 11.0, 0.14, 0.1, RED, 1, -1);
+        for (const s of [1, -1]) M.box(s * 5.55, -0.35, -0.35, 0.5, 0.45, 1.75, hex(0x3a3848), 5, -1);
+        for (let i = 0; i < 24; i++) M.box(-4.98 + i * 0.433, -0.34, -0.35, 0.39, 0.22, 1.6, BONE, 0, -1);
+        for (let i = 0; i < 23; i++) if (![2, 6, 9, 13, 16, 20].includes(i)) M.box(-4.76 + i * 0.433, -0.12, 0.02, 0.24, 0.14, 0.95, BLACK, 0, -1); // prettier-ignore
+        for (const s of [1, -1]) for (let i = 0; i < 2; i++) M.box(s * (4.2 - i * 0.5), 0.12, 1.5, 0.3, 0.14, 0.3, i ? BRASS : hex(0x50dcf0), 1, -1); // prettier-ignore
+      }),
+      key: mesh(M => M.box(0, 0, 0, 0.62, 0.1, 1.5, hex(0xffe27a), 1, -1)),
+      steel: mesh(M => {
+        // (the skirt, and the bowl that was hammered down into it with a dent for each note)
+        M.lathe(0, 0, [[3.5, -2.9], [3.75, -2.6], [3.8, 0.1]], 20, (j, i) => (Math.floor(i * 20) % 5 ? hex(0x2a8fa0) : hex(0x237a8a)), { kind: 5, num: -1, cap: false }); // prettier-ignore
+        hoop(M, -0.1, 3.9, 0.3, STEEL, { seg: 20 });
+        M.lathe(0, 0, [[3.78, 0.1], [3.0, -0.35], [1.9, -0.85], [0.9, -1.15], [0.02, -1.22]], 20, (j, i) => mul(STEEL, 0.98 - j * 0.24), { kind: 5, num: -1, cap: false }); // prettier-ignore
+        for (const [x, y, z, r] of PANS) M.lathe(x, z, [[r, y - 0.02], [r * 0.8, y + 0.07], [0.02, y + 0.12]], 10, mul(STEEL, 1.12), { kind: 5, num: -1 }); // prettier-ignore
+      }),
+      sax: mesh(M => {
+        const k = { kind: 5, num: -1 },
+          GOLD = hex(0xf2b03a);
+        // (the neck and its mouthpiece, black; then it widens all the way down)
+        M.lathe(
+          0,
+          0,
+          [
+            [0.16, 0],
+            [0.24, 0.2],
+            [0.24, 1.0],
+          ],
+          8,
+          BLACK,
+          k,
+        );
+        M.lathe(
+          0,
+          0,
+          [
+            [0.2, 0.9],
+            [0.28, 1.6],
+            [0.52, 5.2],
+          ],
+          9,
+          GOLD,
+          k,
+        );
+        const at = a => [0, 5.2 + Math.sin(a) * 1.3, 1.3 - Math.cos(a) * 1.3],
+          n = 6;
+        for (let i = 0; i < n; i++) {
+          const a = at((i / n) * Math.PI),
+            c = at(((i + 1) / n) * Math.PI),
+            w = 0.52 + 0.04 * i,
+            v = 0.52 + 0.04 * (i + 1),
+            y = norm(sub(c, a)),
+            z = [0, -y[2], y[1]],
+            R = (p, t, r) => add(p, add([Math.cos(t) * r, 0, 0], mul(z, Math.sin(t) * r)));
+          for (let j = 0; j < 9; j++) {
+            const t = (j / 9) * TAU,
+              e = ((j + 1) / 9) * TAU;
+            M.quad(R(a, e, w), R(a, t, w), R(c, t, v), R(c, e, v), i === 2 ? mul(GOLD, 0.78) : GOLD, 5, -1);
+          }
+        }
+        // its keys: round lids down the front of it, and a rod beside them
+        for (let i = 0; i < 6; i++) M.ball(0.1, 1.9 + i * 0.6, 0.42 + i * 0.035, 0.24, 0.2, 0.12, i % 2 ? BONE : mul(GOLD, 1.1), { seg: 7, rows: 4, num: -1 }); // prettier-ignore
+        M.box(0.5, 1.7, 0.1, 0.1, 3.4, 0.1, STEEL, 5, -1);
+      }),
+      saxbell: mesh(M => {
+        const GOLD = hex(0xf2b03a);
+        M.lathe(
+          0,
+          0,
+          [
+            [0.76, 0],
+            [0.9, 1.5],
+            [1.15, 2.6],
+            [1.85, 3.4],
+          ],
+          14,
+          GOLD,
+          { kind: 5, num: -1, cap: false },
+        );
+        M.lathe(0, 0, [[1.8, 3.36], [1.08, 2.5], [0.6, 1.9]], 14, (j, i) => mul(hex(0x8a4a1c), 0.95 - j * 0.6), { num: -1 }); // prettier-ignore
+        hoop(M, 3.34, 1.9, 0.14, GOLD, { seg: 14 });
+        for (const [y, r] of [[0.7, 0.4], [1.7, 0.46]]) M.ball(0, y, 0.95, r, r, 0.14, mul(GOLD, 1.1), { seg: 8, rows: 4, num: -1 }); // prettier-ignore
+      }),
       // (one end of the squeezebox: x looks away from the bellows. And one fold of what is between them, 1 wide)
       end: mesh(M => {
         const L = Array.from({ length: 8 }, (_, i) => [Math.cos(((i + 0.5) / 8) * TAU) * 2.05, Math.sin(((i + 0.5) / 8) * TAU) * 2.05]); // prettier-ignore
@@ -268,6 +414,13 @@ const INSTR = (() => {
     };
     return kit;
   };
+  // where the dents of a pan are, low to high: round the edge first, then in the middle [x, y, z, how wide]
+  const PANS = Array.from({ length: 13 }, (_, i) => {
+    const out1 = i < 8,
+      a = out1 ? Math.PI * (1.12 - (i / 8) * 2) : Math.PI * (1.2 - ((i - 8) / 5) * 2),
+      r = out1 ? 2.72 : 1.28;
+    return [-Math.cos(a) * r, out1 ? -0.44 : -0.98, Math.sin(a) * r, out1 ? 0.86 - i * 0.035 : 0.46];
+  });
   const BARS = 13,
     barX = i => 4.1 - (i * 8.2) / (BARS - 1), // (the low ones on his left)
     bar = (M, i, c, kind) => {
@@ -383,7 +536,10 @@ const INSTR = (() => {
     let F = g.fit[kind];
     if (F) return F;
     F = g.fit[kind] = {
-      k: { lute: 1.22, banjo: 1.2, fiddle: 1.2, gurdy: 1.3, squeezebox: 1.2 }[kind] || 1,
+      k:
+        { lute: 1.22, guitar: 1.26, ebass: 1.24, keytar: 1.16, banjo: 1.2, fiddle: 1.2, gurdy: 1.3, squeezebox: 1.2 }[
+          kind
+        ] || 1,
       top: 0,
       low: 0,
       pluck: 7,
@@ -397,9 +553,10 @@ const INSTR = (() => {
       return b;
     };
     if (g.none) return F;
-    if (kind === "lute" || kind === "banjo") {
-      F.top = first(1, 6.2, 2.2, y => [0.45, y, 0]);
-      F.low = Math.max(F.top - 2.7, 1.8);
+    if (kind === "keytar") F.top = F.low = first(1, 5.6, 3.9, y => [0.1, y, 0]);
+    else if (way(kind) === "lute" || kind === "banjo") {
+      F.top = first(1, { guitar: 6.8, ebass: 7.8 }[kind] || 6.2, 2.2, y => [0.45, y, 0]);
+      F.low = Math.max(F.top - (kind === "ebass" ? 3.4 : 2.7), 1.8);
     } else if (kind === "fiddle") {
       F.top = first(1, 4.6, 2.0, y => [-0.1, y, -0.5]);
       F.low = Math.max(F.top - 1.5, 1.6);
@@ -421,6 +578,7 @@ const INSTR = (() => {
   };
   // What is blown: from his mouth down to where both his hands get to before his chest. {p: the middle between them, k: how large it has to be for that}
   const blown = (kind, g) => {
+    kind = way(kind);
     let F = g.fit["blown " + kind];
     if (F) return F;
     const u = g.u,
@@ -459,9 +617,12 @@ const INSTR = (() => {
       const k = kind + a;
       return g.at[k] === undefined ? (g.at[k] = g.front(y + a * u, y + c * u)) : g.at[k];
     };
-    if (kind === "lute" || kind === "banjo") {
-      const z = front(-8.5, -3) + 1.15 * u,
-        up = (kind === "lute" ? 0.42 : 0.3) + nod + 0.55 * h * (kind === "lute" ? 1 : 0.3),
+    if (way(kind) === "lute" || kind === "banjo") {
+      const z = front(-8.5, -3) + (kind === "lute" ? 1.15 : 0.95) * u,
+        up =
+          ({ lute: 0.42, guitar: 0.36, ebass: 0.46, keytar: 0.2 }[kind] || 0.3) +
+          nod +
+          0.55 * h * (kind === "banjo" ? 0.3 : 1),
         o = frame([-1.55 * u, low(5.7, 0.6) + h * 0.8 * u, z + 0.4 * h * u], [1, up, 0.06 + 0.12 * h], [0, 0.16, 1], u);
       return kind === "banjo" ? spun(o, ease(f) * TAU) : o;
     }
@@ -492,6 +653,15 @@ const INSTR = (() => {
         [0, 0.42, 0.9],
         u,
       );
+    }
+    if (kind === "piano") {
+      // (as high as his hands come down to, and he stands close to it)
+      const z = front(-10, -5) + 2.1 * u;
+      return frame([0, y - Math.min(5.9 * u, 0.62 * g.L), z], [0, 1, 0], [0, 0, 1], Math.min(u, 1.15) * 1.02);
+    }
+    if (kind === "steel") {
+      const z = front(-10, -5) + 4.1 * u;
+      return frame([0, y - 6.1 * u, z], [0, 1, -0.16], [0, 0.16, 1], Math.min(u, 1.1) * 0.94);
     }
     if (kind === "chimes") {
       const z = front(-10, -5) + 2.5 * u;
@@ -550,7 +720,7 @@ const INSTR = (() => {
         put(1, S.at(-1)[0]);
         hand = 1;
       } else {
-        const x = kind === "drums" ? [-1, 0, 1, 1][S[0][0]] : -(S[0][0] / (BARS - 1)) * 2 + 1;
+        const x = kind === "drums" ? [-1, 0, 1, 1][S[0][0]] : kind === "steel" ? PANS[S[0][0]][0] / 2.8 : -(S[0][0] / (BARS - 1)) * 2 + 1; // prettier-ignore
         // (by turns, but nobody crosses his arms for a note that is right under the other one)
         const s = x > 0.62 ? 1 : x < -0.62 ? -1 : -hand;
         put(s, S[0][0]);
@@ -604,11 +774,19 @@ const INSTR = (() => {
 
   // ---- hands to it. Everything is said in the instrument's own measure, and goes with it from there
   const held = (b, s, M, p, k = 1) => GRIP.hold(b, s, { own: b3.at(M, p), bow: 0, plays: true }, 0.25, k, true);
+  // how far it goes along with whoever plays: with all of their body, or not at all if it stands. Whoever floats takes what stands up with them, but it stays level
+  const STILL = b3.trs([0, 0, 0]),
+    goes = (name, kind, g, w) => {
+      if (!STANDS.has(kind)) return limb(w);
+      if (A.kindOf(name).legs !== false) return STILL;
+      const at = b3.at(limb(w), [0, g.y, 0]);
+      return b3.trs([at[0], at[1] - g.y, at[2]]);
+    };
   const matrix = (b, kind, g, now) => {
     const P = place(kind, g, now),
       w = b.pose_ && b.pose_[g.body];
     // (the bass stands by itself: only its neck leans with him)
-    return P && w && kind !== "bass" ? b3.mm(limb(w), P) : P;
+    return P && w ? b3.mm(goes(b.name, kind, g, w), P) : P;
   };
   const mouth = (b, g) => {
     const w = b.pose_ && b.pose_[g.head];
@@ -643,7 +821,13 @@ const INSTR = (() => {
       shake = q.on && q.age > 0.25 ? Math.sin(now.pos * 34) * 0.07 : 0;
     const L = p => held(b, 1, M, p, k),
       R = p => held(b, -1, M, p, k);
-    if (kind === "lute" || kind === "banjo") {
+    if (kind === "keytar") {
+      // (one hand about the neck, the other on the keys, where the note is: a finger comes down and goes up again)
+      const y = 2.5 - 5.6 * reach(q),
+        tap = q.age < 0.07 ? 0 : 0.34 * clamp(q.age * 6);
+      L([0.1, F.top + 0.3 * h, 0.1]);
+      R([0.95, y, 0.75 + tap + 2.2 * h]);
+    } else if (way(kind) === "lute" || kind === "banjo") {
       const s = swing(q),
         // (the trick: one great wheel of the arm, and all of the strings)
         a = -Math.PI / 2 + f * TAU;
@@ -676,7 +860,7 @@ const INSTR = (() => {
       const a = crank(now);
       L([1.15, 0.7 + 3.0 * (1 - reach(q)) + shake, 1.2 - (q.age < 0.07 ? 0.25 : 0)]);
       R([Math.cos(a) * 1.15, -4.55, -0.2 + Math.sin(a) * 1.15]);
-    } else if (kind === "chimes" || kind === "drums") {
+    } else if (way(kind) === "chimes" || kind === "drums") {
       for (const s of [1, -1]) {
         const c = club(kind, tr, s, now, q);
         held(b, s, M, c.hand, k);
@@ -684,7 +868,7 @@ const INSTR = (() => {
     } else {
       // what is blown: both hands on it, below his mouth; and the pipe then goes from the one to the other
       const m = mouth(b, g),
-        horn = kind === "horn",
+        horn = way(kind) === "horn",
         B = blown(kind, g),
         w = b.pose_ && b.pose_[g.body],
         // (it goes up with a long note, sways with him, and the horn is thrown up in the trick)
@@ -758,7 +942,7 @@ const INSTR = (() => {
     const b = now.beat || 0;
     return -((b + 0.1 * Math.sin(b * TAU)) * Math.PI + ease(now.flair) * TAU * 3);
   };
-  const spot = (kind, i) => (kind === "drums" ? [DRUMS[i].x, DRUMS[i].y + 0.1, DRUMS[i].z] : [barX(i), 0.1, 0]);
+  const spot = (kind, i) => kind === "drums" ? [DRUMS[i].x, DRUMS[i].y + 0.1, DRUMS[i].z] : kind === "steel" ? [PANS[i][0], PANS[i][1] + 0.1, PANS[i][2]] : kind === "piano" ? [barX(i) * 1.12, 0, 0] : [barX(i), 0.1, 0]; // prettier-ignore
   // a mallet or a stick: its tip, and the hand that has it
   const club = (kind, tr, s, now, q) => {
     const c = stick(tr, s, now.pos),
@@ -766,6 +950,15 @@ const INSTR = (() => {
       drum = kind === "drums",
       long = drum ? 3.7 : 3.3;
     let tip, up, age = 9; // prettier-ignore
+    if (kind === "piano") {
+      // (no stick: the hand itself, over the keys, and its fingers go down)
+      const w = (f * 2) % 2,
+        x =
+          (c ? mix(spot(kind, c.from), spot(kind, c.to), c.move)[0] : s * 2.2) * (1 - hump(f)) +
+          4.2 * Math.cos(w * Math.PI) * hump(f),
+        y = c ? c.up * 0.9 : 0.25;
+      return { tip: [x, 0, -0.7], hand: [x + s * 0.12, 0.42 + y, -1.15], age: c ? c.age : 9, v: c ? c.v : 0, long: 0 };
+    }
     if (!c) {
       tip = drum ? [s * 2.4, 0, 0.4] : [s * 2.2, 0, 0];
       up = 0.7;
@@ -794,7 +987,8 @@ const INSTR = (() => {
     const g = who(b.name),
       F = fitted(kind, g),
       neck = (x, z) => [[x, F.low, z], [x, F.top, z]]; // prettier-ignore
-    if (kind === "lute" || kind === "banjo") return [neck(0.4, 0), [[0, -1, 0.9], [0, 1.6, 0.9]]]; // prettier-ignore
+    if (kind === "keytar") return [[[0.1, 4.2, 0], [0.1, 6.2, 0]], [[0.9, -3.2, 0.9], [0.9, 2.6, 0.9]]]; // prettier-ignore
+    if (way(kind) === "lute" || kind === "banjo") return [neck(0.4, 0), [[0, -1, 0.9], [0, 1.6, 0.9]]]; // prettier-ignore
     if (kind === "fiddle") return [neck(-0.1, -0.5), [[F.bow[0], 0.2, 1], [F.bow[1], 0.2, 1]]]; // prettier-ignore
     if (kind === "bass") return [neck(0.1, 0.7), [[0, F.pluck - 1.5, 1.4], [0, F.pluck + 1.5, 1.4]]]; // prettier-ignore
     if (kind === "gurdy") return [[[1.1, 0.4, 1], [1.1, 3.8, 1]], [[0, -4.5, -0.2], [0, -4.6, -0.2]]]; // prettier-ignore
@@ -829,7 +1023,7 @@ const INSTR = (() => {
     }
     let P = place(kind, g, now);
     if (P) {
-      if (kind !== "bass") P = b3.mm(limb(L[g.body]), P);
+      P = b3.mm(goes(b.name, kind, g, L[g.body]), P);
       P = b3.mm(m.M, P);
       // (whoever has hands of their own, with a headset on: a squeezebox is between them, wherever they are, and as wide as they are apart; and a crank goes where the hand does)
       now.own = undefined;
@@ -863,7 +1057,54 @@ const INSTR = (() => {
       }
     };
     let tip = null; // (where its notes come from)
-    if (kind === "lute") {
+    // what stands goes down to the ground on legs: from here on it to there beside it
+    const leg = (a, x, z, r = 0.3) => {
+      const t = w(a),
+        o = b3.at(m.M, [0, 0, 0]),
+        e = w([x, 0, z]);
+      push(K.wire, rod(t, [e[0], o[1], e[2]], r * k));
+    };
+    if (kind === "guitar" || kind === "ebass" || kind === "keytar") {
+      push(K[kind], P);
+      if (kind === "guitar") strings(5, -1.7, 7.5, 0.5, 0.11, 0.07);
+      if (kind === "ebass") strings(4, -1.9, 9.1, 0.54, 0.15, 0.09);
+      strap([0.1, kind === "keytar" ? -3.9 : -2.6, -0.4], shoulder(-1));
+      if (kind === "keytar" && (q.on || q.age < 0.2)) {
+        const y = 2.5 - 5.6 * q.g.u;
+        push(K.key, b3.mm(P, b3.trs([0.5, y, 0.46], 0, [1.1, 0.9, 0.32], 0)));
+        if (near && q.age < 0.3) out.dot(w([0.5, y, 1 + q.age * 5]), (1.3 + q.age * 2) * k, hue(q.g.p), 0.6 * (1 - q.age / 0.3), { s: 0, add: 1 }); // prettier-ignore
+      }
+      tip = w([0, kind === "keytar" ? -0.5 : 0.2, 1.2]);
+    } else if (kind === "piano" || kind === "steel") {
+      const piano = kind === "piano";
+      push(K[kind], P);
+      if (piano) for (const s of [1, -1]) (leg([s * 4.8, -1.3, -0.6], s * 4.8, 2.2), leg([s * 4.8, -1.3, 1.9], s * 4.8, -0.9)); // prettier-ignore
+      else for (const a of [0.5, 2.6, 4.7]) leg([Math.cos(a) * 3.7, -1.2, Math.sin(a) * 3.7], Math.cos(a) * 4.5, Math.sin(a) * 4.5, 0.34); // prettier-ignore
+      const seen = new Set();
+      for (let i = q.i; i >= 0 && i > q.i - 5; i--) {
+        const n = tr.G[i],
+          a = now.pos - n.t,
+          last = piano ? Math.max(0.16, Math.min(n.d, 2)) : 0.5;
+        if (a < 0 || a > last) continue;
+        for (const [j, p] of n.hits) {
+          if (seen.has(j)) continue;
+          seen.add(j);
+          const at = spot(kind, j);
+          if (piano) push(K.key, b3.mm(P, b3.trs([at[0], -0.11, -0.35], 0, [1, 1, 1])));
+          else push(K.flash, b3.mm(P, b3.trs([at[0], at[1], at[2]], 0, [PANS[j][3] * 0.82, 0.6, PANS[j][3] * 0.82]))); // prettier-ignore
+          if (a < 0.5) out.dot(w([at[0], at[1] + 0.7 + a * 4, at[2]]), (1.1 + a) * k, hue(p), 0.7 * (1 - a * 2), { s: 0, add: 1 }); // prettier-ignore
+          tip = tip || w([at[0], 1, at[2]]);
+        }
+      }
+      if (!piano)
+        for (const [n, s] of [1, -1].entries()) {
+          const c = club(kind, tr, s, now, q),
+            t = w(c.tip);
+          push(K.stick, rod(g.none ? w(c.hand) : h[n], t, 0.2 * k));
+          push(K.knob, blob(t, 0.36 * k));
+        }
+      tip = tip || w([0, 1, 0]);
+    } else if (kind === "lute") {
       push(K.lute, P);
       strings(4, -1.5, 6.9, 0.46, 0.2);
       strap([0.1, -2.3, -0.4], shoulder(-1));
@@ -1016,7 +1257,7 @@ const INSTR = (() => {
       tip = tip || w([0, 1, 0]);
     } else {
       // blown: out of his mouth and by way of his hands
-      const horn = kind === "horn",
+      const horn = way(kind) === "horn",
         m0 = b3.at(m.M, b3.at(limb(L[g.head]), g.mouth)),
         mid = mix(h[0], h[1], 0.5),
         size = (k / g.u) * (g.none ? g.u : blown(kind, g).k) * ease(now.k);
@@ -1035,12 +1276,12 @@ const INSTR = (() => {
         out.dot(sub(h[1], mul(e, 3.4 * k)), 1.6 * k, hue(q.g.p + 5), 0.9, { s: 2, add: 1 });
       }
       if (horn) {
-        push(K.horn, F);
+        push(K[kind], F);
         // the bell: wide with every note, and it trembles as long as it sounds
         const s =
           1 + 0.26 * Math.exp(-q.age * 11) * q.g.v + (q.on ? 0.035 * Math.sin(now.pos * 60) : 0) + 0.3 * hump(f);
         const B = b3.mm(F, BELL);
-        push(K.bell, b3.mm(B, b3.trs([0, 0, 0], 0, [s, 1 + (s - 1) * 0.5, s])));
+        push(kind === "sax" ? K.saxbell : K.bell, b3.mm(B, b3.trs([0, 0, 0], 0, kind === "sax" ? [1 + (s - 1) * 0.4, 1, 1 + (s - 1) * 0.4] : [s, 1 + (s - 1) * 0.5, s]))); // prettier-ignore
         tip = b3.at(B, [0, 5.0, 0]);
         const a = q.age;
         if (a < 0.34) out.dot(b3.at(B, [0, 4.8 + a * 9, 0]), (1.4 + a * 7) * k, mix(hue(q.g.p), [1, 1, 1], 0.4), 0.7 * (1 - a / 0.34) * q.g.v, { s: 6, add: 0.7 }); // prettier-ignore
@@ -1065,6 +1306,9 @@ const INSTR = (() => {
         [K.horn, I],
         [K.bell, BELL],
       ];
+    if (kind === "sax") return [[K.sax, I], [K.saxbell, BELL]]; // prettier-ignore
+    if (kind === "steel") return [[K.steel, I], [K.stick, rod([3.4, 3.6, 2], [1.4, -0.2, 0.2], 0.3)], [K.knob, at(1.4, -0.2, 0.2, 0, 0.56)], ...[0.5, 2.6, 4.7].map(a => [K.wire, rod([Math.cos(a) * 3.7, -1.2, Math.sin(a) * 3.7], [Math.cos(a) * 4.4, -6, Math.sin(a) * 4.4], 0.4)])]; // prettier-ignore
+    if (kind === "piano") return [[K.piano, I], ...[1, -1].flatMap(s => [[K.wire, rod([s * 4.8, -1.3, -0.6], [s * 4.8, -6, 2.2], 0.4)], [K.wire, rod([s * 4.8, -1.3, 1.9], [s * 4.8, -6, -0.9], 0.4)]])]; // prettier-ignore
     if (kind === "chimes") return [[K.chimes, I], [K.stick, rod([3.4, 3.4, 2], [1.6, 0.4, 0.2], 0.3)], [K.knob, at(1.6, 0.4, 0.2, 0, 0.62)], [K.stick, rod([-1.2, 4, 2], [-2, 0.4, 0.2], 0.3)], [K.felt, at(-2, 0.4, 0.2, 0, 0.62)]]; // prettier-ignore
     if (kind === "drums") return [[K.drums, I], ...DRUMS.map(d => (d.brass ? [K.cymbal, at(d.x, d.y, d.z, 0, 1, 0.2, 0.1)] : [K.skin, at(d.x, d.y + 0.03, d.z, 0, [d.r, 1, d.r])]))]; // prettier-ignore
     if (kind === "squeezebox") {
@@ -1108,7 +1352,7 @@ const INSTR = (() => {
       return c;
     }
     if (!SMALL.has(kind)) {
-      const flat = /^(chimes|drums)$/.test(kind),
+      const flat = /^(chimes|drums|piano|steel)$/.test(kind),
         V = flat ? b3.trs([0, 0, 0], 0.3, 1, 0.75) : b3.trs([0, 0, 0], kind === "squeezebox" ? 0.35 : -0.5, 1, 0.12, kind === "squeezebox" ? 0 : -0.7), // prettier-ignore
         P = [];
       for (const [m, M] of parts(kind)) {

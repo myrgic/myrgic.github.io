@@ -1,6 +1,6 @@
 // A jam: somebody loads a tune (ABC: abc.js), picks one of its parts and an instrument, and plays; whoever is about takes another part and plays along, friends in other browsers as well as those who live here. Everybody is in the same bar.
 // No note is ever sent. One page leads: it says which tune, when it began by its own clock, how fast it goes and who plays what. The others ask that clock what time it has there (ping, and by the quickest answer), get the tune once if they haven't got it, and then every page plays all of it by itself, on time, and moves everybody's hands to the same notes (instruments.js). If whoever leads goes, the next one does.
-// JAM.offer: what the buttons say. JAM.tick, JAM.scene, JAM.eye: isles.js. JAM.heard(i, m): what the others say (together.js). JAM.page: the page Music. Author: wingnut.
+// JAM.offer: what the buttons say. JAM.tick, JAM.scene: isles.js. JAM.heard(i, m): what the others say (together.js). JAM.page: the page Music. Author: wingnut.
 "use strict";
 const JAM = (() => {
   const TAU = Math.PI * 2,
@@ -183,6 +183,9 @@ const JAM = (() => {
     return best;
   };
   const free = J => J.song.parts.map((_, i) => i).filter(i => ![...J.crew.values()].some(c => c.part === i));
+  // Who is to play what: J.want[part] = {who: a name, "-" for nobody, or "" for whoever likes, on: an instrument or ""}. Whoever leads says it, before the tune begins (pick.cast) or while it goes
+  const wants = (J, i) => (J.want && J.want[i]) || { who: "", on: "" },
+    asked = J => Object.values(J.want || {}).map(w => w.who);
   const tracks = new Map();
   const trackOf = (J, c) => {
     const k = J.h + ":" + J.w + ":" + c.part + ":" + c.on;
@@ -190,6 +193,10 @@ const JAM = (() => {
     if (!t) {
       if (tracks.size > 60) tracks.clear();
       tracks.set(k, (t = INSTR.track(J.song.parts[c.part], c.on, J.song)));
+      BAND.warm(
+        c.on,
+        J.song.parts[c.part].notes.map(n => n[2]),
+      );
     }
     // (each who plays it has a finger of their own on the line)
     if (!c.tr || c.tr.of !== t) c.tr = Object.assign(Object.create(t), { of: t, i: 0, h: 0, l: 0 });
@@ -539,7 +546,8 @@ const JAM = (() => {
         t0: clock() + (Math.max(4, Math.ceil(1.5 / gap)) * gap) / speed,
         clicked: -99,
         rounds: 0,
-        call: 2.2,
+        call: pick.cast ? 0.4 : 2.2,
+        want: { ...pick.cast },
       };
     JAMS.set(J.id, J);
     member(J, me(), pick.p, on, 0);
@@ -565,6 +573,7 @@ const JAM = (() => {
     const own = J.song.parts[part].on;
     on = on || (/^(drums|voice)$/.test(own) ? own : INSTR.has(s.on) && s.on !== "drums" ? s.on : own);
     if (leads(J)) {
+      if (J.want) delete J.want[part];
       takes(J, me(), part, on);
       changed(J);
     } else {
@@ -590,6 +599,27 @@ const JAM = (() => {
     chosen();
     pick.on = on;
     begin();
+  };
+  // somebody for a part, while it goes (who as in `want`). False: it can't be had
+  const assign = (J, i, who, on = "") => {
+    if (!leads(J) || !J.song) return false;
+    const now = [...J.crew.values()].find(c => c.part === i);
+    if (now && typeof now.id === "number") return false;
+    const W = J.want || (J.want = {});
+    for (const k in W) if (who && who !== "-" && W[k].who === who && +k !== i) delete W[k];
+    W[i] = { who, on };
+    const plays = on || (who && who !== "-" ? usual(J.song, i, who) : "");
+    for (const [n, w] of WALK) if (w.J === J && !w.there && w.part === i && n !== who && who) (WALK.delete(n), folk(n) && TREK.forget(folk(n))); // prettier-ignore
+    if (now && who && now.id !== who) leave(J, now.id);
+    if (who && who !== "-") {
+      const c = J.crew.get(who),
+        w = WALK.get(who);
+      if (c) member(J, who, i, plays, c.part === i ? c.from : barFrom(J, pos(J) + 0.2 * J.speed));
+      if (w) Object.assign(w, { part: i, on: plays });
+    } else if (now && on && now.on !== on) member(J, now.id, i, on, now.from);
+    J.call = 0.2;
+    changed(J);
+    return true;
   };
   const quit = () => {
     const q = mineIn();
@@ -661,7 +691,7 @@ const JAM = (() => {
   const place = (J, n) => {
     // round the fire, or in a line to both sides of who began
     const m = folk([...J.crew.keys()].find(id => typeof id === "number")) || A.st.me,
-      side = [1, -1, 2, -2, 3][n] || 0;
+      side = [1, -1, 2, -2, 3, -3, 4][n] || 0;
     if (J.at[0] === 0 && J.at[1] === 0) {
       const r = clamp(Math.hypot(m.x, m.z), 10.5, 15),
         a = Math.atan2(m.x, m.z) + side * 0.66;
@@ -708,11 +738,51 @@ const JAM = (() => {
       }
     }
   };
+  // what somebody plays a part on, if nobody said: what it was written for where that matters, else what they like
+  const usual = (S, i, name) => {
+    const on = S.parts[i].on,
+      like = LIKES[name];
+    if (on !== "drums" && SINGS[name] && S.parts[i].name === SINGS[name]) return "voice";
+    // (what a file asks for by name is played on that; where it might be any of the old ones everybody takes their own)
+    return /^(bass|drums|voice|guitar|ebass|keytar|piano|steel|sax)$/.test(on) ? on : like && !/^(bass|drums)$/.test(like) ? like : on; // prettier-ignore
+  };
+  const spotFor = J => [0, 1, 2, 3, 4, 5, 6].find(n => ![...WALK.values()].some(w => w.J === J && w.n === n) && H.fits(...place(J, n))); // prettier-ignore
+  const ready = (J, b) => b.K.acts && b.name !== A.st.me.name && !b.up && !b.fly && !b.deck && !b.held && !b.guest && !b.rider && !b.inn && !J.crew.has(b.name) && !WALK.has(b.name); // prettier-ignore
+  // whoever could be asked: the friends wherever they are (on the page they live on), and the islanders who are about
+  const askable = () => {
+    const m = A.st.me,
+      far = b => Math.hypot(b.x - m.x, b.z - m.z);
+    return [
+      ...(TOGETHER.visiting() ? [] : A.st.herd.filter(b => !b.guest && Object.hasOwn(H.words.names, b.name))),
+      ...[...LOCALS.bodies.values()].filter(b => far(b) < 130),
+    ]
+      .filter(b => b.K.acts && b.name !== m.name)
+      .sort((a, b) => far(a) - far(b));
+  };
+  // those who were asked for come first, and from further off. True if one of them set out
+  const fetchOne = (J, m) => {
+    for (const k in J.want || {}) {
+      const { who, on } = J.want[k],
+        i = +k;
+      if (!who || who === "-" || J.crew.has(who) || WALK.has(who) || J.crew.size >= CREW) continue;
+      if ([...J.crew.values()].some(c => c.part === i && typeof c.id === "number")) continue;
+      const b = folk(who);
+      if (!b || !ready(J, b) || (Math.hypot(b.x - m.x, b.z - m.z) > 130 && (islander(who) || !comeOver(b)))) continue;
+      const n = spotFor(J);
+      if (n === undefined) return false;
+      b.path = b.then = b.job = null;
+      b.stop = true;
+      WALK.set(who, { J, n, part: i, on: on || usual(J.song, i, who), t: 0, there: false });
+      return true;
+    }
+    return false;
+  };
   const invite = J => {
     if (!J.song || J.soft || H.indoors()) return;
     const m = folk([...J.crew.keys()].find(id => typeof id === "number"));
     if (!m || m.deck) return;
-    const L = free(J),
+    if (leads(J) && fetchOne(J, m)) return;
+    const L = free(J).filter(i => !wants(J, i).who),
       own =
         [...J.crew.keys()].filter(id => typeof id === "string").length +
         [...WALK.values()].filter(w => w.J === J && !w.there).length;
@@ -722,7 +792,7 @@ const JAM = (() => {
       // (a tune for voices wants those whose voice is missing, and after them whoever is nearest)
       suits = b => (L.some(i => J.song.parts[i].on === "voice" && J.song.parts[i].name === SINGS[b.name]) ? 0 : 1),
       // (whoever floats comes over floating, if it is their voice)
-      can = b => b.K.acts && (b.K.legs !== false || !suits(b)) && b.name !== A.st.me.name && !b.up && !b.fly && !b.deck && !J.crew.has(b.name) && !WALK.has(b.name), // prettier-ignore
+      can = b => b.K.acts && (b.K.legs !== false || !suits(b)) && b.name !== A.st.me.name && !b.up && !b.fly && !b.deck && !J.crew.has(b.name) && !WALK.has(b.name) && !asked(J).includes(b.name), // prettier-ignore
       // the friends are the host's, wherever the music is; islanders come for whoever leads
       L1 = TOGETHER.visiting() ? [] : A.st.herd.filter(b => !b.guest && Object.hasOwn(H.words.names, b.name) && can(b) && !b.held && !b.talk && !b.fishing && !b.rider && !b.inn && b.act !== "sleep" && !USES.holds(b) && !TAG.holds(b) && (far(b) < (J.fire ? 150 : 120) || (!suits(b) && leads(J)))), // prettier-ignore
       L2 = leads(J) ? [...LOCALS.bodies.values()].filter(b => can(b) && far(b) < 130 && !(LOCALS.state && LOCALS.state.b === b)) : [], // prettier-ignore
@@ -747,7 +817,7 @@ const JAM = (() => {
       on = J.song.parts[want].on;
     b.path = b.then = b.job = null;
     b.stop = true;
-    WALK.set(b.name, { J, n, part: want, on: /^(bass|drums|voice)$/.test(on) ? on : like && !/^(bass|drums)$/.test(like) ? like : on, t: 0, there: false }); // prettier-ignore
+    WALK.set(b.name, { J, n, part: want, on: usual(J.song, want, b.name), t: 0, there: false }); // prettier-ignore
   };
   // A held resident may ask to join a nearby jam on the page that leads it.
   // Use the same roster and performance as the other musicians, not just a pose.
@@ -1130,6 +1200,7 @@ const JAM = (() => {
     SOUND.band(heardOf);
     // hands, feet and heads
     calm = q && !moved ? calm + dt : 0;
+    if (q && calm > 0.5) opens(q.c, dt);
     const was = wayed;
     wayed = [];
     const P = [...JAMS.values()].filter(J => J.song && J.ready);
@@ -1151,7 +1222,18 @@ const JAM = (() => {
         c.now = { pos: at, beat, k: c.k, flair: f, vr: free || !!(b.vrAt && b.vrAt[7]) };
         if (!free) INSTR.hold(b, c.on, trackOf(J, c), c.now);
         // (now and then they do a trick by themselves)
-        if (typeof c.id === "string" && leads(J) && !J.soft && !c.flair && p > 4 && Math.random() < dt * 0.045) {
+        if (
+          typeof c.id === "string" &&
+          leads(J) &&
+          !J.soft &&
+          !c.flair &&
+          p > 12 &&
+          c.on !== "voice" &&
+          !(J.shown > T) &&
+          Math.random() < dt * 0.008
+        ) {
+          // (once in a while, and then nobody for a good while: it was every few seconds with a whole band)
+          J.shown = T + 50;
           trick(J, c);
           send({ a: "flair", id: J.id, w: c.id, p: c.flair.from, s: c.flair.secs });
         }
@@ -1364,21 +1446,18 @@ const JAM = (() => {
   };
   const d2 = p => Math.hypot(p[0] - A.st.me.x, p[2] - A.st.me.z);
 
-  // ---- the camera: it comes round to the front of who plays, and goes slowly from side to side. A hand on it has it back
-  const eye = () => {
-    const q = mineIn(),
-      m = A.st.me;
-    if (!q || calm < 2.2 || m.deck || !q.J.song || H.pageOpen() || H.now() - A.touch() < 7) return null;
-    const L = [...q.J.crew.keys()].map(folk).filter(b => b && Math.hypot(b.x - m.x, b.z - m.z) < 32),
-      a = A.cv.width / A.cv.height || 1,
-      wide = Math.max(0, ...L.map(b => Math.hypot(b.x - m.x, b.z - m.z))),
-      mid = L.reduce((s, b) => [s[0] + b.x / L.length, s[1] + b.z / L.length], [0, 0]),
-      c = [m.x * 0.4 + mid[0] * 0.6, m.z * 0.4 + mid[1] * 0.6],
-      far = (30 + wide * 0.8) * Math.max(1, Math.min(1.75, (1.25 / a) ** 0.62)),
-      w = m.yaw + 0.52 * Math.sin((calm - 2.2) * 0.17) + 0.18,
-      y = Math.max(m.y, A.high(c[0] + Math.sin(w) * far, c[1] + Math.cos(w) * far) - 3),
-      to = [c[0], m.y + m.size * 0.5 + (a < 1 ? -1.5 : 1), c[1]];
-    return { eye: [c[0] + Math.sin(w) * far, y + 8 + far * 0.13 + 1.6 * Math.sin(calm * 0.13), c[1] + Math.cos(w) * far], to, fov: 0.62, focus: far }; // prettier-ignore
+  // ---- the camera is whoever's who plays, all the time (Vroku, 2027-01-01: "not locked in"). Once, as they begin, it goes round to the front of them and far enough off for the band; a hand on it stops that at once, and it isn't taken again
+  const TURN = 1.7;
+  const opens = (c, dt) => {
+    const st = A.st,
+      m = st.me;
+    if (c.seen === undefined) ((c.seen = 0), (c.zoom = Math.max(st.zoom, A.cv.height > A.cv.width ? 1.7 : 1.35)));
+    if (c.seen >= TURN || m.deck || H.pageOpen() || (c.seen > 0 && H.now() - A.touch() < c.seen)) return void (c.seen = c.seen < TURN && !H.pageOpen() ? TURN : c.seen); // prettier-ignore
+    c.seen += dt;
+    const k = 1 - Math.exp(-dt * 3.4);
+    st.yaw += turn(m.yaw + 0.4 - st.yaw) * k;
+    st.pitch += (0.3 - st.pitch) * k;
+    st.zoom += (c.zoom - st.zoom) * k;
   };
 
   // ---- what the buttons say. While I play they are mine: a trick, another part, and putting it away
@@ -1569,6 +1648,13 @@ const JAM = (() => {
     const q = mineIn(),
       J = q ? q.J : near();
     p.classList.add("tunes");
+    // (the row of people stays where it was pushed to)
+    const old = document.querySelector("#page .ones"),
+      at = old ? old.scrollLeft : ones;
+    setTimeout(() => {
+      const e = p.querySelector(".ones");
+      if (e) ((e.scrollLeft = at), (e.onscroll = () => (ones = e.scrollLeft)));
+    });
     if (J && J.song) playing(p, J, q && q.c);
     else {
       if (J) p.append(el("p", "", "Somebody is playing. Their tune is still on its way to you."));
@@ -1576,19 +1662,6 @@ const JAM = (() => {
     }
     if (was) for (const e of p.querySelectorAll("[data-k]")) if (e.dataset.k === was) setTimeout(() => e.isConnected && e.focus({ preventScroll: true })); // prettier-ignore
   };
-  const parts = (S, at, who, f) =>
-    el(
-      "div",
-      "grid parts",
-      ...S.parts.map((t, i) => {
-        const w = who(i),
-          b = btn("it", "part" + i, () => f(i), el("b", "", t.name), roll(t), el("span", "", w || INSTR.NAME[t.on]));
-        b.setAttribute("aria-pressed", i === at);
-        b.classList.toggle("on", i === at);
-        b.classList.toggle("taken", !!w && i !== at);
-        return b;
-      }),
-    );
   const tools = (at, f) =>
     el(
       "div",
@@ -1601,17 +1674,115 @@ const JAM = (() => {
         return b;
       }),
     );
-  const playing = (p, J, c) => {
-    const S = J.song;
-    p.append(
-      el("div", "nowon", el("b", "", S.title), el("span", "", (S.by ? S.by + " · " : "") + [...J.crew.values()].map(q => called(q.id) + " (" + INSTR.NAME[q.on].toLowerCase() + ")").join(", "))), // prettier-ignore
-      el("h3", "", c ? "Your part" : "Pick a part"),
-      parts(S, c ? c.part : -1, i => [...J.crew.values()].filter(q => q.part === i && q !== c).map(q => called(q.id)).join(", "), i => join(J, i, c ? (S.parts[i].on === "drums" || c.on === "drums" ? S.parts[i].on : c.on) : undefined)), // prettier-ignore
+  // ---- the band: a row for each part, with who plays it and on what. One of them is open, and there both are chosen
+  let ones = 0,
+    row = -1,
+    view = "band"; // (before it begins: the band, the tunes, or looking for more)
+  const FACES = [];
+  let facing = 0;
+  // (a picture of somebody is drawn when it is first wanted, one after another, so that the page is there at once)
+  const face = n => {
+    const u = el("img", "face");
+    u.alt = "";
+    if (ICONS.has(n, 48)) u.src = ICONS.icon(n, 48);
+    else {
+      FACES.push([u, n]);
+      facing = facing || setTimeout(faces, 30);
+    }
+    return u;
+  };
+  const faces = () => {
+    facing = 0;
+    const q = FACES.shift();
+    if (q && q[0].isConnected) q[0].src = ICONS.icon(q[1], 48);
+    if (FACES.length) facing = setTimeout(faces, q && q[0].isConnected ? 16 : 0);
+  };
+  // of: for a part {who: "me", a name, "-", "", or a friend's number, on, note}; put(part, who, on); may: whether one may choose
+  const band = (S, of, put, may) =>
+    el(
+      "div",
+      "band",
+      ...S.parts.map((t, i) => {
+        const q = of(i),
+          name = q.who === "me" ? "You" : q.who === "-" ? "Nobody" : q.who === "" ? "Anybody" : called(q.who),
+          on = q.on || (typeof q.who === "string" && q.who && !/^(me|-)$/.test(q.who) ? usual(S, i, q.who) : t.on),
+          b = btn(
+            "role",
+            "role" + i,
+            () => ((row = row === i ? -1 : i), again()),
+            el("span", "what", el("b", "", t.name), roll(t)),
+            el("span", "who", q.who && !/^(me|-)$/.test(q.who) && typeof q.who === "string" ? face(q.who) : q.who === "me" ? face(A.st.me.name) : el("i", "sign", q.who === "-" ? "\u2013" : q.who === "" ? "?" : "\u266a"), el("span", "", el("b", "", name), q.note ? el("i", "", q.note) : null)), // prettier-ignore
+            q.who === "-" ? el("span", "with") : el("span", "with", INSTR.icon(on), el("i", "", INSTR.NAME[on])),
+          ),
+          d = el("div", "chair" + (q.who === "me" ? " mine" : q.who === "-" ? " out" : ""), b);
+        b.setAttribute("aria-expanded", row === i);
+        if (row !== i) return d;
+        const open = may(i);
+        if (open !== true) return (d.append(el("p", "", open)), d);
+        const one = (who, text, pic) => {
+          const e = btn("one", "who" + i + who, () => put(i, who, who === "me" ? "" : q.who === who ? q.on : ""), pic, el("span", "", text)); // prettier-ignore
+          e.setAttribute("aria-pressed", q.who === who);
+          return e;
+        };
+        d.append(
+          el("h4", "", "Who plays it"),
+          el(
+            "div",
+            "ones",
+            one("me", "You", face(A.st.me.name)),
+            one("", "Anybody", el("i", "sign", "?")),
+            one("-", "Nobody", el("i", "sign", "\u2013")),
+            ...askable()
+              .slice(0, 40)
+              .map(b => one(b.name, H.cap(H.name(b.name)), face(b.name))),
+          ),
+        );
+        if (q.who !== "-")
+          d.append(
+            el("h4", "", "On what"),
+            tools(on, k => put(i, q.who, k)),
+          );
+        return d;
+      }),
     );
-    if (!c) return p.append(el("p", "", "You come in with the next bar."));
+  const playing = (p, J, c) => {
+    const S = J.song,
+      lead = leads(J);
+    p.append(el("div", "nowon", el("b", "", S.title), el("span", "", (S.by ? S.by + " \u00b7 " : "") + (c ? "playing now" : "you come in with the next bar")))); // prettier-ignore
+    const of = i => {
+        const m = [...J.crew.values()].find(q => q.part === i),
+          w = wants(J, i);
+        if (m) return { who: m.id === me() ? "me" : m.id, on: m.on };
+        const k = [...WALK].find(([, w]) => w.J === J && w.part === i && !w.there);
+        if (k) return { who: k[0], on: k[1].on, note: "on the way" };
+        return { who: w.who, on: w.on, note: w.who && w.who !== "-" ? "asked for" : "" };
+      },
+      put = (i, who, on) => {
+        const was = of(i);
+        if (who === "me")
+          join(J, i, on || (was.who === "me" ? was.on : /^(drums|voice)$/.test(S.parts[i].on) || !c || c.on === "drums" ? undefined : c.on)); // prettier-ignore
+        else {
+          // (I can't play nothing: whoever gives their own part away takes another)
+          if (was.who === "me") {
+            const L = S.parts.map((_, k) => k).filter(k => k !== i && ["", "-"].includes(of(k).who));
+            if (!L.length) return H.toast("Every other part is taken. Free one of them first.", "You need a part too");
+            join(J, L[0]);
+          }
+          assign(J, i, who, on);
+        }
+        again();
+      };
     p.append(
-      el("h3", "", "Your instrument"),
-      tools(c.on, on => join(J, c.part, on)),
+      band(S, of, put, i => {
+        const w = of(i).who;
+        if (typeof w === "number") return called(w) + " plays this one.";
+        if (lead || w === "me") return true;
+        return btn("go", "take" + i, () => (join(J, i), again()), c ? "Take this part" : "Play this part");
+      }),
+    );
+    if (!c) return p.append(el("p", "", "Open a part to play it."));
+    if (!lead) p.append(el("p", "", "Whoever began this tune says who else plays."));
+    p.append(
       el("h3", "", "The tune"),
       seg("Speed", SPEEDS, J.speed, v => tempo(J, v)),
       seg("At the end", [["Play it again", true], ["Stop", false]], J.loop, v => {
@@ -1620,21 +1791,32 @@ const JAM = (() => {
         // (the next time round is never cut off in the middle: it stops where this one ends)
         J.loop = v;
       }), // prettier-ignore
-      el("div", "row", btn("", "other", () => (quit(), again()), "Pick another tune"), btn("", "away", () => (quit(), H.shut()), "Put it away")), // prettier-ignore
+      el("div", "foot", btn("", "other", () => (quit(), (view = "tunes"), again()), "Another tune"), btn("go", "away", () => (quit(), H.shut()), "Stop playing")), // prettier-ignore
     );
   };
   // ---- tunes out of the net. The Session lets others look through its tunes (thesession.org/api), and hands them over in ABC: only what one typed goes there, and only when one asks. The other places are for going to, and bringing a file back from
   const SITES = [
-      ["BitMidi", "https://bitmidi.com", "Over 100,000 MIDI files from the early web"],
       ["Mutopia", "https://www.mutopiaproject.org", "Classical music anybody may use and share"],
       ["Kunst der Fuge", "https://www.kunstderfuge.com", "Thousands of classical MIDI files"],
       ["Piano-midi.de", "http://www.piano-midi.de", "Piano pieces, played with feeling"],
-      ["VGMusic", "https://www.vgmusic.com", "Game music, made by fans since 1996"],
       ["abcnotation.com", "https://abcnotation.com", "Folk tunes of all the world, in ABC"],
     ],
     METRES = { jig: "6/8", "slip jig": "9/8", slide: "12/8", reel: "4/4", hornpipe: "4/4", strathspey: "4/4", barndance: "4/4", march: "4/4", polka: "2/4", waltz: "3/4", mazurka: "3/4", "three-two": "3/2" }, // prettier-ignore
     PACES = { jig: 168, "slip jig": 168, slide: 174, reel: 192, hornpipe: 152, strathspey: 120, barndance: 152, march: 144, polka: 132, waltz: 138, mazurka: 138, "three-two": 168 }; // prettier-ignore
-  let net = null; // {q, L: what was found, say, busy}
+  let net = null, // {q, from, L: what was found, say, busy, page, more}
+    from = "midi";
+  // BitMidi lets any page look through its files and hands them over (its answers say so: access-control-allow-origin). One file at a time, for whoever asked for it, into their own song book
+  const bitmidi = async (path, as) => {
+    const c = new AbortController(),
+      t = setTimeout(() => c.abort(), 15000);
+    try {
+      const r = await fetch("https://bitmidi.com/" + path, { signal: c.signal, credentials: "omit", referrerPolicy: "no-referrer" }); // prettier-ignore
+      if (!r.ok) throw Error(r.status);
+      return await r[as]();
+    } finally {
+      clearTimeout(t);
+    }
+  };
   const session = async path => {
     const c = new AbortController(),
       t = setTimeout(() => c.abort(), 12000);
@@ -1646,15 +1828,23 @@ const JAM = (() => {
       clearTimeout(t);
     }
   };
-  const look = async q => {
-    const w = (net = { q, L: [], say: "Looking…", busy: true });
+  const look = async (q, page = 0) => {
+    const had = page && net ? net.L : [],
+      w = (net = { q, from, L: had, say: "Looking\u2026", busy: true, page });
     again();
     try {
-      const o = await session("tunes/search?format=json&perpage=12&q=" + encodeURIComponent(q));
-      w.L = (Array.isArray(o.tunes) ? o.tunes : []).filter(t => t && Number.isInteger(t.id) && typeof t.name === "string").slice(0, 12).map(t => ({ id: t.id, name: t.name.slice(0, 60), type: String(t.type || "").slice(0, 20) })); // prettier-ignore
+      if (from === "midi") {
+        const o = (await bitmidi("api/midi/search?q=" + encodeURIComponent(q) + "&page=" + page, "json")).result || {},
+          L = (Array.isArray(o.results) ? o.results : []).filter(t => t && typeof t.name === "string" && /^\/uploads\/\d{1,9}\.mid$/.test(t.downloadUrl)); // prettier-ignore
+        w.L = had.concat(L.map(t => ({ id: "m" + /\d+/.exec(t.downloadUrl)[0], name: t.name.replace(/\.(mid|midi|kar)$/i, "").replace(/_+/g, " ").slice(0, 80), file: t.downloadUrl.slice(1), type: "" }))); // prettier-ignore
+        w.more = L.length >= 15 && page < 9;
+      } else {
+        const o = await session("tunes/search?format=json&perpage=12&q=" + encodeURIComponent(q));
+        w.L = (Array.isArray(o.tunes) ? o.tunes : []).filter(t => t && Number.isInteger(t.id) && typeof t.name === "string").slice(0, 12).map(t => ({ id: t.id, name: t.name.slice(0, 60), type: String(t.type || "").slice(0, 20) })); // prettier-ignore
+      }
       w.say = w.L.length ? "" : "Nothing by that name there. Try one word of it.";
     } catch (e) {
-      w.say = "The Session didn't answer. Are you online?";
+      w.say = (from === "midi" ? "BitMidi" : "The Session") + " didn't answer. Are you online?";
     }
     w.busy = false;
     if (net === w) again();
@@ -1663,65 +1853,116 @@ const JAM = (() => {
     const w = net;
     if (!w || w.busy) return;
     w.busy = true;
-    w.say = "Fetching " + t.name + "…";
+    w.say = "Fetching " + t.name + "\u2026";
     again();
     let ok = false;
     try {
-      const o = await session("tunes/" + t.id + "?format=json"),
-        s = Array.isArray(o.settings) && o.settings.find(s => s && typeof s.abc === "string"),
-        type = String(o.type || t.type);
-      // (as one line each, or what it says would be read as more than one thing)
-      const line = (v, n) =>
-        String(v || "")
-          .replace(/[\r\n%]/g, " ")
-          .slice(0, n);
-      if (s) ok = bring(["X:1", "T:" + line(o.name || t.name, 60), "C:trad., from thesession.org", "M:" + (METRES[type] || "4/4"), "L:1/8", "Q:1/4=" + (PACES[type] || 160), "K:" + line(s.key, 12), s.abc.slice(0, 20000).replace(/!\s*(?=\r?\n|$)/g, "").replace(/\r/g, "")].join("\n"), t.name); // prettier-ignore
-      w.say = ok ? "“" + t.name + "” is in your song book." : "";
+      if (t.file) {
+        const d = await bitmidi(t.file, "arrayBuffer");
+        if (d.byteLength > MIDI.MOST.bytes || !MIDI.is(d.slice(0, 64))) throw Error("no MIDI");
+        const text = MIDI.read(d, t.name);
+        if (text.length > ABC.MOST.letters) H.toast("There's more in it than fits in the song book.", "Too long");
+        else ok = bring(text, t.name);
+      } else {
+        const o = await session("tunes/" + t.id + "?format=json"),
+          s = Array.isArray(o.settings) && o.settings.find(s => s && typeof s.abc === "string"),
+          type = String(o.type || t.type);
+        // (as one line each, or what it says would be read as more than one thing)
+        const line = (v, n) =>
+          String(v || "")
+            .replace(/[\r\n%]/g, " ")
+            .slice(0, n);
+        if (s) ok = bring(["X:1", "T:" + line(o.name || t.name, 60), "C:trad., from thesession.org", "M:" + (METRES[type] || "4/4"), "L:1/8", "Q:1/4=" + (PACES[type] || 160), "K:" + line(s.key, 12), s.abc.slice(0, 20000).replace(/!\s*(?=\r?\n|$)/g, "").replace(/\r/g, "")].join("\n"), t.name); // prettier-ignore
+      }
+      w.say = "";
     } catch (e) {
-      w.say = "The Session didn't hand it over. Try again in a moment.";
+      w.say = t.file ? "I couldn't read that one. Another version of it may do." : "The Session didn't hand it over. Try again in a moment."; // prettier-ignore
     }
     w.busy = false;
+    if (ok) ((view = "band"), (row = -1), H.toast("It's in your song book.", t.name));
     again();
+  };
+  // VGMusic is glad of links to its pages and asks for none to its files (its FAQ), and lets no other page read them: so one goes there, and brings the file back
+  const SHELVES = [["NES", "console/nintendo/nes"], ["SNES", "console/nintendo/snes"], ["Nintendo 64", "console/nintendo/n64"], ["Game Boy", "console/nintendo/gameboy"], ["GBA", "console/nintendo/gba"], ["DS", "console/nintendo/ds"], ["GameCube", "console/nintendo/gamecube"], ["Wii", "console/nintendo/wii"], ["Mega Drive", "console/sega/genesis"], ["Master System", "console/sega/master"], ["Saturn", "console/sega/saturn"], ["Dreamcast", "console/sega/dreamcast"], ["PlayStation", "console/sony/ps1"], ["PlayStation 2", "console/sony/ps2"], ["Neo Geo", "console/snk/neogeo"], ["Amiga", "computer/commodore/amiga"], ["C64", "computer/commodore/commodore"], ["Windows", "computer/microsoft/windows"], ["Arcade", "other/miscellaneous/arcade"]]; // prettier-ignore
+  const link = (u, c, ...k) => {
+    const a = el("a", c, ...k);
+    a.href = u;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
   };
   const finding = p => {
     const i = el("input", "find"),
+      midi = from === "midi",
       go = () => i.value.trim() && look(i.value.trim().slice(0, 60));
     i.type = "search";
-    i.placeholder = "Cooley's, Drowsy Maggie…";
+    i.dataset.k = "find";
+    i.placeholder = midi ? "A song, a game, whoever wrote it\u2026" : "Cooley's, Drowsy Maggie\u2026";
     i.value = net ? net.q : "";
-    i.setAttribute("aria-label", "Look for a tune on The Session");
+    i.setAttribute("aria-label", midi ? "Look for a MIDI file on BitMidi" : "Look for a tune on The Session");
     i.onkeydown = e => {
       e.stopPropagation();
       if (e.key === "Enter") go();
     };
     p.append(
-      el("h3", "", "Find more"),
-      el("p", "", "Look through the folk tunes of The Session (thesession.org). Only what you type goes there."),
-      el("div", "row", i, btn("", "look", go, "Look")),
+      seg("Where to look", [["MIDI files", "midi"], ["Folk tunes", "folk"]], from, v => ((from = v), (net = null), again())), // prettier-ignore
+      el("div", "row", i, btn("go", "look", go, "Look")),
+      el("p", "", midi ? "Over 100,000 files at BitMidi, many from games. Press one and it's in your song book. Only what you type goes there, and whose music it is, is for you to mind." : "The folk tunes of The Session (thesession.org). Only what you type goes there."), // prettier-ignore
     );
     if (net && net.say) p.append(el("p", "said", net.say));
-    if (net && net.L.length) p.append(el("div", "tunelist found", ...net.L.map(t => btn("tune", "net" + t.id, () => fetched(t), el("b", "", t.name), el("span", "", t.type))))); // prettier-ignore
+    if (net && net.L.length) p.append(el("div", "tunelist found", ...net.L.map(t => btn("tune", "net" + t.id, () => fetched(t), el("b", "", t.name), t.type ? el("span", "", t.type) : null)))); // prettier-ignore
+    if (net && net.more && !net.busy) p.append(btn("", "more", () => look(net.q, net.page + 1), "More"));
     p.append(
-      el("p", "", "Or get a file from one of these, and load it here. Whose music it is, and what one may do with it, each of them says itself."), // prettier-ignore
-      el("div", "tunelist", ...SITES.map(([n, u, t]) => {
-        const a = el("a", "tune", el("b", "", n), el("span", "", t));
-        a.href = u;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        return a;
-      })), // prettier-ignore
+      el("h3", "", "VGMusic"),
+      el("p", "", "Game music made by fans since 1996, over 30,000 files. Pick a machine, save the file you like there, and load it here."), // prettier-ignore
+      el("div", "chips", ...SHELVES.map(([n, u]) => link("https://www.vgmusic.com/music/" + u + "/", "chip", n))),
+      loading(),
+      el("h3", "", "Other places"),
+      el("div", "tunelist", ...SITES.map(([n, u, t]) => link(u, "tune", el("b", "", n), el("span", "", t)))),
     );
   };
   // (what was written for voices is sung, whatever one played before)
   const fits = (S, on) => (S.parts[0].on === "voice" ? "" : on);
+  // a file of one's own: with a button, or let fall on the page
+  const taken = async f => {
+    if (!f) return;
+    const name = f.name.replace(/\.[^.]*$/, "").slice(0, 60),
+      in1 = ok => ok && ((view = "band"), (row = -1), again());
+    try {
+      if (MIDI.is(await f.slice(0, 64).arrayBuffer())) {
+        if (f.size > MIDI.MOST.bytes) return H.toast("Up to 3 MB, please.", "Too big");
+        const t = MIDI.read(await f.arrayBuffer(), name.replace(/[_-]+/g, " "));
+        if (t.length > ABC.MOST.letters) return H.toast("There's more in it than fits in the song book.", "Too long"); // prettier-ignore
+        return in1(bring(t, name));
+      }
+    } catch (e) {
+      return H.toast("It begins like a MIDI file, but I can't make sense of it.", "That isn't a tune I can read");
+    }
+    if (f.size > ABC.MOST.letters * 2) return H.toast("That's more than a book of tunes. Up to 400 KB, please.", "Too big"); // prettier-ignore
+    try {
+      in1(bring(await f.text(), name));
+    } catch (e) {
+      H.toast("Your browser wouldn't hand it over. Copy what's in it, and paste it here.", "It wouldn't open");
+    }
+  };
+  const loading = () => {
+    const file = el("input");
+    file.type = "file";
+    file.accept = ".abc,.txt,.mid,.midi,.kar,.rmi,text/plain,text/vnd.abc,audio/midi,audio/x-midi";
+    file.hidden = true;
+    file.onchange = () => taken(file.files[0]);
+    return el("div", "row", btn("", "load", () => file.click(), "Load MIDI or ABC"), btn("", "paste", () => ((pasting = !pasting), (view = "tunes"), again()), "Paste ABC"), file); // prettier-ignore
+  };
   const choosing = p => {
     const S = chosen(),
       b = BOOK.get(pick.h),
-      on = pick.on || S.parts[pick.p] && S.parts[pick.p].on || "lute"; // prettier-ignore
+      C = pick.cast || (pick.cast = {});
     if (!S.parts[pick.p]) pick.p = 0;
+    p.ondragover = e => e.preventDefault();
+    p.ondrop = e => (e.preventDefault(), taken(e.dataTransfer.files[0]));
     const line = (t, name, own) => {
       const h = sum(t),
-        q = btn("tune", "t" + h, () => ((pick = { h: know(t).h, w: 0, p: 0, on: fits(know(t).songs[0], pick.on || (INSTR.has((H.S.jam || {}).on) ? H.S.jam.on : "")), v: pick.v, l: pick.l }), (asking = ""), again()), el("b", "", name)); // prettier-ignore
+        q = btn("tune", "t" + h, () => ((pick = { h: know(t).h, w: 0, p: 0, on: fits(know(t).songs[0], pick.on || (INSTR.has((H.S.jam || {}).on) ? H.S.jam.on : "")), v: pick.v, l: pick.l }), (asking = ""), (view = "band"), (row = -1), again()), el("b", "", name)); // prettier-ignore
       q.setAttribute("aria-pressed", h === pick.h);
       q.classList.toggle("on", h === pick.h);
       if (!own) return q;
@@ -1736,77 +1977,66 @@ const JAM = (() => {
       x.setAttribute("aria-label", "Remove " + name);
       return el("div", "own", q, x);
     };
-    const file = el("input");
-    file.type = "file";
-    file.accept = ".abc,.txt,.mid,.midi,.kar,.rmi,text/plain,text/vnd.abc,audio/midi,audio/x-midi";
-    file.hidden = true;
-    file.onchange = async () => {
-      const f = file.files[0];
-      if (!f) return;
-      const name = f.name.replace(/\.[^.]*$/, "").slice(0, 60);
-      try {
-        if (MIDI.is(await f.slice(0, 64).arrayBuffer())) {
-          if (f.size > MIDI.MOST.bytes) return H.toast("Up to 3 MB, please.", "Too big");
-          const t = MIDI.read(await f.arrayBuffer(), name.replace(/[_-]+/g, " "));
-          if (t.length > ABC.MOST.letters) return H.toast("There's more in it than fits in the song book.", "Too long"); // prettier-ignore
-          if (bring(t, name)) again();
-          return;
-        }
-      } catch (e) {
-        return H.toast("It begins like a MIDI file, but I can't make sense of it.", "That isn't a tune I can read");
+    p.append(seg("What to do", [["The band", "band"], ["Tunes", "tunes"], ["Find more", "find"]], view, v => ((view = v), again()))); // prettier-ignore
+    if (view === "find") return finding(p);
+    if (view === "tunes") {
+      p.append(loading());
+      if (pasting) {
+        const t = el("textarea", "code");
+        t.rows = 7;
+        t.placeholder = "X:1\nT:My tune\nK:G\nGABc d2d2 | \u2026";
+        t.setAttribute("aria-label", "A tune in ABC");
+        t.spellcheck = false;
+        p.append(t, el("div", "row", btn("go", "use", () => { if (bring(t.value)) ((pasting = false), (view = "band"), again()); }, "Use this"))); // prettier-ignore
+        setTimeout(() => t.isConnected && t.focus());
       }
-      if (f.size > ABC.MOST.letters * 2) return H.toast("That's more than a book of tunes. Up to 400 KB, please.", "Too big"); // prettier-ignore
-      try {
-        if (bring(await f.text(), name)) again();
-      } catch (e) {
-        H.toast("Your browser wouldn't hand it over. Copy what's in it, and paste it here.", "It wouldn't open");
-      }
-    };
-    const start = () => btn("go", "go" + (start.n = (start.n || 0) + 1), begin, "Start playing");
-    p.append(
-      el(
-        "p",
-        "",
-        "Pick a tune and play one part of it. Friends and neighbours take the others, and you're all in time.",
-      ),
-      el(
-        "div",
-        "tunelist",
-        ...TUNES.map(t => line(t, know(t).songs[0].title)),
-        ...shelf().map(q => line(q.t, q.n, true)),
-      ),
-      el("div", "row", btn("", "load", () => file.click(), "Load MIDI or ABC"), btn("", "paste", () => ((pasting = !pasting), again()), "Paste ABC"), file), // prettier-ignore
-    );
-    if (pasting) {
-      const t = el("textarea", "code");
-      t.rows = 7;
-      t.placeholder = "X:1\nT:My tune\nK:G\nGABc d2d2 | …";
-      t.setAttribute("aria-label", "A tune in ABC");
-      t.spellcheck = false;
-      p.append(t, el("div", "row", btn("go", "use", () => { if (bring(t.value)) ((pasting = false), again()); }, "Use this"))); // prettier-ignore
-      setTimeout(() => t.isConnected && t.focus());
+      const mine = shelf();
+      if (mine.length) p.append(el("h3", "", "Yours"), el("div", "tunelist", ...mine.map(q => line(q.t, q.n, true))));
+      p.append(el("h3", "", "Of the isles"), el("div", "tunelist", ...TUNES.map(t => line(t, know(t).songs[0].title))));
+      return;
     }
+    p.append(el("div", "nowon", el("b", "", S.title), el("span", "", (S.by ? S.by + " \u00b7 " : "") + Math.floor(S.secs / 60) + ":" + String(Math.round(S.secs % 60)).padStart(2, "0")), btn("", "change", () => ((view = "tunes"), again()), "Change"))); // prettier-ignore
     if (b.songs.length > 1) {
       const s = el("select");
       s.setAttribute("aria-label", "Which tune in the file");
       b.songs.forEach((q, i) =>
         s.append(Object.assign(el("option", "", q.title), { value: i, selected: i === pick.w })),
       );
-      s.onchange = () => ((pick.w = +s.value), (pick.p = 0), again());
+      s.onchange = () => ((pick.w = +s.value), (pick.p = 0), (pick.cast = {}), again());
       p.append(el("label", "set", el("span", "", "There are " + b.songs.length + " tunes in it"), s));
     }
+    const of = i => (i === pick.p ? { who: "me", on: pick.on || S.parts[i].on } : C[i] || { who: "", on: "" }),
+      mineTo = i => {
+        pick.p = i;
+        delete C[i];
+        pick.on = S.parts[i].on === "drums" ? "drums" : pick.on === "drums" ? "" : pick.on;
+      };
     p.append(
-      start(),
-      el("h3", "", "Your part"),
-      parts(S, pick.p, () => "", i => ((pick.p = i), (pick.on = S.parts[i].on === "drums" ? "drums" : pick.on === "drums" ? "" : pick.on), again())), // prettier-ignore
-      el("h3", "", "Your instrument"),
-      tools(on, k => ((pick.on = k), again())),
+      band(
+        S,
+        of,
+        (i, who, on) => {
+          if (who === "me") {
+            if (i !== pick.p) mineTo(i);
+            if (on) pick.on = on;
+          } else {
+            if (i === pick.p) {
+              const k = S.parts.findIndex((_, k) => k !== i && !(C[k] && C[k].who && C[k].who !== "-"));
+              if (k < 0) return H.toast("Every other part is taken. Free one of them first.", "You need a part too");
+              mineTo(k);
+            }
+            for (const k in C) if (who && who !== "-" && C[k].who === who) delete C[k];
+            C[i] = { who, on };
+          }
+          again();
+        },
+        () => true,
+      ),
       el("h3", "", "How it goes"),
       seg("Speed", SPEEDS, pick.v || 1, v => ((pick.v = v), again())),
       seg("At the end", [["Play it again", true], ["Stop", false]], pick.l !== false, v => ((pick.l = v), again())), // prettier-ignore
-      start(),
+      el("div", "foot", btn("go", "go1", begin, "Start playing")),
     );
-    finding(p);
   };
 
   // for a scene (tools/stage): who lives here plays a tune, {name: [part by its name or number, on what]}, from so many seconds into it on, and nobody else comes. Without a tune it is over
@@ -1843,7 +2073,6 @@ const JAM = (() => {
     },
     tick,
     scene,
-    eye,
     offer,
     others,
     page,

@@ -1063,7 +1063,6 @@ const ISLES = (() => {
     ["board", () => BOARD.eye()],
     ["photo", () => PHOTO.eye()],
     ["glass", () => GLASS.eye()],
-    ["jam", () => JAM.eye()],
     ["swim", () => SWIM.eye()],
     ["away", () => AWAY.on && AWAY.eye()],
     ["view", () => VIEW.eye()],

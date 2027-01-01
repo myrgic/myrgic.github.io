@@ -4,18 +4,48 @@
 // What a voice is made of is in mouth.js (`clean`), and who has which in tongue.js. Author: rivet.
 "use strict";
 const VOICEBOX = (() => {
-  const SORTS = [
-      ["Plain", { f0: 128, size: 1, range: 1, speed: 1, breath: 0.03, rough: 0.01, flat: 0, chest: 0.2, tin: 0 }],
-      ["Deep", { f0: 78, size: 0.87, range: 0.7, speed: 0.9, breath: 0.03, rough: 0.02, flat: 0, chest: 1, tin: 0 }],
-      ["Bright", { f0: 205, size: 1.14, range: 1.3, speed: 1.05, breath: 0.05, rough: 0.01, flat: 0, chest: 0, tin: 0 }], // prettier-ignore
-      ["Tiny", { f0: 300, size: 1.4, range: 1.4, speed: 1.15, breath: 0.04, rough: 0.01, flat: 0, chest: 0, tin: 0.2 }],
-      ["Giant", { f0: 58, size: 0.74, range: 0.5, speed: 0.74, breath: 0.05, rough: 0.03, flat: 0, chest: 1, tin: 0 }],
-      ["Soft", { f0: 170, size: 1.06, range: 0.7, speed: 0.9, breath: 0.32, rough: 0.01, flat: 0, chest: 0.3, tin: 0 }],
-      ["Gravel", { f0: 88, size: 0.94, range: 0.8, speed: 0.92, breath: 0.1, rough: 0.1, flat: 0, chest: 0.7, tin: 0 }],
-      ["Robot", { f0: 120, size: 1.02, range: 1.2, speed: 1, breath: 0.01, rough: 0, flat: 2, chest: 0.3, tin: 0.5 }],
-      ["Radio", { f0: 138, size: 1.02, range: 1.1, speed: 1.12, breath: 0.03, rough: 0.02, flat: 0, chest: 0, tin: 1 }],
-      ["Excited", { f0: 180, size: 1.1, range: 2, speed: 1.28, breath: 0.05, rough: 0.02, flat: 0, chest: 0, tin: 0.1 }], // prettier-ignore
+  // (how high somebody speaks says less about them than how large their head sounds, how the tune of it goes, and how much breath is in it: sixty people were measured for likeness.js, and these lie among them)
+  const ROWS = [
+      [
+        "Feminine",
+        [
+          ["Warm", { f0: 188, size: 1.13, range: 1.15, speed: 0.97, breath: 0.07, rough: 0.01, flat: 0, chest: 0.3, tin: 0 }], // prettier-ignore
+          ["Clear", { f0: 208, size: 1.17, range: 1.25, speed: 1.04, breath: 0.035, rough: 0, flat: 0, chest: 0.12, tin: 0 }], // prettier-ignore
+          ["Smoky", { f0: 158, size: 1.1, range: 0.95, speed: 0.92, breath: 0.15, rough: 0.05, flat: 0, chest: 0.5, tin: 0 }], // prettier-ignore
+          ["Airy", { f0: 214, size: 1.19, range: 1.1, speed: 0.94, breath: 0.24, rough: 0, flat: 0, chest: 0.05, tin: 0 }], // prettier-ignore
+          ["Sweet", { f0: 238, size: 1.24, range: 1.45, speed: 1.03, breath: 0.07, rough: 0, flat: 0, chest: 0, tin: 0 }], // prettier-ignore
+          ["Cheeky", { f0: 222, size: 1.2, range: 1.9, speed: 1.16, breath: 0.05, rough: 0.02, flat: 0, chest: 0, tin: 0.1 }], // prettier-ignore
+          ["Captain", { f0: 172, size: 1.09, range: 1.05, speed: 1, breath: 0.03, rough: 0.02, flat: 0, chest: 0.65, tin: 0 }], // prettier-ignore
+          ["Grandma", { f0: 192, size: 1.12, range: 1.35, speed: 0.84, breath: 0.12, rough: 0.085, flat: 0, chest: 0.1, tin: 0.1 }], // prettier-ignore
+        ],
+      ],
+      [
+        "Masculine",
+        [
+          ["Plain", { f0: 128, size: 1, range: 1, speed: 1, breath: 0.03, rough: 0.01, flat: 0, chest: 0.2, tin: 0 }],
+          [
+            "Deep",
+            { f0: 78, size: 0.87, range: 0.7, speed: 0.9, breath: 0.03, rough: 0.02, flat: 0, chest: 1, tin: 0 },
+          ],
+          ["Mellow", { f0: 104, size: 0.96, range: 0.9, speed: 0.93, breath: 0.1, rough: 0.01, flat: 0, chest: 0.6, tin: 0 }], // prettier-ignore
+          ["Lad", { f0: 142, size: 1.03, range: 1.4, speed: 1.12, breath: 0.04, rough: 0.02, flat: 0, chest: 0.1, tin: 0 }], // prettier-ignore
+          ["Gravel", { f0: 88, size: 0.94, range: 0.8, speed: 0.92, breath: 0.1, rough: 0.1, flat: 0, chest: 0.7, tin: 0 }], // prettier-ignore
+        ],
+      ],
+      [
+        "Something else",
+        [
+          ["Bright", { f0: 205, size: 1.14, range: 1.3, speed: 1.05, breath: 0.05, rough: 0.01, flat: 0, chest: 0, tin: 0 }], // prettier-ignore
+          ["Soft", { f0: 170, size: 1.06, range: 0.7, speed: 0.9, breath: 0.32, rough: 0.01, flat: 0, chest: 0.3, tin: 0 }], // prettier-ignore
+          ["Tiny", { f0: 300, size: 1.4, range: 1.4, speed: 1.15, breath: 0.04, rough: 0.01, flat: 0, chest: 0, tin: 0.2 }], // prettier-ignore
+          ["Giant", { f0: 58, size: 0.74, range: 0.5, speed: 0.74, breath: 0.05, rough: 0.03, flat: 0, chest: 1, tin: 0 }], // prettier-ignore
+          ["Robot", { f0: 120, size: 1.02, range: 1.2, speed: 1, breath: 0.01, rough: 0, flat: 2, chest: 0.3, tin: 0.5 }], // prettier-ignore
+          ["Radio", { f0: 138, size: 1.02, range: 1.1, speed: 1.12, breath: 0.03, rough: 0.02, flat: 0, chest: 0, tin: 1 }], // prettier-ignore
+          ["Excited", { f0: 180, size: 1.1, range: 2, speed: 1.28, breath: 0.05, rough: 0.02, flat: 0, chest: 0, tin: 0.1 }], // prettier-ignore
+        ],
+      ],
     ],
+    SORTS = ROWS.flatMap(r => r[1]),
     FROM = [["uk", "British"], ["us", "American"], ["au", "Australian"], ["sc", "Scottish"]], // prettier-ignore
     LINES = [
       "Good morning! I had a very strange dream about a boat.",
@@ -185,17 +215,16 @@ const VOICEBOX = (() => {
       }, 120);
     };
     const draw = () => {
-      const sorts = el("div", "row sorts"),
-        from = el("div", "seg");
-      const all = [["As it was", null], ...SORTS];
-      for (const [word, q] of all)
-        sorts.append(
+      const sorts = el("div", "allsorts"),
+        from = el("div", "seg"),
+        one = (word, q) =>
           Object.assign(
             btn(word, () => (put(q && { ...q, from: voice().from }), draw())),
             { of: q },
           ),
-        );
-      sorts.append(btn("Surprise me", () => (put(surprise()), draw())));
+        first = el("div", "row sorts", one("As it was", null));
+      sorts.append(first, ...ROWS.flatMap(([t, L]) => [el("h4", "", t), el("div", "row sorts", ...L.map(q => one(...q)))])); // prettier-ignore
+      first.append(btn("Surprise me", () => (put(surprise()), draw())));
       for (const [id, word] of FROM)
         from.append(
           Object.assign(
@@ -206,7 +235,7 @@ const VOICEBOX = (() => {
       from.setAttribute("role", "group");
       from.setAttribute("aria-label", "Accent");
       marks = () => {
-        for (const o of sorts.children)
+        for (const o of sorts.querySelectorAll("button"))
           if (o.of !== undefined) o.setAttribute("aria-pressed", o.of ? !!like(o.of) : !now);
         for (const o of from.children) o.setAttribute("aria-pressed", voice().from === o.is);
       };

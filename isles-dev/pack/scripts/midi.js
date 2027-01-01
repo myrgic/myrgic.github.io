@@ -218,10 +218,12 @@ const MIDI = (() => {
     const title = F.texts.filter(q => /^@T/.test(q[1])).map(q => clean(q[1].slice(2), 60))[0] || clean(name, 60) || F.names.find(Boolean) || "A tune"; // prettier-ignore
     const key = F.key ? (F.key[1] ? MINOR[F.key[0] + 7] : MAJOR[F.key[0] + 7]) : null,
       out = ["X:1", "T:" + title, "M:" + bars[0].n + "/" + bars[0].d, "L:1/" + 4 * GRID, "Q:1/4=" + Q[0][1], "K:" + (key || "C") + (key && F.key[1] ? "m" : "")]; // prettier-ignore
-    const names = new Map();
+    const names = new Map(),
+      // (a name that several tracks have says whose program wrote the file, and not what plays)
+      often = t => t && parts.filter(q => F.names[q.n] === t).length > 1;
     parts.forEach((q, i) => {
       const own = F.names[q.n] && /sopran|alto|tenor|bass|bariton/i.test(F.names[q.n]);
-      let s = q.drums ? "Drums" : q.words && !own ? "Voice" : F.names[q.n] && !/^(track|untitled|midi|channel|staff)?[\s\d#:-]*$/i.test(F.names[q.n]) ? F.names[q.n] : FOLK[q.program] || GM[q.program >> 3]; // prettier-ignore
+      let s = q.drums ? "Drums" : q.words && !own ? "Voice" : F.names[q.n] && !often(F.names[q.n]) && !/^(track|untitled|midi|channel|staff)?[\s\d#:-]*$/i.test(F.names[q.n]) ? F.names[q.n] : FOLK[q.program] || GM[q.program >> 3]; // prettier-ignore
       const n = (names.get(s) || 0) + 1;
       names.set(s, n);
       if (n > 1) s += " " + n;

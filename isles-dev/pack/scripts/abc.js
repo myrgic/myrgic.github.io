@@ -414,21 +414,29 @@ const ABC = (() => {
 
   // ---- which instrument goes with it
   const ON = [
-    [/drum|perc|cowbell|snare|kit/i, "drums"],
+    [/drum|perc|cowbell|snare|\bkit\b/i, "drums"],
+    [/(electric|finger|slap|pick|fretless|synth|e)[\s-]*bass|bass\s*guitar/i, "ebass"],
     [/(contra|double|upright|string)?\s*bass(?!oon)|theorbo|cello/i, "bass"],
+    [/(electric|dist|overdriv|lead|rock|power)\w*[\s-]*(guitar|gtr)/i, "guitar"],
+    [/sax/i, "sax"],
+    [/steel\s*(pan|drum)/i, "steel"],
+    [/synth|\bsaw|square|\blead\b|\bpad\b|arp/i, "keytar"],
+    [/piano|keys|rhodes|clavi/i, "piano"],
     [/fiddle|violin|viola|string/i, "fiddle"],
     [/flute|whistle|recorder|clarinet|oboe|pibgorn|pipe(?!s)|voice|vocal|sopran|alto|melod/i, "whistle"],
-    [/horn|trumpet|brass|trombone|cornet|tuba|sax|bassoon/i, "horn"],
+    [/horn|trumpet|brass|trombone|cornet|tuba|bassoon/i, "horn"],
     [/accord|concert|organ|squeeze|harmoni(um|ca)|bandoneon/i, "squeezebox"],
     [/bagpipe|pipes|hurdy|gurdy|drone/i, "gurdy"],
     [/banjo/i, "banjo"],
     [/chime|bell|glock|xylo|marimba|vibra|celesta|music.?box/i, "chimes"],
-    [/lute|guitar|harp|mandolin|uke|piano|keys|chord/i, "lute"],
+    [/lute|guitar|harp|mandolin|uke|chord/i, "lute"],
   ];
-  const PROGRAM = [[8, "lute"], [16, "chimes"], [24, "squeezebox"], [32, "lute"], [40, "bass"], [48, "fiddle"], [56, "fiddle"], [64, "horn"], [72, "horn"], [80, "whistle"], [96, "whistle"], [104, "fiddle"], [106, "banjo"], [109, "lute"], [110, "gurdy"], [112, "fiddle"], [128, "drums"]]; // prettier-ignore
+  // the 128 a file can ask for, each up to the one named
+  const PROGRAM = [[8, "piano"], [15, "chimes"], [16, "lute"], [24, "squeezebox"], [26, "lute"], [32, "guitar"], [33, "bass"], [38, "ebass"], [40, "keytar"], [46, "fiddle"], [47, "lute"], [48, "bass"], [56, "fiddle"], [64, "horn"], [68, "sax"], [70, "whistle"], [71, "sax"], [80, "whistle"], [104, "keytar"], [105, "lute"], [107, "banjo"], [108, "lute"], [109, "chimes"], [110, "gurdy"], [111, "fiddle"], [112, "sax"], [114, "chimes"], [115, "steel"], [116, "chimes"], [120, "drums"], [128, "keytar"]]; // prettier-ignore
   const suits = (name, program, notes, bass) => {
     const n = ON.find(q => q[0].test(name));
-    if (n) return n[1];
+    // (what a file says it is counts for more than what somebody called it; 0 is a piano, or nobody said)
+    if (n && (n[1] === "drums" || program <= 0)) return n[1];
     if (program >= 0) return PROGRAM.find(q => program < q[0])[1];
     const mid = notes.reduce((a, q) => a + q[2], 0) / notes.length;
     return bass || mid < 50 ? "bass" : "";

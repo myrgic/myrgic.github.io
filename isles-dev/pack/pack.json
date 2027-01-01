@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "fe6e1ab"
+  "commit": "06c1c4b"
  },
  "files": [
   {
@@ -392,8 +392,8 @@
   {
    "path": "scripts/abc.js",
    "mediaType": "text/javascript",
-   "bytes": 31138,
-   "sha256": "8baa27a7fb1e71990ed6463506cbf06070917eb03940d88a67a3a3e81d95a206",
+   "bytes": 31877,
+   "sha256": "a7d59134caaef0602ff543da9817aadcc615a0028386acc0faa7f290c51fc1da",
    "annotations": {
     "order": 140
    }
@@ -500,8 +500,8 @@
   {
    "path": "scripts/band.js",
    "mediaType": "text/javascript",
-   "bytes": 16350,
-   "sha256": "6cfde593a01360a46831c3467b4f01a84d34413fabd8b9cf6e11732d5293c892",
+   "bytes": 29391,
+   "sha256": "ea550bbfce38841cd9fc4acf9d3fce9ad68516b1e9746aa11c131eef08a2a035",
    "annotations": {
     "order": 143
    }
@@ -1301,8 +1301,8 @@
   {
    "path": "scripts/instruments.js",
    "mediaType": "text/javascript",
-   "bytes": 59463,
-   "sha256": "d957395cc00c94950917ed0c789f51ca4cab81616a2f85345d3fde7cedac7660",
+   "bytes": 74019,
+   "sha256": "72d67334a62e46f407d4e11bb8944b842542dbb3ce0582a3bdadc6ac78068d01",
    "annotations": {
     "order": 145
    }
@@ -1319,8 +1319,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 116067,
-   "sha256": "19fa6c6733acdf1d0cef8015e77356cec49cde2d2d3ef22b814fc1f0de5f42b7",
+   "bytes": 116037,
+   "sha256": "2d70778d0264fc66b914110881bf60faadd703fd95b863bb39cedb97a5838f60",
    "annotations": {
     "order": 316
    }
@@ -1328,8 +1328,8 @@
   {
    "path": "scripts/jam.js",
    "mediaType": "text/javascript",
-   "bytes": 81763,
-   "sha256": "00b6f8740d875740d23b0d6a2d563453a0d0857e6ec57d7338d05294218413dd",
+   "bytes": 94537,
+   "sha256": "c6d614cc97febefbbcb76c3bdf42be74e19c5a3f00e8c32aaaf76ce643f6a69f",
    "annotations": {
     "order": 146
    }
@@ -1607,8 +1607,8 @@
   {
    "path": "scripts/midi.js",
    "mediaType": "text/javascript",
-   "bytes": 15135,
-   "sha256": "29461db28b53ee8e82c5062afe07c5d5bf2fb1e6e84af3d341688b556b513060",
+   "bytes": 15330,
+   "sha256": "0e73784515485e2ea08bb4854becfff54f60b44b8edea64bc8d5fffd7c3b278d",
    "annotations": {
     "order": 141
    }
@@ -2597,8 +2597,8 @@
   {
    "path": "scripts/voicebox.js",
    "mediaType": "text/javascript",
-   "bytes": 11779,
-   "sha256": "12b0f30adbaa537ca5ede0d8fd03faab2e6158d0e218620c2c9d71cfcd1dcd11",
+   "bytes": 13989,
+   "sha256": "20bfe4b052d0c2286385358fb62058f0fc99a3a8721e23b9a546cf0814f70be6",
    "annotations": {
     "order": 137
    }
