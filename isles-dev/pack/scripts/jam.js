@@ -81,7 +81,7 @@ const JAM = (() => {
     text = String(text).slice(0, ABC.MOST.letters);
     const b = know(text);
     if (!b) {
-      H.toast("I looked for notes in it and found none. It has to be a tune in ABC, up to 25 minutes long.", "That isn't a tune I can read"); // prettier-ignore
+      H.toast("I looked for notes in it and found none. It has to be a tune in MIDI or ABC, up to 25 minutes long.", "That isn't a tune I can read"); // prettier-ignore
       return false;
     }
     shelf();
@@ -675,7 +675,7 @@ const JAM = (() => {
       l = Math.hypot(d[0], d[2]) * Math.hypot(f[0], f[2]) || 1;
     return (d[0] * f[0] + d[2] * f[2]) / l < 0.35 || Math.hypot(d[0], d[2]) > 190;
   };
-  const fetch = b => {
+  const comeOver = b => {
     const m = A.st.me,
       i = B3_ISLES.at ? B3_ISLES.at(m.x, m.z, 1.2) : null;
     if (!i) return false;
@@ -721,7 +721,7 @@ const JAM = (() => {
       L1 = TOGETHER.visiting() ? [] : A.st.herd.filter(b => !b.guest && Object.hasOwn(H.words.names, b.name) && can(b) && !b.held && !b.talk && !b.fishing && !b.rider && !b.inn && b.act !== "sleep" && !USES.holds(b) && !TAG.holds(b) && (far(b) < (J.fire ? 150 : 120) || (!suits(b) && leads(J)))), // prettier-ignore
       L2 = leads(J) ? [...LOCALS.bodies.values()].filter(b => can(b) && far(b) < 130 && !(LOCALS.state && LOCALS.state.b === b)) : [], // prettier-ignore
       b = [...L1, ...L2].sort((a, c) => suits(a) - suits(c) || far(a) - far(c))[0];
-    if (!b || (far(b) > 150 && !fetch(b))) return;
+    if (!b || (far(b) > 150 && !comeOver(b))) return;
     const n = [0, 1, 2, 3, 4].find(
       n => ![...WALK.values()].some(w => w.J === J && w.n === n) && H.fits(...place(J, n)),
     );
@@ -1569,6 +1569,95 @@ const JAM = (() => {
       el("div", "row", btn("", "other", () => (quit(), again()), "Pick another tune"), btn("", "away", () => (quit(), H.shut()), "Put it away")), // prettier-ignore
     );
   };
+  // ---- tunes out of the net. The Session lets others look through its tunes (thesession.org/api), and hands them over in ABC: only what one typed goes there, and only when one asks. The other places are for going to, and bringing a file back from
+  const SITES = [
+      ["BitMidi", "https://bitmidi.com", "Over 100,000 MIDI files from the early web"],
+      ["Mutopia", "https://www.mutopiaproject.org", "Classical music anybody may use and share"],
+      ["Kunst der Fuge", "https://www.kunstderfuge.com", "Thousands of classical MIDI files"],
+      ["Piano-midi.de", "http://www.piano-midi.de", "Piano pieces, played with feeling"],
+      ["VGMusic", "https://www.vgmusic.com", "Game music, made by fans since 1996"],
+      ["abcnotation.com", "https://abcnotation.com", "Folk tunes of all the world, in ABC"],
+    ],
+    METRES = { jig: "6/8", "slip jig": "9/8", slide: "12/8", reel: "4/4", hornpipe: "4/4", strathspey: "4/4", barndance: "4/4", march: "4/4", polka: "2/4", waltz: "3/4", mazurka: "3/4", "three-two": "3/2" }, // prettier-ignore
+    PACES = { jig: 168, "slip jig": 168, slide: 174, reel: 192, hornpipe: 152, strathspey: 120, barndance: 152, march: 144, polka: 132, waltz: 138, mazurka: 138, "three-two": 168 }; // prettier-ignore
+  let net = null; // {q, L: what was found, say, busy}
+  const session = async path => {
+    const c = new AbortController(),
+      t = setTimeout(() => c.abort(), 12000);
+    try {
+      const r = await fetch("https://thesession.org/" + path, { signal: c.signal, credentials: "omit", referrerPolicy: "no-referrer" }); // prettier-ignore
+      if (!r.ok) throw Error(r.status);
+      return await r.json();
+    } finally {
+      clearTimeout(t);
+    }
+  };
+  const look = async q => {
+    const w = (net = { q, L: [], say: "Looking…", busy: true });
+    again();
+    try {
+      const o = await session("tunes/search?format=json&perpage=12&q=" + encodeURIComponent(q));
+      w.L = (Array.isArray(o.tunes) ? o.tunes : []).filter(t => t && Number.isInteger(t.id) && typeof t.name === "string").slice(0, 12).map(t => ({ id: t.id, name: t.name.slice(0, 60), type: String(t.type || "").slice(0, 20) })); // prettier-ignore
+      w.say = w.L.length ? "" : "Nothing by that name there. Try one word of it.";
+    } catch (e) {
+      w.say = "The Session didn't answer. Are you online?";
+    }
+    w.busy = false;
+    if (net === w) again();
+  };
+  const fetched = async t => {
+    const w = net;
+    if (!w || w.busy) return;
+    w.busy = true;
+    w.say = "Fetching " + t.name + "…";
+    again();
+    let ok = false;
+    try {
+      const o = await session("tunes/" + t.id + "?format=json"),
+        s = Array.isArray(o.settings) && o.settings.find(s => s && typeof s.abc === "string"),
+        type = String(o.type || t.type);
+      // (as one line each, or what it says would be read as more than one thing)
+      const line = (v, n) =>
+        String(v || "")
+          .replace(/[\r\n%]/g, " ")
+          .slice(0, n);
+      if (s) ok = bring(["X:1", "T:" + line(o.name || t.name, 60), "C:trad., from thesession.org", "M:" + (METRES[type] || "4/4"), "L:1/8", "Q:1/4=" + (PACES[type] || 160), "K:" + line(s.key, 12), s.abc.slice(0, 20000).replace(/!\s*(?=\r?\n|$)/g, "").replace(/\r/g, "")].join("\n"), t.name); // prettier-ignore
+      w.say = ok ? "“" + t.name + "” is in your song book." : "";
+    } catch (e) {
+      w.say = "The Session didn't hand it over. Try again in a moment.";
+    }
+    w.busy = false;
+    again();
+  };
+  const finding = p => {
+    const i = el("input", "find"),
+      go = () => i.value.trim() && look(i.value.trim().slice(0, 60));
+    i.type = "search";
+    i.placeholder = "Cooley's, Drowsy Maggie…";
+    i.value = net ? net.q : "";
+    i.setAttribute("aria-label", "Look for a tune on The Session");
+    i.onkeydown = e => {
+      e.stopPropagation();
+      if (e.key === "Enter") go();
+    };
+    p.append(
+      el("h3", "", "Find more"),
+      el("p", "", "Look through the folk tunes of The Session (thesession.org). Only what you type goes there."),
+      el("div", "row", i, btn("", "look", go, "Look")),
+    );
+    if (net && net.say) p.append(el("p", "said", net.say));
+    if (net && net.L.length) p.append(el("div", "tunelist found", ...net.L.map(t => btn("tune", "net" + t.id, () => fetched(t), el("b", "", t.name), el("span", "", t.type))))); // prettier-ignore
+    p.append(
+      el("p", "", "Or get a file from one of these, and load it here. Whose music it is, and what one may do with it, each of them says itself."), // prettier-ignore
+      el("div", "tunelist", ...SITES.map(([n, u, t]) => {
+        const a = el("a", "tune", el("b", "", n), el("span", "", t));
+        a.href = u;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        return a;
+      })), // prettier-ignore
+    );
+  };
   const choosing = p => {
     const S = chosen(),
       b = BOOK.get(pick.h),
@@ -1593,14 +1682,26 @@ const JAM = (() => {
     };
     const file = el("input");
     file.type = "file";
-    file.accept = ".abc,.txt,text/plain,text/vnd.abc";
+    file.accept = ".abc,.txt,.mid,.midi,.kar,.rmi,text/plain,text/vnd.abc,audio/midi,audio/x-midi";
     file.hidden = true;
     file.onchange = async () => {
       const f = file.files[0];
       if (!f) return;
+      const name = f.name.replace(/\.[^.]*$/, "").slice(0, 60);
+      try {
+        if (MIDI.is(await f.slice(0, 64).arrayBuffer())) {
+          if (f.size > MIDI.MOST.bytes) return H.toast("Up to 3 MB, please.", "Too big");
+          const t = MIDI.read(await f.arrayBuffer(), name.replace(/[_-]+/g, " "));
+          if (t.length > ABC.MOST.letters) return H.toast("There's more in it than fits in the song book.", "Too long"); // prettier-ignore
+          if (bring(t, name)) again();
+          return;
+        }
+      } catch (e) {
+        return H.toast("It begins like a MIDI file, but I can't make sense of it.", "That isn't a tune I can read");
+      }
       if (f.size > ABC.MOST.letters * 2) return H.toast("That's more than a book of tunes. Up to 400 KB, please.", "Too big"); // prettier-ignore
       try {
-        if (bring(await f.text(), f.name.replace(/\.[^.]*$/, "").slice(0, 60))) again();
+        if (bring(await f.text(), name)) again();
       } catch (e) {
         H.toast("Your browser wouldn't hand it over. Copy what's in it, and paste it here.", "It wouldn't open");
       }
@@ -1618,7 +1719,7 @@ const JAM = (() => {
         ...TUNES.map(t => line(t, know(t).songs[0].title)),
         ...shelf().map(q => line(q.t, q.n, true)),
       ),
-      el("div", "row", btn("", "load", () => file.click(), "Load an ABC file"), btn("", "paste", () => ((pasting = !pasting), again()), "Paste ABC"), file), // prettier-ignore
+      el("div", "row", btn("", "load", () => file.click(), "Load MIDI or ABC"), btn("", "paste", () => ((pasting = !pasting), again()), "Paste ABC"), file), // prettier-ignore
     );
     if (pasting) {
       const t = el("textarea", "code");
@@ -1649,6 +1750,7 @@ const JAM = (() => {
       seg("At the end", [["Play it again", true], ["Stop", false]], pick.l !== false, v => ((pick.l = v), again())), // prettier-ignore
       start(),
     );
+    finding(p);
   };
 
   return {

@@ -250,9 +250,10 @@ const ABC = (() => {
         } else if ((m = at(/\[(\d[\d,-]*)/y))) v.items.push({ k: "v", L: endings(m[1]) });
         else if (c === "[") {
           // notes that sound together: as long as the first of them
-          const P = [];
-          let d = 0,
-            tie = false;
+          // (a tie behind one of them, [C-E], is for that one; behind them all it is for all)
+          const P = [],
+            tie = new Set();
+          let d = 0;
           i++;
           while (i < s.length && s[i] !== "]") {
             const q = note(s, i, v);
@@ -261,7 +262,7 @@ const ABC = (() => {
               d = d || q.d;
               i = q.end;
             } else {
-              if (s[i] === "-") tie = true;
+              if (s[i] === "-" && P.length) tie.add(P.at(-1));
               i++;
             }
           }
@@ -400,7 +401,7 @@ const ABC = (() => {
             if (q.w) ((n.w = q.w), (n.pass = q.pass || 1));
             if (notes.length < MOST.notes) notes.push(n);
           }
-          if (q.tie) on.set(p, n);
+          if (q.tie === true || (q.tie && q.tie.has(p))) on.set(p, n);
         }
         held.clear();
         for (const [p, n] of on) held.set(p, n);
