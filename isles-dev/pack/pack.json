@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "677c302"
+  "commit": "7b8ad90"
  },
  "files": [
   {
@@ -1307,8 +1307,8 @@
   {
    "path": "scripts/jam.js",
    "mediaType": "text/javascript",
-   "bytes": 81322,
-   "sha256": "c8c365e5494a8a2bf230f1ae5b99eed5b721386534d600d09eac47b63137ef22",
+   "bytes": 81681,
+   "sha256": "5a733a80ba3f6bc1a78aac9ce0c7bc10b6bf95e48b4a09681c155ab2e1393e93",
    "annotations": {
     "order": 146
    }
@@ -2144,8 +2144,8 @@
   {
    "path": "scripts/settings.js",
    "mediaType": "text/javascript",
-   "bytes": 27806,
-   "sha256": "49b4bec8b7bab29fea1652112192ec8b8e7bd3c380e66e5bee10acf9d8a2f540",
+   "bytes": 28506,
+   "sha256": "89bcbdfc1176cc00c21d2ac56c182dfcc592fa28b2b7410d78fcb14a1c976e09",
    "annotations": {
     "order": 301
    }
@@ -2351,8 +2351,8 @@
   {
    "path": "scripts/stroll.js",
    "mediaType": "text/javascript",
-   "bytes": 6209,
-   "sha256": "9cc92dab90dd6e8bfa6393b21cb53775d017c02f84581a3a2f2b1bf18151c7d3",
+   "bytes": 6577,
+   "sha256": "33c7eace684709f4557685ec663fc540d1836b9492f5397bbc842d8fd5193c33",
    "annotations": {
     "order": 278
    }

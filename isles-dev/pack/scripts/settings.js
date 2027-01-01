@@ -392,6 +392,20 @@ const SETTINGS = (() => {
           ),
         ),
         el("p", "dim", APP.touch ? "Off, a firm push of the stick runs." : "Hold Shift for the other of the two."),
+        rows(
+          pick(APP.touch ? "Tap to go there" : "Click to go there", [["", "On"], ["off", "Off"]], H.S.stroll || "", v => {
+            H.S.stroll = v;
+            STROLL.stop();
+            keep();
+          }), // prettier-ignore
+        ),
+        el(
+          "p",
+          "dim",
+          APP.touch
+            ? "Off, a tap on the ground jumps."
+            : "Off, a click on the ground does nothing. People, boats and things can still be clicked.",
+        ),
       ),
       part(
         "From where you see",
@@ -626,8 +640,13 @@ const SETTINGS = (() => {
       ...(HEADSET.on ? [visor] : []),
       ...(padded ? [pad] : []),
       how("Touch", "touches", [
-        ["Tap", "Go there, or do what there is to do with whom you touch"],
-        ["Tap twice", "Jump"],
+        [
+          "Tap",
+          STROLL.wanted
+            ? "Go there, or do what there is to do with whom you touch"
+            : "Jump, or do what there is to do with whom you touch",
+        ],
+        ...(STROLL.wanted ? [["Tap twice", "Jump"]] : []),
         ["Stick", "Go and steer. A small push walks"],
         ["Drag", "Look round"],
         ["Pinch", "Nearer and further"],
@@ -635,7 +654,10 @@ const SETTINGS = (() => {
         ["▲  ▼", "In the water: come up and dive. Wade in deep to swim"],
       ]),
       how("Keys", "keys", [
-        ["Click", "Go there. On somebody near, a boat or the dragon: what their button says"],
+        [
+          "Click",
+          (STROLL.wanted ? "Go there. On" : "On") + " somebody near, a boat or the dragon: what their button says",
+        ],
         ["W A S D", "Go and steer, or the arrows"],
         ["Shift", "Walk instead of running. At sea and on the dragon: hurry"],
         ["Space", "Jump"],

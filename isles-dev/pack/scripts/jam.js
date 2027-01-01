@@ -936,6 +936,9 @@ const JAM = (() => {
       p0 = pos(J),
       ends = J.loop ? 1e9 : (Math.max(0, Math.floor(p0 / S.secs)) + 1) * S.secs;
     const when = p => (J.scene && BAND.filmed() ? J.t0 + p / J.speed : BAND.at(J.t0 + p / J.speed, now));
+    const singers = [...J.crew.values()].filter(
+      c => c.on === "voice" && S.parts[c.part].on !== "drums" && folk(c.id),
+    ).length;
     let loudest = 0;
     for (const c of J.crew.values()) {
       const b = folk(c.id);
@@ -947,7 +950,9 @@ const JAM = (() => {
         // (a scene is heard from the front row, wherever whoever plays may be)
         d = J.scene ? 6 : Math.hypot(b.x - m.x, b.z - m.z),
         v = d > EAR ? 0 : ((J.soft ? 0.42 : 0.86) * (b === m ? 1.1 : 1)) / (1 + (d / 46) ** 2.4),
-        many = 1 / Math.sqrt(Math.max(1, J.crew.size * 0.55));
+        many = 1 / Math.sqrt(Math.max(1, J.crew.size * 0.55)),
+        // (whoever sings is over the band, and the band is a little softer for it; several who sing are as loud as one another)
+        over = c.on === "voice" ? (singers > 2 ? 1.15 : 1.65) : singers ? 0.7 : 1;
       loudest = Math.max(loudest, v);
       if (!BAND.ready || v < 0.004) {
         mute(c);
@@ -961,7 +966,7 @@ const JAM = (() => {
         CHOIR.stop(c);
       }
       // (and somebody who talks is heard over it)
-      c.seat.set(v * many * (c.lev ?? 1) * (1 - 0.5 * VOICE.room), pan(b));
+      c.seat.set(v * many * over * (c.lev ?? 1) * (1 - 0.5 * VOICE.room), pan(b));
       if (c.on === "voice") {
         CHOIR.sing(J, c, b, { p0, when, ends });
         continue;
