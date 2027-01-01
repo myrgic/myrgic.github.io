@@ -371,6 +371,30 @@ const BAND = (() => {
     s.start(t, rnd(0, 1.5));
     s.stop(t + long + 0.05);
   };
+  // wind that climbs and grows, before something comes down
+  const rise = (S, t, long) => {
+    if (!C || !S || S.gone || !(long > 0.2)) return;
+    const s = C.createBufferSource(),
+      g = gain(0, S.body("drums")),
+      f = filter("bandpass", 320, 1.6, g),
+      o = C.createOscillator(),
+      og = gain(0, filter("lowpass", 2600, 0.7, S.body("drums")));
+    s.buffer = noise;
+    s.loop = true;
+    s.connect(f);
+    f.frequency.setValueAtTime(320, t);
+    f.frequency.exponentialRampToValueAtTime(7000, t + long);
+    for (const [q, v] of [[g, 0.75], [og, 0.1]]) {
+      q.gain.setValueAtTime(0.0008, t);
+      q.gain.exponentialRampToValueAtTime(v, t + long);
+      q.gain.setTargetAtTime(0, t + long, 0.012);
+    } // prettier-ignore
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(110, t);
+    o.frequency.exponentialRampToValueAtTime(880, t + long);
+    o.connect(og);
+    for (const q of [s, o]) (q.start(t), q.stop(t + long + 0.1));
+  };
   // of: a wave, or its overtones. two: cents between two that sing the same. bite: how far it opens as it begins
   const VOICES = {
     fiddle: { of: "sawtooth", two: 4, up: 0.045, down: 0.09, sway: 14, slow: 0.22, swell: 0.3, from: 28 },
@@ -627,6 +651,7 @@ const BAND = (() => {
     build,
     seat,
     play,
+    rise,
     warm,
     say,
     skin,

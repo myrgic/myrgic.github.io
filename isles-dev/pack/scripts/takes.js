@@ -1,6 +1,6 @@
-// What somebody plays is kept: a part of its own in the tune, written down in ABC behind what is there already, so that it goes wherever a tune goes (to a friend, into the song book, into another style) without anything else knowing of it. And a tune as a MIDI file, for other programs; and a few rounds of chords to make something up over. Author: rivet.
+// What somebody plays is kept: a part of its own in the tune, written down in ABC behind what is there already, so that it goes wherever a tune goes (to a friend, into the song book, into another style) without anything else knowing of it. And a tune as a MIDI file, for other programs; and tunes that are made up on the spot over a few rounds of chords. Author: rivet.
 //   TAKES.MOODS                          [[id, name, key, chords of eight bars, tempo]]
-//   TAKES.mood(id, title)             -> the ABC of such a round
+//   TAKES.mood(id, seed)              -> the ABC of a tune over such a round, made up on the spot; the same again for the same seed
 //   TAKES.layer(text, S, {id, name, on, notes, title})  -> the ABC of `text` with that part behind it. S: the song that it was played to (ABC.read), notes: [second, how long, pitch, how hard]
 //   TAKES.without(text, id)           -> the same without that part
 //   TAKES.midi(S)                     -> Uint8Array, a MIDI file
@@ -117,19 +117,87 @@ const TAKES = (() => {
     ["dark", "Dark", "Em", "Em|Em|C|C|Am|Am|B7|B7", 100],
     ["blues", "Blues", "A", "A7|D7|A7|A7|D7|D7|A7|A7|E7|D7|A7|E7", 112],
   ];
-  const mood = (id, title) => {
+  // A melody over them, another one each time. It is made as people make them: a figure of two bars, the same again over the next chords, something else, and the figure once more, which comes home. On the strong beats it sings what the chord has, and between them it goes along the five notes that go with all of it
+  const FIGURES = [
+    [[0, 3], [3, 1], [4, 2], [6, 2], [8, 6]], [[0, 2], [2, 1], [3, 3], [6, 2], [8, 3], [11, 4]], [[1, 1], [2, 2], [4, 3], [7, 1], [8, 2], [10, 5]], [[0, 1], [1, 1], [2, 2], [4, 4], [8, 1], [9, 1], [10, 2], [12, 4]],
+    [[2, 2], [4, 1], [5, 1], [6, 4], [10, 2], [12, 3]], [[0, 4], [4, 1], [5, 1], [6, 2], [8, 8]], [[0, 3], [3, 3], [6, 2], [8, 3], [11, 3], [14, 1]], [[0, 1], [2, 1], [3, 2], [5, 3], [8, 1], [10, 1], [11, 5]],
+  ]; // prettier-ignore
+  const melody = (key, chords, dice) => {
+    const one = L => L[Math.floor(dice() * L.length)],
+      note = t => [0, 2, 4, 5, 7, 9, 11]["CDEFGAB".indexOf(t[0])] + (t[1] === "b" ? -1 : t[1] === "#" ? 1 : 0),
+      minor = /m$/.test(key) || /7$/.test(chords[0]),
+      home = note(key),
+      five = (minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9]).map(k => (home + k) % 12),
+      ladder = Array.from({ length: 21 }, (_, i) => 64 + i).filter(p => five.includes(p % 12)),
+      tones = c => {
+        const r = note(c),
+          m = /m(?!aj)/.test(c);
+        return [r, r + (m ? 3 : 4), r + 7].map(p => ((p % 12) + 12) % 12);
+      };
+    const figure = () => {
+      const f = one(FIGURES);
+      let at = 3 + Math.floor(dice() * 3);
+      return f.map(([t, l]) => {
+        const q = [t, l, at];
+        at += one([-2, -1, -1, -1, 0, 1, 1, 1, 2]);
+        if (at < 1) at = 2;
+        if (at > ladder.length - 2) at = ladder.length - 3;
+        return q;
+      });
+    };
+    const A = figure(),
+      B = figure(),
+      N = [],
+      pairs = Math.ceil(chords.length / 2);
+    for (let k = 0; k < pairs; k++) {
+      const end = k === pairs - 1,
+        F = k % 4 === 2 ? B : A,
+        // (the second time it may lie a step higher)
+        up = k % 4 === 1 && dice() < 0.5 ? 1 : 0;
+      for (const [t, l, at] of F) {
+        if (end && t >= 8) continue;
+        const c = chords[Math.min(chords.length - 1, k * 2 + (t >= 8 ? 1 : 0))],
+          p = ladder[Math.max(0, Math.min(ladder.length - 1, at + up))],
+          // (what is held or stands on the beat belongs to the chord)
+          to = l >= 3 || t % 4 === 0 ? [0, 1, -1, 2, -2, 3, -3].map(d => p + d).find(q => tones(c).includes(((q % 12) + 12) % 12)) : p; // prettier-ignore
+        N.push({ a: k * 16 + t, b: k * 16 + t + l, p: to ?? p, v: t % 8 === 0 ? 0.84 : 0.72 });
+      }
+      if (end) {
+        const c = tones(chords.at(-1)),
+          p = ladder.filter(q => c.includes(q % 12)).sort((x, y) => Math.abs(x - 72) - Math.abs(y - 72))[0] ?? 72;
+        N.push({ a: k * 16 + 8, b: k * 16 + 14, p, v: 0.8 });
+      }
+    }
+    return N;
+  };
+  const mood = (id, seed = Math.floor(Math.random() * 1000)) => {
     const m = MOODS.find(q => q[0] === id);
     if (!m) return null;
-    const C = m[3].split("|");
-    // (one soft voice that only says where the chords are, as no tune can do without any)
-    const L = C.map(c => {
-      const r = /^([A-G])(b|#)?/.exec(c),
-        p = (r[2] === "b" ? "_" : r[2] === "#" ? "^" : "=") + r[1];
-      return '"' + c + '"' + p + "4";
+    let a = (seed + 1) * 7919;
+    const dice = () => {
+      a = (a * 1664525 + 1013904223) >>> 0;
+      return (a >>> 4) / 2 ** 28;
+    };
+    for (let i = 0; i < 5; i++) dice();
+    const C = m[3].split("|"),
+      N = melody(m[2], C, dice),
+      rows = [];
+    C.forEach((c, k) => {
+      let text = '"' + c + '"',
+        at = k * 8;
+      const end = at + 8;
+      for (const n of N) {
+        if (n.b <= k * 8 || n.a >= end) continue;
+        const from = Math.max(n.a, k * 8),
+          to = Math.min(n.b, end);
+        if (from > at) text += "z" + (from - at);
+        text += (n.v > 0.8 ? "!f!" : "!mf!") + pitch(n.p) + (to - from) + (n.b > end ? "-" : "");
+        at = to;
+      }
+      if (at < end) text += "z" + (end - at);
+      rows.push(text + "|");
     });
-    const rows = [];
-    for (let i = 0; i < L.length; i += 4) rows.push(L.slice(i, i + 4).join("|") + "|");
-    return ["X:1", "T:" + (title || m[1] + " jam"), "M:4/4", "L:1/4", "Q:1/4=" + m[4], "%%isles band", "K:" + m[2], 'V:1 name="Chords held"', "%%MIDI program 21", "!ppp!" + rows.join("\n"), ""].join("\n"); // prettier-ignore
+    return ["X:1", "T:" + m[1] + " jam " + (seed + 1), "M:4/4", "L:1/8", "Q:1/4=" + m[4], "%%isles band", "K:" + m[2], 'V:1 name="Tune"', rows.join("\n"), ""].join("\n"); // prettier-ignore
   };
 
   // ---- as a MIDI file: one track for the tempo, and one for each part
