@@ -204,16 +204,21 @@ const HELD = (() => {
     if (TOGETHER.on()) TOGETHER.send({ t: "held", L: [[q.id, q.kind, q.n, "x"]] });
   };
   // On other isles than a moment ago, a friend's or my own again: what lay about stays where it was, and whatever belongs there is in its place. (And my number is another: what was mine under the old one would be somebody else's)
-  let where = null;
+  let where = null,
+    was = 0;
   const moved = () => {
     const w = (TOGETHER.visiting() ? "over:" : "home:") + me();
     if (where === w) return;
+    // (what I had in my hand comes along)
+    const had = [...L.values()].find(q => q.st === "held" && q.i === was && !K(q).home);
     if (where !== null)
       for (const q of [...L.values()])
         if (K(q).home)
-          Object.assign(q, { st: "home", n: 0, own: me(), given: 0, t: 0, on: "", v: [0, 0, 0], w: [0, 0, 0] });
+          Object.assign(q, { st: "home", n: 0, own: me(), given: 0, t: 0, on: "", v: [0, 0, 0], w: [0, 0, 0] }); // prettier-ignore
         else L.delete(q.id);
     where = w;
+    was = me();
+    if (had) give(had.kind);
   };
   const tick = dt => {
     T += dt;
@@ -241,7 +246,8 @@ const HELD = (() => {
           to = who && lifts(who, q.side);
         if (to) GRIP.hold(who, q.side, to, 0.25, Math.min(1, q.t * 5), true);
         if (!lies(q)) {
-          if (!q.p) gone(q);
+          // (whoever has only just come somewhere isn't in the picture yet, and nor is their hand)
+          if (!q.p && q.t > 3) gone(q);
           continue;
         }
         q.go = b && dt > 0 ? mul(sub(q.p, b), 1 / dt) : [0, 0, 0];
