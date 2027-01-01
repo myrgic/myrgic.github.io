@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "a2257e2"
+  "commit": "eab05c9"
  },
  "files": [
   {
@@ -173,13 +173,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-30-hips-and-feet-in-vr/hips-and-feet-in-vr.webp",
-   "mediaType": "image/webp",
-   "bytes": 66196,
-   "sha256": "84778b1be0d0f092e4d3714dddf1e2c6f31e18b58db997038e592b7c8220b566",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-30-isles-0-15/a-new-sea.mp4",
    "mediaType": "video/mp4",
    "bytes": 3427694,
@@ -233,13 +226,6 @@
    "mediaType": "image/webp",
    "bytes": 44714,
    "sha256": "23fa3ec73d1a2892d4ec4ad0f1776c2c02ba6f2cb3809550b517afed31df53b1",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-sit-round-the-fire/sit-round-the-fire.webp",
-   "mediaType": "image/webp",
-   "bytes": 28688,
-   "sha256": "62fcf3508d00698e5607640a8201651f7e9d3502a24fc3e0d891376538d079fc",
    "annotations": {}
   },
   {
@@ -450,6 +436,13 @@
    "mediaType": "image/webp",
    "bytes": 70650,
    "sha256": "59570511255112c189d82ca6008227063b48324112469eaf6cec50a0f79d1565",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-happy-2027/happy-2027-shore.webp",
+   "mediaType": "image/webp",
+   "bytes": 91778,
+   "sha256": "cd29be1dbe6d262e1f3fd93c066a7d755c6822cf965344bb6b590b6e82a1f5d4",
    "annotations": {}
   },
   {
@@ -2880,8 +2873,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 129459,
-   "sha256": "a13ebe77dc6d24f24cb3cc0d0b450e7ef7fc408a9d0eebc3fe13c979cb895fb7",
+   "bytes": 129236,
+   "sha256": "0361b823abb6179fe34b29ac2e9846009cdf493c24f47fb5103078f6933994fc",
    "annotations": {}
   },
   {
