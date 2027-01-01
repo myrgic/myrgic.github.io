@@ -86,7 +86,7 @@ const CHOIR = (() => {
   };
   const breathsOf = (J, c, b) => {
     const who = TONGUE.of(b),
-      k = [J.h, J.w, J.key || 0, c.part, b.name, J.speed].join(":");
+      k = [J.h, J.w, J.style || "", J.key || 0, c.part, b.name, J.speed].join(":");
     let q = WORN.get(k);
     if (!q || q.who !== who) {
       // (four megabytes to a minute of singing: what was sung last is kept, and more of them than can ever sing at once, or they would push one another out for ever)
@@ -173,7 +173,7 @@ const CHOIR = (() => {
   // the words to sing along to, of a part of a tune by what is written: {k: which line it is, L: [word or piece, its own space before it], i: how many of them have begun}. Null where there are none just now
   const LINES = new Map();
   const line = (J, part, pos, round = 0) => {
-    const k = J.h + ":" + J.w + ":" + part;
+    const k = J.h + ":" + J.w + (J.style || "") + ":" + part;
     if (!LINES.has(k)) {
       if (LINES.size > 12) LINES.clear();
       LINES.set(k, J.song.parts[part].notes.some(n => n.w) && J.song.parts[part].on !== "drums" ? cut(J.song, part, { f0: 120 }, 1) : []); // prettier-ignore

@@ -255,6 +255,14 @@ const BAND = (() => {
     o.connect(vib);
     o.start();
   };
+  // what goes out of the way of the big drum, for as long as it sounds: the low end has room for one of them at a time
+  const PUMPS = new Set(),
+    pump = (t, v) => {
+      for (const g of PUMPS) {
+        g.gain.setTargetAtTime(1 - 0.62 * v, t, 0.006);
+        g.gain.setTargetAtTime(1, t + 0.07, 0.055);
+      }
+    };
   // ---- a place in the band
   const seat = () => {
     if (!C) return null;
@@ -279,14 +287,23 @@ const BAND = (() => {
         // (through an amplifier that is asked for more than it has, and a box with a loudspeaker in it, which lets nothing very high out)
         guitar: () => filter("highpass", 90, 0.5, drive(5.5, filter("peaking", 1500, 0.8, filter("peaking", 420, 1, filter("lowpass", 3900, 0.7, filter("lowpass", 5200, 0.5, gain(0.36, pan))), -3), 4))),
         ebass: () => filter("peaking", 80, 0.8, drive(2.2, filter("peaking", 850, 0.9, filter("lowpass", 3000, 0.5, gain(0.72, pan)), 4)), 4),
-        keytar: () => gain(0.25, pan),
+        keytar: () => gain(0.25, pumped(pan)),
         sax: () => filter("highpass", 110, 0.5, filter("peaking", 560, 1.3, filter("peaking", 1450, 1.5, filter("peaking", 2900, 1.2, filter("lowpass", 6200, 0.4, gain(0.24, pan)), -3), 5), 4)),
         piano: () => filter("peaking", 240, 0.7, filter("peaking", 2600, 0.8, gain(0.76, pan), 2), 2),
         steel: () => filter("peaking", 900, 0.8, gain(0.5, pan), 2),
         voice: () => gain(0.95, pan),
       }; // prettier-ignore
+    const mine = [];
+    function pumped(to) {
+      const g = gain(1, to);
+      mine.push(g);
+      PUMPS.add(g);
+      return g;
+    }
     let gone = false;
     return {
+      // (the strings of a chord one after another)
+      strum: { t: -1, n: 0 },
       get gone() {
         return gone;
       },
@@ -300,6 +317,7 @@ const BAND = (() => {
       cut: (secs = 0.12) => {
         if (gone) return;
         gone = true;
+        for (const g of mine) PUMPS.delete(g);
         all.gain.cancelScheduledValues(C.currentTime);
         all.gain.setTargetAtTime(0, C.currentTime, secs / 3);
         // (a film's sound is worked out at the end: what was unplugged by then would never have been heard)
@@ -320,10 +338,11 @@ const BAND = (() => {
   };
   // ---- the ways a note can be made
   const pluck = (to, kind, m, t, v, long, slide = 0) => {
+    // (played softly it is duller as well and not only quieter: the finger leaves the string slowly)
     const q = string(kind, m),
       s = C.createBufferSource(),
-      g = gain(0, to),
-      f = hz(m) / q.hz;
+      g = gain(0, v < 0.5 ? filter("lowpass", Math.min(9000, hz(m) * 2.5 + 700 + 9000 * v * v), 0.4, to) : to),
+      f = (hz(m) / q.hz) * 2 ** ((Math.random() - 0.5) / 190);
     s.buffer = q.buf;
     s.playbackRate.value = f;
     if (slide) {
@@ -354,19 +373,20 @@ const BAND = (() => {
   };
   // of: a wave, or its overtones. two: cents between two that sing the same. bite: how far it opens as it begins
   const VOICES = {
-    fiddle: { of: "sawtooth", two: 4, up: 0.045, down: 0.09, sway: 14, slow: 0.22 },
+    fiddle: { of: "sawtooth", two: 4, up: 0.045, down: 0.09, sway: 14, slow: 0.22, swell: 0.3, from: 28 },
     squeezebox: {
       of: [1, 0.55, 0.42, 0.3, 0.26, 0.14, 0.16, 0.08, 0.09, 0.05],
       two: 9,
       up: 0.022,
       down: 0.05,
       sway: 0,
+      swell: 0.22,
     },
     gurdy: { of: "sawtooth", two: 6, up: 0.018, down: 0.05, sway: 7, slow: 0.3 },
     drone: { of: "sawtooth", two: 3, up: 0.12, down: 0.16, sway: 0 },
-    whistle: { of: [1, 0.24, 0.13, 0.03, 0.02], up: 0.026, down: 0.06, sway: 15, slow: 0.25 },
-    horn: { of: [1, 0.9, 0.78, 0.6, 0.42, 0.28, 0.18, 0.1, 0.06, 0.03], up: 0.035, down: 0.09, sway: 6, slow: 0.35, bite: 1 }, // prettier-ignore
-    sax: { of: [1, 0.82, 0.95, 0.62, 0.5, 0.42, 0.26, 0.2, 0.13, 0.1, 0.07, 0.05], up: 0.028, down: 0.07, sway: 17, slow: 0.24, bite: 0.8 }, // prettier-ignore
+    whistle: { of: [1, 0.24, 0.13, 0.03, 0.02], up: 0.026, down: 0.06, sway: 15, slow: 0.25, swell: 0.16, from: 18 },
+    horn: { of: [1, 0.9, 0.78, 0.6, 0.42, 0.28, 0.18, 0.1, 0.06, 0.03], up: 0.035, down: 0.09, sway: 6, slow: 0.35, bite: 1, swell: 0.3, from: 35 }, // prettier-ignore
+    sax: { of: [1, 0.82, 0.95, 0.62, 0.5, 0.42, 0.26, 0.2, 0.13, 0.1, 0.07, 0.05], up: 0.028, down: 0.07, sway: 17, slow: 0.24, bite: 0.8, swell: 0.28, from: 48 }, // prettier-ignore
     // (high up a wide row of saws that opens and closes again; low down two that lie further apart and rub against one another)
     keytar: { of: "sawtooth", two: 11, up: 0.006, down: 0.11, sway: 7, slow: 0.3, wah: 1 },
   };
@@ -401,7 +421,14 @@ const BAND = (() => {
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(v * (low ? 1.45 : 1), t + up);
     g.gain.setTargetAtTime((low ? 1.45 : 1) * v * (who === "fiddle" ? 0.86 : 0.8), t + up, 0.18);
+    // (a long one grows till its middle and lets go again: whoever blows or bows never holds one quite even)
+    if (q.swell && long > 0.55) {
+      g.gain.setTargetAtTime(v * (0.84 + q.swell * 0.8), t + up + 0.16, long * 0.22);
+      g.gain.setTargetAtTime(v * 0.66, t + long * 0.66, long * 0.16);
+    }
     g.gain.setTargetAtTime(0, end, q.down / 2.5);
+    // (and the first notes of a breath come from a little below. Not the quick ones)
+    if (q.from && !slide && long > 0.2 && Math.random() < 0.55) slide = (-q.from * (0.5 + Math.random() * 0.5)) / 100;
     let bend = null;
     if (q.sway && long > q.slow) {
       bend = gain(0);
@@ -517,6 +544,7 @@ const BAND = (() => {
     while (m > r[1]) m -= 12;
     return m;
   };
+  const STRUM = { lute: 0.011, banjo: 0.009, guitar: 0.008, piano: 0.003 };
   const play = (S, on, m, t, long, v, { slide = 0, drone = false } = {}) => {
     if (document.hidden) return; // (the clock of the sound stands still then: ajar.js)
     if (!C || !S || S.gone) return;
@@ -524,9 +552,20 @@ const BAND = (() => {
     if (busy > MOST && (v < 0.5 || busy > MOST * 1.5)) return;
     const to = S.body(on);
     let end = null; // (what stops it before its time, for whoever plays by hand)
-    if (on === "drums") return drum(S, to, m, t, v);
+    if (on === "drums") {
+      if (v > 0.6 && (m === 35 || m === 36)) pump(t, v);
+      return drum(S, to, m, t, v * (0.95 + Math.random() * 0.1));
+    }
     if (drone) return sing(to, "drone", m, t, long, v);
     m = fit(on, m);
+    // nobody hits everything equally hard, nor all of a chord at the same instant
+    v *= 0.94 + Math.random() * 0.1;
+    if (STRUM[on]) {
+      const q = S.strum;
+      if (Math.abs(q.t - t) < 0.002) q.n++;
+      else ((q.t = t), (q.n = 0));
+      t += Math.min(q.n, 6) * STRUM[on];
+    }
     if (RINGS[on]) return toll(to, on, m, t, v * 0.9, long);
     if (GUT[on]) {
       end = pluck(to, on, m, t, v * (on === "bass" ? 0.95 : on === "guitar" ? 0.42 : 0.8), long, slide);

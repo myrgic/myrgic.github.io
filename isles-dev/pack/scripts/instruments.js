@@ -1263,8 +1263,10 @@ const INSTR = (() => {
         size = (k / g.u) * (g.none ? g.u : blown(kind, g).k) * ease(now.k);
       let v = norm(sub(mid, m0));
       if (g.none) v = norm(sub(b3.at(m.M, [0, g.mouth[1] - (horn ? 2 : 7), g.mouth[2] + 9]), m0));
-      const back = norm(sub(b3.at(m.M, [0, 1, 0]), b3.at(m.M, [0, 0, 0])));
-      let F = frame(add(m0, mul(v, 0.1 * k)), v, back, size);
+      const back = norm(sub(b3.at(m.M, [0, 1, 0]), b3.at(m.M, [0, 0, 0]))),
+        // (up and ahead of him: by up alone the bell went over into his chest as soon as he held it straight down)
+        ahead = norm(sub(b3.at(m.M, [0, 1, 1]), b3.at(m.M, [0, 0, 0])));
+      let F = frame(add(m0, mul(v, 0.1 * k)), v, ahead, size);
       // (its bell a little to one side: he is to be seen)
       if (horn) F = spun(F, 0.75);
       if (!horn && f > 0.06 && f < 0.94) {

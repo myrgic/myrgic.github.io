@@ -576,8 +576,146 @@ const ABC = (() => {
     return out;
   };
 
+  // ---- a style: the same tune, with another band around it. Each is a phrase of two bars, eight beats, that goes on for as long as the tune does
+  //   bpm: how fast it wants to go; drums: [beat, which, how hard]; bass: [beat, how long, which of the chord (r home, f fifth, o an octave up, t third, n towards the next one), how hard]; chords: [beat, how long, how hard]
+  //   lay: how a chord is laid out: "close", "power" (home, fifth, octave) or "arp" (one note after another)
+  const every = (step, p, v, w = v, from = 0) => Array.from({ length: Math.round(8 / step) }, (_, i) => [from + i * step, p, i % 2 ? w : v]); // prettier-ignore
+  const STYLES = {
+    dnb: {
+      name: "Drum and bass",
+      bpm: 174,
+      on: ["piano", "keytar"],
+      lay: "close",
+      drums: [...[0, 2.5, 4, 5.75, 6.5].map(b => [b, 36, 0.95]), ...[1, 3, 5, 7].map(b => [b, 38, 0.95]), ...[1.75, 2.25, 6.25, 7.5, 7.75].map(b => [b, 38, 0.3]), ...every(0.5, 42, 0.8, 0.55), [7.5, 46, 0.75]], // prettier-ignore
+      bass: [[0, 1.5, "r", 0.85], [1.75, 0.75, "r", 0.7], [2.5, 1, "r", 0.72], [3.5, 0.5, "f", 0.6], [4, 0.75, "r", 0.85], [4.75, 0.75, "r", 0.7], [5.5, 1.5, "r", 0.74], [7.25, 0.75, "n", 0.66]], // prettier-ignore
+      chords: [[0, 0.75, 0.7], [0.75, 0.75, 0.55], [1.5, 1, 0.7], [3.25, 0.5, 0.55], [4.75, 0.75, 0.66], [5.5, 0.5, 0.55], [6.5, 1, 0.7]], // prettier-ignore
+    },
+    house: {
+      name: "House",
+      bpm: 124,
+      on: ["piano", "keytar"],
+      lay: "close",
+      drums: [...every(1, 36, 0.95), ...[1, 3, 5, 7].map(b => [b, 39, 0.8]), ...every(1, 46, 0.6, 0.6, 0.5), ...every(0.25, 42, 0.45, 0.3), [7.75, 38, 0.4]], // prettier-ignore
+      bass: [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5].map(b => [b, 0.42, "r", 0.8]).concat([[3.75, 0.25, "o", 0.6], [7.25, 0.25, "o", 0.66], [7.5, 0.45, "n", 0.8]]), // prettier-ignore
+      chords: [0, 0.75, 1.5, 2.5, 3.25, 4, 4.75, 5.5, 6.5].map((b, i) => [b, 0.4, i % 2 ? 0.58 : 0.74]),
+    },
+    rock: {
+      name: "Rock",
+      bpm: 142,
+      on: ["guitar", "ebass"],
+      lay: "power",
+      drums: [...[0, 2, 2.5, 4, 5.5, 6, 6.5].map(b => [b, 36, 0.95]), ...[1, 3, 5, 7].map(b => [b, 38, 0.98]), ...every(0.5, 42, 0.8, 0.5), [7.5, 46, 0.7]], // prettier-ignore
+      bass: every(0.5, "r", 0.85, 0.68).map(([b, d, v]) => [b, 0.45, b === 7.5 ? "n" : d, v]),
+      chords: [[0, 1.4, 0.85], [1.5, 0.4, 0.66], [2, 0.9, 0.8], [3, 0.4, 0.66], [3.5, 0.4, 0.66], [4, 1.4, 0.85], [5.5, 0.4, 0.66], [6, 0.9, 0.8], [7, 0.9, 0.74]], // prettier-ignore
+    },
+    reggae: {
+      name: "Reggae",
+      bpm: 146,
+      on: ["piano", "ebass"],
+      lay: "close",
+      drums: [...[2, 6].flatMap(b => [[b, 36, 0.95], [b, 37, 0.85]]), ...every(1, 42, 0.6, 0.72), ...[0.66, 2.66, 4.66, 6.66].map(b => [b, 42, 0.36]), [7.66, 46, 0.5]], // prettier-ignore
+      bass: [[0, 0.9, "r", 0.9], [1.66, 0.4, "r", 0.7], [2, 1.2, "f", 0.85], [3.66, 0.4, "o", 0.62], [5, 0.9, "r", 0.85], [6, 0.6, "t", 0.78], [6.66, 0.4, "f", 0.7], [7, 0.8, "n", 0.72]], // prettier-ignore
+      chords: [1, 3, 5, 7]
+        .map(b => [b, 0.28, 0.82])
+        .concat([
+          [3.66, 0.2, 0.5],
+          [7.66, 0.2, 0.5],
+        ]),
+    },
+    swing: {
+      name: "Swing",
+      bpm: 176,
+      on: ["piano", "bass"],
+      lay: "close",
+      drums: [...every(1, 51, 0.62, 0.8), ...[1.66, 3.66, 5.66, 7.66].map(b => [b, 51, 0.45]), ...[1, 3, 5, 7].map(b => [b, 44, 0.6]), ...every(2, 36, 0.4), [6.66, 38, 0.42]], // prettier-ignore
+      bass: ["r", "t", "f", "n", "r", "f", "t", "n"].map((d, b) => [b, 0.92, d, b % 2 ? 0.74 : 0.82]),
+      chords: [
+        [0, 0.5, 0.66],
+        [1.66, 0.35, 0.72],
+        [4.66, 0.35, 0.6],
+        [6, 0.8, 0.66],
+      ],
+    },
+    calypso: {
+      name: "Calypso",
+      bpm: 116,
+      on: ["steel", "ebass"],
+      lay: "arp",
+      drums: [...every(1, 36, 0.8, 0.66), ...[0.75, 1.5, 2.75, 3.5, 4.75, 5.5, 6.75, 7.5].map(b => [b, 37, 0.66]), ...every(0.25, 70, 0.5, 0.3), [7, 47, 0.6], [7.5, 45, 0.66]], // prettier-ignore
+      bass: [0, 2, 4, 6].flatMap(b => [[b, 0.7, "r", 0.85], [b + 0.75, 0.6, "f", 0.7], [b + 1.5, 0.45, b === 6 ? "n" : "o", 0.72]]), // prettier-ignore
+      chords: Array.from({ length: 32 }, (_, i) => i).filter(i => i % 8 !== 7 && i % 8 !== 2).map(i => [i / 4, 0.3, [0, 3, 6].includes(i % 8) ? 0.8 : 0.5]), // prettier-ignore
+    },
+  };
+  // the tempo of the tune goes over into that of the style: how many beats of the style fall on one of the tune's, and by how much it has to be faster
+  const paceTo = (Z, pace) => {
+    const k = [1, 2].map(m => [m, Z.bpm / (pace * m)]).sort((a, b) => Math.abs(Math.log(a[1])) - Math.abs(Math.log(b[1])))[0]; // prettier-ignore
+    return { per: k[0], faster: clamp(k[1], 0.72, 1.45) };
+  };
+  const dress = (song, chords, Z, per) => {
+    const { beats, end, metre } = song,
+      C = [],
+      B = [],
+      D = [];
+    let ci = 0,
+      turn = 0;
+    const at = t => {
+      while (ci > 0 && chords[ci][0] > t + 1e-6) ci--;
+      while (ci + 1 < chords.length && chords[ci + 1][0] <= t + 1e-6) ci++;
+      return chords.length && chords[ci][0] <= t + 1e-6 ? chords[ci][1] : null;
+    };
+    // (where three go into a beat, what lies between falls on the thirds)
+    const place = f => (metre.three && per === 1 ? (f < 0.2 ? 0 : f < 0.6 ? 1 / 3 : 2 / 3) : f);
+    const bars = song.perBar < 3 ? 4 : 2;
+    beats.forEach(([t, one], i) => {
+      const next = i + 1 < beats.length ? beats[i + 1][0] : end,
+        l = (next - t) / per,
+        bar = song.barOf[i],
+        k = song.count[i];
+      if (l <= 0.01) return;
+      const big = bar % 8 === 7 && k >= song.perBar - 1; // (the last beat of eight bars: a fill)
+      for (let j = 0; j < per; j++) {
+        const from = t + j * l,
+          cell = per === 1 ? ((bar % bars) * (song.perBar < 3 ? song.perBar : 4) + Math.min(k, 3)) % 8 : ((bar % 2) * 4 * (song.perBar > 2 ? 2 : 1) + k * 2 + j) % 8, // prettier-ignore
+          mine = L => L.filter(q => Math.floor(q[0] + 1e-6) === cell);
+        if (big && j === per - 1)
+          [38, 47, 45, 41].forEach((p, n) => D.push([from + (l * n) / 4, 0.1, p, 0.62 + n * 0.1]));
+        else for (const [b, p, v] of mine(Z.drums)) D.push([from + l * place(b % 1), 0.1, p, v]);
+        if (one && !j && bar % 8 === 0) D.push([from, 0.1, 49, 0.7]);
+        const c = at(from + 1e-4);
+        if (!c) continue;
+        for (const [b, d, what, v] of mine(Z.bass)) {
+          const a = from + l * place(b % 1),
+            h = at(a + 1e-4) || c,
+            r = near(h.bass, Z.on[1] === "keytar" ? 33 : 31),
+            then = at(Math.min(end - 1e-3, from + l + 1e-4)) || h,
+            to = near(then.bass, 31);
+          const p = what === "r" ? r : what === "o" ? r + 12 : what === "t" ? r + h.L[1] : what === "n" ? (then === h ? r + 7 : to > r ? to - 2 : to + 2) : r + 7; // prettier-ignore
+          B.push([a, Math.min(d * l, end - a), Z.on[1] === "keytar" && p > 48 ? p - 12 : p, v]);
+        }
+        for (const [b, d, v] of mine(Z.chords)) {
+          const a = from + l * place(b % 1),
+            h = at(a + 1e-4) || c,
+            r = near(h.root, Z.lay === "power" ? 40 : 53),
+            // (a seventh on what is minor, a ninth on what is major: warmer, and it never is against the tune)
+            L = Z.lay === "power" ? [0, 7, 12] : Z.lay === "arp" ? [0, h.L[1], h.L[2], 12] : h.L.length > 3 ? h.L : [...h.L, h.L[1] === 3 ? 10 : 14]; // prettier-ignore
+          const N = Z.lay === "arp" ? [L[[0, 2, 1, 3, 2, 1][turn++ % 6]] + 12] : L;
+          for (const n of N)
+            C.push([a, Math.min(d * l, end - a), r + n > 74 && Z.lay === "close" ? r + n - 12 : r + n, v]);
+        }
+      }
+    });
+    const once = L => {
+      const seen = new Set();
+      return L.filter(q => q[1] > 0.005).sort((a, b) => a[0] - b[0] || b[3] - a[3]).filter(q => {
+        const k = Math.round(q[0] * 96) + ":" + q[2];
+        return !seen.has(k) && seen.add(k);
+      }); // prettier-ignore
+    };
+    return [["Chords", Z.on[0], once(C)], ["Bass line", Z.on[1], once(B)], ["Drums", "drums", once(D)]].filter(q => q[2].length).map(([name, on, notes]) => ({ name, on, notes, made: true })); // prettier-ignore
+  };
+
   // ---- a whole song out of tracks that go together
-  const song = (head, tracks, names) => {
+  const song = (head, tracks, names, style) => {
     const lead = tracks.reduce((a, t) => (t.bars.length > a.bars.length ? t : a), tracks[0]),
       end = Math.max(...tracks.map(t => t.end)),
       metre = head.metre;
@@ -622,6 +760,23 @@ const ABC = (() => {
         parts.push(Object.assign(q, { made: true }));
       }
     }
+    const Z = Object.hasOwn(STYLES, style || "") ? STYLES[style] : null;
+    let faster = 1;
+    if (Z) {
+      const first = tracks.flatMap(t => t.paces).sort((a, b) => a[0] - b[0])[0],
+        how = paceTo(Z, (first && first[0] < 1e-6 ? first[1] : head.pace || (metre.three ? 165 : 120)) / metre.beat);
+      faster = how.faster;
+      // (each takes the place of the one that did the same before; of two drummers one goes home)
+      for (const q of dress(S, chords, Z, how.per)) {
+        const same = p => p.name === q.name || (q.on === "drums" ? p.on === "drums" : q.name === "Bass line" && /^e?bass$/.test(p.on)), // prettier-ignore
+          i = parts.findIndex(same);
+        if (i < 0) parts.length < MOST.parts && parts.push(q);
+        else {
+          parts[i] = Object.assign(q, { name: parts[i].name });
+          for (let j = parts.length - 1; j > i; j--) if (same(parts[j])) parts.splice(j, 1);
+        }
+      }
+    }
     // from quarters to seconds, by whatever tempo holds
     const P = tracks
       .flatMap(t => t.paces)
@@ -630,8 +785,8 @@ const ABC = (() => {
     if (!P.length || P[0][0] > 1e-6) P.unshift([0, head.pace || (metre.three ? 165 : 120)]);
     let s = 0;
     const T = P.map(([t, v], i) => {
-      if (i) s += ((t - P[i - 1][0]) * 60) / P[i - 1][1];
-      return [t, s, 60 / v];
+      if (i) s += ((t - P[i - 1][0]) * 60) / (P[i - 1][1] * faster);
+      return [t, s, 60 / (v * faster)];
     });
     const secs = t => {
       let a = 0,
@@ -664,7 +819,7 @@ const ABC = (() => {
       parts: parts.slice(0, MOST.parts),
     };
   };
-  const read = text => {
+  const read = (text, style = "") => {
     text = String(text).slice(0, MOST.letters).replace(/\r\n?/g, "\n").replace(/\\\n/g, "");
     const lines = text.split("\n"),
       L = [];
@@ -713,7 +868,7 @@ const ABC = (() => {
       const n = Math.min(...tunes.map(t => stem(t.head.title, first.title))),
         names = tunes.map((t, i) => t.head.part || t.head.title.slice(n).replace(/\(?\d+:\d+\)?/, "").replace(/^[\s\-–:([]+|[\s\])]+$/g, "") || "Part " + (i + 1)), // prettier-ignore
         title = first.song || first.title.slice(0, n).replace(/[\s\-–:([]+$/, "") || first.title;
-      tell(() => song(Object.assign({}, first, { title }), tunes.map(t => t.tracks[0]).slice(0, MOST.parts), names));
+      tell(() => song(Object.assign({}, first, { title }), tunes.map(t => t.tracks[0]).slice(0, MOST.parts), names, style)); // prettier-ignore
     } else
       for (const t of tunes)
         tell(() =>
@@ -721,9 +876,10 @@ const ABC = (() => {
             t.head,
             t.tracks,
             t.tracks.map((q, i) => q.v.name || (t.tracks.length === 1 ? "Tune" : "Voice " + (i + 1))),
+            style,
           ),
         );
     return out;
   };
-  return { read, MOST };
+  return { read, MOST, STYLES };
 })();

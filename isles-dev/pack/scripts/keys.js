@@ -84,6 +84,8 @@ const KEYS = (() => {
     if (ARRIVAL.on) return /^(b|plus)$/.test(k) ? ["Escape"] : ["KeyE"];
     if (CARDTABLE.on) return (padCards(k), ["None"]);
     const way = { up: ["ArrowUp"], down: ["ArrowDown"], left: ["ArrowLeft"], right: ["ArrowRight"] }[k];
+    // (eight notes under two thumbs: the cross, and the four buttons, each from the left one round)
+    if (JAM.on && JAM.pad(k)) return ["Digit" + JAM.pad(k)];
     if (GLASS.on) return { a: ["KeyE"], up: ["KeyE"], y: ["KeyF"], w: ["KeyF"], down: ["KeyF"], b: ["Escape"], n: ["Escape"] }[k] || ["None"]; // prettier-ignore
     if (choosing() || PHOTO.on || COUNTER.on) {
       if (k === "a") return ["KeyE"];

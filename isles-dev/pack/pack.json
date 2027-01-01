@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "9fa76df"
+  "commit": "b974030"
  },
  "files": [
   {
@@ -392,8 +392,8 @@
   {
    "path": "scripts/abc.js",
    "mediaType": "text/javascript",
-   "bytes": 31877,
-   "sha256": "a7d59134caaef0602ff543da9817aadcc615a0028386acc0faa7f290c51fc1da",
+   "bytes": 41060,
+   "sha256": "e08524fa3c35cef5581f1f1c215d19f57538d23a4d62ea10719cde2e67b2aaaf",
    "annotations": {
     "order": 140
    }
@@ -500,8 +500,8 @@
   {
    "path": "scripts/band.js",
    "mediaType": "text/javascript",
-   "bytes": 29938,
-   "sha256": "6085e26d93efab80ba8348d90842837450759a8771e010498945e6022da0c436",
+   "bytes": 31857,
+   "sha256": "ae7f9bf9b8ceab3486e2b974bea5da67a33ba9bd531c0662684662a5b642e074",
    "annotations": {
     "order": 143
    }
@@ -716,8 +716,8 @@
   {
    "path": "scripts/choir.js",
    "mediaType": "text/javascript",
-   "bytes": 9931,
-   "sha256": "fe8a7c315c84533f721067afa22f749dcab115be1fefd45d206ab583d3db4765",
+   "bytes": 9964,
+   "sha256": "6c34c63b0b7a4fcd2b60ee4d4ff1c35a43657baec1ad8b92e0f09ba1c0f9bc06",
    "annotations": {
     "order": 144
    }
@@ -1301,8 +1301,8 @@
   {
    "path": "scripts/instruments.js",
    "mediaType": "text/javascript",
-   "bytes": 74019,
-   "sha256": "72d67334a62e46f407d4e11bb8944b842542dbb3ce0582a3bdadc6ac78068d01",
+   "bytes": 74209,
+   "sha256": "b430d573a215008ae117a98847f7887a9b5b6f34c9710a69e30bfe9d902fbfeb",
    "annotations": {
     "order": 145
    }
@@ -1328,8 +1328,8 @@
   {
    "path": "scripts/jam.js",
    "mediaType": "text/javascript",
-   "bytes": 109400,
-   "sha256": "566de0b7ade81ef72e1f419752ca7921caa5c5c180d1b7108108ab731d0067f1",
+   "bytes": 113471,
+   "sha256": "c7b77c674a4813ff8703b1036e805d039da24aa6ffbc022a4dd6d6b7eca07124",
    "annotations": {
     "order": 146
    }
@@ -1346,8 +1346,8 @@
   {
    "path": "scripts/keys.js",
    "mediaType": "text/javascript",
-   "bytes": 18212,
-   "sha256": "8d2e2db18d87b03cb715adcfb5dc3edd136663441c7a9cb1fa7c9edb78a8874f",
+   "bytes": 18374,
+   "sha256": "6079e950539f6ffee0f6d33fc66f0381e6a1c46c37afd229a890efd1605040c3",
    "annotations": {
     "order": 296
    }
@@ -2525,8 +2525,8 @@
   {
    "path": "scripts/tunes.js",
    "mediaType": "text/javascript",
-   "bytes": 6046,
-   "sha256": "0c25302a7797d8826a18738a83cb3da84ab3a4868fe49d4e5c0a6e84330c7a98",
+   "bytes": 17939,
+   "sha256": "dabff8b507c9a2127a192b06f342fb6f11044b3a7ba52c6aab78619f45f5e5fa",
    "annotations": {
     "order": 142
    }

@@ -1,4 +1,4 @@
-// The tunes everybody knows by the fire, in ABC (abc.js). All of them are old enough to be nobody's, but for the last two, which are ours (Hearthlight is wingnut's, and the other one is for the four robots of Loose End to sing). A new one is a text here, and nothing else: its chord symbols are what the chords, the bass and the second voice are made of, and the lines that begin with w: are what whoever sings it sings, a second one under the same music for the second time through it. Author: wingnut.
+// The tunes everybody knows by the fire, in ABC (abc.js). All of them are old enough to be nobody's, but for the last three, which are ours (Hearthlight is wingnut's, Not Bad at All is for the four robots of Loose End to sing, and Low Tide Roller is drum and bass, for six). A new one is a text here, and nothing else: its chord symbols are what the chords, the bass and the second voice are made of, and the lines that begin with w: are what whoever sings it sings, a second one under the same music for the second time through it. Author: wingnut.
 "use strict";
 const TUNES = [
   `X:1
@@ -148,4 +148,101 @@ w:gain. Not bad at all, for ro-bots, who nev-er had
 w:to breathe. Nev-er had to breathe, no, no, no.
 ^A,,8 |
 w:_`,
+  `X:8
+T:Low Tide Roller
+C:Rivet
+M:4/4
+L:1/16
+Q:1/4=174
+K:Fm
+V:1 name="Sax"
+%%MIDI program 66
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+z2!f!=c4!mf!^d2 !f!=f6!mf!=g2 |!f!^g4 !mf!=g2!f!=f4=c6 |z2!mf!=c2 ^d2!f!=f6 ^d4 |=c4 ^G4 !mf!^A2!f!=c6 |
+z2=c4!mf!^d2 !f!=f4 =g4 |!mf!^g3^a3!f!=g6 ^d4 |=f6!mf!^d2 !f!^A4 =c4 |^A10z6 |
+z2=c4!mf!^d2 !f!=f6!mf!=g2 |!f!^g4 !mf!=g2!f!=f4=c6 |z2!mf!=c2 ^d2!f!=f6 ^d4 |=c4 ^G4 !mf!^A2!f!=c6 |
+z2=c4!mf!^d2 !f!=f4 =g4 |!mf!^g3^a3!f!=g6 ^d4 |=g4 !mf!=f2!f!^d6 =f4 |=f14z2 |
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+!mf!^g3=g3!f!=f4!mf!^d2 !f!=f4 |=c6z2 !mf!^d2=f2 !f!=g4 |!mf!=g3=f3!f!^d4!mf!^A2 !f!^d4 |^A8 z2!mf!=c2 !f!^d4 |
+!mf!^g3^a3!f!^g4!mf!=g2 !f!=f4 |=g6!mf!=f2 !f!=c8 |^d4 !mf!=d2!f!=c4^A6 |=G12 z4 |
+z2=c4!mf!^d2 !f!=f6!mf!=g2 |!f!^g4 !mf!=g2!f!=f4=c6 |z2!mf!=c2 ^d2!f!=f6 ^d4 |=c4 ^G4 !mf!^A2!f!=c6 |
+z2=c4!mf!^d2 !f!=f4 =g4 |!mf!^g3^a3!f!=g6 ^d4 |=g4 !mf!=f2!f!^d6 =f4 |=f14z2 |
+!mf!=c16 |
+V:2 name="Piano"
+%%MIDI program 0
+!mp![=F,,=F,^G,=C^D=G]8 !p!^d4 =g4 |[^G,=C^D=G]6!mp!=c4!p!^d6 |!mp![^C,,^C,^G,=C^D=F]8 !p!^d4 =f4 |[^G,=C^D=F]6!mp!=c4!p!^d6 |
+!mp![^G,,^G,=G,=C^D^A]8 !p!^d4 ^a4 |[=G,=C^D^A]6!mp!=c4!p!^d6 |!mp![^D,,^D,=G,^A,^D=F]8 !p!^d4 =f4 |[=G,^A,^D=F]6!mp!^A4!p!^d6 |
+!mf![^G,=C^D=G]3!mp![^G,=C^D=G]3!mf![^G,=C^D=G]4z3!mp![^G,=C^D=G]2z |z3!mf![^G,=C^D=G]3!mp![^G,=C^D=G]2 z2!mf![^G,=C^D=G]4z2 |[^G,=C^D=F]3!mp![^G,=C^D=F]3!mf![^G,=C^D=F]4z3!mp![^G,=C^D=F]2z |z3!mf![^G,=C^D=F]3!mp![^G,=C^D=F]2 z2!mf![^G,=C^D=F]4z2 |
+[=G,=C^D^A]3!mp![=G,=C^D^A]3!mf![=G,=C^D^A]4z3!mp![=G,=C^D^A]2z |z3!mf![=G,=C^D^A]3!mp![=G,=C^D^A]2 z2!mf![=G,=C^D^A]4z2 |[=G,^A,^D=F]3!mp![=G,^A,^D=F]3!mf![=G,^A,^D=F]4z3!mp![=G,^A,^D=F]2z |z3!mf![=G,^A,^D=F]3!mp![=G,^A,^D=F]2 z2!mf![=G,^A,^D=F]4z2 |
+[^G,=C^D=G]3!mp![^G,=C^D=G]3!mf![^G,=C^D=G]4z3!mp![^G,=C^D=G]2z |z3!mf![^G,=C^D=G]3!mp![^G,=C^D=G]2 z2!mf![^G,=C^D=G]4z2 |[^G,=C^D=F]3!mp![^G,=C^D=F]3!mf![^G,=C^D=F]4z3!mp![^G,=C^D=F]2z |z3!mf![^G,=C^D=F]3!mp![^G,=C^D=F]2 z2!mf![^G,=C^D=F]4z2 |
+[=G,=C^D^A]3!mp![=G,=C^D^A]3!mf![=G,=C^D^A]4z3!mp![=G,=C^D^A]2z |z3!mf![=G,=C^D^A]3!mp![=G,=C^D^A]2 z2!mf![=G,=C^D^A]4z2 |[=G,^A,^D=F]3!mp![=G,^A,^D=F]3!mf![=G,^A,^D=F]4z3!mp![=G,^A,^D=F]2z |z3!mf![=G,^A,^D=F]3!mp![=G,^A,^D=F]2 z2!mf![=G,^A,^D=F]4z2 |
+!mp![=F,,^G,]2=C2 ^D2=G2 ^d2=G2 ^D2=C2 |[=F,,^D]2=G2 ^d2=G2 ^D2=C2 ^G,2=C2 |[^C,,^G,]2=C2 ^D2=F2 ^d2=F2 ^D2=C2 |[^C,,^D]2=F2 ^d2=F2 ^D2=C2 ^G,2=C2 |
+[^G,,=G,]2=C2 ^D2^A2 ^d2^A2 ^D2=C2 |[^G,,^D]2^A2 ^d2^A2 ^D2=C2 =G,2=C2 |[^D,,=G,]2^A,2 ^D2=F2 ^d2=F2 ^D2^A,2 |[^D,,^D]2=F2 ^d2=F2 ^D2^A,2 =G,2^A,2 |
+!mf![^G,=C^D=F]3!mp![^G,=C^D=F]3!mf![^G,=C^D=F]4z3!mp![^G,=C^D=F]2z |z3!mf![^G,=C^D=F]3!mp![^G,=C^D=F]2 z2!mf![^G,=C^D=F]4z2 |[=G,^A,^D=G]3!mp![=G,^A,^D=G]3!mf![=G,^A,^D=G]4z3!mp![=G,^A,^D=G]2z |z3!mf![=G,^A,^D=G]3!mp![=G,^A,^D=G]2 z2!mf![=G,^A,^D=G]4z2 |
+[^G,=C^D=G]3!mp![^G,=C^D=G]3!mf![^G,=C^D=G]4z3!mp![^G,=C^D=G]2z |z3!mf![^G,=C^D=G]3!mp![^G,=C^D=G]2 z2!mf![^G,=C^D=G]4z2 |[=G,^A,=D^D]3!mp![=G,^A,=D^D]3!mf![=G,^A,=D^D]4z3!mp![=G,^A,=D^D]2z |z3!mf![=G,^A,=D^D]3!mp![=G,^A,=D^D]2 z2!mf![=G,^A,=D^D]4z2 |
+[^G,=C^D=G]3!mp![^G,=C^D=G]3!mf![^G,=C^D=G]4z3!mp![^G,=C^D=G]2z |z3!mf![^G,=C^D=G]3!mp![^G,=C^D=G]2 z2!mf![^G,=C^D=G]4z2 |[^G,=C^D=F]3!mp![^G,=C^D=F]3!mf![^G,=C^D=F]4z3!mp![^G,=C^D=F]2z |z3!mf![^G,=C^D=F]3!mp![^G,=C^D=F]2 z2!mf![^G,=C^D=F]4z2 |
+[=G,=C^D^A]3!mp![=G,=C^D^A]3!mf![=G,=C^D^A]4z3!mp![=G,=C^D^A]2z |z3!mf![=G,=C^D^A]3!mp![=G,=C^D^A]2 z2!mf![=G,=C^D^A]4z2 |[=G,^A,^D=F]3!mp![=G,^A,^D=F]3!mf![=G,^A,^D=F]4z3!mp![=G,^A,^D=F]2z |z3!mf![=G,^A,^D=F]3!mp![=G,^A,^D=F]2 z2!mf![=G,^A,^D=F]4z2 |
+!f![=F,,=F,^G,=C^D=G]16 |
+V:3 name="Lead guitar"
+%%MIDI program 29
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+z2!mp![=C=G]z7[=C=G]z5 |z2[=C=G]z5 [=C=G]z5[=C=G]2 |z2[=C=F]z7[=C=F]z5 |z2[=C=F]z5 [=C=F]z5[=C=F]2 |
+z2[=C^A]z7[=C^A]z5 |z2[=C^A]z5 [=C^A]z5[=C^A]2 |z2[^A,=F]z7[^A,=F]z5 |z2[^A,=F]z5 [^A,=F]z5[^A,=F]2 |
+!mf!=c6^G6 =G4 |=F10z2 ^G4 |^G6=F6 ^D4 |=C12 z4 |
+^D6=G6 ^A4 |=c10z2 ^d4 |=d6^A6 =G4 |=c16 |
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+z2!mp![=C=G]z7[=C=G]z5 |z2[=C=G]z5 [=C=G]z5[=C=G]2 |z2[=C=F]z7[=C=F]z5 |z2[=C=F]z5 [=C=F]z5[=C=F]2 |
+z2[=C^A]z7[=C^A]z5 |z2[=C^A]z5 [=C^A]z5[=C^A]2 |z2[^A,=F]z7[^A,=F]z5 |z2[^A,=F]z5 [^A,=F]z5[^A,=F]2 |
+[=F=c]16 |
+V:4 name="Growl"
+%%MIDI program 39
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+!f!=F,,6z!mf!=F,,3=F,,4=F,,2 |!f!=F,,3!mf!=F,,3=F,,6 z=C,3 |!f!^C,,6z!mf!^C,,3^C,,4^C,2 |!f!^C,,3!mf!^C,,3^C,,6 z^G,,3 |
+!f!^G,,6z!mf!^G,,3^G,,4^G,,2 |!f!^G,,3!mf!^G,,3^G,,6 z^D,,3 |!f!^D,,6z!mf!^D,,3^D,,4^D,,2 |!f!^D,,3!mf!^D,,3^D,,6 z^A,,3 |
+!f!=F,,6z!mf!=F,,3=F,,4=F,,2 |!f!=F,,3!mf!=F,,3=F,,6 z=C,3 |!f!^C,,6z!mf!^C,,3^C,,4^C,2 |!f!^C,,3!mf!^C,,3^C,,6 z^G,,3 |
+!f!^G,,6z!mf!^G,,3^G,,4^G,,2 |!f!^G,,3!mf!^G,,3^G,,6 z^D,,3 |!f!^D,,6z!mf!^D,,3^D,,4^D,,2 |!f!^D,,3!mf!^D,,3^D,,6 z^A,,3 |
+z16 |z16 |z16 |z16 |
+z16 |z16 |!mp!=C,,16 |!mf!=C,,16 |
+!f!^C,,6z!mf!^C,,3^C,,4^C,2 |!f!^C,,3!mf!^C,,3^C,,6 z^G,,3 |!f!^D,,6z!mf!^D,,3^D,,4^D,,2 |!f!^D,,3!mf!^D,,3^D,,6 z^A,,3 |
+!f!=F,,6z!mf!=F,,3=F,,4=F,,2 |!f!=F,,3!mf!=F,,3=F,,6 z=C,3 |!f!=C,,6z!mf!=C,,3=C,,4=C,2 |!f!=C,,3!mf!=C,,3=C,,6 z=G,,3 |
+!f!=F,,6z!mf!=F,,3=F,,4=F,,2 |!f!=F,,3!mf!=F,,3=F,,6 z=C,3 |!f!^C,,6z!mf!^C,,3^C,,4^C,2 |!f!^C,,3!mf!^C,,3^C,,6 z^G,,3 |
+!f!^G,,6z!mf!^G,,3^G,,4^G,,2 |!f!^G,,3!mf!^G,,3^G,,6 z^D,,3 |!f!^D,,6z!mf!^D,,3^D,,4^D,,2 |!f!^D,,3!mf!^D,,3^D,,6 z^A,,3 |
+!f!=F,,16 |
+V:5 name="Steel pan"
+%%MIDI program 114
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+z16 |z16 |z16 |z16 |
+!mf!^G2z!mp!=c2z=f2 !mf!^d2z!mp!=f2z=c2 |!mf!^d2z!mp!=f2z=c2 !mf!^G2z!mp!=c2z=f2 |!mf!=G2z!mp!^A2z=g2 !mf!^d2z!mp!=g2z^A2 |!mf!^d2z!mp!=g2z^A2 !mf!=G2z!mp!^A2z=g2 |
+!mf!^G2z!mp!=c2z=g2 !mf!^d2z!mp!=g2z=c2 |!mf!^d2z!mp!=g2z=c2 !mf!^G2z!mp!=c2z=g2 |!mf!=G2z!mp!^A2z^d2 !mf!=d2z!mp!^d2z^A2 |!mf!=d2z!mp!^d2z^A2 !mf!=G2z!mp!^A2z^d2 |
+!mf!^G2z!mp!=c2z=g2 !mf!^d2z!mp!=g2z=c2 |!mf!^d2z!mp!=g2z=c2 !mf!^G2z!mp!=c2z=g2 |!mf!^G2z!mp!=c2z=f2 !mf!^d2z!mp!=f2z=c2 |!mf!^d2z!mp!=f2z=c2 !mf!^G2z!mp!=c2z=f2 |
+!mf!=G2z!mp!=c2z^a2 !mf!^d2z!mp!^a2z=c2 |!mf!^d2z!mp!^a2z=c2 !mf!=G2z!mp!=c2z^a2 |!mf!=G2z!mp!^A2z=f2 !mf!^d2z!mp!=f2z^A2 |!mf!^d2z!mp!=f2z^A2 !mf!=G2z!mp!^A2z=f2 |
+!mf!=g16 |
+V:6 name="Drums"
+%%MIDI program 0
+!p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z |!p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z |!p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z |!p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z !p!^F,,z!pp!^F,,z |
+!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p!^F,,z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z |!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p!^F,,z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z |!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p!^F,,z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z |!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p![=D,,^F,,]=D,,!mp![=D,,^F,,]=D,, !mf![^C,,=D,,^F,,]=D,,!f![=D,,^F,,]!ff!=D,, |
+[=C,,^F,,^C,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!mp!^F,,z |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!f![=D,,^F,,^A,,]!pp!=D,, |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!mp!^F,,z |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!f![=D,,^F,,^A,,]!pp!=D,, |
+!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!mp!^F,,z |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!f![=D,,^F,,^A,,]!pp!=D,, |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!mp!^F,,z |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!f!=C,, [=D,,^F,,]!pp!=D,,!ff![=C,,^F,,=A,,]!f!=A,, !ff![=D,,^F,,]!f!=G,,[=D,,^F,,^A,,]=D,, |
+!ff![=C,,^F,,^C,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!mp!^F,,z |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!f![=D,,^F,,^A,,]!pp!=D,, |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!mp!^F,,z |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!f![=D,,^F,,^A,,]!pp!=D,, |
+!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!mp!^F,,z |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!f![=D,,^F,,^A,,]!pp!=D,, |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,]z [=D,,^F,,]z!mp!^F,,z |!ff![=C,,^F,,]z!mp!^F,,z !ff![=D,,^F,,]z!mp!^F,,!f!=C,, [=D,,^F,,]!pp!=D,,!ff![=C,,^F,,=A,,]!f!=A,, !ff![=D,,^F,,]!f!=G,,[=D,,^F,,^A,,]=D,, |
+!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p!^F,,z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z |!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p!^F,,z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z |!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p!^F,,z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z |!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p!^F,,z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z |
+!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p!^F,,z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z |!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p!^F,,z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z |!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p!^F,,z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z |!mf![=C,,^F,,]z!pp!^F,,z !mp![^C,,^F,,]z!pp!^F,,z !p![=D,,^F,,]=D,,!mp![=D,,^F,,]=D,, !mf![^C,,=D,,^F,,]=D,,!f![=D,,^F,,]!ff!=D,, |
+[=C,,^F,,^C,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!mf![^F,,^D,]z |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!f![=D,,^F,,^A,,^D,]!pp!=D,, |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!mf![^F,,^D,]z |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!f![=D,,^F,,^A,,^D,]!pp!=D,, |
+!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!mf![^F,,^D,]z |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!f![=D,,^F,,^A,,^D,]!pp!=D,, |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!mf![^F,,^D,]z |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!f!=C,, [=D,,^F,,]!pp!=D,,!ff![=C,,^F,,=A,,^D,]!f!=A,, !ff![=D,,^F,,]!f!=G,,[=D,,^F,,^A,,^D,]=D,, |
+!ff![=C,,^F,,^C,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!mf![^F,,^D,]z |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!f![=D,,^F,,^A,,^D,]!pp!=D,, |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!mf![^F,,^D,]z |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!f![=D,,^F,,^A,,^D,]!pp!=D,, |
+!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!mf![^F,,^D,]z |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!f!=C,, ^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!f![=D,,^F,,^A,,^D,]!pp!=D,, |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!pp!=D,, !f!^F,,!pp!=D,,!ff![=C,,^F,,^D,]z [=D,,^F,,]z!mf![^F,,^D,]z |!ff![=C,,^F,,]z!mf![^F,,^D,]z !ff![=D,,^F,,]z!mf![^F,,^D,]!f!=C,, [=D,,^F,,]!pp!=D,,!ff![=C,,^F,,=A,,^D,]!f!=A,, !ff![=D,,^F,,]!f!=G,,[=D,,^F,,^A,,^D,]=D,, |
+!ff![=C,,^C,]16 |`,
 ];
