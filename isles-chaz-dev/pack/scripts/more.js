@@ -630,6 +630,7 @@ const MORE = (() => {
       ),
     );
   };
+  MODELS.forgets(n => FIT.delete(n));
   return {
     FOODS,
     BUFFS,

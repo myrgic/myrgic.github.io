@@ -10,6 +10,9 @@ const ICONS = (() => {
     env = null;
   const EMPTY = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
     ICON = new Map(),
+    forget = n => {
+      for (const k of [...ICON.keys()]) if (k.startsWith(n)) ICON.delete(k);
+    },
     icon = (n, px = 64) => {
       const k = n + px;
       let u = ICON.get(k);
@@ -92,5 +95,11 @@ const ICONS = (() => {
     x.putImageData(d, 0, 0);
     return c.toDataURL();
   };
-  return { start: q => void (H = q), icon, portrait, clear, has: (n, px = 64) => ICON.has(n + px) };
+  return {
+    start: q => ((H = q), MODELS.forgets(forget)),
+    icon,
+    portrait,
+    clear,
+    has: (n, px = 64) => ICON.has(n + px),
+  };
 })();

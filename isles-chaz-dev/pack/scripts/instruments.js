@@ -1111,6 +1111,7 @@ const INSTR = (() => {
     g.putImageData(SMALL.get(kind), 0, 0);
     return c;
   };
+  MODELS.forgets(n => WHO.delete(n));
   return {
     KINDS,
     NAME: Object.fromEntries(KINDS.map(k => [k.id, k.name])),

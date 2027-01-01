@@ -327,8 +327,9 @@ const CRITTERS = (() => {
     for (const p of places[pack] || []) delete BUGDATA.wild[p];
     delete places[pack];
   };
-  const add = (pack, book, S) => {
-    const bad = check(pack, book);
+  // shapes: whose shapes are there under another name than their own (packs.js, drawnAs)
+  const add = (pack, book, S, shapes) => {
+    const bad = check(pack, book, shapes);
     if (bad.length) return bad;
     drop(pack);
     const moves = book.moves || {},

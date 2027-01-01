@@ -1163,6 +1163,7 @@ const SWIM = (() => {
       [-1, 1],
       [0, 1e6],
     ];
+  MODELS.forgets(() => HANG.clear());
   return {
     // (something large went through the top of the water there)
     burst: (x, z, big) => splash(x, z, big),

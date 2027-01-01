@@ -516,6 +516,7 @@ const TOGETHER = (() => {
     const p = people.get(i);
     if (!p) return;
     people.delete(i);
+    if (role === "host" && p.c && ![...people.values()].some(o => o.c && o.c.id === p.c.id)) MADE.part(p.c.id);
     LOG.write("friend", p.who + " is gone.");
     GUESTS.gone(i);
     CHESS.gone(i);

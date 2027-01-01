@@ -469,7 +469,12 @@ const MADE = (() => {
   const looks = new Map(), // id: what they were made of
     lookOf = q => JSON.stringify([q.body, q.head, q.pal, q.model, q.mesh, q.tall]);
   const know = (q, again) => {
-    if (Object.hasOwn(HD_MONS, q.id) && !again) return;
+    MODELS.wanted(q.id);
+    if (Object.hasOwn(HD_MONS, q.id)) {
+      // (a friend's pack has them in another look than the last time)
+      if (!again && (!looks.has(q.id) || looks.get(q.id) === lookOf(q))) return;
+      if (!again) MODELS.forget(q.id);
+    }
     looks.set(q.id, lookOf(q));
     const { G, D } = dress(q);
     MODELS.built(q.id, G, D);
@@ -527,6 +532,8 @@ const MADE = (() => {
     if (!q || typeof q !== "object") return null;
     const had = who(q.id);
     if (had) return had;
+    // (nobody is called what a model of the game's own is called: a chess piece)
+    if (Object.hasOwn(HD_MONS, q.id) && !looks.has(q.id)) return null;
     if (strange.size >= MOST.strange) return null;
     // (their model comes in a message of its own: whoever is known is never changed, so they are waited for)
     if (q.m === 1 && !q.model) return null;
@@ -539,8 +546,15 @@ const MADE = (() => {
     strange.set(c.id, c);
     return c;
   };
+  // a friend's character whom nobody has any more: what they look like may go
+  const part = id => {
+    if ((worn1 && worn1.id === id) || !strange.delete(id) || folk.has(id)) return;
+    // (only what was made here for somebody, and never a model of the game's own)
+    if (looks.has(id)) MODELS.leave(id);
+  };
   // one of ours in other colours, or a shape of somebody's own, under another name: for what comes with a pack. colours: the one that is most seen first. False if there is no such thing
   const guise = (id, { like, colours = [], model, tall }) => {
+    MODELS.wanted(id);
     if (Object.hasOwn(HD_MONS, id)) return true;
     if (!model && !monModel(like)) return false;
     const q = { body: like, head: like, model, tall, pal: {} };
@@ -828,7 +842,7 @@ const MADE = (() => {
   };
   // here: I was at home all the time. It is my own sea that lies here, and an island a friend has brought waits for its moment (fleet.js)
   const home = here => {
-    strange.clear();
+    for (const id of strange.keys()) part(id);
     if (worn1) strange.set(worn1.id, worn1);
     tries = 0;
     over = false;
@@ -2130,8 +2144,8 @@ const MADE = (() => {
     reside,
     knows: id => typeof id === "string" && (folk.has(id) || strange.has(id)),
     called: id => (who(id) || {}).name,
-    // is somebody still drawn as they were before their pack changed? So they are until the page is loaded again: the engine keeps too much by their id, which is in saves and goes to friends
-    behind: id => !!who(id) && looks.has(id) && looks.get(id) !== lookOf(who(id)),
+    // whoever was over as one of theirs has gone home, and nobody else is here as them
+    part,
     tame: id => !!(who(id) || {}).pet,
     says: id => (who(id) || { says: spoken.get(id) || [] }).says,
     // for whoever builds without the page

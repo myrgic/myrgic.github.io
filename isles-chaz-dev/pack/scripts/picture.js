@@ -278,6 +278,16 @@ const PICTURE = (() => {
   };
   // all of it into the picture
   const pour = (s, out) => {
+    // (what a friend's visit left behind goes once nobody is that any more)
+    MODELS.seen(
+      s.mons,
+      H.T,
+      n =>
+        BUGS.on ||
+        [A.st.me, ...A.st.herd, ...(AWAY.kept ? AWAY.kept.herd : [])].some(
+          b => b.name === n || (b.rider && b.rider.name === n),
+        ),
+    );
     if (!GAZE.on) STROLL.scene(out);
     // (sat down, or at something that has its own camera: what stands about there is what one came for)
     if (s.hole && s.hole.knee && (USES.on || CARDTABLE.on || CHESS.on)) s.hole.keep = 60;

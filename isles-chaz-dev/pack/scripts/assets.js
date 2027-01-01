@@ -1,6 +1,6 @@
 // What looks there are, who brought them and what they are made of: the command `assets` of Developer mode. It is worked out anew each time from the packs that are on, and it changes nothing and keeps nothing.
 //   ASSETS.list()          the registry: [{kind, pack, word, from, id, name, uses, own}]. from: a layer of stack.js, "yours" or "lent"; id: as saves and friends have it; name: what it is drawn by (packs.js); uses: the models of ours it is made of; own: it has a shape of its own
-//   ASSETS.left(L)         names that are drawn by nothing any more: what a visit has left behind
+//   ASSETS.left()          names that nobody has any more: what a visit has left behind, until it is let go of (models.js)
 //   ASSETS.content(name)   what tells its shape from every other, or null. The same for two that are one shape in other colours
 //   ASSETS.alike()         an index, by content: [[names with one shape]], where there is more than one
 //   ASSETS.users(L)        an index, by what is used: {model: [entries]}
@@ -59,10 +59,7 @@ const ASSETS = (() => {
     return L;
   };
   const plain = n => n.replace(/_shiny$/, "");
-  const left = L => {
-    const now = new Set(L.map(q => q.name));
-    return Object.keys(HD_MONS).filter(n => /^[a-z][a-z0-9-]*:[^:]+$/.test(n) && !now.has(plain(n)));
-  };
+  const left = () => MODELS.leaving.filter(n => plain(n) === n);
   // (one that was put together in the game has nothing packed: it is known by what it was opened to)
   const content = n => {
     const D = has(HD_MONS, n) && HD_MONS[n],
@@ -112,8 +109,11 @@ const ASSETS = (() => {
       " " +
       q.word +
       (q.own ? ", a shape of its own" : q.uses.length ? ", made of " + q.uses.join(" and ") : "") +
-      (q.name ? ", drawn as " + q.name + ", " + state(q.name) : q.kind === "island" || q.kind === "part" ? "" : ", not in the game") +
-      (q.kind === "character" && MADE.behind(q.id) ? ", still as they looked before the pack changed, until the page is loaded again" : ""); // prettier-ignore
+      (q.name
+        ? ", drawn as " + q.name + ", " + state(q.name)
+        : q.kind === "island" || q.kind === "part"
+          ? ""
+          : ", not in the game");
   const all = () => {
     const L = list(),
       names = Object.keys(HD_MONS),
@@ -121,7 +121,7 @@ const ASSETS = (() => {
       open = names.filter(n => opened(n)),
       bytes = open.reduce((s, n) => s + opened(n, seen), 0),
       card = ISLES.api.R.profileCounts ? ISLES.api.R.profileCounts() : null,
-      old = left(L);
+      old = left();
     return [
       "What there is, by pack:",
       ...packs().map(([from, p]) => {
@@ -130,7 +130,7 @@ const ASSETS = (() => {
       }),
       "Found in it: " + some(alike().length, "shape") + " that more than one name has (assets twice).",
       "Made so far: " + open.length + " of " + some(names.length, "model") + " opened, " + MB(bytes) + (card ? ". On the graphics card " + some(card.modelCacheEntries, "model") + " and " + some(card.paletteCacheEntries, "palette") : "") + ".", // prettier-ignore
-      ...(old.length ? ["Left behind by a visit, until the page is loaded again: " + old.join(", ") + "."] : []),
+      ...(old.length ? ["Left behind by a visit, and gone in a moment: " + old.join(", ") + "."] : []),
       "More: assets PACK, or assets MODEL.",
     ];
   };

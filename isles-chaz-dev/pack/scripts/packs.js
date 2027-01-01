@@ -780,14 +780,17 @@ const PACKS = (() => {
           look = own ? { shape: own, turn } : { like, colours, model, turn }, // (turn: the shiny one's colours)
           n = drawnAs(k, look);
         as.set(k, n);
+        MODELS.wanted(n);
+        MODELS.wanted(n + "_shiny");
         if (!own) MADE.guise(n, { like, colours, model });
         else if (!has(HD_MONS, n)) MESHES.put(n, own);
       }
-      const bad = CRITTERS.add(p.id, bookOf(p, own).book, bugs);
+      const there = (p.critters || []).map(q => q.id).filter(w => has(HD_MONS, as.get(p.id + ":" + w))),
+        bad = CRITTERS.add(p.id, bookOf(p, own).book, bugs, there);
       if (bad.length) LOG.write("pack", "The critters of " + p.name + " stay out: " + bad[0], { id: p.id });
       else {
         for (const [k, n] of as) if (n !== k) CRITTERS.KINDS[k].as = n;
-        L.push([null, p.id]);
+        L.push([null, p.id, [...as.values()]]);
       }
     }
     return L;
@@ -805,16 +808,20 @@ const PACKS = (() => {
     return "";
   };
   // a friend's critters go once no battle needs them any more. Those I caught over there wait in my save for the pack (CRITTERS.heal)
-  const goodbye = id => {
+  const goodbye = (id, names) => {
     if (guests.some(q => q.pack.id === id)) return; // (over there again meanwhile)
-    if (BUGS.on) return void setTimeout(goodbye, 500, id);
+    if (BUGS.on) return void setTimeout(goodbye, 500, id, names);
     CRITTERS.remove(id, H.S.bugs);
+    for (const n of names) for (const k of [n, n + "_shiny"]) MODELS.leave(k);
   };
   const giveBack = () => {
     guests = [];
-    for (const [L, q] of lent)
-      if (!L) goodbye(q);
-      else if (L.includes(q)) L.splice(L.indexOf(q), 1);
+    for (const [L, q, names] of lent)
+      if (!L) goodbye(q, names);
+      else if (L.includes(q)) {
+        L.splice(L.indexOf(q), 1);
+        MODELS.leave(q.as);
+      }
     lent = [];
   };
 
