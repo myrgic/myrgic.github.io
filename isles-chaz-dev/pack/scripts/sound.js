@@ -596,6 +596,8 @@ const SOUND = (() => {
       ])
         note(98 * q, 5.5, v, {});
     },
+    // a bicycle's bell
+    ring = () => [0, 0.09, 0.3, 0.39].forEach((at, i) => note(i % 2 ? 2489 : 2217, 0.5, 0.03, { at })),
     chimes = () => [784, 659.3, 523.3].forEach((hz, i) => note(hz, 1.4, 0.035, { at: i * 0.34 })),
     // each of the seven is one note higher, and those before it sound with it
     voice = n => {
@@ -842,6 +844,7 @@ const SOUND = (() => {
     pop: safe(pop, "ui"),
     toll: safe(toll, "air"),
     chimes: safe(chimes, "air"),
+    ring: safe(ring),
     voice: safe(voice, "say"),
     hit: safe(hit),
     drop: safe(dropped),

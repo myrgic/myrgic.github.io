@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "e9d8a43"
+  "commit": "01b0b74"
  },
  "files": [
   {
@@ -105,8 +105,8 @@
   {
    "path": "models/locals.json",
    "mediaType": "application/json",
-   "bytes": 774459,
-   "sha256": "42acd5d0749818ceb957e32d1cbe36eaa6b24d9f1d367958ef1708289319377e",
+   "bytes": 792980,
+   "sha256": "e43ede393af9d0137233000a5d9ffcc770c4755c126f01d5abd6926fec151f46",
    "annotations": {}
   },
   {
@@ -138,13 +138,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-better-map/better-map.webp",
-   "mediaType": "image/webp",
-   "bytes": 18892,
-   "sha256": "569b8d4128ba59cd654d2aa0bfd335b4d5443b4acdc93a45da0a59634f98defc",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-30-a-hat-on-your-drawing/a-hat-on-your-drawing.webp",
    "mediaType": "image/webp",
    "bytes": 61152,
@@ -166,17 +159,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-30-click-and-you-go-there/click-and-you-go-there.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 1261863,
-   "sha256": "8a00b492a15419c60188058116ae2844473be444db56a3f573d203c531e981ff",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-click-and-you-go-there/click-and-you-go-there.webp",
+   "path": "news/2026-12-30-hips-and-feet-in-vr/hips-and-feet-in-vr.webp",
    "mediaType": "image/webp",
-   "bytes": 30696,
-   "sha256": "acd2b3f94f687bb83b3da25cec98c74855069224968187e6a01532a7eb984fe8",
+   "bytes": 66196,
+   "sha256": "84778b1be0d0f092e4d3714dddf1e2c6f31e18b58db997038e592b7c8220b566",
    "annotations": {}
   },
   {
@@ -236,10 +222,24 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
+   "path": "news/2026-12-30-let-an-agent-in/let-an-agent-in.webp",
    "mediaType": "image/webp",
-   "bytes": 27936,
-   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
+   "bytes": 62382,
+   "sha256": "feec6a5c21cdfd24cb05d475ab1f2806f67549c5b1cf75dce3d08f8073c83915",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-your-own-sound-system/your-own-sound-system-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 33696,
+   "sha256": "ac21fa2fed8e9b6c5b46ceabb218b592ec0d133be5609b67ab3b8d220729a239",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-your-own-sound-system/your-own-sound-system.webp",
+   "mediaType": "image/webp",
+   "bytes": 46098,
+   "sha256": "be78f7799bc34989d1f37fb20d4b736624bd2483dfc7c9fc5c671e2541029193",
    "annotations": {}
   },
   {
@@ -422,6 +422,20 @@
    "mediaType": "image/webp",
    "bytes": 36976,
    "sha256": "2b30e68e60c7834bd449dc2835d65d397caeb41acd11233e09598c42a25a8792",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 1093522,
+   "sha256": "282c51acd8cda60121c3790a0276cbf0be93bbd8c3c5f21ce6735812e4085b02",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.webp",
+   "mediaType": "image/webp",
+   "bytes": 32076,
+   "sha256": "eabce3bbc00775f2ef537b2765ae0908df2c65f36769ea5dd05f54c34a1009d3",
    "annotations": {}
   },
   {
@@ -1056,8 +1070,8 @@
   {
    "path": "scripts/ferry.js",
    "mediaType": "text/javascript",
-   "bytes": 25387,
-   "sha256": "2a0607329e09a28dbf411de0683fd8ace883c6fda8e8e0f4248a099d5914c29d",
+   "bytes": 37347,
+   "sha256": "8ddda02d6cbf199be7cc80c28ad36918367f41e69f7d05277775bee8269d89c3",
    "annotations": {
     "order": 198
    }
@@ -2289,8 +2303,8 @@
   {
    "path": "scripts/sound.js",
    "mediaType": "text/javascript",
-   "bytes": 35671,
-   "sha256": "16cf1e3432739a96505f79027dd9a4be85a956c9ca2fc5dda175cda63c6b4fc4",
+   "bytes": 35821,
+   "sha256": "810a63ce52a3e65e647bed1ca2e2705501979fde7538b5dd664d59acb1de7945",
    "annotations": {
     "order": 132
    }
@@ -2880,8 +2894,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 129917,
-   "sha256": "31f856ed3a66fdd173c2fb5e867c7e27f36bdad1b7dad2f366680e68330050a0",
+   "bytes": 130771,
+   "sha256": "0feec3e7cd97761fe67629c2334ad5109bbac35ea201bd98da3ea10016398e19",
    "annotations": {}
   },
   {
