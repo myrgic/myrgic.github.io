@@ -185,6 +185,7 @@ const BOOK = (() => {
     return b;
   };
   // what: which of those on that page, where one of them has a page of its own (bag.js)
+  const LEFT = new Map(); // how far down each page of Settings was left
   const show = (t, what) => {
     if (!$("lost").hidden) return; // (a book would lie over the only button there is)
     // (the Journal opens where it was left)
@@ -283,7 +284,8 @@ const BOOK = (() => {
       b.showModal();
       SOUND.ui("open");
     }
-    p.scrollTop = 0; // (a shut book doesn't scroll: only now)
+    // (a shut book doesn't scroll: only now. Settings are as they were left, each page of them for itself, unless one comes for something on it)
+    p.scrollTop = SETS[t] && !what ? LEFT.get(t) || 0 : 0;
     // (the keyboard and the controller go on from the tab that is open, and where there are none from the top of the page)
     const first = b.open && document.body.classList.contains("padded") && p.querySelector("[data-first]");
     if (first) first.focus({ preventScroll: true });
@@ -298,6 +300,14 @@ const BOOK = (() => {
     start(h) {
       H = h;
       A = h.api;
+      const p = $("page");
+      p.addEventListener(
+        "scroll",
+        () => {
+          if ($("book").open && SETS[p.dataset.tab]) LEFT.set(p.dataset.tab, p.scrollTop);
+        },
+        { passive: true },
+      );
     },
     show,
     fresh,
