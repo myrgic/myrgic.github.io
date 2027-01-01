@@ -319,62 +319,191 @@ const MOUTH = (function make() {
     chest: 0.25,
     tin: 0,
   };
+  // Little words as they are said in passing, which is not how they are said alone. Before a vowel some are fuller: [before a consonant, before a vowel]
+  const PASSING = { a: ["AX0"], an: ["AX0 N"], the: ["DH AX0", "DH IY0"], to: ["T AX0", "T UW0"], and: ["AX0 N D"], of: ["AX0 V"], for: ["F ER0"] }, // prettier-ignore
+    WH = /^(what|who|whose|where|when|why|which|how|what's|who's|where's|how's|why's)$/;
+  const passing = W =>
+    W.map((w, i) => {
+      const q = w.p && w.weak && Object.hasOwn(PASSING, w.w) ? PASSING[w.w] : null,
+        next = W[i + 1];
+      // (not where a phrase ends on it: "what are you looking at?". And "that" before a pause or another little word is the thing itself)
+      if (!q || !next || next.stop || !i || (w.w === "that" && next.weak)) return w;
+      // (for singing and for whoever asks, the words stay as they are)
+      return Object.assign({}, w, { p: (/\d/.test(next.p[0] || "") && q[1] ? q[1] : q[0]).split(" ") });
+    });
+  const HARD = /^(P|T|K|CH)$/,
+    SOFT = /^(B|D|G|JH)$/,
+    AIRY = /^(F|TH|S|SH|HH)$/,
+    BUZZ = /^(V|DH|Z|ZH)$/,
+    NASAL = /^(M|N|NG)$/,
+    // where the second resonance sets out from behind a consonant: partly the consonant's own place, partly that of the vowel, for the mouth is on its way there already
+    FROM2 = { lips: [0.36, 430], tongue: [0.2, 1400], teeth: [0.25, 1050] },
+    WHERE = { P: "lips", B: "lips", M: "lips", F: "lips", V: "lips", T: "tongue", D: "tongue", N: "tongue", S: "tongue", Z: "tongue", DX: "tongue", TH: "teeth", DH: "teeth" }; // prettier-ignore
   // ---- what the mouth does, step by step: [{f: resonances, v: voice, a: breath, hiss, p: how high, in half tones}]
-  const moves = (W, c) => {
-    const V = Object.assign({}, VOWELS, accent(W, c.from)),
+  const moves = (W0, c) => {
+    const W = passing(W0),
+      V = Object.assign({}, VOWELS, accent(W, c.from)),
       S = [],
       F = [];
-    W.forEach((w, i) => {
-      if (w.stop) return void S.push({ rest: 1, ms: /[.!?]/.test(w.stop) ? 260 : 130 });
-      const end = !W[i + 1] || W[i + 1].stop ? (W[i + 1] || { stop: "." }).stop : "";
-      w.p.forEach((x, j) => {
-        const n = x.replace(/\d/, ""),
-          heavy = /1/.test(x) && !w.weak;
-        if (V[n]) {
-          const last = end && !w.p.slice(j + 1).some(y => /\d/.test(y)),
-            [a, b, ms] = V[n];
-          S.push({ vowel: 1, a, b: b || a, ms: ms * (heavy ? 1.12 : /0/.test(x) || w.weak ? 0.78 : 1) * (last ? 1.4 : 1), heavy, end: last ? end : "" }); // prettier-ignore
-        } else if (REST[n]) S.push(Object.assign({ n, last: j === w.p.length - 1 }, REST[n]));
-      });
+    let h = 7;
+    for (const w of W) for (const x of w.w || w.stop || "") h = (Math.imul(h, 31) + x.charCodeAt(0)) | 0;
+    const dice = () => ((h = (Math.imul(h, 1664525) + 1013904223) | 0) >>> 0) / 4294967296;
+    // ---- phrases: from one stop to the next. The last word in each that means something carries it
+    const said = []; // {a, b: its words, stop, wh}
+    for (let a = 0; a < W.length;) {
+      let b = a;
+      while (b < W.length && !W[b].stop) b++;
+      if (b > a) {
+        let head = -1,
+          run = 0;
+        for (let i = a; i < b; i++) {
+          W[i].lift = 0;
+          if (W[i].weak || !W[i].p.some(x => /1/.test(x))) {
+            run = 0;
+            continue;
+          }
+          head = i;
+          // (of several in a row every other one is passed over lightly)
+          W[i].lift = ++run % 2 ? 0.75 + 0.4 * dice() : 0.3 + 0.25 * dice();
+        }
+        if (head < 0) head = b - 1;
+        W[head].head = true;
+        said.push({
+          a,
+          b,
+          stop: (W[b] || { stop: "." }).stop,
+          wh: WH.test(W[a].w) || (b > a + 1 && WH.test(W[a + 1].w)),
+        });
+      }
+      a = b + 1;
+    }
+    // ---- how long each sound is
+    said.forEach((P, pi) => {
+      for (let i = P.a; i < P.b; i++) {
+        const w = W[i],
+          L = w.p.map(x => x.replace(/\d/, "")),
+          at = w.p.map((x, j) => (/\d/.test(x) ? j : -1)).filter(j => j >= 0),
+          end = at.at(-1),
+          close = i === P.b - 1,
+          many = at.length > 2 ? 0.84 : at.length > 1 ? 0.93 : 1,
+          heavy = at.find(j => /1/.test(w.p[j]));
+        L.forEach((n, j) => {
+          const final = close && j >= (end ?? 0),
+            before = L[j - 1],
+            after = L[j + 1],
+            base = { w: i, phrase: pi, final };
+          if (V[n]) {
+            const strong = j === heavy && !w.weak,
+              full = /1/.test(w.p[j]),
+              // (the same vowel is shorter before a T than before a D, most of all at the end)
+              shut = HARD.test(after) ? 0.85 : AIRY.test(after) ? 0.93 : BUZZ.test(after) ? 1.12 : SOFT.test(after) ? 1.07 : NASAL.test(after) ? 1.0 : after ? 1 : 1.08, // prettier-ignore
+              [a, b, ms] = V[n],
+              ease = strong ? 0 : full ? 0.04 : 0.1, // (how far it is let slip towards no vowel at all)
+              slip = f => f.map((x, k) => x + ([500, 1450, 2500][k] - x) * ease);
+            S.push({ ...base, n, vowel: 1, a: slip(a), b: slip(b || a), turns: !!b, strong, v: strong ? 1 : full ? 0.95 : 0.88, ms: ms * (strong ? 1.14 : full ? 0.92 : 0.76) * many * (final ? shut * 1.38 : 1 + (shut - 1) * 0.6) }); // prettier-ignore
+          } else if (REST[n]) {
+            const cluster = (before && !V[before]) || (after && !V[after]),
+              dark = n === "L" && !(after && V[after]),
+              k = (cluster ? 0.8 : 1) * (j === 0 ? 1.08 : 0.94) * (final ? 1.22 : 1) * (w.weak ? 0.86 : 1);
+            S.push({ ...base, n, k, first: !j || j === heavy - 1, last: j === L.length - 1, ...REST[n], ...(dark ? { f: [410, 830, 2700] } : null) }); // prettier-ignore
+          }
+        });
+      }
+      S.push({ rest: 1, phrase: pi, ms: pi === said.length - 1 ? 90 : /[.!?]/.test(P.stop) ? 300 : 150 });
     });
-    const many = S.filter(s => s.vowel).length,
-      put = (ms, f) => {
-        const n = Math.max(1, Math.round(ms / 5 / c.speed));
-        for (let i = 0; i < n; i++) F.push(f(n > 1 ? i / (n - 1) : 0));
-      };
-    let was = [500, 1500, 2500],
-      k = 0;
+    const put = (ms, f) => {
+      const n = Math.max(1, Math.round((ms * 1.13) / 5 / c.speed));
+      for (let i = 0; i < n; i++) F.push(f(n > 1 ? i / (n - 1) : 0));
+    };
+    const marks = said.map(() => ({ from: -1, to: 0, L: [] }));
+    let was = [500, 1500, 2500];
     S.forEach((s, i) => {
+      const M = marks[s.phrase],
+        t0 = F.length;
       if (s.rest) return put(s.ms, () => ({ f: was, v: 0, a: 0 }));
+      if (M.from < 0) M.from = t0;
       if (s.vowel) {
-        const u = many > 1 ? k / (many - 1) : 0;
-        k++;
+        // (one that turns into another goes late and quickly if it is short, and takes its time if it is long)
         put(s.ms, t => {
-          const q = clamp((t - 0.25) / 0.65, 0, 1);
-          // the tune of a sentence: a little down all the way, up on what has weight, and its end by how it ends
-          let p = 1.6 - 3.4 * u + (s.heavy ? 2.6 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.1)) : 0);
-          p += { ".": -4 * t, "!": 3 * Math.sin(Math.PI * t) - 3 * t, "?": 8 * t, ",": 2 * t }[s.end] || 0;
-          return { f: s.a.map((x, j) => x + (s.b[j] - x) * q), v: 1, a: c.breath, p: p * c.range };
+          const q = s.turns ? clamp((t - 0.22) / 0.62, 0, 1) : t;
+          return { f: s.a.map((x, j) => x + (s.b[j] - x) * q), v: s.v, a: c.breath * (s.final ? 1 + t : 1) };
         });
         was = s.b;
+        M.L.push({ a: t0, b: F.length, s });
+        M.to = F.length;
         return;
       }
-      let next = was;
-      for (let j = i + 1; j < S.length && j < i + 4; j++) if (S[j].vowel) { next = S[j].a; break; } // prettier-ignore
+      const near = S.slice(i + 1, i + 4).find(q => q.vowel),
+        next = near ? near.a : was,
+        to = WHERE[s.n] && FROM2[WHERE[s.n]],
+        // (between two vowels it belongs to both of them)
+        by = S[i + 1] && S[i + 1].vowel ? next : was,
+        own = s.f && to ? [s.f[0], by[1] * to[0] + to[1], s.f[2] * 0.7 + by[2] * 0.3] : s.f;
       if (s.stop) {
-        // (where the tongue shuts for a K goes by the vowel after it)
-        const f = s.back ? [s.f[0], clamp(next[1] * 1.05, 1480, 2300), 2300] : s.f,
-          b = s.back ? [f[1] * 0.88, f[1] * 1.3, s.burst[2] * 1.3] : s.burst;
-        put(s.stop * (s.last ? 0.85 : 1), () => ({ f, v: s.bar || 0, a: 0 }));
-        put(s.open || (s.back ? 26 : 16), t => ({ f, v: 0, a: 0.1, hiss: [b[0], b[1], b[2] * (1 - 0.45 * t)] }));
-        if (s.ah && !(i && S[i - 1].n === "S"))
-          put(s.ah * (s.last ? 0.6 : 1), t => ({ f: f.map((x, j) => x + (next[j] - x) * t * 0.8), v: 0, a: 0.42 * (1 - t * 0.4) })); // prettier-ignore
+        const then = S[i + 1],
+          f = s.back ? [s.f[0], clamp(by[1] * 1.05, 1480, 2300), by[1] > 1700 ? 2650 : 2250] : own,
+          b = s.back ? [f[1] * 0.88, f[1] * 1.3, s.burst[2] * 1.3] : s.burst,
+          // (before another that shuts the mouth it isn't let go of: "hat box")
+          held = s.last && then && !then.rest && (then.stop || NASAL.test(then.n)) && !s.open;
+        put(s.stop * s.k * (held ? 1.25 : 1), t => ({ f, v: (s.bar || 0) * (1 - 0.5 * t), a: 0 }));
+        if (!held) {
+          const soft = s.final && then && then.rest ? 0.55 : 1;
+          put(s.open ? s.open * s.k : s.back ? 26 : 15, t => ({ f, v: 0, a: 0.1, hiss: [b[0], b[1], b[2] * soft * (1 - 0.45 * t)] })); // prettier-ignore
+          if (s.ah && !(i && S[i - 1].n === "S" && S[i - 1].w === s.w))
+            put(s.ah * (s.first && !W[s.w].weak ? 1.08 : 0.55), t => ({ f: f.map((x, j) => x + (next[j] - x) * t * 0.85), v: 0, a: 0.42 * (1 - t * 0.4) * soft })); // prettier-ignore
+        }
         was = f;
         return;
       }
-      const f = s.f || next;
-      put(s.ms, t => ({ f, v: s.trill ? s.v * (0.55 + 0.45 * Math.cos(t * 2 * Math.PI * 2)) : s.v, a: s.a || 0, hiss: s.hiss, nose: s.nose })); // prettier-ignore
+      const f = own || next;
+      put(s.ms * s.k, t => ({ f, v: s.trill ? s.v * (0.55 + 0.45 * Math.cos(t * 2 * Math.PI * 2)) : s.v, a: s.a || 0, hiss: s.hiss, nose: s.nose })); // prettier-ignore
       was = f;
+      M.to = F.length;
+    });
+    // ---- the tune of it. Each phrase begins anew, a little lower than the one before, and comes down as it goes; what means something stands out of that; and the last of those carries how it is meant
+    said.forEach((P, pi) => {
+      const M = marks[pi];
+      if (M.from < 0) return;
+      const long = M.to - M.from || 1,
+        top = 1.9 - 0.7 * (pi % 4),
+        line = f => top - 3.2 * clamp((f - M.from) / long, 0, 1),
+        asks = P.stop === "?" && !P.wh,
+        T = [[M.from, line(M.from)]], // prettier-ignore
+        heads = M.L.filter(q => q.s.strong || W[q.s.w].head),
+        core = heads.filter(q => W[q.s.w].head).at(-1) || M.L.at(-1);
+      for (const q of heads) {
+        const mid = q.a + (q.b - q.a) * 0.5;
+        if (q === core) break;
+        const up = 2.5 * W[q.s.w].lift;
+        T.push([q.a - 4, line(q.a) + up * 0.15], [mid, line(mid) + up], [q.b + 10, line(q.b) + up * 0.1]);
+      }
+      if (core) {
+        const { a, b } = core,
+          mid = a + (b - a) * 0.38,
+          e = Math.max(M.to, b),
+          at = line(mid),
+          // (where there is more after it, all of that is said at the height it has come down to)
+          off = e - b > 12;
+        while (T.length > 1 && T.at(-1)[0] >= a - 5) T.pop();
+        if (asks)
+          T.push([a - 4, at - 0.5], [mid, at - 1.2], [off ? b + 4 : a + (b - a) * 0.6, at - 0.2], [e, at + 6.6]);
+        else if (P.stop === ",")
+          T.push([a - 4, at + 0.4], [mid, at + 3], [off ? b + 4 : a + (b - a) * 0.75, at - 0.8], [e, at + 1.4]); // prettier-ignore
+        else {
+          const loud = P.stop === "!" ? 5 : P.wh ? 3.8 : 2.9;
+          T.push([a - 4, at + 0.6], [mid, at + loud], [off ? b + 5 : a + (b - a) * 0.86, -2.4], [e, P.stop === "!" ? -3.4 : -4.2]); // prettier-ignore
+        }
+      }
+      let k = 0;
+      for (let f = M.from; f < M.to && f < F.length; f++) {
+        while (k + 1 < T.length && T[k + 1][0] <= f) k++;
+        const [x0, y0] = T[k],
+          [x1, y1] = T[k + 1] || T[k],
+          u = x1 > x0 ? clamp((f - x0) / (x1 - x0), 0, 1) : 0;
+        F[f].p = (y0 + (y1 - y0) * (0.5 - 0.5 * Math.cos(Math.PI * u))) * c.range;
+        // (one grows a little quieter to the end, and louder on what stands out)
+        if (F[f].v > 0.5) F[f].v *= 1 - 0.22 * ((f - M.from) / long) ** 2;
+      }
     });
     return F;
   };
@@ -408,7 +537,7 @@ const MOUTH = (function make() {
       Q = [0, 1, 2].map(j => smooth(i => F[i].f[j], w)),
       AV = smooth(i => F[i].v, 2),
       AH = smooth(i => F[i].a, 2),
-      NO = smooth(i => (F[i].nose ? 1 : 0), 2),
+      NO = smooth(i => (F[i].nose ? 1 : 0), 4), // (a vowel beside an M is half through the nose already)
       PI = smooth(i => P[i], glide),
       LO = F[0].loud === undefined ? null : smooth(i => (F[i].loud === undefined ? 1 : F[i].loud), 2),
       HI = smooth(i => (F[i].hiss ? F[i].hiss[2] : 0), 1),
@@ -450,7 +579,10 @@ const MOUTH = (function make() {
       }
       let st = L(PI);
       if (c.flat) st = Math.round(st / c.flat) * c.flat;
-      turn += (c.f0 * 2 ** (st / 12) * jit) / RATE;
+      // (no cords hold a note still: three slow waves that never meet)
+      const s1 = i / RATE,
+        flutter = c.flat ? 1 : 1 + 0.0035 * (Math.sin(79.8 * s1) + Math.sin(44.6 * s1) + Math.sin(29.5 * s1));
+      turn += (c.f0 * 2 ** (st / 12) * jit * flutter) / RATE;
       if (turn >= 1) {
         turn -= 1;
         jit = 1 + rnd() * c.rough;
