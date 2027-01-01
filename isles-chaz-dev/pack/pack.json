@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "d2c40a6"
+  "commit": "510657c"
  },
  "files": [
   {
@@ -105,8 +105,8 @@
   {
    "path": "models/locals.json",
    "mediaType": "application/json",
-   "bytes": 792980,
-   "sha256": "e43ede393af9d0137233000a5d9ffcc770c4755c126f01d5abd6926fec151f46",
+   "bytes": 792800,
+   "sha256": "ee98f6a24b5b82abc67183f8fb73ef9251ff8d9110646facb9fb791569b722e2",
    "annotations": {}
   },
   {
@@ -135,6 +135,13 @@
    "mediaType": "application/json",
    "bytes": 466721,
    "sha256": "bfbf4fa9c3b7bf2fe35204d07ae5582e94882c653028d7b080f1b58a91579f68",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-27-better-map/better-map.webp",
+   "mediaType": "image/webp",
+   "bytes": 18892,
+   "sha256": "569b8d4128ba59cd654d2aa0bfd335b4d5443b4acdc93a45da0a59634f98defc",
    "annotations": {}
   },
   {
@@ -427,15 +434,15 @@
   {
    "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.mp4",
    "mediaType": "video/mp4",
-   "bytes": 1093522,
-   "sha256": "282c51acd8cda60121c3790a0276cbf0be93bbd8c3c5f21ce6735812e4085b02",
+   "bytes": 1079757,
+   "sha256": "d6a4c961b509b8761f32792a6b21e421dd1dab10aeb282afddbc2af6b924dbf1",
    "annotations": {}
   },
   {
    "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.webp",
    "mediaType": "image/webp",
-   "bytes": 32076,
-   "sha256": "eabce3bbc00775f2ef537b2765ae0908df2c65f36769ea5dd05f54c34a1009d3",
+   "bytes": 34752,
+   "sha256": "5ecf1111ec417eeab511c55a8c02d77f70a3c607e211f8cc1aee443ed115115e",
    "annotations": {}
   },
   {
@@ -1079,8 +1086,8 @@
   {
    "path": "scripts/ferry.js",
    "mediaType": "text/javascript",
-   "bytes": 37347,
-   "sha256": "8ddda02d6cbf199be7cc80c28ad36918367f41e69f7d05277775bee8269d89c3",
+   "bytes": 37635,
+   "sha256": "8d7501d4c074534b776a9ba0b72b9bf186ede5458e5d8932a249f4460204c7b4",
    "annotations": {
     "order": 198
    }
@@ -2921,8 +2928,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 130850,
-   "sha256": "4d52b604e9b81f14a1b6dc8903ade7f5c5d771199c113f56e04018abe331dfa2",
+   "bytes": 131025,
+   "sha256": "4d8c8f26099e0c20b0757b506a860302ab8d4f9ab26108f5a076b667c6011a7e",
    "annotations": {}
   },
   {

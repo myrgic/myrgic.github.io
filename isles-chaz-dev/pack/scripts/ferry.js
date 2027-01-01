@@ -1,4 +1,4 @@
-// Captain Bill, his chick Peep, and the Briny Dash: at the landing stage of whichever island one is on, and to any other in a few seconds. One says where, sits down beside him, and he goes: out, round whatever lies between, and in again. His bicycle rides across the stern; on his days off (OFF) he takes it ashore now and then and goes round the island on it, Peep in the basket (`outing`). He takes people over on those days all the same.
+// Captain Bill, his chick Peep, and the Briny Dash: at the landing stage of whichever island one is on, and to any other in a few seconds. One says where, sits down beside him, and he goes: out, round whatever lies between, and in again. His bicycle lies in the stern; on his days off (OFF) he takes it ashore now and then and goes round the island on it, Peep in the basket (`outing`). He takes people over on those days all the same.
 "use strict";
 const FERRY = (() => {
   const SIZE = 1.12, // (the boat, of what she is built: about six metres)
@@ -11,8 +11,9 @@ const FERRY = (() => {
     HIS = [1.9, 1.7, 1.6],
     STANDS = [0, 3.4, -8], // (while he waits: on the boards between the seats)
     HERS = [0, 10.2, 15],
-    // the bicycle (`bike`, tools/blender/locals.py) is built in his measure. RACK: where it stands in the boat; UP: how far off the ground he is on it; BASKET: where Peep sits; GRIPS: where his hands are; HUBS and CRANK: what turns, up and along, and how large it is
-    RACK = [0, 8.25, -18.5],
+    // the bicycle (`bike`, tools/blender/locals.py) is built in his measure. RACK: where it lies in the boat, on its side behind the seats as if in the back of a truck, its front wheel up by the rail, and LIES: how it is turned there (about, up, over); UP: how far off the ground he is on it; BASKET: where Peep sits; GRIPS: where his hands are; HUBS and CRANK: what turns, up and along, and how large it is
+    RACK = [-0.5, 5.7, -21.9],
+    LIES = [-Math.PI / 2 - 0.12, -0.33, -1.5],
     UP = 2.15,
     BASKET = [0, 7.95, 10.3],
     GRIPS = { 1: [5.9, 10.9, 4.4], "-1": [-5.9, 10.9, 4.4] },
@@ -75,7 +76,7 @@ const FERRY = (() => {
   };
   // ---- the bicycle
   const off = () => OFF.includes(new Date().getDay());
-  const rack = M => A.b3.mm(M, A.b3.trs(RACK, Math.PI / 2, Array(3).fill(bill.k / SIZE)));
+  const rack = M => A.b3.mm(M, A.b3.trs(RACK, LIES[0], Array(3).fill(bill.k / SIZE), LIES[1], LIES[2]));
   // the bicycle at M, its wheels rolled by a. They turn about their own hubs, and the pedals stay level
   const bicycle = (who, M, a = 0) => {
     const t = H.thing(who, "bike", M),
@@ -177,11 +178,13 @@ const FERRY = (() => {
         q = O.ph === "down" ? k : 1 - k,
         e = q * q * (3 - 2 * q),
         from = rack(hull()),
-        yaw = Math.atan2(from[8], from[10]);
+        yaw = Math.atan2(from[8], from[10]); // (and it is stood up on the way)
       O.M = A.b3.trs(
         [0, 1, 2].map(i => from[12 + i] + ([bill.x, bill.y, bill.z][i] - from[12 + i]) * e + (i === 1 ? Math.sin(q * Math.PI) * 9 : 0)), // prettier-ignore
         yaw + A.turn(bill.yaw - yaw) * e,
         Array(3).fill(bill.k),
+        LIES[1] * (1 - e),
+        LIES[2] * (1 - e),
       );
       for (const b of [bill, peep]) A.go(b, 0, 0, false, dt);
       if (k < 1) return;
