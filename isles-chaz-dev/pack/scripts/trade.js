@@ -29,7 +29,7 @@ const TRADE = (() => {
     newDeal = () => [...crypto.getRandomValues(new Uint8Array(16))].map(v => v.toString(16).padStart(2, "0")).join(""),
     bag = () => BUGS.mine(),
     nm = m => (has(CRITTERS.KINDS, m.k) ? BUGS.book.nm(m) : "A critter from a pack"),
-    tell = (id, a, q) => H.tell(id, Object.assign({ t: "trade", a }, q)),
+    tell = (id, a, q) => TOGETHER.to(id, Object.assign({ t: "trade", a }, q)),
     copy = v => JSON.parse(JSON.stringify(v));
 
   const words = w => Array.isArray(w) && w.length === 3 && w.every(t => typeof t === "string" && ID.test(t));
@@ -95,7 +95,7 @@ const TRADE = (() => {
   // ---- the two of them at it
   // (drawn anew while somebody is at it: what they were on, and how far down, stays)
   const draw = () => {
-    if (H.at() !== "trade") return;
+    if (BOOK.at() !== "trade") return;
     const p = document.getElementById("page"),
       on = [...p.querySelectorAll("button")].indexOf(document.activeElement),
       top = p.scrollTop;
@@ -107,7 +107,7 @@ const TRADE = (() => {
   const over = why => {
     const l = live;
     live = null;
-    if (l && H.at() === "trade") H.show("friend", { id: l.id, note: why });
+    if (l && BOOK.at() === "trade") H.show("friend", { id: l.id, note: why });
     else if (l && why) H.toast(why, "No swap");
   };
   const begin = (id, name, first, is) => {
@@ -243,9 +243,9 @@ const TRADE = (() => {
       back(nm(got) + " is yours now.");
       tell(live.id, "put", { n: live.n, c: null });
     }
-    if (!live || live.got !== got || H.at() !== "trade")
+    if (!live || live.got !== got || BOOK.at() !== "trade")
       H.toast(nm(got) + " is yours now, and " + nm(gave) + " is with " + who + ".", "The swap came about");
-    H.glad();
+    SOUND.ui("good");
     draw();
   };
   // 3. first: the one save that makes it so
@@ -313,7 +313,7 @@ const TRADE = (() => {
   // ---- what comes from the other page
   const heard = (id, m) => {
     if (!m || typeof m !== "object") return;
-    const p = H.people().find(p => p.id === id),
+    const p = TOGETHER.crowd().find(p => p.id === id),
       with1 = live && live.id === id,
       d = typeof m.d === "string" && ID.test(m.d) ? m.d : null;
     if (m.a === "held" && d) commit(id, d);
@@ -327,15 +327,15 @@ const TRADE = (() => {
     } else if (m.a === "ask" && p) {
       // (both asked at once: whoever has the smaller number is first, and it is a yes on both sides)
       if (with1 && live.is === "asking") {
-        live.first = H.me() < id;
+        live.first = TOGETHER.id < id;
         live.is = "open";
         draw();
-      } else if (live || H.busy()) tell(id, "no", { why: "busy" });
+      } else if (live || DOING.is("table photo", "board") || AWAY.shows) tell(id, "no", { why: "busy" });
       else if (!bag().team.length) tell(id, "no", { why: "none" });
       else {
         asked = { id, name: p.name, till: T + WAITS };
         H.toast("One of theirs for one of yours.", p.name + " wants to swap critters");
-        H.chime();
+        SOUND.ui("open");
       }
     } else if (m.a === "bye") {
       if (asked && asked.id === id) asked = null;
@@ -392,7 +392,7 @@ const TRADE = (() => {
 
   // ---- beginning and ending
   const ask = id => {
-    const p = H.people().find(p => p.id === id);
+    const p = TOGETHER.crowd().find(p => p.id === id);
     if (!p || live) return;
     if (asked && asked.id === id) return yes();
     begin(id, p.name, true, "asking");
@@ -458,7 +458,7 @@ const TRADE = (() => {
     }
     const l = live,
       what = m => [
-        H.face(BUGS.skin(m), 96),
+        BOOK.inTurn(BUGS.skin(m), 96),
         el("b", m.s ? "shiny" : "", nm(m)),
         BUGS.book.nature(CRITTERS.KINDS[m.k].t),
         el("span", "", " Level " + m.lv),
@@ -543,14 +543,14 @@ const TRADE = (() => {
     },
     tick: dt => {
       T += dt;
-      const P = H.people(),
+      const P = TOGETHER.crowd(),
         here = id => P.some(p => p.id === id);
       if (asked && (T > asked.till || !here(asked.id))) {
         if (here(asked.id)) tell(asked.id, "no", { why: "late" });
         asked = null;
       }
       // (the book was shut, or turned to another page)
-      if (live && live.is !== "swapping" && H.at() !== "trade") stop();
+      if (live && live.is !== "swapping" && BOOK.at() !== "trade") stop();
       if (live && live.calm && T >= live.calm) {
         live.calm = 0;
         draw();

@@ -93,9 +93,9 @@ const FLEET = (() => {
       show: t => H.show(t),
       later: () => (unkept = true),
       toast: (t, title) => H.toast(t, title),
-      news: () => H.news(),
+      news: () => TOGETHER.news(),
       // (a visitor tells the host at once. A host is asked for news twice a second)
-      header: () => H.visiting() && H.tell(l => [header(l)]),
+      header: () => H.visiting() && TOGETHER.toHost(l => [header(l)]),
     });
     let n = 0;
     for (const e of list()) if (e.out && ++n > MOST.out) e.out = 0;
@@ -279,7 +279,7 @@ const FLEET = (() => {
     if (!f) for (const e of list()) delete e.f;
     H.keep();
     // (a visitor tells the host at once. A host is asked for news twice a second)
-    if (H.visiting()) H.tell(hello);
+    if (H.visiting()) TOGETHER.toHost(hello);
     CREW.joined();
   };
   // on the page of friends, while some are here
@@ -382,7 +382,7 @@ const FLEET = (() => {
         b.onclick = f;
         return b;
       },
-      again = f => H.behind(() => (f(), H.keep(), MADE.again())),
+      again = f => LAYING.behind(() => (f(), H.keep(), MADE.again())),
       L = list(),
       n = L.filter(e => e.out).length;
     const tick = el("input", "");
@@ -434,20 +434,23 @@ const FLEET = (() => {
       ...(CONSTELLATION.name ? [] : mineFleet()),
     );
   };
+  // (the boat I am in is where one of these would be)
+  const under = L => H.g.aboard && L.some(i => Math.hypot(H.ship().x - i.x, H.ship().z - i.z) < i.r + 40);
+  // (nobody is in the middle of something that new land would tear them out of)
+  const calm = () =>
+    !DOING.is("table game away arrival indoors rings carry swim ferry studio", "jam board stones") &&
+    !document.getElementById("book").open &&
+    !H.g.line;
   return {
     MOST,
     clean,
     load,
-    // what isles.js adds to what made.js has given: visiting, behind
+    // what isles.js adds to what made.js has given
     start: h => {
       Object.assign(H, {
         visiting: h.visiting,
-        behind: h.behind,
-        calm: h.calm,
-        news: h.news,
-        tell: h.tell,
-        under: h.under,
-        boats: h.boats,
+        g: h.g,
+        ship: h.ship,
         toast: h.toast,
       });
       CHART.on((what, { isle, first }) => {
@@ -461,9 +464,9 @@ const FLEET = (() => {
         kept = Date.now() + 5000;
         H.keep();
       }
-      if (wanted && !H.visiting() && !TOGETHER.on() && H.calm()) {
+      if (wanted && !H.visiting() && !TOGETHER.on() && calm()) {
         const to = wanted;
-        if (!H.under(MADE.coming(to))) {
+        if (!under(MADE.coming(to))) {
           wanted = null;
           due = false;
           move(to);
@@ -471,7 +474,7 @@ const FLEET = (() => {
         return;
       }
       // (a friend who goes on changing theirs doesn't have mine laid out over and over, and no land comes up under a boat)
-      if (!due || H.visiting() || Date.now() < rest || !H.calm() || H.under(MADE.coming())) return;
+      if (!due || H.visiting() || Date.now() < rest || !calm() || under(MADE.coming())) return;
       due = false;
       rest = Date.now() + 2e4;
       MADE.again();
@@ -508,7 +511,7 @@ const FLEET = (() => {
       return q ? q.isle.id : "";
     },
     fleetPage,
-    calm: () => H.calm(),
+    calm: () => calm(),
     // may packs pass between whoever that is and me by the fleet? They have shown who they are, and its leader has said yes
     with: from => CREW.trusts(from),
     // the fleet they say they sail with, "" for none

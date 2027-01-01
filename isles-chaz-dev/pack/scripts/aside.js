@@ -25,10 +25,10 @@ const ASIDE = (() => {
   const text = l => (Array.isArray(l) ? l[1] : l),
     pair = q => q[2][0],
     all = () => [...Object.values(H.words.says).flat().map(text), ...H.words.between.map(pair)],
-    may = asked => asked || (away > 0 && !H.busy() && Date.now() - mine().at > APART && Math.random() < ODDS);
+    may = asked => asked || (away > 0 && !EVENING.on && Date.now() - mine().at > APART && Math.random() < ODDS);
   // one of L that hasn't been said, those that are only true just now first; id: what is remembered of it
   const pick = (L, id, rare, asked) => {
-    if (!L.length || H.company() || !may(asked)) return null;
+    if (!L.length || TOGETHER.visiting() || TOGETHER.people.size > 0 || !may(asked)) return null;
     const q = mine();
     let N = L.filter(l => !q.said.includes(id(l)));
     if (!N.length) {

@@ -148,7 +148,7 @@ const CHART = (() => {
   const tick = dt => {
     if ((t -= dt) > 0) return;
     t = 0.5;
-    const p = H.me(),
+    const p = H.g.aboard ? H.ship() : H.A.st.me,
       was = how,
       L = I().L;
     let isle = null,
@@ -157,10 +157,10 @@ const CHART = (() => {
       const q = Math.hypot(p.x - i.x, p.z - i.z) - i.r;
       if (q < d) [isle, d] = [i, q];
     }
-    how = H.atSea() ? "sea" : "land";
+    how = H.g.aboard ? "sea" : "land";
     Object.assign(now, { how, isle, d });
     // (somewhere else altogether: nothing is near, and on coming back nothing has happened)
-    if (H.away()) {
+    if (AWAY.on) {
       how = "";
       return;
     }

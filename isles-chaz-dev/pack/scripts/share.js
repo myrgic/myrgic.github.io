@@ -345,7 +345,7 @@ const SHARE = (() => {
       const q = FIGURE.read(o.figure);
       if (typeof q === "string") return p.append(el("p", "", q), row());
       return p.append(
-        el("p", "", "A friend has sent you a figure: " + H.cap(H.nameOf(q.n)) + "."),
+        el("p", "", "A friend has sent you a figure: " + H.cap(H.name(q.n)) + "."),
         row(
           button(
             "Stand it on my table",

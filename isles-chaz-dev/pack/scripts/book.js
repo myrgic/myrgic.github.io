@@ -1,5 +1,6 @@
 // The book: the Journal, the bag, Create, Connect, News and Settings, and every other page. Which tab holds which page (TABS and the rest), what draws each (PAGE), and how the book opens on one.
 //   BOOK.show(id, what)          opens it there. "journal": where the Journal was left. what: which of those on that page, where one of them has a page of its own
+//   BOOK.at()                    the tab that is open, or ""
 //   BOOK.fresh()                 the button that says what is new
 //   BOOK.el(tag, class, ...what), .pic(address), .day(time), .ago(time)      pieces of a page: an element, a picture, the day in short, how long ago
 //   BOOK.inTurn(who, px)         somebody's picture, made when there is time for it: the page comes first
@@ -299,6 +300,7 @@ const BOOK = (() => {
       H = h;
       A = h.api;
     },
+    at: () => ($("book").open ? $("page").dataset.tab : ""),
     show,
     fresh,
     el,

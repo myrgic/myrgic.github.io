@@ -172,7 +172,7 @@ const PANEL = (() => {
     box.out.scrollTop = box.out.scrollHeight;
   };
   // why one of them can't be turned just now, or ""
-  const why = c => (c.home && H.away() ? "On your own isles only" : (c.not && c.not()) || "");
+  const why = c => (c.home && H.visiting() ? "On your own isles only" : (c.not && c.not()) || "");
   const how = () => DEV.controls.map(c => c.get() + why(c)).join("|");
   let stood = "";
   const turns = () => {
@@ -435,7 +435,7 @@ const PANEL = (() => {
         const i =
           L.find(i => i.id === n || i.name.toLowerCase() === n) || L.find(i => i.name.toLowerCase().startsWith(n));
         if (!i) throw new Error("There is no island " + n + ". There are: " + L.map(i => i.id).join(", "));
-        H.go(i.id);
+        MAKER.go(i.id);
         return "To " + i.name + ".";
       },
     });
@@ -457,7 +457,7 @@ const PANEL = (() => {
       use: "HOW MANY",
       say: "so many more in your purse",
       home: true,
-      run: ([n]) => "You have " + H.shells(whole(n, 1, 100000, "HOW MANY")) + " now.",
+      run: ([n]) => "You have " + shells(whole(n, 1, 100000, "HOW MANY")) + " now.",
     });
     command("chance", {
       use: "[SEED]",
@@ -552,6 +552,11 @@ const PANEL = (() => {
       get: () => H.g.quick,
       set: v => DEV.run("hurry " + v),
     });
+  };
+  const shells = n => {
+    CARDS.earn(n);
+    H.keep();
+    return CARDS.purse();
   };
   return {
     start,

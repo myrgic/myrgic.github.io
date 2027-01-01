@@ -75,8 +75,8 @@ const GUESTS = (() => {
       )
         return;
       if (A.st.props.filter(p => !p.fixed).length >= MOST + 40) return;
-      if (!H.put(t, x, z, k, yaw)) return;
-      LOG.write("friend", N().who(i) + " put something out: " + H.nameOf(t) + ".");
+      if (!put(t, x, z, k, yaw)) return;
+      LOG.write("friend", N().who(i) + " put something out: " + nameOf(t) + ".");
     },
     lift: (i, m) => {
       const [t, x, z] = Array.isArray(m.a) ? m.a : [];
@@ -88,8 +88,8 @@ const GUESTS = (() => {
         return;
       const p = A.st.props.find(p => !p.fixed && p.name === t && Math.hypot(p.x - x, p.z - z) < 1.5);
       if (!p) return;
-      H.lift(p);
-      LOG.write("friend", N().who(i) + " picked something up: " + H.nameOf(t) + ".");
+      lift(p);
+      LOG.write("friend", N().who(i) + " picked something up: " + nameOf(t) + ".");
     },
   };
   const asked = (i, m) => {
@@ -139,6 +139,21 @@ const GUESTS = (() => {
     GREEN.left();
   };
 
+  const nameOf = n => (H.words.things.find(t => t.id === n) || { name: n }).name.toLowerCase();
+  const put = (t, x, z, k, yaw) => {
+    if (!(H.isles.h(x, z) > H.sea + 0.5) || FLEET.whose(x, z)) return false;
+    const p = A.place(t, x, z, k, yaw);
+    if (!p) return false;
+    A.replant();
+    SOUND.thud(0.6);
+    H.keep();
+    return true;
+  };
+  const lift = p => {
+    A.st.props.splice(A.st.props.indexOf(p), 1);
+    A.replant();
+    H.keep();
+  };
   return {
     start: h => {
       H = h;

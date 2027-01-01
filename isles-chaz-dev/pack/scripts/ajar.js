@@ -33,8 +33,8 @@ const AJAR = (() => {
     !old &&
     !H.settling() &&
     !H.visiting() &&
-    !H.away() &&
-    (Date.now() < due || H.guests());
+    !AWAY.on &&
+    (Date.now() < due || (TOGETHER.on() && !TOGETHER.visiting()));
   // is time going by though nobody sees it?
   const going = () => !!clock && document.hidden;
 
@@ -123,7 +123,7 @@ const AJAR = (() => {
   };
   // a browser lets a page play by itself only what a press has played before: so it is played for a moment, without a sound
   const ready = () => {
-    if (sea || !H.phone || !wanted()) return;
+    if (sea || !HANDS.phone || !wanted()) return;
     sea = new Audio(waves());
     sea.loop = true;
     // (the phone, a call or another player stopped it)
@@ -190,7 +190,7 @@ const AJAR = (() => {
     },
     // nobody is awaited any more: the last link was turned off
     over: () => {
-      if (!H.door()) due = 0;
+      if (!TOGETHER.door) due = 0;
       if (!wanted()) stop();
     },
     // the tick, for the pages that lead to somebody coming
@@ -205,7 +205,7 @@ const AJAR = (() => {
         el(
           "p",
           "dim",
-          (H.phone
+          (HANDS.phone
             ? "You hear the sea softly meanwhile, whatever the game's sound is set to: a phone stops a page that is silent. Pause it where your phone has its music, and the isles stand still. "
             : "") + "It lasts while friends are over, and a quarter of an hour after your agent was last here.",
         ),

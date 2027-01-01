@@ -44,7 +44,15 @@ const FEEDBACK = (() => {
     const faults = LOG.list({ kind: "fault", last: 3 }).map(e => e.text.slice(0, 250));
     return [
       ["place", "Where you are", H.place()],
-      ["hands", "Played with", H.hands()],
+      [
+        "hands",
+        "Played with",
+        document.body.classList.contains("padded")
+          ? "A controller"
+          : document.body.classList.contains("touch")
+            ? "Touch"
+            : "Mouse and keys",
+      ],
       ["window", "Window", innerWidth + " x " + innerHeight + ", " + devicePixelRatio + " dots to one"],
       ["device", "Browser and device", navigator.userAgent.slice(0, 400)],
       ["faults", "The last faults", faults.join("\n") || "None"],

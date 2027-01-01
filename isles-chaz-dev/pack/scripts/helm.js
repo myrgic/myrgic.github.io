@@ -34,11 +34,23 @@ const HELM = (() => {
     shut = o =>
       !(H.captain() || (outside() && lone.b === o)) || !H.g.crew.includes(o)
         ? "You are not aboard a boat that whoever plays here sails."
-        : H.busy()
-          ? "Not just now: " + H.busy() + "."
-          : H.up(o)
+        : busy()
+          ? "Not just now: " + busy() + "."
+          : up(o)
             ? "You are up in the crow's nest, and the wheel is down on deck."
             : "";
+  const shore = b => !!BOARDING.ashore(b, SHIPYARD.boat);
+  const busy = () =>
+    SAILRACE.on
+      ? "there is a race on"
+      : H.g.line && H.g.aboard
+        ? "a line is in the water, and the boat lies still for it"
+        : "";
+  const up = b => b.berth === 2 && !!H.ships[SHIPYARD.boat.kind].room;
+  const taken = b => {
+    H.log(H.name(b.name) + " took the helm.");
+    H.toast("Steer, and it is yours again.", H.name(b.name) + " takes the helm");
+  };
   return {
     start: h => (H = h),
     get b() {
@@ -84,7 +96,7 @@ const HELM = (() => {
           if (way === w) over(r);
         },
         // (alone in it: whether there is a shore to step onto, for no button of the player's says so)
-        () => (outside() && lone.b === o ? { shore: H.shore(o) } : null),
+        () => (outside() && lone.b === o ? { shore: shore(o) } : null),
       );
       if (w.no) return no(w.no);
       const first = b !== o;
@@ -92,7 +104,7 @@ const HELM = (() => {
       way = w;
       end = f;
       may = ok;
-      if (first && !outside()) H.taken(o);
+      if (first && !outside()) taken(o);
       return { ok: true, text: "You have the helm." };
     },
     leave: (o, why) => {

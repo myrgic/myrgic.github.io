@@ -262,7 +262,7 @@ const EIDOLONS = (() => {
       li = el(
         "li",
         now.has(id) ? "on" : "",
-        H.face(id),
+        BOOK.inTurn(id),
         el("div", "", el("b", "", title(id)), el("span", "dim", (mine(id) && !out && HARNESS.waits(id)) || state(id))),
         el(
           "div",
@@ -389,7 +389,7 @@ const EIDOLONS = (() => {
         "row",
         button("Back", () => H.show("agents")),
       ),
-      el("div", "eidolon", H.face(id, 128), el("div", "", el("h3", "", title(id)), el("p", "", state(id)))),
+      el("div", "eidolon", BOOK.inTurn(id, 128), el("div", "", el("h3", "", title(id)), el("p", "", state(id)))),
     );
     if (H.N.visiting()) {
       p.append(el("p", "dim", "You are out visiting. " + title(id) + " is at home, and so is this page."));

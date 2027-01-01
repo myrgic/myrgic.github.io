@@ -72,16 +72,16 @@ const CARE = (() => {
       if (J.paid.includes(q.key)) continue;
       J.paid.push(q.key);
       const m = all().find(m => m.id === q.id);
-      if (q.shells) H.earn(q.shells);
-      const more = m && q.learn && H.learnt(m, q.learn);
+      if (q.shells) CARDS.earn(q.shells);
+      const more = m && q.learn && BUGS.learnt(m, q.learn);
       const gift = q.gift ? H.gift() : null;
-      if (q.gift && !gift) H.earn(12);
+      if (q.gift && !gift) CARDS.earn(12);
       const L = [
         q.shells ? q.shells + (q.shells === 1 ? " shell" : " shells") : "",
         q.gift ? (gift ? gift.name.toLowerCase() + " to put out" : "12 shells in a leaf") : "",
       ].filter(Boolean);
       const t =
-        (m ? H.nm(m) : "Your critter") +
+        (m ? BUGS.book.nm(m) : "Your critter") +
         " is home from " +
         H.isleName(q.w) +
         (L.length ? ", with " + and(L) : ", with muddy feet and nothing else") +
@@ -115,17 +115,17 @@ const CARE = (() => {
     pay,
     of: m => (m.id ? PET.one(mine(), m.id, minute()) : Object.assign(PET.one(PET.none(), "x", minute()))),
     // what it does about it, in words
-    does: (m, a) => (act(m, a) ? H.nm(m) + " " + one(SAYS[a]) : ""),
+    does: (m, a) => (act(m, a) ? BUGS.book.nm(m) + " " + one(SAYS[a]) : ""),
     // something out of the pantry. What it does about it, in words
     snack: (m, f) => {
       if (!(MORE.mine().pantry[f] > 0) || !act(m, "feed")) return "";
       MORE.add(f, -1);
       const best = SNACKS.likes(m.k, f),
-        more = H.learnt(m, SNACKS.learn(m.k, f));
+        more = BUGS.learnt(m, SNACKS.learn(m.k, f));
       SNACKS.learns(m, f);
       H.keep();
       return (
-        H.nm(m) +
+        BUGS.book.nm(m) +
         " " +
         one(best ? BEST : SAYS.feed) +
         (best ? " There is nothing it likes better." : "") +
@@ -152,7 +152,7 @@ const CARE = (() => {
       if (!q) return "";
       const t = told(q.finds);
       return (
-        H.nm(q.m) +
+        BUGS.book.nm(q.m) +
         " is still out at " +
         H.isleName(q.w) +
         (t ? ", and has " + t + " so far" : "") +

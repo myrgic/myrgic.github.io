@@ -7,7 +7,7 @@ const FRIENDS = (() => {
   let H = null,
     A = null,
     open = null; // whose page is open: their number
-  const all = () => H.people(),
+  const all = () => TOGETHER.crowd(),
     of = id => all().find(p => p.id === id),
     far = p => Math.hypot(p.b.x - A.st.me.x, p.b.z - A.st.me.z),
     choose = id => {
@@ -28,7 +28,7 @@ const FRIENDS = (() => {
     p => ({
       t: "Battle",
       sub: "Your critters against theirs, wherever you are, and all of them at one level.",
-      no: H.cant(),
+      no: cant(),
       go: out(() => BUGS.challenge(p.id)),
     }),
     p => ({
@@ -43,7 +43,7 @@ const FRIENDS = (() => {
       no: CRITTERS.all(BUGS.mine()).length > 1 ? "" : "You need two at the least: the last one stays with you.",
       go: () => H.show("gift", { to: p.id + "/" }),
     }),
-    () => ({ t: "Say something", sub: "Everybody who is over hears it.", go: out(H.talk) }),
+    () => ({ t: "Say something", sub: "Everybody who is over hears it.", go: out(TOGETHER.talk) }),
     p => ({
       t: "Wave",
       sub: "They see it, if they look.",
@@ -67,12 +67,12 @@ const FRIENDS = (() => {
       p.append(el("p", "", "They have gone home."));
       return;
     }
-    const at = H.isleAt(q.b);
+    const at = isleAt(q.b);
     p.append(
       el(
         "div",
         "abroad",
-        H.face(q.as, 96),
+        BOOK.inTurn(q.as, 96),
         el("p", "", H.cap(H.name(q.as)) + (at ? ", on " + at + "." : ", out on the water.")),
       ),
       el(
@@ -88,6 +88,14 @@ const FRIENDS = (() => {
       VOICE.menu(q),
     );
   };
+  const isleAt = b => {
+    if (AWAY.on) return AWAY.name.replace("The", "the");
+    const i = !b.deck && H.isles.at(b.x, b.z, 1.8);
+    return i ? H.isleName(i.id) : "";
+  };
+  // why there is no battle just now
+  const cant = () =>
+    INDOORS.inside ? "Not in here. Go outside first." : H.adrift() && !AWAY.on ? "Not out here. Go ashore first." : "";
   return {
     start: h => {
       H = h;

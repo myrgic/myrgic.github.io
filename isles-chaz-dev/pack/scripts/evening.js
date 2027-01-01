@@ -92,7 +92,7 @@ const EVENING = (() => {
     }
     skip.onclick = end;
     row.append(skip);
-    const face = H.face(E.who),
+    const face = faceOf(E.who),
       n = KEYS.indexOf(k);
     box.replaceChildren(
       ...(face ? [face] : []),
@@ -114,7 +114,7 @@ const EVENING = (() => {
     const small =
         (innerHeight <= 500 || innerWidth <= 640) && !box.contains(document.activeElement) && !STEPS[at()]?.go,
       r = small && box.getBoundingClientRect(),
-      hides = small && r.width > 0 && H.behind(r);
+      hides = small && r.width > 0 && behind(r);
     clear = hides ? 0 : clear + 1;
     box.classList.toggle("aside", hides || (clear < 3 && box.classList.contains("aside")));
   };
@@ -139,10 +139,19 @@ const EVENING = (() => {
     if (!at()) {
       delete H.S.eve;
       H.done();
-    } else H.pling();
+    } else SOUND.ui("title");
     draw();
     H.keep();
   };
+  // whether somebody one can speak to just now stands behind that part of the picture
+  const behind = r =>
+    AIM.pointed(
+      { clientX: (r.left + r.right) / 2, clientY: (r.top + r.bottom) / 2 },
+      OFFERS.all.filter(q => H.A.st.herd.includes(q.on)),
+      [r.width / 2, r.height / 2],
+    ) !== null;
+  const faceOf = n => (Object.hasOwn(H.words.names, n) ? BOOK.inTurn(n, 96) : null);
+  const atSea = () => H.g.aboard && !H.isles.at(H.ship().x, H.ship().z, 2.2);
   return {
     clean,
     did,
@@ -202,7 +211,7 @@ const EVENING = (() => {
       if ((look -= dt) > 0) return;
       look = 0.5;
       if (walked > FAR) did("walk");
-      if (H.atSea()) did("sail");
+      if (atSea()) did("sail");
       // the island sank again, and what stood on it and who lived there with it: another one, then
       if (eve().did.raise && !H.S.home) for (const k of KEYS.slice(KEYS.indexOf("raise"))) delete eve().did[k];
       if (H.S.home && H.out() >= ENOUGH) did("things");
