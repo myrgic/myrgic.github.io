@@ -102,7 +102,12 @@ const JAM = (() => {
         all = [...TUNES, ...shelf().map(q => q.t)],
         t = all.find(t => sum(t) === s.h),
         b = (t && know(t)) || first();
-      pick = { h: b.h, w: clamp(s.w | 0, 0, b.songs.length - 1), p: 0, on: INSTR.has(s.on) ? s.on : "" };
+      pick = {
+        h: b.h,
+        w: clamp(s.w | 0, 0, b.songs.length - 1),
+        p: 0,
+        on: INSTR.has(s.on) ? fits(b.songs[0], s.on) : "",
+      };
     }
     const b = BOOK.get(pick.h);
     pick.w = clamp(pick.w, 0, b.songs.length - 1);
@@ -500,9 +505,10 @@ const JAM = (() => {
 
   // ---- what I do
   const can = () => H.can();
-  const remember = on => {
+  // (that one sang a song for voices says nothing about what one likes to play)
+  const remember = (on, own) => {
     const s = H.S.jam && typeof H.S.jam === "object" ? H.S.jam : (H.S.jam = {});
-    Object.assign(s, { h: pick ? pick.h : s.h, w: pick ? pick.w : s.w, on });
+    Object.assign(s, { h: pick ? pick.h : s.h, w: pick ? pick.w : s.w, on: own === "voice" ? s.on : on });
     H.keep();
   };
   const begin = () => {
@@ -537,7 +543,7 @@ const JAM = (() => {
       };
     JAMS.set(J.id, J);
     member(J, me(), pick.p, on, 0);
-    remember(on);
+    remember(on, song.parts[pick.p].on);
     if (!m.deck) m.look = yaw;
     changed(J);
     H.shut();
@@ -567,7 +573,7 @@ const JAM = (() => {
       J.lately = 0;
       tell(J.by, { a: "join", id: J.id, p: part, o: on });
     }
-    remember(on);
+    remember(on, J.song.parts[part].on);
     H.mine();
     const m = A.st.me;
     if (!m.deck && !m.act && !J.crew.get(me()).turned) {
@@ -1395,6 +1401,11 @@ const JAM = (() => {
   // the words to sing along to: of whoever sings near me, and of what I play if it has any. What has been sung is lit
   let lyric = null,
     lit = "";
+  const WORDED = new WeakMap(),
+    worded = p => {
+      if (!WORDED.has(p)) WORDED.set(p, p.on !== "drums" && p.notes.some(n => n.w));
+      return WORDED.get(p);
+    };
   const karaoke = q => {
     if (!strip) return;
     if (!lyric) {
@@ -1405,14 +1416,14 @@ const JAM = (() => {
     }
     let J = q && q.J,
       c = q && q.c;
-    const sings = J => [...J.crew.values()].find(c => c.on === "voice" && J.song.parts[c.part].notes.some(n => n.w) && folk(c.id)); // prettier-ignore
+    const sings = J => [...J.crew.values()].find(c => c.on === "voice" && worded(J.song.parts[c.part]) && folk(c.id));
     if (!J)
       for (const o of JAMS.values()) {
         const w = o.song && o.ready && sings(o),
           b = w && folk(w.id);
         if (b && Math.hypot(b.x - A.st.me.x, b.z - A.st.me.z) < 62) ((J = o), (c = w));
       }
-    else if (c.on !== "voice") c = (J.song && sings(J)) || { part: 0 };
+    else if (J.song && !(c.on === "voice" && worded(J.song.parts[c.part]))) c = sings(J) || { part: Math.max(0, J.song.parts.findIndex(worded)) }; // prettier-ignore
     const p = J && J.song ? pos(J) : -9,
       L = p < -0.7 || H.pageOpen() ? null : CHOIR.line(J, c.part, Math.max(p, 0) % J.song.secs, Math.max(0, Math.floor(p / J.song.secs))); // prettier-ignore
     const k = L ? L.k + ":" + L.i : "";
@@ -1696,6 +1707,8 @@ const JAM = (() => {
       })), // prettier-ignore
     );
   };
+  // (what was written for voices is sung, whatever one played before)
+  const fits = (S, on) => (S.parts[0].on === "voice" ? "" : on);
   const choosing = p => {
     const S = chosen(),
       b = BOOK.get(pick.h),
@@ -1703,7 +1716,7 @@ const JAM = (() => {
     if (!S.parts[pick.p]) pick.p = 0;
     const line = (t, name, own) => {
       const h = sum(t),
-        q = btn("tune", "t" + h, () => ((pick = { h: know(t).h, w: 0, p: 0, on: pick.on, v: pick.v, l: pick.l }), (asking = ""), again()), el("b", "", name)); // prettier-ignore
+        q = btn("tune", "t" + h, () => ((pick = { h: know(t).h, w: 0, p: 0, on: fits(know(t).songs[0], pick.on || (INSTR.has((H.S.jam || {}).on) ? H.S.jam.on : "")), v: pick.v, l: pick.l }), (asking = ""), again()), el("b", "", name)); // prettier-ignore
       q.setAttribute("aria-pressed", h === pick.h);
       q.classList.toggle("on", h === pick.h);
       if (!own) return q;

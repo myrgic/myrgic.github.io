@@ -488,6 +488,9 @@ const VIGIL = (() => {
     X.t += dt;
     const L = X.ph === "gather" ? GATHER : X.ph === "after" ? AFTER : null;
     if (!L) return;
+    // (nobody is cut short by the next: the story waits for a voice)
+    const was = X.k ? X.B.find(b => b.name === L[X.k - 1][1]) || (A.st.me.name === L[X.k - 1][1] && A.st.me) : null;
+    if (was && X.k < L.length && TONGUE.left(was) > 0) X.t = Math.min(X.t, L[X.k][0] - 0.4);
     while (X.k < L.length && X.t > L[X.k][0]) {
       speak(L[X.k][1], L[X.k][2]);
       X.k++;

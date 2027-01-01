@@ -89,10 +89,10 @@ const CHOIR = (() => {
       k = [J.h, J.w, c.part, b.name, J.speed].join(":");
     let q = WORN.get(k);
     if (!q || q.who !== who) {
-      // (four megabytes to a minute of singing: what was sung last is kept)
-      while (WORN.size > 5) WORN.delete(WORN.keys().next().value);
+      // (four megabytes to a minute of singing: what was sung last is kept, and more of them than can ever sing at once, or they would push one another out for ever)
+      while (WORN.size > 11) WORN.delete(WORN.keys().next().value);
       WORN.set(k, (q = { who, k, L: cut(J.song, c.part, who, J.speed), made: new Map(), drums: J.song.parts[c.part].on === "drums" })); // prettier-ignore
-    }
+    } else if (WORN.size > 8) (WORN.delete(k), WORN.set(k, q));
     return q;
   };
   // (which of the words: the second time through a repeat, and the next time through all of it)

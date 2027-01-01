@@ -61,6 +61,8 @@ const MOUTH = (function make() {
     CH: { f: [320, 1850, 2700], stop: 50, burst: [2300, 6000, 0.4], open: 65 },
     JH: { f: [260, 1850, 2700], stop: 45, burst: [2300, 6000, 0.28], open: 45, bar: 0.14 }, // prettier-ignore
   };
+  // how all of them go together: glide, how many steps of five thousandths of a second either way the mouth takes to get somewhere (on the whole, and for how loud the cords are); hum, hush: what the nose gives of an M, and what it takes from the mouth; touch: how long the tongue lies on the teeth before a word with a "th" in front, pop: and how it comes away
+  const WAY = { glide: 5, cords: 2, hum: 0.8, hush: 0.6, touch: 18, pop: 0.14 };
   // ---- where somebody is from: other vowels; r: an R is said though no vowel follows; flap: a T between two vowels is a soft D; bath: "can't" and "last" have the long a
   const FROM = {
     us: { r: 1, flap: 1, V: { AE: [[610, 1880, 2500], [650, 1650, 2430], 150], AO: [[680, 1050, 2550], 0, 140], OW: [[540, 1000, 2350], [410, 780, 2300], 140], AA: [[740, 1160, 2550], 0, 145] } }, // prettier-ignore
@@ -68,7 +70,7 @@ const MOUTH = (function make() {
     au: { bath: 1, V: { AE: [[640, 1800, 2500], 0, 125], LOT: [[600, 920, 2450], 0, 95], AA: [[760, 1420, 2550], 0, 165], AO: [[400, 700, 2550], 0, 155], OW: [[620, 1380, 2450], [400, 1400, 2350], 150], AH: [[740, 1380, 2550], 0, 80], ER: [[440, 1600, 2550], 0, 150], EY: [[650, 1560, 2500], [400, 2150, 2650], 150], IY: [[420, 1900, 2700], [300, 2300, 2950], 130], AY: [[680, 1000, 2500], [420, 1950, 2550], 170], UW: [[330, 1650, 2250], [310, 1750, 2200], 120], EH: [[460, 1900, 2600], 0, 95] } }, // prettier-ignore
     sc: { r: 1, roll: 1, V: { AE: [[740, 1420, 2500], 0, 110], AA: [[740, 1400, 2500], 0, 130], AO: [[560, 880, 2500], 0, 125], LOT: [[560, 900, 2500], 0, 100], OW: [[430, 820, 2350], 0, 130], EY: [[410, 2080, 2650], 0, 125], UW: [[330, 1650, 2250], 0, 95], UH: [[330, 1620, 2250], 0, 85], AH: [[620, 1180, 2500], 0, 80], ER: [[540, 1350, 2100], 0, 90], AY: [[600, 1350, 2500], [390, 2000, 2550], 135], AW: [[560, 1250, 2450], [360, 1450, 2300], 140], IH: [[480, 1700, 2500], 0, 75] } }, // prettier-ignore
   };
-  const BATH = new Set("after afternoon afterwards answer ask asked asks asking can't shan't last past fast faster fastest glass glasses grass bath path paths dance danced dances dancing chance half laugh laughed laughing castle plant plants plank branch task basket master rather class pass passed example".split(" ")), // prettier-ignore
+  const BATH = new Set("castle sandcastle after afternoon afterwards answer ask asked asks asking can't shan't last past fast faster fastest glass glasses grass bath path paths dance danced dances dancing chance half laugh laughed laughing castle plant plants plank branch task basket master rather class pass passed example".split(" ")), // prettier-ignore
     WEAK = new Set("the a an to of and in on at is it it's i'm was were for with that them they but or as by my your you we he she his her be been are am have has had do does from so if can will would could".split(" ")); // prettier-ignore
   // ---- how a word is said: as it was taught, else an ending taken off and then as it was taught, else by its letters
   const KNOWN = new Map(),
@@ -165,6 +167,11 @@ const MOUTH = (function make() {
             one = q.replace(/(.)\1$/, "$1");
           for (const k of [q, one]) if (KNOWN.has(k)) return add(unpack(KNOWN.get(k)));
         }
+    // (somebody's whose name nobody was taught)
+    if (/[a-z]'s$/.test(w)) {
+      const L = sounds(w.slice(0, -2));
+      return [...L, ...(hisses(L) ? ["IH0", "Z"] : hard(L) ? ["S"] : ["Z"])];
+    }
     // (two words in one: "driftwood")
     for (let i = w.length - 3; i >= 3; i--)
       if (KNOWN.has(w.slice(0, i)) && KNOWN.has(w.slice(i)))
@@ -456,6 +463,11 @@ const MOUTH = (function make() {
         return;
       }
       const f = own || next;
+      // (at the head of a word the tongue shuts against the teeth for a moment, and that is how it isn't an L)
+      if (s.n === "DH" && s.first && WAY.touch > 3) {
+        put(WAY.touch, () => ({ f, v: 0.12, a: 0 }));
+        put(8, () => ({ f, v: 0.15, a: 0.05, hiss: [1500, 7500, WAY.pop] }));
+      }
       put(s.ms * s.k, t => ({ f, v: s.trill ? s.v * (0.55 + 0.45 * Math.cos(t * 2 * Math.PI * 2)) : s.v, a: s.a || 0, hiss: s.hiss, nose: s.nose })); // prettier-ignore
       was = f;
       M.to = F.length;
@@ -533,21 +545,25 @@ const MOUTH = (function make() {
       }
       return o;
     };
-    const w = Math.max(2, Math.round(5 / c.speed)),
+    const w = Math.max(1, Math.round(WAY.glide / c.speed)),
       Q = [0, 1, 2].map(j => smooth(i => F[i].f[j], w)),
-      AV = smooth(i => F[i].v, 2),
+      AV = smooth(i => F[i].v, WAY.cords),
       AH = smooth(i => F[i].a, 2),
       NO = smooth(i => (F[i].nose ? 1 : 0), 4), // (a vowel beside an M is half through the nose already)
       PI = smooth(i => P[i], glide),
       LO = F[0].loud === undefined ? null : smooth(i => (F[i].loud === undefined ? 1 : F[i].loud), 2),
+      // (the nose opens and shuts at once)
+      NM = smooth(i => (F[i].nose ? 1 : 0), 1),
       HI = smooth(i => (F[i].hiss ? F[i].hiss[2] : 0), 1),
       out = new Float32Array(Math.round(N * STEP)),
       R = [0, 1, 2, 3, 4].map(resonance),
+      nose = resonance(),
       B = [filter("band", 3000, 1), filter("band", 3000, 1)],
       z = c.size,
       tail = [];
     if (c.chest) tail.push(filter("peak", 150, 0.9, 10 * c.chest), filter("peak", 2600, 0.8, -5 * c.chest));
     if (c.tin) tail.push(filter("high", 160 + 320 * c.tin, 0.8), filter("peak", 1700, 1.6, 9 * c.tin), filter("peak", 2900, 2.5, 5 * c.tin), filter("low", 9000 - 4700 * c.tin, 0.7)); // prettier-ignore
+    nose.set(260 * Math.sqrt(z), 90);
     let seed = 7,
       turn = 0,
       jit = 1,
@@ -591,7 +607,10 @@ const MOUTH = (function make() {
       const g = turn < 0.4216 ? 1.863 * Math.sin(7.4515 * turn) : turn < 0.62 ? -3.9587 * Math.sin(7.9174 * (turn - 0.4216)) : 0; // prettier-ignore
       lp += (g - lp) * 0.92;
       let x = lp * L(AV) * 0.5 + rnd() * L(AH) * (turn < 0.62 ? 0.5 : 0.25);
+      const n1 = L(NM),
+        hum = nose.run(x);
       for (const r of R) x = r.run(x);
+      if (n1 > 0.001) x = x * (1 - WAY.hush * n1) + hum * WAY.hum * n1;
       const y = x * 1.1 + B[1].run(B[0].run(rnd())) * L(HI) * 2.2;
       hy = 0.985 * (hy + y - hx);
       hx = y;

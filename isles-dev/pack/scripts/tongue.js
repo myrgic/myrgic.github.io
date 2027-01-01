@@ -69,7 +69,7 @@ const TONGUE = (() => {
     for (const o of heard) if (o.b === q.b) o.play.stop();
     const play = SOUND.utter(pcm, MOUTH.RATE, where(q.b));
     if (!play) return;
-    heard.push({ b: q.b, play, goes: q.goes });
+    heard.push({ b: q.b, play, goes: q.goes, till: performance.now() / 1000 + play.secs });
     q.lasts(play.secs);
   };
   const make = (id, kind, text, who) =>
@@ -199,6 +199,12 @@ const TONGUE = (() => {
       A = h.api;
       S = h.S;
       if (H.S.mouth) H.S.mouth = MOUTH.clean(H.S.mouth);
+    },
+    // for how many seconds b will speak yet, or 0. Whoever answers waits for that
+    left: b => {
+      for (const q of asked.values()) if (q.b === b) return 0.6;
+      const o = heard.find(o => o.b === b && !o.play.over);
+      return o ? Math.max(0, o.till - performance.now() / 1000) : 0;
     },
     // mine, whoever I am; null for theirs
     mine: v => {
