@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "2a341a0"
+  "commit": "38c7e84"
  },
  "files": [
   {
@@ -1448,8 +1448,8 @@
   {
    "path": "scripts/land2.js",
    "mediaType": "text/javascript",
-   "bytes": 41678,
-   "sha256": "809e20202db32ffa466a135080961d5e12b4e7a0e2521b48ea9fe9ef59ac6c3e",
+   "bytes": 41942,
+   "sha256": "ffcb9ce040c361f9cb53affcd7cc2a695c399ee4bc26d1f868c83b2cc2130e76",
    "annotations": {
     "order": 79
    }
@@ -2258,8 +2258,8 @@
   {
    "path": "scripts/shores.js",
    "mediaType": "text/javascript",
-   "bytes": 14675,
-   "sha256": "ab3a2b27a49e7923d0edab37403e5c6caccc4557ef953c5f2e233d4b20d27463",
+   "bytes": 15022,
+   "sha256": "97b11c44670e051467d40374744f9bd017b23bd8ca55d6b133dea395d3c9acea",
    "annotations": {
     "order": 77
    }

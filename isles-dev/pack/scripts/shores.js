@@ -245,7 +245,8 @@ const SHORES = (() => {
     }
     if (i.id === "high") {
       // walls along the edges of the fields: stones laid on one another by hand
-      const c = hex(0xb8a88c);
+      const c = hex(0xb8a88c),
+        laid = new Set();
       for (let k = 0; k < S.steps.length; k++) {
         const a = S.steps[k][0];
         for (let v = -160; v < 160; v += 5.2) {
@@ -256,6 +257,12 @@ const SHORES = (() => {
           const [x, z] = at(u - 2, v),
             [x0, z0] = at(u + 2, v);
           if (off(x - i.x, z - i.z) < 5 || S.s(u, v) < 12) continue;
+          // (two fields find the same edge between them, and its wall was there twice, stone in stone. The dice are thrown all the same: what comes after goes by them)
+          if (laid.has(u + "," + v)) {
+            for (let n = 0; n < 24; n++) r();
+            continue;
+          }
+          laid.add(u + "," + v);
           const low = f(x0, z0),
             top = y1(u - 8);
           for (let j = 0; j < 4; j++) M.box(x0 + (r() - 0.5), low + ((top - low) * j) / 4 - 0.5, z0 + (r() - 0.5), 3.4 + r(), (top - low) / 4 + 0.5, 5 + r() * 0.6, mul(c, 0.72 + r() * 0.36), 0, 0, S.dock + 0.06 * (r() - 0.5) + 0); // prettier-ignore
