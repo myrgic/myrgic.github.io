@@ -341,7 +341,7 @@ const STREAM = (() => {
     const now = performance.now(),
       dt = (now - (here.last || now)) / 1000;
     here.last = now;
-    if (!here.up) return void (here.up = R.lay(here.cut, SLICE * Math.max(1, Math.min(16, dt * 60))));
+    if (!here.up) return void (here.up = R.lay(here.cut, SLICE * Math.max(1, Math.min(4, dt * 60))));
     // (what stands in the houses is a mesh of the page's own)
     if (typeof INDOORS !== "undefined") here.more.stands = INDOORS.about(B3_ISLES, here.more.stands);
     here.laid = true;

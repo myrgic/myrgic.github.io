@@ -210,7 +210,23 @@ const APP = (() => {
   const root = document.documentElement,
     can = root.requestFullscreen || root.webkitRequestFullscreen,
     full = () => document.fullscreenElement || document.webkitFullscreenElement;
+  // the same picture once more, for whatever has to be ready before it is seen (arrival.js): the bar goes on by itself
+  let curtain = null;
+  const wait = on => {
+    const e = curtain;
+    if (!e) return false;
+    clearTimeout(e.going);
+    if (on) {
+      e.classList.remove("gone");
+      if (!e.isConnected) document.body.append(e);
+    } else {
+      e.classList.add("gone");
+      e.going = setTimeout(() => e.remove(), 800);
+    }
+    return true;
+  };
   return {
+    wait,
     touch,
     alone,
     buzz,
@@ -245,6 +261,7 @@ const APP = (() => {
         // (what it says for agents goes with it: a browser that doesn't know :has would show it for good. Without WebGL there is no game to be in the way of)
         if ($("ways") && $("sorry").hidden) $("ways").remove();
         setTimeout(() => e.remove(), 800);
+        curtain = e;
       }, 80);
     },
     // what Settings has about it: [a word, a button or a choice]. pick, el: as they are there

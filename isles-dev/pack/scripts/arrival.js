@@ -281,14 +281,22 @@ const ARRIVAL = (() => {
     H.first = !!then;
     H.view = [A.st.yaw, A.st.pitch, A.st.zoom];
     out = null;
-    F = Object.assign(plan(), { t: 0, from, then, calm: matchMedia("(prefers-reduced-motion:reduce)").matches, n: 0 });
+    F = Object.assign(plan(), {
+      t: 0,
+      wait: waits() ? { since: performance.now(), n: 0, L: null, calm: 0 } : null,
+      from,
+      then,
+      calm: matchMedia("(prefers-reduced-motion:reduce)").matches,
+      n: 0,
+    });
     said = "";
     document.body.classList.add("arriving");
     $("arrival").hidden = false;
     quiet(true);
     WYRM.b.live = {};
     fly(place(), 0);
-    show(null);
+    if (F.wait) APP.wait(true);
+    else show(null);
     A.cv.focus();
     return true;
   };
@@ -302,7 +310,9 @@ const ARRIVAL = (() => {
     if (!F) return;
     const { from, then, calm } = F,
       last = look(place());
+    if (F.wait) APP.wait(false);
     F = null;
+    A.st.hurry = false;
     document.body.classList.remove("arriving");
     $("arrival").hidden = true;
     $("shown").hidden = true;
@@ -322,6 +332,7 @@ const ARRIVAL = (() => {
     if (out && (out.t += dt) > 1.6) out = null;
     if (!F) return;
     if (over()) return end(true);
+    if (F.wait) return readies();
     F.t += dt;
     if (F.calm) {
       if (F.t > STILL * (F.n + 1) && ++F.n > F.stops.length) return end();
@@ -331,6 +342,47 @@ const ARRIVAL = (() => {
     if (F.t >= F.secs) return end();
     fly(F.t, dt);
     show(stopAt(F.t));
+  };
+  // Nobody takes off before all of it is there (Vroku, 2027-01-02: "first time loaders gotta wait for all islands"). Until then the picture of the loading stands before it, and behind that:
+  //   the land of all islands comes in, and what is done after it (laying.js);
+  //   the way is flown once in leaps, two pictures at each: whatever the card has to do for the first time, it does now (its programs, the land, whoever stands there);
+  //   and some of it again, while the engine finds out how much this machine can draw (st.hurry, area.js), so that it isn't found out in flight.
+  const LAND = 60e3, // (so long at most, in milliseconds; then she flies with what there is)
+    TRIES = 7e3;
+  // (a robot says itself when something is to happen, and has all of the land from the beginning: stream.js)
+  const waits = () => !(navigator.webdriver && new URLSearchParams(location.search).get("stream") !== "1");
+  const readies = () => {
+    const W = F.wait,
+      now = performance.now();
+    if (!W.L) {
+      if (!LAYING.whole && now - W.since < LAND) return;
+      // (planned anew: an island is only now as high as it is)
+      Object.assign(F, plan());
+      W.L = [0.5, ...F.stops.flatMap(s => [s.t - 7, s.t - 2.5, s.t + 1])].map(t => clamp(t, 0, F.secs - 0.5)).sort((a, b) => a - b); // prettier-ignore
+      W.warm = now;
+    }
+    const k = Math.floor(W.n++ / 2);
+    // (a machine that takes longer than that for it gets no smoother by waiting)
+    if (k < W.L.length && now - W.warm < 5e3) F.t = W.L[k];
+    else {
+      if (!W.tried) ((W.tried = now), (A.st.hurry = true), (W.at = AREA.beat()));
+      F.t = (F.t + F.secs / 90) % (F.secs - 1);
+      const b = AREA.beat(),
+        same = ["rich", "ease", "dot", "half", "done"].every(k => b[k] === W.at[k]);
+      W.calm = same ? W.calm + 1 : 0;
+      W.at = b;
+      // (half a second without a change: that is how it will be)
+      if ((W.calm > 30 && now - W.tried > 900) || now - W.tried > TRIES) {
+        F.wait = null;
+        F.t = 0;
+        A.st.hurry = false;
+        fly(place(), 0);
+        show(null);
+        APP.wait(false);
+        return;
+      }
+    }
+    fly(F.t, 0);
   };
   // (an invitation that is opened meanwhile goes before it)
   const over = () => TOGETHER.on() || TOGETHER.visiting() || TOGETHER.asked;
@@ -383,8 +435,11 @@ const ARRIVAL = (() => {
     get on() {
       return !!F;
     },
+    get waits() {
+      return !!(F && F.wait);
+    },
     get at() {
-      return F ? clamp(F.calm ? F.t / (STILL * (F.stops.length + 1)) : F.t / F.secs, 0, 1) : 0;
+      return F && !F.wait ? clamp(F.calm ? F.t / (STILL * (F.stops.length + 1)) : F.t / F.secs, 0, 1) : 0;
     },
     get secs() {
       return F ? (F.calm ? STILL * (F.stops.length + 1) : F.secs) : 0;

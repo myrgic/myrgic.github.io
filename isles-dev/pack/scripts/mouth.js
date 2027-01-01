@@ -162,6 +162,38 @@ const MOUTH = (function make() {
       return (/^(AE|AH|AA|EH)$/.test(x) ? "AX" : x) + 0;
     });
   };
+  // Words that are written one way and said two: which it is, is said by the words beside it. [the one way, the other, when it is the other: (the word before, the one before that, the word after)]. What is seldom is left out: better a rule that always holds than one that guesses
+  const DOES = /^(i|you|we|they|to|don't|didn't|can|can't|could|couldn't|will|won't|would|i'll|you'll|we'll|they'll|i'd|you'd|we'd|never|always|should|shouldn't|must|may|might|let's|let|please|just|and|then|who|not)$/,
+    HAD = /^(have|has|had|haven't|hasn't|hadn't|i've|you've|we've|they've|was|were|been|be|is|are|somebody|he|she|already|ever|being|get|got)$/,
+    THING = /^(it|them|this|that|these|those|the|a|an|my|your|our|their|his|her|me|us|him|you|everything|something)$/,
+    TWO = {
+      live: ["L IH1 V", "L AY1 V", (a, b, n) => /^(music|show|shows|band|bands|stream|streams|from|broadcast|audience|wire|wires|set|sets|gig|recording)$/.test(n) || /^(going|go|gone|went|currently|streaming|broadcasting|playing)$/.test(a)],
+      lives: ["L IH1 V Z", "L AY1 V Z", a => /^(our|their|your|nine|two|three|many|other|past|whole|people's|save|saved|saves|extra)$/.test(a)],
+      wind: ["W IH1 N D", "W AY1 N D", (a, b, n) => /^(it|them|up|down|back|him|me|your)$/.test(n) && !/^(the|a|no|of|some|more|this|that)$/.test(a)],
+      winds: ["W IH1 N D Z", "W AY1 N D Z", (a, b, n) => /^(up|down|through|around|round|its)$/.test(n) && !/^(the|all|strong|no|of)$/.test(a)],
+      read: ["R IY1 D", "R EH1 D", (a, b) => HAD.test(a) || (/^(never|always|just|not|already|only|even|all|ever)$/.test(a) && HAD.test(b))],
+      close: ["K L OW1 S", "K L OW1 Z", (a, b, n) => (THING.test(n) && !/^(so|very|too|stand|standing|stood|come|came|keep|stay|is|are|was|that|this)$/.test(a)) || (/^(to|don't|didn't|can|will|can't|won't|must)$/.test(a) && n !== "to")],
+      use: ["Y UW1 S", "Y UW1 Z", (a, b, n) => DOES.test(a) || (THING.test(n) && !/^(no|any|the|of|some|what|a|much|good|little|more)$/.test(a))],
+      tear: ["T IH1 R", "T EH1 R", (a, b, n) => /^(it|them|up|down|apart|off|through|out)$/.test(n) || /^(to|don't|will|can|might|could)$/.test(a)],
+      record: ["R EH1 K ER0 D", "R IH0 K AO1 R D", (a, b, n) => /^(to|don't|can|will|let's|i|you|we|they|cannot|could|i'll)$/.test(a) || THING.test(n)],
+      lead: ["L IY1 D", "L EH1 D", (a, b, n) => /^(pipe|weight|weights|paint|soldier|shot|lined)$/.test(n) || /^(heavy|molten|like)$/.test(a)],
+      minute: ["M IH1 N AX0 T", "M AY0 N UW1 T", a => /^(very|so|most)$/.test(a)],
+      tears: ["T IH1 R Z", "T EH1 R Z", (a, b, n) => /^(it|them|up|down|apart|off|through)$/.test(n)],
+    }; // prettier-ignore
+  const twice = L => {
+    const W = L.filter(q => q.w);
+    W.forEach((q, i) => {
+      const own = q.w.endsWith("'s") ? q.w.slice(0, -2) : q.w; // (the wind's, a minute's)
+      if (!Object.hasOwn(TWO, own)) return;
+      const t = TWO[own],
+        at = k => (W[i + k] ? W[i + k].w : ""),
+        // (what comes after a stop has nothing to do with it)
+        n = L[L.indexOf(q) + 1],
+        next = n && n.w ? at(1) : "";
+      q.p = t[t[2](at(-1), at(-2), next) ? 1 : 0].split(" ");
+      if (own !== q.w) q.p.push(/^(P|T|K|F|S)$/.test(q.p.at(-1)) ? "S" : "Z");
+    });
+  };
   const SPELT = { a: "EY1", b: "B IY1", c: "S IY1", d: "D IY1", e: "IY1", f: "EH1 F", g: "JH IY1", h: "EY1 CH", i: "AY1", j: "JH EY1", k: "K EY1", l: "EH1 L", m: "EH1 M", n: "EH1 N", o: "OW1", p: "P IY1", q: "K Y UW1", r: "AA1 R", s: "EH1 S", t: "T IY1", u: "Y UW1", v: "V IY1", w: "D AH1 B AX0 L Y UW0", x: "EH1 K S", y: "W AY1", z: "Z EH1 D" }; // prettier-ignore
   const sounds = w => {
     if (KNOWN.has(w)) return unpack(KNOWN.get(w));
@@ -257,6 +289,7 @@ const MOUTH = (function make() {
       const big = /^[A-Z][A-Z']+$/.test(q) && text !== text.toUpperCase();
       L.push({ w, big, p: sounds(KNOWN.has(w) ? w : w.replace(/(.)\1{2,}/g, "$1$1")), weak: WEAK.has(w) && !big });
     }
+    twice(L);
     return L;
   };
   // the same words in somebody's own accent
