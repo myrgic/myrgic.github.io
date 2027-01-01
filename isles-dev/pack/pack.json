@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "38c7e84"
+  "commit": "f35c9bc"
  },
  "files": [
   {
@@ -49,8 +49,8 @@
   {
    "path": "models/boats.json",
    "mediaType": "application/json",
-   "bytes": 401558,
-   "sha256": "bda29ff09f0674de6cb318d041861a500ccfe376471baa5da0956f4b33c04e40",
+   "bytes": 401510,
+   "sha256": "093280282791e0669f8105e357ee43e4cc4ed64823c091fb7a1c954960aa7d22",
    "annotations": {}
   },
   {
