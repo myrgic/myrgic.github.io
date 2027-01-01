@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "ab633fd"
+  "commit": "b035581"
  },
  "files": [
   {
@@ -1061,8 +1061,8 @@
   {
    "path": "scripts/feet.js",
    "mediaType": "text/javascript",
-   "bytes": 52799,
-   "sha256": "fedbb0de5758701b7affc8537823171c403e478238fb985e073817943166ebab",
+   "bytes": 53692,
+   "sha256": "90c41f43270fd863c407fe998b3ec2cf6a0beb1826c0e82ded140cd77c788579",
    "annotations": {
     "order": 270
    }
@@ -1304,8 +1304,8 @@
   {
    "path": "scripts/headset.js",
    "mediaType": "text/javascript",
-   "bytes": 55583,
-   "sha256": "bc02e0018a236a8eb55408c2136187f307c2b92f1403c3b3397113baca10303f",
+   "bytes": 55665,
+   "sha256": "f22a233f03dd1c4bdbed176671589da692950cec23baa4a5d400df1329cafb92",
    "annotations": {
     "order": 248
    }
@@ -1313,8 +1313,8 @@
   {
    "path": "scripts/held.js",
    "mediaType": "text/javascript",
-   "bytes": 22011,
-   "sha256": "136f1e2ccedec4f543626e33332c84d89fb95b220fd0f6c7e83ee040ca5abce9",
+   "bytes": 22096,
+   "sha256": "3bea40546ccc2363431e539a5b6d5c9c4c8f368895f3d62af71d7990aaf00405",
    "annotations": {
     "order": 241
    }
@@ -1727,8 +1727,8 @@
   {
    "path": "scripts/mood.js",
    "mediaType": "text/javascript",
-   "bytes": 4004,
-   "sha256": "982ec41355564c1a4d9c36b65e41e21cdcfe670c9b5c5da0fd6b080153125afa",
+   "bytes": 4657,
+   "sha256": "e2a813573479afb4a52ac65418d48f480b4a1bfb41574f37521a1add924e4da2",
    "annotations": {
     "order": 264
    }
@@ -2177,8 +2177,8 @@
   {
    "path": "scripts/seat.js",
    "mediaType": "text/javascript",
-   "bytes": 59097,
-   "sha256": "77b16c22909b903dd04e6bcaf9c1df1a4314548bee50ef8244a5410f7ddc2f25",
+   "bytes": 59122,
+   "sha256": "1a736e2ffda65bf0f9b4c8e2c0ab7186022f6300adac2e27887c7a46f1acc4e6",
    "annotations": {
     "order": 265
    }

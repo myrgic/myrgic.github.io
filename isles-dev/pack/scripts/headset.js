@@ -1096,6 +1096,8 @@ const HEADSET = (() => {
         k = 1 - Math.exp(-dt * 17.3),
         s = b.size || 16,
         f = b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + (b.up || 0), b.z];
+      // (are their feet put somewhere? mood.js)
+      w.feet = !!(q[5] || q[6]);
       w[0] += turned(q[0] - w[0]) * k;
       w[1] += (q[1] - w[1]) * k;
       const a = b.yaw + clamp(turned(w[0]), -1.05, 1.05);

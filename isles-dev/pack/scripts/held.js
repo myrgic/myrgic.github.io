@@ -438,9 +438,11 @@ const HELD = (() => {
       return true;
     },
     holds: side => !!of(side),
-    // has that one something in a hand, to be seen?
-    by: b =>
-      [...L.values()].some(q => q.st === "held" && (q.i === me() ? b === A.st.me && !H.full() : whose(q.i) === b)),
+    // what that one has in a hand, to be seen, by its name, or ""
+    by: b => {
+      const q = [...L.values()].find(q => q.st === "held" && (q.i === me() ? b === A.st.me && !H.full() : whose(q.i) === b)); // prettier-ignore
+      return q ? K(q).name : "";
+    },
     about: p => !!near(p, true),
     get any() {
       return !!(of("left") || of("right"));

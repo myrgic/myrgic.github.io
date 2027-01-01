@@ -667,7 +667,9 @@ const SEAT = (() => {
         for (const h of USES.hand(b)) o.push("A " + h.name + " is at hand: do " + h.act + " to use it.");
       if (X.trip) o.push((X.trip.follow ? "You are following " : "You are on the way to ") + q(X.trip.name) + ".");
       for (const p of players())
-        o.push(H.cap(whose(p)) + ", as " + q(H.cap(H.name(p.b.name))) + ": " + away(b, p.b) + ", " + doing(p.b) + ".");
+        o.push(
+          H.cap(whose(p)) + ", as " + q(H.cap(H.name(p.b.name))) + ": " + away(b, p.b) + ", " + MOOD.seen(p.b) + ".",
+        );
       if (L.length)
         o.push(
           "Others who live here or visit: " +

@@ -818,6 +818,10 @@ const FEET = (() => {
             ? q(kind(HELM.b.name)) + " has the helm of your boat. Go somewhere, and it is yours again."
             : "You have the helm: go to an island or a place, and you steer there.",
         );
+      // (how one is oneself: standing goes without saying, and of a boat, a rod and the like it is said already)
+      if (!g.aboard && !g.line && !/^(standing|walking|fishing)$/.test(MOOD.doing(m)))
+        o.push("You are " + MOOD.seen(m) + ".");
+      else if (HELD.by(m)) o.push("You have a " + HELD.by(m) + " in one hand.");
       if (trip) o.push((trip.follow ? "You are following " : "You are on the way to ") + q(trip.name) + ".");
       if (FERRY.on) o.push("Captain Bill is taking you over to " + q(FERRY.to) + " in the speedboat.");
       if (g.line) o.push(ROD.now(g.line));
@@ -825,7 +829,7 @@ const FEET = (() => {
       const task = EVENING.words();
       if (task) o.push(task);
       for (const p of players())
-        o.push("Player " + q(p.name) + " (" + q(kind(p.b.name)) + "): " + away(p.b) + ", " + doing(p.b) + ".");
+        o.push("Player " + q(p.name) + " (" + q(kind(p.b.name)) + "): " + away(p.b) + ", " + MOOD.seen(p.b) + ".");
       const L = near(others(), 90, 8);
       if (L.length)
         o.push(
@@ -956,6 +960,18 @@ const FEET = (() => {
           if (PHOTO.on && !PHOTO.walks)
             return ok({ ok: false, text: "You are behind the camera. " + q("Put the camera away") + " first." });
           if (!f.at()) return ok({ ok: false, text: "They are gone." });
+          // (on another island: said at once, and not after a walk into the sea)
+          const isle = mode() === "land" && !AWAY.on && g.isle,
+            off = isle ? far(f.at(), isle) - Math.max(isle.r, isle.end) : 0;
+          if (off > 200)
+            return ok({
+              ok: false,
+              text:
+                q(f.name) +
+                " is over the water, " +
+                Math.round(far(f.at(), me())) +
+                ' away. You need a boat: yours, or Captain Bill\'s at the dock, where you do "Speedboat".',
+            });
           const e = document.querySelector("dialog[open]");
           // (a routine goes on beside whatever the player has open)
           if (e && !own) e.close();

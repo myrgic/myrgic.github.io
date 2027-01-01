@@ -1,6 +1,7 @@
 // What a body shows with its whole self (a wave, a cheer, sitting down), the same for whoever has it: a player by hand, an agent who plays, somebody who lives here, a friend who is over. And whom a wave is for: whoever is waved at and reads instead of seeing is told of it (feet.js, seat.js), whoever it was that waved.
 //   MOOD.ALL               what there is
 //   MOOD.doing(b)          what b is seen to do, in a word
+//   MOOD.seen(b)           the same, and what b has in a hand
 //   MOOD.wave(b)           b, moved by words, turns to whoever is nearest, players first, for a wave. -> that body, or null
 //   MOOD.ear(who, f)       f(b, again) is told when b waves at the body who() gives. again: that is an answer to a wave of its own, and nothing to wake anybody for, or two agents would wave at each other for ever. -> what ends it
 //   MOOD.tick(dt)          every moment
@@ -39,6 +40,13 @@ const MOOD = (() => {
     far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z),
     nearest = (b, L) =>
       L.filter(o => o !== b && o.act !== "sleep" && far(o, b) < FAR).sort((p, q) => far(p, b) - far(q, b))[0] || null;
+  // whoever sits or lies in a way of their own (loco.js), or has bent down in a headset: by how high their eyes are, beside how high they are when they stand
+  const low = b => {
+    const v = b.vrAt,
+      e = v && v[8] && WEAR.eye(b.name),
+      h = e ? (v[8][1] * (b.size || 16)) / (e[1] * b.k) : 1;
+    return h < 0.46 ? "lying down" : h < (v && v.feet ? 0.91 : 0.72) ? "sitting" : "";
+  };
   const when = (b, o) => (last.has(b) && last.get(b).get(o)) || -REPLY;
   return {
     ALL,
@@ -52,9 +60,13 @@ const MOOD = (() => {
             ? "in a boat"
             : b.act && !b.stop
               ? SEEN[b.act] || b.act
-              : b.amp > 0.4
-                ? "walking"
-                : "standing",
+              : low(b)
+                ? low(b)
+                : b.amp > 0.4
+                  ? "walking"
+                  : "standing",
+    // the same, and what they have in a hand
+    seen: b => MOOD.doing(b) + (HELD.by(b) ? ", with a " + HELD.by(b) + " in one hand" : ""),
     wave: b => {
       const o = nearest(b, players()) || nearest(b, bodies());
       if (o) b.look = Math.atan2(o.x - b.x, o.z - b.z);
