@@ -153,18 +153,107 @@ const STREAM = (() => {
     t0 = performance.now();
     go("flow");
   };
+  // what land is made of: the scripts and data, the isles as they are, and a key that is another one when any of it is
+  let sources = null; // (the scripts lie as they lay)
+  const asked = tod => {
+    const S = scripts();
+    if (S.some(s => !s)) return null;
+    const isles = MADE.state(),
+      data = Object.fromEntries(DATA.map(n => [n, (0, eval)("typeof " + n + '==="undefined"?undefined:' + n)])),
+      winter = typeof WINTER !== "undefined" && WINTER.on() ? 1 : -1,
+      // (as they lie: a script from a server is called by its name, and its name says what is in it)
+      text = S.map(s => (s.src ? "importScripts(" + JSON.stringify(s.src) + ");" : s.textContent)),
+      head = "Object.assign(self," + JSON.stringify(data) + ");self.HD_BOATS={};self.localStorage={getItem:()=>" + JSON.stringify(JSON.stringify({ winter })) + "};"; // prettier-ignore
+    sources = sources || hash([...text, String(beside)].join("\n"));
+    // (for tests: what people say and who they are changes while one plays, and no land is made of it)
+    const { WORDS, BUGDATA, ...ground } = data,
+      base = () => hash([JSON.stringify(ground), winter, tod, sources].join("\n"));
+    return { head, text, isles, base, key: hash([head, tod, JSON.stringify(isles), sources].join("\n")) };
+  };
+  // Tests open the game hundreds of times, and most of each start was the same land made again. So what opened the page may hold ISLES_KEEPS, and then land that was made of just this is taken from there: {get(key), put(key, {more, bear})}. Only a robot is asked, and only one that paints nothing, for what it is handed has the ground to stand on and all that lies on it, and no triangles. Before `enter`, with the land it is about to ask for
+  const lent = () => {
+    const tod = "flow",
+      K = navigator.webdriver && globalThis.ISLES_KEEPS,
+      q = K && !only && globalThis.ISLES_UNSEEN !== true && asked(tod);
+    if (!q) return;
+    const base = q.base(),
+      key = hash(base + JSON.stringify([q.isles, B3_ISLES.L.map(i => [i.id, i.x, i.z, i.r])])),
+      had = K.get(key),
+      none = () => ({ v: new Float32Array(0), mid: null, cut: { d: new Float32Array(0), mid: new Float32Array(0), n: 0, C: [], things: [], G: null } }); // prettier-ignore
+    if (had) {
+      const { left, ...more } = had.more;
+      leave(left);
+      // (what stands in the houses is a mesh of the page's own)
+      if (typeof INDOORS !== "undefined") more.stands = INDOORS.about(B3_ISLES, more.stands);
+      B3_ARENAS.A.isles.made = { name: "", ground: null, land: B3_ISLES.h, ...more, ...none(), bear: had.bear };
+      return;
+    }
+    cells = apart(K, base, q.isles);
+    // (what the last land left behind is none of this one's)
+    leave(LEAVES().map(() => []));
+    let L;
+    try {
+      L = b3Arena("isles", { tod, faces: true });
+    } finally {
+      cells = null;
+    }
+    const { v, mid, faces, name, land, ground, ...more } = L,
+      bear = b3Bear({ faces, sky: L.sky, room: L.room, cam: L.cam, ...measure(B3_ISLES) });
+    K.put(key, { more: { ...more, left: LEAVES().map(([o, k]) => o[k] || []) }, bear });
+    B3_ARENAS.A.isles.made = { ...L, faces: null, land: B3_ISLES.h, ...none(), bear };
+  };
+  // And when it isn't the same: most often one island is another one, or one has come, and the rest of the sea lies as it lay. So each island is kept by itself as well (land.js asks for each of them), and only what has changed is made. What an island follows from: the scripts, itself, what a player has changed on it, who lies so near that they meet, and how far the dice had come, for they go round from one to the next
+  let cells = null;
+  const apart = (K, base, isles) => {
+    const at = { key: "", n: 0, lists: null, bells: null, r: null },
+      lists = () => LEAVES().map(([o, k]) => o[k] || (o[k] = [])),
+      keyOf = (M, i) =>
+        hash(
+          JSON.stringify([
+            [base, M.seed.at()],
+            [i.id, i.x, i.z, i.r, i.dock, i.made || null, (isles.ours && isles.ours[i.id]) || null],
+            B3_ISLES.L.filter(o => o !== i && Math.max(Math.abs(o.x - i.x), Math.abs(o.z - i.z)) < (o.r + i.r) * 1.7).map(o => [o.id, o.x, o.z, o.r, o.made || null]), // prettier-ignore
+          ]),
+        );
+    return {
+      take(M, i) {
+        const had = K.get((at.key = keyOf(M, i)), true);
+        if (had) {
+          const f = had.bear.faces,
+            { stands, left, bells, dice } = had.more;
+          if (M.n + f.length > M.B.length) {
+            const B = new Float32Array(Math.ceil(((M.n + f.length) * 1.2) / 10) * 10);
+            B.set(M.B.subarray(0, M.n));
+            M.B = B;
+          }
+          M.B.set(f, M.n);
+          M.n += f.length;
+          M.V = null;
+          for (const q of stands) M.stands.push(q);
+          if (bells) B3_ISLES.bells = [];
+          lists().forEach((o, k) => o.push(...left[k]));
+          M.seed.at(dice);
+          return true;
+        }
+        Object.assign(at, { n: M.n, stands: M.stands.length, r: M.seed, bells: B3_ISLES.bells });
+        at.lists = lists().map(o => o.length);
+        return false;
+      },
+      keep(M) {
+        // (never what can't be told apart from what was there before)
+        if (M.seed !== at.r || M.stands.length < at.stands) return;
+        const anew = B3_ISLES.bells !== at.bells,
+          left = lists().map((o, k) => o.slice(anew && o === B3_ISLES.bells ? 0 : at.lists[k]));
+        K.put(at.key, { more: { stands: M.stands.slice(at.stands), left, bells: anew, dice: M.seed.at() }, bear: { faces: M.v.slice(at.n) } }); // prettier-ignore
+      },
+    };
+  };
   // (before the page begins with its part, so that both are at it at once)
   const go = tod => {
     try {
-      const S = scripts();
-      if (S.some(s => !s)) return failed("not all of the scripts were found");
-      const isles = MADE.state(),
-        data = Object.fromEntries(DATA.map(n => [n, (0, eval)("typeof " + n + '==="undefined"?undefined:' + n)])),
-        winter = typeof WINTER !== "undefined" && WINTER.on() ? 1 : -1,
-        // (as they lie: a script from a server is called by its name, and its name says what is in it)
-        text = S.map(s => (s.src ? "importScripts(" + JSON.stringify(s.src) + ");" : s.textContent)),
-        head = "Object.assign(self," + JSON.stringify(data) + ");self.HD_BOATS={};self.localStorage={getItem:()=>" + JSON.stringify(JSON.stringify({ winter })) + "};", // prettier-ignore
-        key = hash([head, tod, JSON.stringify(isles), ...text, String(beside)].join("\n"));
+      const q = asked(tod);
+      if (!q) return failed("not all of the scripts were found");
+      const { head, text, isles, key } = q;
       W = new Worker(URL.createObjectURL(new Blob([[head, ...text, "(" + beside + ")()"].join("\n;\n")], { type: "text/javascript" }))); // prettier-ignore
       W.onerror = e => {
         if (e.preventDefault) e.preventDefault();
@@ -214,6 +303,15 @@ const STREAM = (() => {
     W = null;
     if (state !== "kept" && state !== "saved") state = "whole";
   };
+  // (into the list that is there, if there is one: its own script may know it by another name)
+  const leave = left =>
+    LEAVES().forEach(([o, k, anew], n) => {
+      if (!o[k] || anew) o[k] = [];
+      o[k].length = 0;
+      for (const x of left[n]) o[k].push(x);
+    });
+  // how far the land goes, in cells of 1.5, and as far as there may be an island: past it nothing bears, and whoever is there stands in the sea. tall: higher than any land there is, and the stones on it
+  const measure = I => ({ wide: Math.ceil(I.edge / 1.5), tall: 170, edge: I.edge });
   // the land that has come, as b3Arena gives one, for once. null: the page has to make it. After it all islands are there
   const take = () => {
     const q = here;
@@ -222,12 +320,7 @@ const STREAM = (() => {
     took.taken = Math.round(performance.now() - t0);
     if (!q || q === "page") return null;
     const { left, ...more } = q.more;
-    // (into the list that is there, if there is one: its own script may know it by another name)
-    LEAVES().forEach(([o, k, anew], n) => {
-      if (!o[k] || anew) o[k] = [];
-      o[k].length = 0;
-      for (const x of left[n]) o[k].push(x);
-    });
+    leave(left);
     return {
       name: "",
       ground: null,
@@ -258,8 +351,11 @@ const STREAM = (() => {
     take,
     tick,
     LEAVES,
-    // how far the land goes, in cells of 1.5, and as far as there may be an island: past it nothing bears, and whoever is there stands in the sea. tall: higher than any land there is, and the stones on it
-    measure: I => ({ wide: Math.ceil(I.edge / 1.5), tall: 170, edge: I.edge }),
+    measure,
+    lent,
+    get cells() {
+      return cells;
+    },
     // is this one laid out by the land that is being made now?
     near: i => !only || only.has(i.id),
     get arrived() {

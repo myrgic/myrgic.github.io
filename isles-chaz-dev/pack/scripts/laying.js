@@ -118,6 +118,7 @@ const LAYING = (() => {
     // (the engine sets everybody down where there is ground: not whoever swims)
     const swims = SWIM.on && [m.x, m.y, m.z];
     if (!N.visiting()) FLEET.lay();
+    STREAM.lent();
     A.enter("isles" + sea, st.tod);
     if (swims) [m.x, m.y, m.z] = swims;
     houses();

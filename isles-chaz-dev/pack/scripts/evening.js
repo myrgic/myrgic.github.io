@@ -110,13 +110,11 @@ const EVENING = (() => {
   const aside = () => {
     const box = $("eve");
     if (box.hidden) return;
-    const r = box.getBoundingClientRect(),
-      hides =
-        (innerHeight <= 500 || innerWidth <= 640) &&
-        !box.contains(document.activeElement) &&
-        !STEPS[at()]?.go &&
-        r.width > 0 &&
-        H.behind(r);
+    // (where it lies is asked last: for that the browser has to lay out the whole page)
+    const small =
+        (innerHeight <= 500 || innerWidth <= 640) && !box.contains(document.activeElement) && !STEPS[at()]?.go,
+      r = small && box.getBoundingClientRect(),
+      hides = small && r.width > 0 && H.behind(r);
     clear = hides ? 0 : clear + 1;
     box.classList.toggle("aside", hides || (clear < 3 && box.classList.contains("aside")));
   };

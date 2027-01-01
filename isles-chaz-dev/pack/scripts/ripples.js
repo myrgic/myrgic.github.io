@@ -59,13 +59,15 @@ const RIPPLES = (() => {
         f(k, (1 - d) * Math.exp(-d));
       }
   };
+  // (they are only there to be seen: in a page that paints nothing, a test of something else, the water lies still)
+  const unseen = () => !!globalThis.UNPAINTED;
   const poke = (x, z, r = 2, a = 1) => {
-    if (!H || AWAY.on) return;
+    if (!H || unseen() || AWAY.on) return;
     loud = 1;
     each(x, z, Math.max(CELL * 1.05, r), (k, w) => (v[k] -= a * 9 * w));
   };
   const press = (x, z, r, a, dt) => {
-    if (!H || AWAY.on || a <= 0) return;
+    if (!H || unseen() || AWAY.on || a <= 0) return;
     loud = 1;
     each(x, z, Math.max(CELL * 1.05, r), (k, w) => (v[k] -= a * 60 * w * dt));
   };

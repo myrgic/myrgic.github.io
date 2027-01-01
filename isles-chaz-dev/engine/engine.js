@@ -1165,7 +1165,7 @@ const b3={
   sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],mix:(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),
   dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len:a=>Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]),norm:a=>{const l=Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},
   clamp:(v,a=0,b=1)=>v<a?a:v>b?b:v,smooth:(a,b,v)=>{const t=v<=a?0:v>=b?1:(v-a)/(b-a);return t*t*(3-2*t)},
-  rnd:seed=>{let s=seed>>>0||1;return()=>{s=Math.imul(s^s>>>15,2246822519);s=Math.imul(s^s>>>13,3266489917);s^=s>>>16;return(s>>>0)/4294967296}},
+  rnd:seed=>{let s=seed>>>0||1;const r=()=>{s=Math.imul(s^s>>>15,2246822519);s=Math.imul(s^s>>>13,3266489917);s^=s>>>16;return(s>>>0)/4294967296};r.at=v=>v===undefined?s>>>0:s=v;/* (how far it has come, and to go on from there) */return r},
   // 4 x 4 matrices by columns, as WebGL takes them
   mm:(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o},
   persp:(fov,asp,n,f)=>{const t=1/Math.tan(fov/2),o=new Float32Array(16);o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o},
@@ -3898,16 +3898,18 @@ const enter=(arena,tod,hold)=>{if(hold&&st.land&&!st.made)shelf={arena:st.arena,
 // what there is to stand on, read off the arena's own triangles: for each cell of 1.5 units the heights of what faces up in it, and of any water or lava. So a pad, a deck or a lily leaf carries like the ground does, in every arena there is or will be
 // (how high anything reaches, by squares of three cells: one number to a square and no table, for every corner of the land asks)
 const crowns=(wide,L)=>{const n=Math.ceil(wide/3)+2,w=2*n+1;return{get:(k,j)=>k<-n||j<-n||k>n||j>n?0:L[(k+n)*w+j+n]/32}};
-const KEY=32768; // (so many cells across the sea can be, both ways)
 // (a.bear: somebody has worked out already which of them could, beside the page: b3Bear in src/b3dgl.js)
-const CELL=1.5,PART=64,footing=a=>{const WIDE=a.wide||112,up=new Map(),wet=new Map(),B=a.bear||b3Bear(a),P=B.P,top=crowns(WIDE,B.tops),parts=new Map(),of=(k,j)=>((k>>6)+512)*1024+(j>>6)+512;
+const CELL=1.5,PART=64,footing=a=>{const WIDE=a.wide||112,B=a.bear||b3Bear(a),P=B.P,top=crowns(WIDE,B.tops),parts=new Map(),of=(k,j)=>((k>>6)+512)*1024+(j>>6)+512;
   // Where one can stand is worked out part by part (PART cells across), the first time anybody asks about a place in it: all of it at once was a good second before the first picture. Till then only the faces are kept that could bear, by the parts they lie in
-  B.keys.forEach((q,i)=>parts.set(q,B.list.subarray(B.from[i],B.from[i+1])));let last=-1;
-  const ask=(k0,j0)=>{const q=of(k0,j0);if(q===last)return;last=q;const L=parts.get(q);if(!L)return;parts.delete(q);const K0=(k0>>6)*PART,J0=(j0>>6)*PART;
+  B.keys.forEach((q,i)=>parts.set(q,B.list.subarray(B.from[i],B.from[i+1])));
+  // (what is worked out: for each part two lists, a place in them for each of its cells, with the heights there or nothing. Everybody asks four times for every step, so the part that was asked about last lies ready)
+  const UP=new Map(),WET=new Map(),here={up:undefined,wet:undefined};let last=-1;
+  const ask=(k0,j0)=>{const q=of(k0,j0);if(q===last)return here;last=q;const L=parts.get(q);if(!L){here.up=UP.get(q);here.wet=WET.get(q);return here}parts.delete(q);const K0=(k0>>6)*PART,J0=(j0>>6)*PART,up=new Array(PART*PART),wet=new Array(PART*PART);let any=false,sea=false;
     for(const t of L){const T=t<0?wet:up,o=(t<0?-t-1:t)*9,ax=P[o],ay=P[o+1],az=P[o+2],bx=P[o+3],by=P[o+4],bz=P[o+5],cx=P[o+6],cy=P[o+7],cz=P[o+8],d=bx*cz-cx*bz,x0=Math.max(-WIDE,K0,Math.floor(Math.min(ax,ax+bx,ax+cx)/CELL)),x1=Math.min(WIDE,K0+PART-1,Math.ceil(Math.max(ax,ax+bx,ax+cx)/CELL)),z0=Math.max(-WIDE,J0,Math.floor(Math.min(az,az+bz,az+cz)/CELL)),z1=Math.min(WIDE,J0+PART-1,Math.ceil(Math.max(az,az+bz,az+cz)/CELL));
-      for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const px=k*CELL-ax,pz=j*CELL-az,s=(px*cz-cx*pz)/d,t2=(bx*pz-px*bz)/d;if(s<-.001||t2<-.001||s+t2>1.001)continue;const y=ay+s*by+t2*cy,key=k*KEY+j;let M=T.get(key);if(!M)T.set(key,M=[]);M.push(y)}}};
-  return{up,wet,top,ask}};
-const at1=(k,j,from)=>{const up=from+(st.land.wide?4.6:2.6);st.foot.ask(k,j);const key=k*KEY+j,L=st.foot.up.get(key),w=st.foot.wet.get(key);let y=-99;if(L)for(const h of L)if(h<=up&&h>y)y=h;if(w)for(const h of w)if(h<=up&&h>y+.4)return-99;return y};
+      for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const px=k*CELL-ax,pz=j*CELL-az,s=(px*cz-cx*pz)/d,t2=(bx*pz-px*bz)/d;if(s<-.001||t2<-.001||s+t2>1.001)continue;const y=ay+s*by+t2*cy,at=(j-J0)*PART+k-K0;(T[at]||(T[at]=[])).push(y);if(t<0)sea=true;else any=true}}
+    if(any)UP.set(q,up);if(sea)WET.set(q,wet);here.up=any?up:undefined;here.wet=sea?wet:undefined;return here};
+  return{top,ask}};
+const at1=(k,j,from)=>{const up=from+(st.land.wide?4.6:2.6),q=st.foot.ask(k,j),at=(j&PART-1)*PART+(k&PART-1),L=q.up&&q.up[at],w=q.wet&&q.wet[at];let y=-99;if(L)for(const h of L)if(h<=up&&h>y)y=h;if(w)for(const h of w)if(h<=up&&h>y+.4)return-99;return y};
 // the height of the ground under a place for whoever stands at `from` (he steps up 2.6 at most), or for one who comes from nowhere or out of the air, if it isn't said; -99: nothing that bears
 const ground=(x,z,from)=>{if(from===undefined){const y=ground(x,z,10);return y<-90&&st.land.wide?ground(x,z,st.land.tall||22):y} // (a hill may be higher than that)
   const u=x/CELL,v=z/CELL,k=Math.floor(u),j=Math.floor(v),a=u-k,b=v-j,H=[at1(k,j,from),at1(k+1,j,from),at1(k,j+1,from),at1(k+1,j+1,from)],n=H[(a>.5?1:0)+(b>.5?2:0)];if(n<-90)return-99;const q=H.map(h=>h<-90||Math.abs(h-n)>2.6?n:h);return(q[0]*(1-a)+q[1]*a)*(1-b)+(q[2]*(1-a)+q[3]*a)*b};

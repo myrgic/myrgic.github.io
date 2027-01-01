@@ -111,20 +111,31 @@ const TOUR = (() => {
   const ORDER = ["isle", "friend", "sea", "isle", "me", "dragon", "isle", "visitor", "ship", "friend"];
   let n = (Math.random() * 3) | 0;
   // is there anything between the lens and what it looks at? Houses, trees, the mill, and ships but the one it is about
+  // (first what is anywhere near the way between, and only that is asked about at each step along it: to ask all there is at each of them was a quarter of the game's work while nobody did anything)
   const seen = (e, q, own) => {
     const st = A.st,
       L = Math.hypot(q[0] - e[0], q[1] - e[1], q[2] - e[2]),
       stop = Math.max(0, L - 9);
+    if (!(stop > 0)) return true;
+    const u = (q[0] - e[0]) / L,
+      v = (q[2] - e[2]) / L,
+      flat = u * u + v * v || 1,
+      by = (x, z, r) => {
+        const t = Math.max(0, Math.min(stop, ((x - e[0]) * u + (z - e[2]) * v) / flat));
+        return Math.hypot(e[0] + u * t - x, e[2] + v * t - z) < r;
+      },
+      near = [];
+    for (const p of st.props)
+      if (p.r > 5 && by(p.x, p.z, p.r * 1.25 + 3)) near.push([p.x, p.z, p.r * 1.25 + 3, H.isles.h(p.x, p.z) + p.h + 2]);
+    for (const [x, z, r] of st.land.stands || [])
+      if (r > 0.8 && by(x, z, Math.max(r + 2, 5.5)))
+        near.push([x, z, Math.max(r + 2, 5.5), H.isles.h(x, z) + (r > 2 ? 34 : 19)]);
     for (let d = 0; d < stop; d += 3) {
       const [x, y, z] = [0, 1, 2].map(a => e[a] + ((q[a] - e[a]) * d) / L);
+      if (near.some(([a, b, r, top]) => y < top && Math.hypot(a - x, b - z) < r)) return false;
       if (y < H.isles.h(x, z) + 1) return false;
       for (const o of H.fleet())
         if (o !== own && y < (o.kind === "rowboat" ? 10 : 142) && H.hull(o, { x, z }) < 5) return false;
-      for (const p of st.props)
-        if (p.r > 5 && y < H.isles.h(p.x, p.z) + p.h + 2 && Math.hypot(p.x - x, p.z - z) < p.r * 1.25 + 3) return false;
-      for (const [u, v, r] of st.land.stands || [])
-        if (r > 0.8 && y < H.isles.h(u, v) + (r > 2 ? 34 : 19) && Math.hypot(u - x, v - z) < Math.max(r + 2, 5.5))
-          return false;
     }
     return true;
   };

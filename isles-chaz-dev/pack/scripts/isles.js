@@ -1543,6 +1543,7 @@ const ISLES = (() => {
     // (first what one sees, and the rest beside the page: stream.js)
     STREAM.start(I.L.filter(i => i === HOME || i === homeIsle() || Math.hypot(i.x - m.x, i.z - m.z) < i.r + 260));
     bootTrace?.begin("isles.land.enter");
+    STREAM.lent();
     A.enter("isles", g.tod);
     bootTrace?.end("isles.land.enter");
     bootTrace?.begin("isles.props.houses");
@@ -2835,6 +2836,7 @@ const ISLES = (() => {
       // the land up here again
       back: () => {
         A.st.tod = g.tod = TOD();
+        STREAM.lent();
         A.enter(LAYING.name, g.tod);
       },
       company: () => N.visiting() || N.people.size > 0,

@@ -8,7 +8,8 @@
 const ICONS = (() => {
   let H = null,
     env = null;
-  const ICON = new Map(),
+  const EMPTY = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
+    ICON = new Map(),
     icon = (n, px = 64) => {
       const k = n + px;
       let u = ICON.get(k);
@@ -17,6 +18,7 @@ const ICONS = (() => {
     },
     // as: colours of its own {pal, key}, for somebody who is still being made. near: a part of them only, [how high its middle is, how wide], as the model is measured
     portrait = (n, px, turn, as, now, near) => {
+      if (globalThis.UNPAINTED === "without icons") return EMPTY; // (tests/unpainted.js: a picture that nobody paints needs no working out either)
       const K = H.api.kindOf(n),
         cv = H.api.cv,
         w = cv.width,

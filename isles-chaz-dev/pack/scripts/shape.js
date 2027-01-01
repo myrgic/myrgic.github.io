@@ -1540,33 +1540,42 @@ const SHAPES = (() => {
           S: Float32Array.from(o.S, (v, i) => (i % 2 ? v : order.indexOf(M[v]))),
         };
       }
+      // (a corner's place and colour are one number, for there are ten thousands of them at every start: 15 bits to each way, in steps of 1/32, and the rest for the colour)
       const at = new Map(),
         V = [],
         N = [],
         C = [],
         I = [],
-        snap = v => Math.round(v * 32) / 32;
-      for (const f of m.L) {
-        const ids = f.p.map(v => {
-          const w = v.map(snap),
-            k = w.join() + "," + f.c;
+        FAR = 16384,
+        corner = (v, c) => {
+          const x = Math.round(v[0] * 32),
+            y = Math.round(v[1] * 32),
+            z = Math.round(v[2] * 32),
+            k =
+              Math.abs(x) < FAR && Math.abs(y) < FAR && Math.abs(z) < FAR
+                ? ((c * 32768 + x + FAR) * 32768 + y + FAR) * 32768 + z + FAR
+                : [x, y, z, c].join();
           let i = at.get(k);
           if (i === undefined) {
             at.set(k, (i = C.length));
-            V.push(...w);
+            V.push(x / 32, y / 32, z / 32);
             N.push(0, 0, 0);
-            C.push(f.c);
+            C.push(c);
           }
           return i;
-        });
+        };
+      for (const f of m.L) {
+        const ids = f.p.map(v => corner(v, f.c));
         for (let i = 1; i + 1 < ids.length; i++) {
-          const T = [ids[0], ids[i], ids[i + 1]];
-          if (new Set(T).size < 3) continue;
-          const [a, b, c] = T.map(k => V.slice(k * 3, k * 3 + 3)),
-            n = cross(sub(b, a), sub(c, a));
+          const a = ids[0],
+            b = ids[i],
+            c = ids[i + 1];
+          if (a === b || b === c || a === c) continue;
+          const [A, B, D] = [a * 3, b * 3, c * 3],
+            n = cross([V[B] - V[A], V[B + 1] - V[A + 1], V[B + 2] - V[A + 2]], [V[D] - V[A], V[D + 1] - V[A + 1], V[D + 2] - V[A + 2]]); // prettier-ignore
           if (size(n) < 1e-6) continue;
-          I.push(...T);
-          for (const k of T) for (let x = 0; x < 3; x++) N[k * 3 + x] += n[x];
+          I.push(a, b, c);
+          for (const k of [A, B, D]) for (let x = 0; x < 3; x++) N[k + x] += n[x];
         }
       }
       for (let k = 0; k < N.length; k += 3) {
@@ -1677,10 +1686,15 @@ const SHAPES = (() => {
       };
     }
     if (fine) return r;
-    const drawn = r.model && r.model.drawn ? [...KNOWN].filter(([, q]) => q.model && q.model.drawn) : [];
-    if (drawn.length >= LARGE) KNOWN.delete(drawn[0][0]);
-    if (KNOWN.size > 40) KNOWN.delete(KNOWN.keys().next().value);
-    KNOWN.set(text, r);
+    // (one may be in there twice, see below, and goes with both)
+    const drawn = new Set(r.model && r.model.drawn ? [...KNOWN.values()].filter(q => q.model && q.model.drawn) : []);
+    if (drawn.size >= LARGE) {
+      const [old] = drawn;
+      for (const [t, q] of [...KNOWN]) if (q === old) KNOWN.delete(t);
+    }
+    // (and by how it is written from now on: whoever asked goes on with that, and it was made twice)
+    for (const t of new Set([text, r.model ? JSON.stringify(r.model) : text])) KNOWN.set(t, r);
+    while (KNOWN.size > 80) KNOWN.delete(KNOWN.keys().next().value);
     return r;
   };
 
