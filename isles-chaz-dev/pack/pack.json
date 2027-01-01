@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "510657c"
+  "commit": "803826d"
  },
  "files": [
   {
@@ -105,8 +105,8 @@
   {
    "path": "models/locals.json",
    "mediaType": "application/json",
-   "bytes": 792800,
-   "sha256": "ee98f6a24b5b82abc67183f8fb73ef9251ff8d9110646facb9fb791569b722e2",
+   "bytes": 800611,
+   "sha256": "94289cd5e3054da59d5bd2c74e0503b3be19c2a706a53acbd6c3abf113a77829",
    "annotations": {}
   },
   {
@@ -138,10 +138,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-better-map/better-map.webp",
+   "path": "news/2026-12-27-storm-round/storm-round.webp",
    "mediaType": "image/webp",
-   "bytes": 18892,
-   "sha256": "569b8d4128ba59cd654d2aa0bfd335b4d5443b4acdc93a45da0a59634f98defc",
+   "bytes": 24446,
+   "sha256": "801e9e5a8d9626c4ce674d6e9607f973b75e70a57df4245e8489838d546ebdce",
    "annotations": {}
   },
   {
@@ -233,6 +233,20 @@
    "mediaType": "image/webp",
    "bytes": 62382,
    "sha256": "feec6a5c21cdfd24cb05d475ab1f2806f67549c5b1cf75dce3d08f8073c83915",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-quicker-to-open/quicker-to-open.webp",
+   "mediaType": "image/webp",
+   "bytes": 55628,
+   "sha256": "d34e2aae2dd436a12913ec42afc18fb148ae7d68f57cc6de08a949421b9940df",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
+   "mediaType": "image/webp",
+   "bytes": 27936,
+   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
    "annotations": {}
   },
   {
@@ -434,15 +448,15 @@
   {
    "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.mp4",
    "mediaType": "video/mp4",
-   "bytes": 1079757,
-   "sha256": "d6a4c961b509b8761f32792a6b21e421dd1dab10aeb282afddbc2af6b924dbf1",
+   "bytes": 988550,
+   "sha256": "c6463ce39b7eea5041603de22961211123d1cc4c113cfc15c0853aaf5f32068c",
    "annotations": {}
   },
   {
    "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.webp",
    "mediaType": "image/webp",
-   "bytes": 34752,
-   "sha256": "5ecf1111ec417eeab511c55a8c02d77f70a3c607e211f8cc1aee443ed115115e",
+   "bytes": 34710,
+   "sha256": "923a5b8fd2269f841691bd7187e32a3c8cbe7a6fb6fcfce39cd9fbed718ab4fd",
    "annotations": {}
   },
   {
@@ -1087,7 +1101,7 @@
    "path": "scripts/ferry.js",
    "mediaType": "text/javascript",
    "bytes": 37635,
-   "sha256": "8d7501d4c074534b776a9ba0b72b9bf186ede5458e5d8932a249f4460204c7b4",
+   "sha256": "9b1361e145b591d35901e4f13d545aab6381c54bafab0c0f446b3abb03205225",
    "annotations": {
     "order": 198
    }
@@ -2928,8 +2942,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 131025,
-   "sha256": "4d8c8f26099e0c20b0757b506a860302ab8d4f9ab26108f5a076b667c6011a7e",
+   "bytes": 131390,
+   "sha256": "19e4f4b3f0c753a450917ecc1194c93e93d14423bf38a679655987b01984fdb3",
    "annotations": {}
   },
   {
