@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "cf45359"
+  "commit": "0e8a831"
  },
  "files": [
   {
