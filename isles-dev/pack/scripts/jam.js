@@ -204,11 +204,14 @@ const JAM = (() => {
         };
   // the same tune in another style, from the same bar on. Whoever plays keeps their part, by its name
   const inStyle = (J, style) => {
-    const b = BOOK.get(J.h),
-      was = J.base || J.song;
+    const b = BOOK.get(J.h);
     style = style && Object.hasOwn(ABC.STYLES, style) ? style : "";
-    if (!b || !was || (J.style || "") === style) return;
-    const now = tuneOf(b, J.w, style),
+    if (b && (J.style || "") !== style) becomes(J, b, J.w, style);
+  };
+  const becomes = (J, b, w, style) => {
+    const was = J.base || J.song;
+    if (!was) return;
+    const now = tuneOf(b, w, style),
       p = pos(J),
       n = Math.max(0, Math.floor(p / was.secs)),
       at = was.beats.findLastIndex(q => q[0] <= p - n * was.secs + 1e-3),
@@ -218,6 +221,8 @@ const JAM = (() => {
         return k < 0 ? Math.min(i, now.parts.length - 1) : k;
       },
       want = J.want || {};
+    J.h = b.h;
+    J.w = w;
     J.style = style;
     J.base = now;
     J.song = keyed(now, J.key || 0);
@@ -227,17 +232,27 @@ const JAM = (() => {
     }
     J.want = Object.fromEntries(Object.entries(want).map(([i, q]) => [to(+i), q]));
     const taken = new Set();
-    for (const c of J.crew.values()) {
+    for (const [id, c] of [...J.crew]) {
       CHOIR.stop(c);
       mute(c);
-      // (who had what the band plays on goes over to what the style has for it, unless they are somebody who plays)
-      const made = was.parts[c.part],
-        next = to(c.part),
-        fits = now.parts[next];
       if (leads(J)) {
-        if (fits && typeof c.id === "string" && made && (fits.made || made.made) && c.on === made.on) c.on = fits.on;
+        const made = was.parts[c.part],
+          next = to(c.part),
+          fits = now.parts[next],
+          gone = !made || !fits || fits.name !== made.name;
         c.part = taken.has(next) ? now.parts.findIndex((_, i) => !taken.has(i)) : next;
+        // (nothing left for them to play)
+        if (c.part < 0) {
+          if (typeof id === "string") {
+            leave(J, id);
+            continue;
+          }
+          c.part = 0;
+        }
         taken.add(c.part);
+        // (who lives here and had what the band plays on goes over to what the style has for it. Their part is gone: to what the next one wants)
+        const mineNow = now.parts[c.part];
+        if (typeof id === "string" && (gone || ((mineNow.made || made.made) && c.on === made.on))) c.on = mineNow.on;
       }
       Object.assign(c, { next: null, tr: null, flair: null, from: Math.min(c.from, 0) });
     }
@@ -270,7 +285,7 @@ const JAM = (() => {
     levelOf = (J, i) => LEVELS.get(J.h + ":" + J.w + ":" + i) ?? 1;
   const tracks = new Map();
   const trackOf = (J, c) => {
-    if (c.live && c.live.tr) return c.live.tr;
+    if (c.live && c.live.tr && c.live.on === c.on) return c.live.tr;
     const k = J.h + ":" + J.w + (J.style || "") + ":" + c.part + ":" + c.on + ":" + (J.key || 0);
     let t = tracks.get(k);
     if (!t) {
@@ -670,6 +685,7 @@ const JAM = (() => {
     changed(J);
     H.shut();
     H.mine();
+    if (pick.ear && / jam$/.test(song.title)) byEar(true);
     return J;
   };
   const join = (J, part, on) => {
@@ -1316,6 +1332,7 @@ const JAM = (() => {
     while (low < R[0]) low += 12;
     return Array.from({ length: 8 }, (_, i) => low + five[i % 5] + 12 * Math.floor(i / 5));
   };
+  // (whoever said yes to their keyboard once needn't again)
   const alive = (J, c) => c.live || (c.live = { L: [], done: 0, tr: null });
   // what came since the last picture is written down, for the ear and for the hands
   const played = (J, c) => {
@@ -1329,33 +1346,159 @@ const JAM = (() => {
     if (q.L.length > 24) ((q.L = q.L.slice(-16)), (q.done = q.L.length));
     // (the lowest and the highest there can be, long ago: so that a hand knows how far up a note is)
     const P = pads(J, c.on);
+    q.on = c.on;
     q.tr = INSTR.track({ notes: [[-99, 0.1, Math.min(...P), 0.1], [-98, 0.1, Math.max(...P), 0.1], ...q.L] }, c.on, J.song); // prettier-ignore
   };
-  const HELD = new Map(); // which of the eight is down, and what stops it
-  const touch8 = (i, down, v = 0.8) => {
+  const HELD = new Map(); // what is down, and what stops it: one of the eight, or "k60" on a keyboard
+  const press = (id, p, v) => {
     const q = mineIn();
-    if (!down) {
-      const f = HELD.get(i);
-      HELD.delete(i);
-      if (f) f();
-      return light(i, false);
-    }
-    if (!q || !q.c.live || !q.J.song || HELD.has(i)) return;
+    if (!q || !q.c.live || !q.J.song || HELD.has(id)) return;
     const { J, c } = q,
-      p = pads(J, c.on)[i],
       n = [pos(J), 0.45, p, v];
     n.mine = true;
     c.live.L.push(n);
-    HELD.set(i, (c.seat && BAND.ready && BAND.play(c.seat, c.on, p, BAND.now + 0.004, c.on === "drums" ? 0.1 : 6, v)) || null); // prettier-ignore
+    const end = (c.seat && BAND.ready && BAND.play(c.seat, c.on, p, BAND.now + 0.004, c.on === "drums" ? 0.1 : 6, v)) || null; // prettier-ignore
+    HELD.set(id, () => {
+      if (end) end();
+      n[1] = Math.max(0.06, pos(J) - n[0]);
+    });
+    if (c.take) c.take.L.push(n);
     send({ a: "note", id: J.id, p, v: Math.round(v * 100) / 100 });
-    light(i, true);
+  };
+  const lift = id => {
+    const f = HELD.get(id);
+    HELD.delete(id);
+    if (f) f();
+  };
+  const touch8 = (i, down, v = 0.8) => {
+    const q = mineIn();
+    light(i, down && !!q);
+    if (!down) lift(i);
+    else if (q && q.c.live && q.J.song) press(i, pads(q.J, q.c.on)[i], v);
+  };
+  // ---- what one plays is kept as a part of its own (takes.js): from a press on, till another one or once round the tune
+  const taking = () => {
+    const q = mineIn();
+    return !!(q && q.c.take);
+  };
+  const take = () => {
+    const q = mineIn();
+    if (!q || !q.J.song) return;
+    if (!leads(q.J)) return H.toast("Whoever began the tune can keep what they play.", "It isn't your tune");
+    if (q.c.take) return keepTake(q.J, q.c);
+    if (!q.c.live) byEar(true);
+    if (!q.c.live) return;
+    q.c.take = { from: Math.max(0, pos(q.J)), L: [] };
+    H.toast("Play. I keep what you play once round the tune, or until you press it again.", "Recording");
+    fresh();
+  };
+  const keepTake = (J, c) => {
+    const t = c.take,
+      b = BOOK.get(J.h),
+      S = J.base || J.song;
+    c.take = null;
+    for (const id of [...HELD.keys()]) lift(id);
+    fresh();
+    if (!t.L.length || !b) return H.toast("You played nothing, so there's nothing to keep.", "Nothing recorded");
+    const ids = S.parts.map(p => +(p.layer || "r0").slice(1)),
+      id = "r" + (Math.max(0, ...ids) + 1),
+      kind = INSTR.KINDS.find(k => k.id === c.on).name.toLowerCase(),
+      // (in the key it was written in: the one it is heard in comes on top)
+      notes = t.L.map(n => [((n[0] % S.secs) + S.secs) % S.secs, n[1], n[2] - (c.on === "drums" ? 0 : J.key || 0), n[3]]); // prettier-ignore
+    if (S.parts.length >= ABC.MOST.parts) return H.toast("There's no room for another part in it.", "The tune is full");
+    const text = TAKES.layer(b.text, S, { id, name: ["", " 2", " 3", " 4", " 5", " 6", " 7", " 8", " 9"].map(n => "My " + kind + n).find(n => !S.parts.some(p => p.name === n)) || "My " + kind + " " + id.slice(1), on: c.on, notes, title: /, our take$| jam$/.test(S.title) ? "" : S.title + ", our take", three: S.three }), // prettier-ignore
+      now = text && know(text);
+    if (!now) return H.toast("That didn't come out as a tune. Try it once more.", "Not kept");
+    becomes(J, now, 0, J.style || "");
+    if (pick) Object.assign(pick, { h: now.h, w: 0 });
+    changed(J);
+    H.toast("It goes round with the rest now. Play the next one on top, or on something else.", "Kept");
+  };
+  const untake = (J, id) => {
+    const b = BOOK.get(J.h),
+      now = b && know(TAKES.without(b.text, id));
+    if (!now) return;
+    const S = J.base || J.song;
+    for (const c of J.crew.values()) if (S.parts[c.part] && S.parts[c.part].layer === id) c.part = 0;
+    becomes(J, now, 0, J.style || "");
+    changed(J);
+    fresh();
+  };
+  // as a file for other programs, with everything that is heard in it
+  const asMidi = S => {
+    const a = el("a");
+    a.href = URL.createObjectURL(new Blob([TAKES.midi(S)], { type: "audio/midi" }));
+    a.download =
+      S.title
+        .replace(/[^\p{L}\p{N}]+/gu, "-")
+        .replace(/^-|-$/g, "")
+        .toLowerCase() + ".mid";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+  const inBook = J => {
+    const b = BOOK.get(J.h);
+    if (!b) return;
+    shelf();
+    // (an earlier state of the same one goes)
+    mine = mine.filter(q => q.j !== J.id);
+    const was = pick;
+    if (bring(b.text, "")) {
+      const q = mine.find(q => sum(q.t) === b.h);
+      if (q) ((q.j = J.id), shelve());
+      H.toast("You'll find it under Tunes.", "In the song book");
+    }
+    pick = was;
+    fresh();
+  };
+  // ---- a keyboard that is plugged in
+  let plugged = null, // (what the browser gives; then the names of what there is)
+    pedal = false;
+  const SUNG = new Set();
+  const heardKey = e => {
+    const [s, p, v] = e.data,
+      what = s & 0xf0,
+      q = mineIn();
+    if (!q) return;
+    const id = "k" + p;
+    if (what === 0x90 && v > 0) {
+      if (H.pageOpen() && !q.c.live) return;
+      if (!q.c.live) byEar(true);
+      SUNG.delete(id);
+      lift(id);
+      press(id, p, clamp(0.25 + (v / 127) * 0.75));
+    } else if (what === 0x80 || (what === 0x90 && !v)) pedal ? SUNG.add(id) : lift(id);
+    else if (what === 0xb0 && p === 64) {
+      pedal = v >= 64;
+      if (!pedal) (SUNG.forEach(lift), SUNG.clear());
+    }
+  };
+  const plug = async quiet => {
+    if (!navigator.requestMIDIAccess) return quiet || H.toast("This browser can't listen to one. Chrome, Edge and Firefox can.", "No keyboard here"); // prettier-ignore
+    try {
+      plugged = plugged || (await navigator.requestMIDIAccess());
+    } catch (e) {
+      return quiet || H.toast("The browser wasn't allowed to listen to it.", "No keyboard");
+    }
+    const all = () => {
+      const L = [...plugged.inputs.values()].filter(i => i.state !== "disconnected");
+      for (const i of L) i.onmidimessage = heardKey;
+      return L.map(i => i.name || "A keyboard");
+    };
+    plugged.onstatechange = () => (all(), fresh());
+    const L = all();
+    (H.S.jam || (H.S.jam = {})).keys = 1;
+    H.keep();
+    if (!quiet) H.toast(L.length ? "Play something and it's heard, pedal and all." : "Plug it in, and it works from then on.", L.length ? L[0] : "No keyboard yet"); // prettier-ignore
+    fresh();
   };
   let board = null;
   const light = (i, on) => board && board.children[i] && board.children[i].classList.toggle("down", on);
   const showPads = q => {
     const on = !!(q && q.c.live && !H.pageOpen());
     if (!on) {
-      if (board && !board.hidden) ((board.hidden = true), HELD.forEach((_, i) => touch8(i, false)));
+      if (board && !board.hidden)
+        ((board.hidden = true), [...HELD.keys()].forEach(i => (typeof i === "number" ? touch8(i, false) : lift(i))));
       return;
     }
     if (!board) {
@@ -1396,7 +1539,10 @@ const JAM = (() => {
     if (!q) return;
     if (on && q.c.on === "voice")
       return H.toast("Your mouth is busy. Pick an instrument first.", "Not with your voice");
+    if (!on && q.c.take) keepTake(q.J, q.c);
+    for (const id of [...HELD.keys()]) lift(id);
     q.c.live = on ? { L: [], done: 0, tr: null } : null;
+    if (on && !plugged && H.S.jam && H.S.jam.keys) plug(true);
     q.c.next = q.c.tr = null;
     send({ a: "live", id: q.J.id, v: on ? 1 : 0 });
     if (on && !(H.S.jam && H.S.jam.ear)) {
@@ -1491,6 +1637,7 @@ const JAM = (() => {
     calm = q && !moved ? calm + dt : 0;
     if (q && calm > 0.5) opens(q.c, dt);
     showPads(q);
+    if (q && q.c.take && pos(q.J) - q.c.take.from >= q.J.song.secs) keepTake(q.J, q.c);
     // (who came later hears of it as well)
     if (q && q.c.live && (q.c.live.t = (q.c.live.t || 0) + dt) > 4)
       ((q.c.live.t = 0), send({ a: "live", id: q.J.id, v: 1 }));
@@ -1695,7 +1842,7 @@ const JAM = (() => {
         if (d > 230) continue;
         if (!own) s.world = own = s.world.slice();
         const quiet = (c.lev ?? 1) < 0.08,
-          r = INSTR.draw(b, m, c.on, trackOf(J, c), quiet ? Object.assign({}, c.now, { pos: -9 }) : c.now, (mesh, M) => s.world.push({ m: mesh, M, own: c.id === me() }), out, d < (few ? 45 : 85)); // prettier-ignore
+          r = INSTR.draw(b, m, c.on, trackOf(J, c), quiet ? Object.assign({}, c.now, { pos: -9 }) : c.now, (mesh, M) => s.world.push({ m: mesh, M, own: c.id === me() || !!J.scene }), out, d < (few ? 45 : 85)); // prettier-ignore
         if (mine) c.near = touch(c, r);
         // (whoever sings is seen to)
         if (c.on === "voice") {
@@ -1758,7 +1905,7 @@ const JAM = (() => {
     const q = mineIn();
     if (!q) return null;
     // (one button; the others fold out of it, as everywhere on foot)
-    return { act: ["Show off", flair], fish: null, deck: null, rest: [[q.c.live ? "Play what's written" : "Play it yourself", () => byEar(!q.c.live)], ["The band", () => H.page()], ["Put it away", quit]] }; // prettier-ignore
+    return { act: ["Show off", flair], fish: null, deck: null, rest: [...(q.c.live && leads(q.J) ? [[q.c.take ? "Stop recording" : "Record it", take]] : []), [q.c.live ? "Play what's written" : "Play it yourself", () => byEar(!q.c.live)], ["The band", () => H.page()], ["Put it away", quit]] }; // prettier-ignore
   };
   const others = () => {
     if (mineIn()) return [];
@@ -1995,6 +2142,7 @@ const JAM = (() => {
     const q = mineIn(),
       J = (q && q.J) || near() || (pick && { h: pick.h, w: pick.w });
     if (!J) return;
+    if (q && leads(q.J) && S.parts[i].layer) d.append(el("div", "row", btn("", "untake", () => (untake(q.J, S.parts[i].layer), again()), "Take this part out"))); // prettier-ignore
     d.append(
       el("h4", "", "How loud, for you"),
       seg("How loud, for you", [["Off", 0], ["Soft", 0.45], ["Normal", 1], ["Loud", 1.7]], levelOf(J, i), v => (LEVELS.set(J.h + ":" + J.w + ":" + i, v), again())), // prettier-ignore
@@ -2125,7 +2273,15 @@ const JAM = (() => {
     if (!lead) p.append(el("p", "", "Whoever began this tune says who else plays."));
     p.append(
       el("h3", "", "The tune"),
-      btn("", "ear", () => (byEar(!c.live), again()), c.live ? "Play what's written again" : "Play it yourself"),
+      el(
+        "div",
+        "row",
+        btn("", "ear", () => (byEar(!c.live), again()), c.live ? "Play what's written" : "Play it yourself"),
+        lead ? btn("", "take", () => (take(), c.take ? H.shut() : again()), c.take ? "Stop recording" : "Record what I play") : "", // prettier-ignore
+        btn("", "plug", () => plug(), "Use a MIDI keyboard"),
+        btn("", "midi", () => asMidi(S), "Save as MIDI"),
+        btn("", "book", () => inBook(J), "Put it in the song book"),
+      ),
       keySeg(J.key || 0, v => (leads(J) ? (inKey(J, v), changed(J)) : tell(J.by, { a: "do", id: J.id, y: v }), again())), // prettier-ignore
       lead ? seg("Parts nobody plays", [["Hear all parts", true], ["Only who plays", false]], !!J.fill, v => ((J.fill = v), changed(J), again())) : "", // prettier-ignore
       seg("Speed", SPEEDS, J.speed, v => tempo(J, v)),
@@ -2368,6 +2524,16 @@ const JAM = (() => {
       }
       const mine = shelf();
       if (mine.length) p.append(el("h3", "", "Yours"), el("div", "tunelist", ...mine.map(q => line(q.t, q.n, true))));
+      p.append(
+        el("h3", "", "Make something up"),
+        el("p", "", "A round of chords to play over. You get eight pads with notes that fit."),
+        el("div", "chips", ...TAKES.MOODS.map(([id, t]) => btn("chip", "mood" + id, () => {
+          const b = know(TAKES.mood(id));
+          pick = { ...(pick || {}), h: b.h, w: 0, p: 0, cast: {}, ear: 1, on: INSTR.has((H.S.jam || {}).on) && H.S.jam.on !== "drums" ? H.S.jam.on : "piano" };
+          view = "band";
+          again();
+        }, t))), // prettier-ignore
+      );
       p.append(el("h3", "", "Of the isles"), el("div", "tunelist", ...TUNES.map(t => line(t, know(t).songs[0].title))));
       return;
     }
@@ -2455,6 +2621,8 @@ const JAM = (() => {
     key,
     pad,
     byEar,
+    take,
+    heardKey,
     scene,
     offer,
     others,

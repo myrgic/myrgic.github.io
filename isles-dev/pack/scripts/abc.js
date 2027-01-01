@@ -306,7 +306,10 @@ const ABC = (() => {
     for (const l of lines) {
       const mid = /^(?:%%|I:\s*)MIDI\s+program\s+(?:\d+\s+)?(\d+)/i.exec(l),
         part = /^%%part-name\s+(.+)$/i.exec(l),
-        song = /^%%song-title\s+(.+)$/i.exec(l);
+        song = /^%%song-title\s+(.+)$/i.exec(l),
+        ours = /^%%isles\s+(band|on)\s*([a-z]*)$/.exec(l); // (takes.js: the band goes with it however many parts there are; and what a part is played on)
+      if (ours && ours[1] === "band") head.band = true;
+      else if (ours && on && PLAYED.includes(ours[2])) on.on = ours[2];
       if (mid) (on || voice("1")).program = +mid[1];
       else if (part) head.part = clean(part[1]).slice(0, 28);
       else if (song) head.song = clean(song[1]).slice(0, 80);
@@ -432,6 +435,7 @@ const ABC = (() => {
     [/lute|guitar|harp|mandolin|uke|chord/i, "lute"],
   ];
   // the 128 a file can ask for, each up to the one named
+  const PLAYED = ["lute", "banjo", "bass", "fiddle", "squeezebox", "guitar", "ebass", "keytar", "piano", "steel", "sax", "gurdy", "whistle", "horn", "chimes", "drums"]; // prettier-ignore
   const PROGRAM = [[8, "piano"], [15, "chimes"], [16, "lute"], [24, "squeezebox"], [26, "lute"], [32, "guitar"], [33, "bass"], [38, "ebass"], [40, "keytar"], [46, "fiddle"], [47, "lute"], [48, "bass"], [56, "fiddle"], [64, "horn"], [68, "sax"], [70, "whistle"], [71, "sax"], [80, "whistle"], [104, "keytar"], [105, "lute"], [107, "banjo"], [108, "lute"], [109, "chimes"], [110, "gurdy"], [111, "fiddle"], [112, "sax"], [114, "chimes"], [115, "steel"], [116, "chimes"], [120, "drums"], [128, "keytar"]]; // prettier-ignore
   const suits = (name, program, notes, bass) => {
     const n = ON.find(q => q[0].test(name));
@@ -749,13 +753,14 @@ const ABC = (() => {
     if (!chords.length) chords = guess(tracks, head.key, lead.bars);
     const parts = tracks.map((t, i) => ({
       name: names[i],
-      on: (t.notes.some(n => n.w) && tracks.length > 1 && "voice") || suits(names[i], t.v.program, t.notes, t.v.bass) || (i === 0 ? "whistle" : ["fiddle", "squeezebox", "lute", "chimes"][(i - 1) % 4]), // prettier-ignore
+      layer: /^r\d+$/.test(t.v.id) ? t.v.id : "",
+      on: t.v.on || (t.notes.some(n => n.w) && tracks.filter(q => !/^r\d+$/.test(q.v.id)).length > 1 && "voice") || suits(names[i], t.v.program, t.notes, t.v.bass) || (i === 0 ? "whistle" : ["fiddle", "squeezebox", "lute", "chimes"][(i - 1) % 4]), // prettier-ignore
       notes: t.notes,
     }));
-    if (parts.length < 4) {
+    if (parts.length < 4 || head.band) {
       const kinds = new Set(parts.map(p => p.on));
       for (const q of make(S, chords)) {
-        if (q.on === "fiddle" && tracks.length > 1) continue;
+        if (q.name === "Second voice" && tracks.length > 1 && !(head.band && names[0] === "Tune")) continue;
         if (/bass|drums/.test(q.on) && kinds.has(q.on)) continue;
         parts.push(Object.assign(q, { made: true }));
       }
@@ -768,8 +773,17 @@ const ABC = (() => {
       faster = how.faster;
       // (each takes the place of the one that did the same before; of two drummers one goes home)
       for (const q of dress(S, chords, Z, how.per)) {
-        const same = p => p.name === q.name || (q.on === "drums" ? p.on === "drums" : q.name === "Bass line" && /^e?bass$/.test(p.on)), // prettier-ignore
+        const same = p => !p.layer && (p.name === q.name || (q.on === "drums" ? p.on === "drums" : q.name === "Bass line" && /^e?bass$/.test(p.on))), // prettier-ignore
           i = parts.findIndex(same);
+        // (what somebody played for it themselves stays, and nobody does the same beside them)
+        if (
+          parts.some(
+            p => p.layer && (q.on === "drums" ? p.on === "drums" : q.name === "Bass line" && /^e?bass$/.test(p.on)),
+          )
+        ) {
+          if (i >= 0) parts.splice(i, 1);
+          continue;
+        }
         if (i < 0) parts.length < MOST.parts && parts.push(q);
         else {
           parts[i] = Object.assign(q, { name: parts[i].name });
@@ -816,6 +830,9 @@ const ABC = (() => {
       secs: long,
       key: [head.key.home, head.key.minor],
       beats: beats.map(([t, one]) => [secs(t), one]),
+      // (the same in quarters, and where it ends)
+      qs: [...beats.map(b => b[0]), end],
+      three: metre.three || /^(swing|reggae)$/.test(style || ""),
       parts: parts.slice(0, MOST.parts),
     };
   };
