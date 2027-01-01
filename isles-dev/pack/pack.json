@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "e22e7ce"
+  "commit": "43f73da"
  },
  "files": [
   {
@@ -49,8 +49,8 @@
   {
    "path": "models/boats.json",
    "mediaType": "application/json",
-   "bytes": 401510,
-   "sha256": "093280282791e0669f8105e357ee43e4cc4ed64823c091fb7a1c954960aa7d22",
+   "bytes": 401650,
+   "sha256": "3bb18af0d4294eb960ba60b67cedd260847629387930927dfc1718a85258ead6",
    "annotations": {}
   },
   {
@@ -63,8 +63,8 @@
   {
    "path": "models/buildings.json",
    "mediaType": "application/json",
-   "bytes": 78755,
-   "sha256": "1333062231ee2552eb5988d1b85eac843d3bc393e728a3ee92112afbc2d49e9e",
+   "bytes": 78767,
+   "sha256": "db176cfb9d61a2ebbf1dbf418b6efc2c9732623b0f330f3adc80acb9ae415550",
    "annotations": {}
   },
   {
@@ -91,8 +91,8 @@
   {
    "path": "models/green.json",
    "mediaType": "application/json",
-   "bytes": 549039,
-   "sha256": "37e7c691e01af42ef5d86845a1c91c16fea9eaa621636038e96896d394bbb1e2",
+   "bytes": 552987,
+   "sha256": "112ed289aae43bdbf50ecaf78c37223a525cfa0fdd6b6fca6a58f49bf25e8e1b",
    "annotations": {}
   },
   {
@@ -133,8 +133,8 @@
   {
    "path": "models/wares.json",
    "mediaType": "application/json",
-   "bytes": 466721,
-   "sha256": "bfbf4fa9c3b7bf2fe35204d07ae5582e94882c653028d7b080f1b58a91579f68",
+   "bytes": 468481,
+   "sha256": "64a505edec3ed70cebe43bb4c4eddb68e3d5fdf59ca1c0c14a8d87af9e7a42fe",
    "annotations": {}
   },
   {
@@ -1271,8 +1271,8 @@
   {
    "path": "scripts/indoors.js",
    "mediaType": "text/javascript",
-   "bytes": 53242,
-   "sha256": "2f75a0de5d83fb56755249657d881f79ee8f96ab34ad96b0f2e059c006b083e2",
+   "bytes": 53489,
+   "sha256": "e03854900eadb10c827551716c34664bebb683471177211dcf4870750c79378e",
    "annotations": {
     "order": 104
    }
@@ -2987,8 +2987,8 @@
   {
    "path": "text/words.json",
    "mediaType": "application/json",
-   "bytes": 41476,
-   "sha256": "23bfcafddab4e8dd5c04bea4990eec9f7ed3ab370a338ac79fe32942dceeac00",
+   "bytes": 41484,
+   "sha256": "78edde46e427f7c0d0de6ef167da767426779d7212d81e17c6584628075f3496",
    "annotations": {}
   }
  ]

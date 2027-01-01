@@ -130,6 +130,8 @@ const INDOORS = (() => {
       for (let a = -1; a <= 1; a += 0.25)
         for (let b = -1; b <= 1; b += 0.25) top = Math.max(top, I.h(...h.at(a * h.iw, b * h.id)) + 0.12);
       h.y = top;
+      // (the house itself stands as high as its corner does. Where the ground rises under it the floor is higher than that, and the walls are as much lower: or they came out through the roof)
+      h.E -= Math.max(0, top - 0.55 - I.h(h.x, h.z));
       h.do = [];
       h.lamps = [];
       return h;
