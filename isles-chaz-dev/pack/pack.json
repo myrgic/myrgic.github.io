@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "b256d9a"
+  "commit": "f827029"
  },
  "files": [
   {
@@ -589,8 +589,8 @@
   {
    "path": "scripts/along.js",
    "mediaType": "text/javascript",
-   "bytes": 42534,
-   "sha256": "9592e5614b383592aeec1b482179172c9e93e2fb0da81785a175458b80bd4180",
+   "bytes": 42798,
+   "sha256": "2586f42c827b385ff30ee6383fb3d81c3b5bb49f20ca4f138db44bbddcacd00d",
    "annotations": {
     "order": 73
    }

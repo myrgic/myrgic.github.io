@@ -368,7 +368,11 @@ const ALONG = (() => {
     }
     if (!linked() || state().code !== st.code) return "off";
     if (!wide && typeof OLDSAVES !== "undefined") wide = OLDSAVES.WIDE;
-    if (!wide) return "later"; // (still loading)
+    // (still loading. Online the game comes in pieces, and what it is made from is known last of all; `greet` looks again)
+    if (!wide || !ENGINE.pack) {
+      looked = 0; // (there is something newer: a first stir still waits for the answer)
+      return "later";
+    }
     if (tooNew(q) || !sound(q) || (await stale(q))) {
       newer = true;
       return "newer";
@@ -866,7 +870,7 @@ const ALONG = (() => {
   };
   follow();
   // (asked at once, while everything else is still loading: so whoever comes back waits less)
-  const first = linked() ? new Promise(ok => setTimeout(ok, 0)).then(() => check()) : null;
+  const first = linked() ? new Promise(ok => setTimeout(ok, 0)).then(() => check()).catch(() => "later") : null; // prettier-ignore
 
   return {
     open,
