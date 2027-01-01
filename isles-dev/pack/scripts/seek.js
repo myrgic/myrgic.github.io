@@ -93,7 +93,7 @@ const SEEK = (() => {
       X
         ? X.end
           ? null
-          : ["Give up", () => (X.t < 0 ? stop() : end(false))]
+          : ["Give up", () => X && (X.t < 0 ? stop() : end(false))]
         : H.isle().id === "pine"
           ? ["Hide and seek", go]
           : null,
