@@ -466,8 +466,11 @@ const MADE = (() => {
     return { G, D: Object.assign({}, G.D, { pal, mats, tall: q.tall, own: 0 }) };
   };
   // from now on there is somebody of that name, for the engine and for everything here
+  const looks = new Map(), // id: what they were made of
+    lookOf = q => JSON.stringify([q.body, q.head, q.pal, q.model, q.mesh, q.tall]);
   const know = (q, again) => {
     if (Object.hasOwn(HD_MONS, q.id) && !again) return;
+    looks.set(q.id, lookOf(q));
     const { G, D } = dress(q);
     MODELS.built(q.id, G, D);
   };
@@ -2127,6 +2130,8 @@ const MADE = (() => {
     reside,
     knows: id => typeof id === "string" && (folk.has(id) || strange.has(id)),
     called: id => (who(id) || {}).name,
+    // is somebody still drawn as they were before their pack changed? So they are until the page is loaded again: the engine keeps too much by their id, which is in saves and goes to friends
+    behind: id => !!who(id) && looks.has(id) && looks.get(id) !== lookOf(who(id)),
     tame: id => !!(who(id) || {}).pet,
     says: id => (who(id) || { says: spoken.get(id) || [] }).says,
     // for whoever builds without the page

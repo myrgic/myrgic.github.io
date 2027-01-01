@@ -107,6 +107,11 @@ const MARKET = (() => {
     q.n++;
     q.v += Math.max(1, worth(f, cm));
   };
+  // what stands for it in a picture: the first of them that is still about (a friend's pack may have gone home), by the name it is drawn by
+  const pictured = () => {
+    const f = H.words.fish.find(f => Object.hasOwn(mine().creel, f.id) && Object.hasOwn(HD_MONS, f.as || f.id));
+    return f ? f.as || f.id : "f_koi";
+  };
   const catches = () => Object.values(mine().creel).reduce((a, q) => [a[0] + q.n, a[1] + q.v], [0, 0]);
   const speak = t => {
     H.say(her, t);
@@ -256,9 +261,7 @@ const MARKET = (() => {
         ...Object.keys(MORE.FOODS)
           .filter(k => S.pantry[k])
           .map(k => el("span", "", H.face(k), el("b", "", MORE.FOODS[k]), " " + S.pantry[k])),
-        ...(n
-          ? [el("span", "", H.face(Object.keys(S.creel)[0]), el("b", "", "Fish"), " " + n + ", worth " + v + " shells")]
-          : []),
+        ...(n ? [el("span", "", H.face(pictured()), el("b", "", "Fish"), " " + n + ", worth " + v + " shells")] : []),
       ),
     );
     if (!n && !Object.keys(MORE.FOODS).some(k => S.pantry[k]))
@@ -662,6 +665,7 @@ const MARKET = (() => {
     tags,
     offer,
     caught,
+    pictured,
     wants,
     kitchen,
     page,

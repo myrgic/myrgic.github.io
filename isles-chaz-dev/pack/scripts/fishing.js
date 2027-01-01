@@ -186,7 +186,7 @@ const FISHING = (() => {
     if (me || (isNew && !g.aboard))
       toast(
         isNew ? f.say : best ? L.cm + " cm, your longest yet." : L.cm + " cm",
-        icon(f.id),
+        icon(f.as || f.id),
         (me ? "" : cap(name(b.name)) + " caught: ") + f.name + (isNew ? ", a new one!" : ""),
       );
     const o =
@@ -398,13 +398,13 @@ const FISHING = (() => {
       bob = [0, 1, 2].map(a => far[a] + (hold[a] + (a === 1 ? 3 : 0) - far[a]) * e);
       bob[1] += Math.sin(q * Math.PI) * 9;
       if (q > 0) {
-        const K = A.kindOf(L.f.id),
+        const K = A.kindOf(L.f.as || L.f.id),
           len = Math.max(K.fr - K.bk, K.hi),
           z = Math.min(1.5, Math.max(0.62, 0.5 + L.cm / 60)) * (6.2 / len) * 1.15,
           up = /boot|bottle|moon/.test(L.f.id);
         f = thing(
           "f" + b.id,
-          L.f.id,
+          L.f.as || L.f.id,
           V.mm(
             V.trs(
               [bob[0], bob[1] - 1, bob[2]],

@@ -599,8 +599,10 @@ const ISLES = (() => {
       queue.length = 0;
       const B = BUGDATA.bugs;
       queue.push(
-        ...Object.keys(B).filter(k => B[k].where.includes(readied)),
-        ...W.guests.filter(q => (q.at || []).includes(readied)).map(q => q.id),
+        ...Object.keys(B)
+          .filter(k => B[k].where.includes(readied))
+          .map(k => B[k].as || k),
+        ...W.guests.filter(q => (q.at || []).includes(readied)).map(q => q.as || q.id),
       );
     }
     aheadT = moved && !UI.titled ? 0.6 : aheadT - dt;

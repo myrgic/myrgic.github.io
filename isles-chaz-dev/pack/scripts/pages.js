@@ -47,7 +47,7 @@ const PAGES = (() => {
             return el(
               "div",
               "it" + (r ? "" : " no"),
-              BOOK.inTurn(f.id),
+              BOOK.inTurn(f.as || f.id),
               el("b", "", r ? f.name : "Not yet"),
               r ? f.say : null,
               r
@@ -294,7 +294,7 @@ const PAGES = (() => {
             return el(
               "div",
               "it" + (r ? "" : " no"),
-              BOOK.inTurn(q.id),
+              BOOK.inTurn(q.as || q.id),
               el("b", "", r ? q.name : "Not yet"),
               el(
                 "span",

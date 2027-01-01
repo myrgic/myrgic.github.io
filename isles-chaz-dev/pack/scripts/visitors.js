@@ -38,7 +38,7 @@ const VISITORS = (() => {
   };
   const come = (q, i) => {
     const [x, z] = shore(i),
-      b = A.being(q.id, x, z);
+      b = A.being(q.as || q.id, x, z);
     A.settleIn(b);
     b.guest = q;
     b.isle = i;

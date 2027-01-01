@@ -1085,15 +1085,17 @@ const TOGETHER = (() => {
     for (const e of m.L.slice(0, 24)) {
       if (!Array.isArray(e) || whole(e[0], 0, 1e9) === null) continue;
       const q = placeIn(e[3]),
-        guest = e[2] ? H.words.guests.find(g => g.id === e[1]) : null;
+        guest = e[2] ? H.words.guests.find(g => g.id === e[1]) : null,
+        // (a visitor goes by what it is, and how that is drawn is for each page to know: packs.js)
+        name = guest ? guest.as || guest.id : e[1];
       if (!q || !(guest || somebody(e[1]))) continue;
       let b = herd.get(e[0]);
-      if (b && b.name !== e[1]) {
+      if (b && b.name !== name) {
         HOUSEHOLD.drop(b);
         b = null;
       }
       if (!b) {
-        b = A.being(e[1], q.x, q.z);
+        b = A.being(name, q.x, q.z);
         if (!b) continue;
         b.live = {};
         b.y = q.y;
@@ -1341,7 +1343,7 @@ const TOGETHER = (() => {
               .filter(b => !AWAY.on || b.guest || b.held || ![...people.values()].some(p => p.b && p.b.name === b.name))
               .map(b => [
                 b.id,
-                b.name,
+                b.guest ? b.guest.id : b.name,
                 b.guest ? 1 : 0,
                 placeOut(AWAY.on ? Object.assign({}, b, { amp: 0, run: 0 }) : b),
                 lineOut(b.fishing),

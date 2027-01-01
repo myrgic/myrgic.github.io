@@ -60,16 +60,19 @@ const BUGS = (() => {
           .join("")
       );
     },
+    // (which model that is: of one out of a pack that came in another version it has another name than the kind, packs.js)
+    model = k => (D[k] && D[k].as) || k,
     skin = m => {
-      if (!m.s) return m.k;
-      const n = m.k + "_shiny";
+      const k = model(m.k);
+      if (!m.s) return k;
+      const n = k + "_shiny";
       if (!HD_MONS[n]) {
-        MODELS.like(n, m.k, {
+        MODELS.like(n, k, {
           // (a shape out of a pack may have such colours of its own: meshes.js)
-          pal: HD_MONS[m.k].odd || HD_MONS[m.k].pal.map(c => other(c, D[m.k].turn || 150)),
+          pal: HD_MONS[k].odd || HD_MONS[k].pal.map(c => other(c, D[m.k].turn || 150)),
         });
         // (one with a shape written out in a pack has nothing packed to open again: made.js, know)
-        const M = monModel(m.k);
+        const M = monModel(k);
         if (M) MON_M[n] = Object.assign({}, M, { D: HD_MONS[n] });
       }
       return n;
@@ -935,7 +938,7 @@ const BUGS = (() => {
     m.k = to;
     const h = s.hp / s.most,
       old = s.b;
-    s.b = A.being(skin(m), 0, 0, A.kindOf(to).hi * D[to].big);
+    s.b = A.being(skin(m), 0, 0, A.kindOf(model(to)).hi * D[to].big);
     s.b.ph = old.ph;
     s.most = most(m);
     s.hp = s.sees = Math.max(1, Math.round(h * s.most));
@@ -2295,7 +2298,7 @@ const BUGS = (() => {
         const at = H.g.isle,
           s = s0 === 1 ? 1 : 0;
         if (!at) continue;
-        const b = A.being(skin({ k, s }), x, z, A.kindOf(k).hi * D[k].big * 0.42);
+        const b = A.being(skin({ k, s }), x, z, A.kindOf(model(k)).hi * D[k].big * 0.42);
         b.y = A.high(x, z);
         b.yaw = b.want = rnd(0, TAU);
         wild.push({
@@ -2351,7 +2354,7 @@ const BUGS = (() => {
         }
       }
       b.y = A.high(b.x, b.z) + w.hop;
-      if (HD_MONS[w.k].gait.plan === "flyer") b.ph += d * 14;
+      if (HD_MONS[w.b.name].gait.plan === "flyer") b.ph += d * 14;
     }
     if (!TOGETHER.on()) wild = wild.filter(w => w.of === undefined || w.met);
     wild = wild.filter(w => w.like === (i && i.id) && Math.hypot(w.b.x - m.x, w.b.z - m.z) < 150);
@@ -2375,7 +2378,7 @@ const BUGS = (() => {
         d = rnd(24, 95),
         by = LURES.spot(drawn, D[k].t),
         [x, z] = by || [m.x + Math.sin(a) * d, m.z + Math.cos(a) * d],
-        b = A.being(skin({ k, s }), x, z, A.kindOf(k).hi * D[k].big * 0.42);
+        b = A.being(skin({ k, s }), x, z, A.kindOf(model(k)).hi * D[k].big * 0.42);
       // (nobody appears under one's nose)
       if (by && Math.hypot(x - m.x, z - m.z) < 11) continue;
       if (!H.dry(x, z) || A.blocked(b, x, z) || wild.some(w => Math.hypot(w.x - x, w.z - z) < 22)) continue;
@@ -2668,7 +2671,7 @@ const BUGS = (() => {
           s.flash = Math.max(0, s.flash - d * 3.2);
           s.sees += (s.hp - s.sees) * (1 - Math.exp(-d * 5));
           if (Math.abs(s.hp - s.sees) < 0.3) s.sees = s.hp;
-          s.b.ph += d * (HD_MONS[s.mon.k].gait.plan === "flyer" ? 14 : len(s.off) > 0.5 ? 14 : 0);
+          s.b.ph += d * (HD_MONS[s.b.name].gait.plan === "flyer" ? 14 : len(s.off) > 0.5 ? 14 : 0);
           s.b.amp += ((len(s.off) > 0.5 ? 1 : 0) - s.b.amp) * Math.min(1, d * 10);
         }
       for (const g of B.giants) {
