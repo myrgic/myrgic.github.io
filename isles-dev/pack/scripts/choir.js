@@ -55,7 +55,7 @@ const CHOIR = (() => {
     return breaths(S, G, false);
   };
   const mean = L => L.reduce((s, q) => s + q[2], 0) / (L.length || 1);
-  // where one breathes: where there is a rest, else at a bar line after some seconds, and never in the middle of a word
+  // where one breathes: where there is a rest or a comma, else at a bar line after some seconds, and never in the middle of a word
   const breaths = (S, G, drums) => {
     const L = [];
     let now = null,
@@ -65,7 +65,19 @@ const CHOIR = (() => {
       while (bi + 1 < S.beats.length && S.beats[bi + 1][0] <= g.t + 0.01) bi++;
       const bar = S.beats[bi] && S.beats[bi][1] && Math.abs(S.beats[bi][0] - g.t) < 0.02,
         mid = o && ((o.w && o.w.some(w => /-$/.test(w || ""))) || (g.w && g.w.some(w => w === "_")));
-      if (!now || (!mid && (g.t - (o.t + o.d) > (drums ? 1.5 : 0.2) || (bar && g.t - now.from > (drums ? 3 : 2.6)) || g.t - now.from > 7))) L.push((now = { from: g.t, notes: [] })); // prettier-ignore
+      // (with words: after a comma or a full stop. Without: at a bar line)
+      const held = o ? g.t - now.from : 0,
+        comma = o && o.w && o.w.some(w => /[.,!?;:]$/.test(w || "")),
+        worded = o && !!o.w;
+      if (
+        !now ||
+        (!mid &&
+          (g.t - (o.t + o.d) > (drums ? 1.5 : 0.2) ||
+            (comma && held > 1.2) ||
+            (bar && held > (drums ? 3 : worded ? 5 : 2.6)) ||
+            held > 7.5))
+      )
+        L.push((now = { from: g.t, notes: [] }));
       now.notes.push(g);
       now.to = g.t + g.d;
     });

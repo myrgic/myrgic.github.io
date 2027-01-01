@@ -54,7 +54,7 @@ K:Am
 A|:"Am"c2d e>fe|"G"d2B G>AB|"Am"c2A A>^GA|"E"B2^G E2A|
 w:A-las, my love, you do me wrong, to cast me off dis-cour-_teous-ly, _ _ for
 "Am"c2d e>fe|"G"d2B G>AB|"Am"c>BA "E"^G>^F^G|"Am"A3 A3:|
-w:I have lov-ed you so long, de-light-ing in your com-pa-_ny. _
+w:I have lov-ed you so long, de-light-ing in your com-pa-_ny. _ _
 |:"C"g3 g>fe|"G"d2B G>AB|"Am"c2A A>^GA|"E"B2^G E3|
 w:Green-sleeves was all my joy, _ _ _ green-sleeves was my de-light, _ _
 "C"g3 g>fe|"G"d2B G>AB|"Am"c>BA "E"^G>^F^G|"Am"A3 A3:|

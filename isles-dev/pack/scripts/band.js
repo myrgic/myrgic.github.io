@@ -121,7 +121,7 @@ const BAND = (() => {
         horn: () => filter("peaking", 1200, 0.9, gain(0.3, pan), 3),
         chimes: () => gain(0.34, pan),
         drums: () => gain(0.95, pan),
-        voice: () => gain(2.3, pan),
+        voice: () => gain(0.95, pan),
       }; // prettier-ignore
     let gone = false;
     return {
@@ -140,7 +140,8 @@ const BAND = (() => {
         gone = true;
         all.gain.cancelScheduledValues(C.currentTime);
         all.gain.setTargetAtTime(0, C.currentTime, secs / 3);
-        setTimeout(() => (all.disconnect(), wet.disconnect(), pan.disconnect()), secs * 1000 + 400);
+        // (a film's sound is worked out at the end: what was unplugged by then would never have been heard)
+        if (!C.startRendering) setTimeout(() => (all.disconnect(), wet.disconnect(), pan.disconnect()), secs * 1000 + 400); // prettier-ignore
       },
     };
   };
