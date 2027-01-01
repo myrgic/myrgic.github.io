@@ -397,7 +397,7 @@ const MESHES = (() => {
 
   // ---- from now on there is something of that name with that shape
   const put = (k, { face, shiny, ...D }) => {
-    HD_MONS[k] = Object.assign(D, { odd: shiny });
+    MODELS.put(k, Object.assign(D, { odd: shiny }));
     if (D.stance) MON_STANCE[k] = D.stance;
     if (Array.isArray(face)) {
       MON_FACE[k] = face;
@@ -424,10 +424,9 @@ const MESHES = (() => {
           own = typeof face === "string" ? (has(MON_FACE, face) && wears(D, face) ? MON_FACE[face] : []) : face || [],
           k = "body:" + ref;
         // (opened the way the engine opens each of its own, and then taken out of the list of them again)
-        HD_MONS[k] = Object.assign(D, { face: own });
+        MODELS.put(k, Object.assign(D, { face: own }));
         const M = monModel(k);
-        delete HD_MONS[k];
-        delete MON_M[k];
+        MODELS.drop(k);
         q.built = { D, parts: M.parts, front: M.front, face: own, from: D.mats.map((_, i) => "b" + i) };
       }
       return q.built;
@@ -436,7 +435,7 @@ const MESHES = (() => {
   const boat = ref => {
     if (!here.has(ref)) return "";
     const k = "boat:" + ref;
-    if (!has(HD_MONS, k)) put(k, here.get(ref).raw);
+    if (!MODELS.has(k)) put(k, here.get(ref).raw);
     return k;
   };
   return { check, keep, forget, read, put, isRef, lend, body, boat };

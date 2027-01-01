@@ -173,7 +173,7 @@ const CRITTERS = (() => {
   // a pack's own word for something is pack:word everywhere else. Within it, its own go before ours
   const full = (pack, k, own) => (typeof k === "string" && !k.includes(":") && has(own, k) ? pack + ":" + k : k);
   // book: {moves: {word: move}, kinds: {word: kind}, wild: {place: [from, to]}}, as BUGDATA has them. What is wrong with it, in words: all of it, not only the first.
-  // A kind looks like `model`, a shape that is there, or has one of its own: in HD_MONS as pack:word before it is added, and among `shapes` (words) if it is only on its way there
+  // A kind looks like `model`, a shape that is there, or has one of its own: known to MODELS as pack:word before it is added, and among `shapes` (words) if it is only on its way there
   const check = (pack, book, shapes = []) => {
     const bad = [],
       no = (at, why) => bad.push(at + ": " + why);
@@ -348,7 +348,7 @@ const CRITTERS = (() => {
         MODELS.like(k, o.model, o.pal ? { pal: o.pal.slice() } : null);
       }
       // (made anew when one is met, for the colours may be others now)
-      delete HD_MONS[k + "_shiny"];
+      MODELS.drop(k + "_shiny");
       KINDS[k] = q;
     }
     // (a place that has its levels keeps them)

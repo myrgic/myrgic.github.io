@@ -2,7 +2,7 @@
 "use strict";
 const GREEN = (() => {
   MODELS.add(HD_GREEN);
-  HD_MONS.d_brownie = HD_GREEN.s_brownie;
+  MODELS.put("d_brownie", HD_GREEN.s_brownie);
   const TAU = Math.PI * 2,
     // from the middle of High Tide, plainly by x and z
     { SHOP, SHED, HOUSE, TOWER, LOUNGE, HEAP } = GREEN_AT,

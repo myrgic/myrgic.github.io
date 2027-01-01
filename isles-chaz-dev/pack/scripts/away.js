@@ -181,7 +181,7 @@ const AWAY = (() => {
       A = h.api;
       ENGRAM.start(h);
       for (const p of PLACES) {
-        for (const n in p.FOLK) if (HD_MONS[n]) HD_MONS[n].tall = p.FOLK[n].tall;
+        for (const n in p.FOLK) MODELS.alter(n, { tall: p.FOLK[n].tall });
         p.start(h);
       }
     },

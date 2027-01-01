@@ -63,7 +63,7 @@ const ASSETS = (() => {
   // (one that was put together in the game has nothing packed: it is known by what it was opened to)
   const content = n => {
     const D = MODELS.of(n),
-      M = has(MON_M, n) && MON_M[n];
+      M = MODELS.opened(n);
     return (M && M.parts && M.parts[0] && M.parts[0].p) || (D && D.z) || null;
   };
   const alike = () => {
@@ -88,7 +88,7 @@ const ASSETS = (() => {
   // seen: the arrays counted already, for two names may have the same
   const opened = (n, seen = new Set()) => {
     let sum = 0;
-    for (const q of (has(MON_M, n) && MON_M[n] && MON_M[n].parts) || [])
+    for (const q of (MODELS.opened(n) || { parts: [] }).parts || [])
       for (const a of Object.values(q))
         if (ArrayBuffer.isView(a) && !seen.has(a.buffer)) {
           seen.add(a.buffer);

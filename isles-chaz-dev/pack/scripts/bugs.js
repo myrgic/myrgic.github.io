@@ -71,9 +71,7 @@ const BUGS = (() => {
           // (a shape out of a pack may have such colours of its own: meshes.js)
           pal: MODELS.of(k).odd || MODELS.of(k).pal.map(c => other(c, D[m.k].turn || 150)),
         });
-        // (one with a shape written out in a pack has nothing packed to open again: made.js, know)
-        const M = monModel(k);
-        if (M) MON_M[n] = Object.assign({}, M, { D: HD_MONS[n] });
+        MODELS.open(n, k);
       }
       return n;
     },

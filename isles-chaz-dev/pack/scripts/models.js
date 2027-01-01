@@ -2,7 +2,11 @@
 //   MODELS.has(name), .of(name)        is there one of that name, and what it is: {rig, pal, gait, face, ...} as tools/blender writes it, or undefined. Only ask: whoever changes one goes by what follows
 //   MODELS.names()                     all there are
 //   MODELS.add(HD_BOATS)               a whole file of them, as tools/blender writes it
+//   MODELS.put(name, D)                one as it is, and nothing said of its face or stance
 //   MODELS.like(to, from, {pal})       the same shape under another name, with what is given in place of its own
+//   MODELS.open(to, from)              and opened with it, for a shape that has nothing packed to open again (made.js, know)
+//   MODELS.alter(name, {tall})         something else about one, if there is one of that name
+//   MODELS.opened(name)                from the engine's cache: {D, front, parts}, or null as long as nobody has needed it
 //   MODELS.built(name, G, D)           one put together in the game (shape.js, forms.js). D: how it is drawn, if not as G has it
 //   MODELS.drop(name)                  gone again. What was worked out from it is another matter: forget
 //   MODELS.forgets(f)                  for whoever keeps something by a model's name: f(name) throws it away. It may be asked for at any time, and is then worked out anew
@@ -28,6 +32,13 @@ const MODELS = (() => {
     MON_FACE[to] = MON_FACE[from];
     MON_STANCE[to] = MON_STANCE[from];
   };
+  const put = (name, D) => void (HD_MONS[name] = D);
+  const open = (to, from) => {
+    const M = monModel(from);
+    if (M) MON_M[to] = Object.assign({}, M, { D: HD_MONS[to] });
+  };
+  const alter = (name, q) => void (has(name) && Object.assign(HD_MONS[name], q));
+  const opened = name => (Object.hasOwn(MON_M, name) && MON_M[name]) || null;
   const built = (name, G, D = G.D) => {
     HD_MONS[name] = D;
     MON_M[name] = { D, front: G.front, parts: G.parts };
@@ -78,7 +89,11 @@ const MODELS = (() => {
     of,
     names: () => Object.keys(HD_MONS),
     add,
+    put,
     like,
+    open,
+    alter,
+    opened,
     built,
     drop,
     forget,

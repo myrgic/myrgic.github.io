@@ -524,7 +524,7 @@ const MADE = (() => {
       spoken.set(q.id, q.says);
       know(q, true);
       // (their height is their pack's as well, and goes before the one that area.js has for them)
-      HD_MONS[q.id].own = q.tall;
+      MODELS.alter(q.id, { own: q.tall });
     };
   // a friend's character: known by its name and drawn, but nobody who lives here or whom I could be
   // (making a model takes a moment, so nobody can have me make them without end: who is known is not made again, and there is a most)
