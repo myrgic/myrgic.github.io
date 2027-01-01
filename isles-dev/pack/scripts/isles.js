@@ -2491,6 +2491,7 @@ const ISLES = (() => {
     launch(SOUND, {
       home: homeIsle,
     });
+    launch(TONGUE);
     launch(KNOBS, { touch: HANDS.phone, }); // prettier-ignore
     launch(GRIP, {
       crowd: () => crowd().map(p => p.b),

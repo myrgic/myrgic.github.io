@@ -821,6 +821,38 @@ const SOUND = (() => {
         on = was;
       }
     };
+  // somebody's own voice, worked out elsewhere (tongue.js): numbers, so many to a second. Gives {secs, at({vol, pan}), stop(), over}, or null while nothing sounds
+  const utter = (pcm, rate, { vol, pan }) => {
+    if (!(C && N && level > 0) || C.state !== "running") return null;
+    const buf = C.createBuffer(1, pcm.length, rate),
+      src = C.createBufferSource(),
+      g = C.createGain(),
+      p = C.createStereoPanner ? C.createStereoPanner() : null,
+      q = { secs: pcm.length / rate, over: false };
+    buf.getChannelData(0).set(pcm);
+    src.buffer = buf;
+    g.gain.value = vol;
+    src.connect(g);
+    if (p) ((p.pan.value = pan), g.connect(p), p.connect(N.say));
+    else g.connect(N.say);
+    src.onended = () => {
+      q.over = true;
+      (p || g).disconnect();
+    };
+    src.start();
+    q.at = w => {
+      g.gain.setTargetAtTime(w.vol, C.currentTime, 0.06);
+      if (p) p.pan.setTargetAtTime(w.pan, C.currentTime, 0.06);
+    };
+    q.stop = () => {
+      if (q.over) return;
+      q.over = true;
+      g.gain.cancelScheduledValues(C.currentTime);
+      g.gain.setTargetAtTime(0, C.currentTime, 0.02);
+      src.stop(C.currentTime + 0.12);
+    };
+    return q;
+  };
   // (also with the sound off: it may be on again before he comes up)
   const under = v => {
     deep = v;
@@ -839,6 +871,11 @@ const SOUND = (() => {
     },
     set,
     talk: safe(talk, "say"),
+    utter,
+    // can anything be heard at all?
+    get live() {
+      return !!(C && N && level > 0 && mix.say > 0) && C.state === "running";
+    },
     pop: safe(pop, "ui"),
     toll: safe(toll, "air"),
     chimes: safe(chimes, "air"),

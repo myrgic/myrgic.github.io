@@ -17,6 +17,15 @@ const SPEECH = (() => {
     if (told.length > 70) told.shift();
     return t;
   };
+  // ... and it is heard (tongue.js). The words stay at least until the voice is through with them, and a voice stops with its words
+  const aloud = (q, text) =>
+    TONGUE.say(q.b, text, {
+      lasts: secs => {
+        q.t = Math.max(q.t, secs + 0.5);
+        if (q.box) MOMENTS.hold(secs + 0.5);
+      },
+      goes: () => q.t > 0 && g.says.includes(q),
+    });
   // who: the friend who typed it. That is for me wherever they are (lay), and stays long enough to be read by whoever is steering
   const say = (b, text, secs, bang, who) => {
     if (secs === undefined) secs = who ? Math.min(11, 5 + text.length * 0.06) : Math.min(7, 2.2 + text.length * 0.055);
@@ -40,9 +49,10 @@ const SPEECH = (() => {
     }
     document.getElementById("says").append(el);
     if (who) el.dataset.from = who;
-    g.says.push({ b, el, t: secs, box: near, text, who });
+    const q = { b, el, t: secs, box: near, text, who };
+    g.says.push(q);
     TOGETHER.said(b, text, bang);
-    SOUND.talk(b, text);
+    aloud(q, text);
   };
   const aside = (b, t) => {
     g.says = g.says.filter(s => s.b !== b || (s.el.remove(), false));
@@ -50,8 +60,9 @@ const SPEECH = (() => {
     e.className = "say";
     e.textContent = t;
     document.getElementById("says").append(e);
-    g.says.push({ b, el: e, t: 2.2 + t.length * 0.035 });
-    SOUND.talk(b, t);
+    const q = { b, el: e, t: 2.2 + t.length * 0.035 };
+    g.says.push(q);
+    aloud(q, t);
   };
   const lineOf = (b, ctx) => {
     const q = W.quirk[b.name],
@@ -93,6 +104,7 @@ const SPEECH = (() => {
     toastT = img ? 6 : 4.5;
   };
   const tick = dt => {
+    TONGUE.tick(dt);
     if (toastT > 0 && (toastT -= dt) <= 0) document.getElementById("toast").hidden = true;
   };
   return {
