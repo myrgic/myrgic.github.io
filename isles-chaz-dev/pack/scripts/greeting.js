@@ -4,6 +4,7 @@
 //   GREETING.chat(b, words)    with somebody who keeps a shop: words() is what they say
 //   GREETING.bond(a, b, k)     the two like each other k more, 50 at the most, and a heart goes up. hearts(pair): that as 0 to 5
 //   GREETING.pairOf(n, k)      by what name two are kept together in S.bonds
+//   GREETING.lower(dt, away), .fade(dt)   each moment: the hand that was waved goes down, and the hearts go
 // On a visit the friend's page is told of a hello, and nobody gets closer.
 // For isles.js: GREETING.start({A, S, T, g, say, pose, ...}) before anybody meets; S and T are asked for each time.
 "use strict";
@@ -99,6 +100,18 @@ const GREETING = (() => {
       g.waved = 2.2;
     }
   };
+  // the hand goes down again after a wave, and in a place away from the isles after a cheer as well
+  const lower = (dt, away) => {
+    const m = A.st.me;
+    if (!g.waved || (g.waved -= dt) > 0) return;
+    g.waved = 0;
+    if (m.act === "wave" || (away && m.act === "cheer")) GETABOUT.rest(m);
+  };
+  // the hearts go up, and are gone
+  const fade = dt => {
+    for (const h of g.hearts) h.t += dt;
+    g.hearts = g.hearts.filter(h => h.t < 2.4);
+  };
   return {
     start(h) {
       H = h;
@@ -107,7 +120,9 @@ const GREETING = (() => {
     bond,
     chat,
     greet,
+    fade,
     hearts,
+    lower,
     hello,
     pairOf,
   };

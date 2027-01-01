@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "dc217c0"
+  "commit": "dd7880f"
  },
  "files": [
   {
@@ -580,8 +580,8 @@
   {
    "path": "scripts/arrival.js",
    "mediaType": "text/javascript",
-   "bytes": 15445,
-   "sha256": "7c55afe71872b0921160075f63341e3178d83a2d4a6a8d7477e86828d7cea934",
+   "bytes": 15619,
+   "sha256": "b65debfe26b80a42e9bebfb7e72d2fe538073e6e849eadd590b4a48c89d0a412",
    "annotations": {
     "order": 276
    }
@@ -1156,8 +1156,8 @@
   {
    "path": "scripts/evening.js",
    "mediaType": "text/javascript",
-   "bytes": 8656,
-   "sha256": "3d7c6df0b2c7060937a5765af35d48ad48af69ed0a040f7dd475e0d12ca10869",
+   "bytes": 9487,
+   "sha256": "ac074636c96d783d0c7814255eca4dc396a0dacf84c354f220fc8d35e86efb73",
    "annotations": {
     "order": 279
    }
@@ -1372,8 +1372,8 @@
   {
    "path": "scripts/greeting.js",
    "mediaType": "text/javascript",
-   "bytes": 4292,
-   "sha256": "506533cc1763dc3c82891460b2b614876a661c1c4dde3d2f6785eb0502e97d8c",
+   "bytes": 4877,
+   "sha256": "ee12a470bf54b41a9afec9164d3c80fe8031689e90af68f809a152f711a7d315",
    "annotations": {
     "order": 285
    }
@@ -1534,8 +1534,8 @@
   {
    "path": "scripts/islenames.js",
    "mediaType": "text/javascript",
-   "bytes": 1888,
-   "sha256": "74f86976cf51c18c63b1a13d892a08468f756a1c5259599b4ea7de9b0fc343b7",
+   "bytes": 2379,
+   "sha256": "f22bf3f4bbba63737b523bf95e157f58dabee4dfde35215710ad10a6e5455d17",
    "annotations": {
     "order": 323
    }
@@ -1543,8 +1543,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 60595,
-   "sha256": "888d4e4303cfbbd5e631ef2384f4839f6d018a05e1c4b0d672b28c60c643283a",
+   "bytes": 58298,
+   "sha256": "b206a3dee5b2780a2bbb94722ef12820d3cf62508084ec1618a88664efc7e371",
    "annotations": {
     "order": 327
    }
@@ -2038,8 +2038,8 @@
   {
    "path": "scripts/picture.js",
    "mediaType": "text/javascript",
-   "bytes": 13525,
-   "sha256": "a5a6307f1c079626ea03e409f0884ddf18d1021eaa531582277741019a1693e2",
+   "bytes": 14380,
+   "sha256": "d22724c1087e95dd9aa7be8b0f8940ce96454da644489479797800e323d61735",
    "annotations": {
     "order": 322
    }
@@ -2497,8 +2497,8 @@
   {
    "path": "scripts/speech.js",
    "mediaType": "text/javascript",
-   "bytes": 4589,
-   "sha256": "a47f92d5d1ff91c889c34ddd726fc0b24d76d1f0f05d3c543ef710b10336786a",
+   "bytes": 4908,
+   "sha256": "9a8df029642aaadc3641482dfd8c8900e2d37cb971f8e9685fd54e00f2b8bc0a",
    "annotations": {
     "order": 308
    }

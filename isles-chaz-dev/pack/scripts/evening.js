@@ -58,6 +58,25 @@ const EVENING = (() => {
     look = 0,
     clear = 0, // (how often in a row nobody stood behind the card)
     drawn = "";
+  // the island of mine that is home, by its name ("" while that is Hearth Isle), and how much stands there
+  const home = () => (ABODES.mine() === H.HOME ? "" : ABODES.mine().name),
+    out = () => (ABODES.mine() === H.HOME ? 0 : VISITORS.putOn(ABODES.mine())),
+    open = k => {
+      const called = TOGETHER.called;
+      QUIET.stir();
+      if (k === "raise") MADE.newIsle(called && called.length < 14 ? called + "'s Isle" : "");
+      else H.show(k === "things" ? "things" : "neighbour");
+    },
+    settled = () => {
+      const n = ABODES.mine().name;
+      H.log("Made a home on " + n + ".");
+      H.wish("the first evening at home, on " + n);
+      SPEECH.toast(
+        "The game opens here from now on, and friends land here. The ferry on the map goes back to Hearth Isle.",
+        null,
+        "You're home",
+      );
+    };
   const eve = () => (H && H.S.eve) || null,
     at = () => KEYS.find(k => !eve().did[k]);
   // out of a save, or a file: only what we know
@@ -87,7 +106,7 @@ const EVENING = (() => {
       skip = el("button", "skip", "Skip all this");
     if (q.go) {
       const b = el("button", "go", q.go);
-      b.onclick = () => H.open(k);
+      b.onclick = () => open(k);
       row.append(b);
     }
     skip.onclick = end;
@@ -124,8 +143,8 @@ const EVENING = (() => {
     delete H.S.eve;
     draw();
     H.toast(
-      H.home()
-        ? "The game opens on " + H.home() + " from now on, and friends who come over land there."
+      home()
+        ? "The game opens on " + home() + " from now on, and friends who come over land there."
         : "Whenever you'd like an island of your own, it's under Create.",
       "As you like",
     );
@@ -138,7 +157,7 @@ const EVENING = (() => {
     for (const o of k === "raise" ? KEYS.slice(0, KEYS.indexOf(k) + 1) : [k]) E.did[o] = 1;
     if (!at()) {
       delete H.S.eve;
-      H.done();
+      settled();
     } else SOUND.ui("title");
     draw();
     H.keep();
@@ -197,7 +216,7 @@ const EVENING = (() => {
     },
     act: () => {
       const k = eve() && !H.visiting() ? at() : null;
-      return k && STEPS[k].go ? [STEPS[k].go, () => H.open(k)] : null;
+      return k && STEPS[k].go ? [STEPS[k].go, () => open(k)] : null;
     },
     tick: dt => {
       if (!eve()) return;
@@ -214,7 +233,7 @@ const EVENING = (() => {
       if (atSea()) did("sail");
       // the island sank again, and what stood on it and who lived there with it: another one, then
       if (eve().did.raise && !H.S.home) for (const k of KEYS.slice(KEYS.indexOf("raise"))) delete eve().did[k];
-      if (H.S.home && H.out() >= ENOUGH) did("things");
+      if (H.S.home && out() >= ENOUGH) did("things");
       draw();
       aside();
     },

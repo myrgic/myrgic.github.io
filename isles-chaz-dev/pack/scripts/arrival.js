@@ -311,7 +311,10 @@ const ARRIVAL = (() => {
     WYRM.leave(from);
     // (a wheel or a stick turned meanwhile did nothing that was seen)
     [A.st.yaw, A.st.pitch, A.st.zoom] = H.view;
-    H.landed();
+    H.g.isle = B3_ISLES.at(H.A.st.me.x, H.A.st.me.z, 1.8) || H.g.isle;
+    PLACENAME.show();
+    OFFERS.buttons(); // (at once, or the first press would still be the dragon's)
+    H.keep();
     out = skipped || calm ? null : { ...last, t: 0 };
     if (then) then();
   };

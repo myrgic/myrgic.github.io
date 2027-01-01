@@ -4,7 +4,7 @@
 //   SPEECH.lineOf(b, ctx)     something b would say, by who they are, the hour and the weather. ctx: a list of W.lines that fits just now
 //   SPEECH.fresh1(L)          one of L, and not one of the last seventy while there is another. told: those
 //   SPEECH.float(t, x, y, z, c)   a word that goes up from there and is gone. c: a class of its own ("ouch")
-//   SPEECH.toast(t, img, b)   a note: b is its heading. SPEECH.tick(dt) takes it away again
+//   SPEECH.toast(t, img, b)   a note: b is its heading. SPEECH.tick(dt) takes it away again, and whatever has been said for long enough; clear() all that is being said
 // For isles.js: SPEECH.start({g, ...}) before the first of them. g.says is what is being said, and is kept there.
 "use strict";
 const SPEECH = (() => {
@@ -101,12 +101,18 @@ const SPEECH = (() => {
     UI.pop(e);
     toastT = img ? 6 : 4.5;
   };
+  // (nobody says anything any more: whoever plays is somewhere else)
+  const clear = () => {
+    g.says = g.says.filter(s => (s.el.remove(), false));
+  };
   const tick = dt => {
+    g.says = g.says.filter(s => (s.t -= dt) > 0 || (s.el.remove(), false));
     if (toastT > 0 && (toastT -= dt) <= 0) document.getElementById("toast").hidden = true;
   };
   return {
     start: q => void ({ g, rnd, one, cap, name, dark } = q),
     tick,
+    clear,
     told,
     fresh1,
     say,

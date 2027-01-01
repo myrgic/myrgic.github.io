@@ -229,7 +229,7 @@ const ISLES = (() => {
   // not on foot: in a boat, on the dragon, or in the water
   // (away: under the isles, where nothing of theirs is)
   const adrift = () => DOING.is("ferry aboard dragon swim away");
-  const { putOn, may, come, met, gift } = VISITORS; // (visitors.js)
+  const { may, come, met, gift } = VISITORS; // (visitors.js)
   // ---- the line in the water: what bites, a letter in a bottle, and how it is all drawn: fishing.js
   const { line, spot, stow, fishing } = FISHING;
   const { buttons, press, take: takeUp } = OFFERS; // (what there is to do here)
@@ -359,10 +359,7 @@ const ISLES = (() => {
     STRIDE.tick(dt);
     LURK.tick(dt);
     DAYTIME.tick(dt);
-    if (g.waved && (g.waved -= dt) <= 0) {
-      g.waved = 0;
-      if (m.act === "wave") rest(m);
-    }
+    GREETING.lower(dt);
     if (g.line) line(g.line, dt);
     if (!g.aboard) {
       const i = !ARRIVAL.on && I.at(m.x, m.z, 1.7);
@@ -457,8 +454,7 @@ const ISLES = (() => {
     LOOSE.tick(dt);
     SCREEN.tick(dt);
     FERRY.tick(dt);
-    for (const h of g.hearts) h.t += dt;
-    g.hearts = g.hearts.filter(h => h.t < 2.4);
+    GREETING.fade(dt);
     always(dt);
   };
   // down there the isles stand still: only what goes wherever one is
@@ -466,10 +462,7 @@ const ISLES = (() => {
     STORM.tick(dt);
     LOOSE.tick(dt);
     SCREEN.tick(dt);
-    if (g.waved && (g.waved -= dt) <= 0) {
-      g.waved = 0;
-      if (A.st.me.act === "wave" || A.st.me.act === "cheer") rest(A.st.me);
-    }
+    GREETING.lower(dt, true);
     N.tick(dt);
     VOICE.tick(dt);
     SEAT.tick(dt);
@@ -505,7 +498,6 @@ const ISLES = (() => {
     CONSTELLATION.tick();
     COURIER.tick();
     SOUND.tick(dt);
-    g.says = g.says.filter(s => (s.t -= dt) > 0 || (s.el.remove(), false));
     SPEECH.tick(dt);
     if ((btnT -= dt) < 0) {
       btnT = 0.15;
@@ -634,18 +626,6 @@ const ISLES = (() => {
   let looks = new Set();
   // ---- the land laid out anew while everything runs: laying.js. Whoever makes islands and people, and what becomes of them: maker.js
   const { houses, again, behind } = LAYING;
-  // what a place is called, for whoever only knows its short name
-  const isleName = id =>
-    ({
-      below: BELOW.NAME,
-      above: ABOVE.NAME,
-      city: CITY.NAME,
-      raid: "a dragon's egg",
-      royal: "wherever the last cup is won",
-      hymn: "the end of a hymn",
-      stair: "the Long Stair",
-      dream: "a dream",
-    })[id] || (I.L.find(i => i.id === id) || { name: "an island" }).name;
   // ---- while you were away
   const { back } = MEANWHILE; // (meanwhile.js)
   const start = a => {
@@ -693,7 +673,7 @@ const ISLES = (() => {
         free,
         settling,
         homeOf,
-        isleName,
+        isleName: ISLENAMES.of,
         toast: (t, title) => toast(t, null, title),
         visiting: () => N.visiting(),
       },
@@ -1313,34 +1293,9 @@ const ISLES = (() => {
       hands: () => !DECK.at && T - steered < 3,
       took: () => (steered = T),
     });
-    launch(ARRIVAL, {
-      landed: () => {
-        g.isle = I.at(A.st.me.x, A.st.me.z, 1.8) || g.isle;
-        where();
-        buttons(); // (at once, or the first press would still be the dragon's)
-        keep();
-      },
-    });
+    launch(ARRIVAL);
     launch(REEL);
-    launch(EVENING, {
-      home: () => (homeIsle() === HOME ? "" : homeIsle().name),
-      out: () => (homeIsle() === HOME ? 0 : putOn(homeIsle())),
-      open: k => {
-        QUIET.stir();
-        if (k === "raise") MADE.newIsle(N.called && N.called.length < 14 ? N.called + "'s Isle" : "");
-        else show(k === "things" ? "things" : "neighbour");
-      },
-      done: () => {
-        const n = homeIsle().name;
-        log("Made a home on " + n + ".");
-        wish("the first evening at home, on " + n);
-        toast(
-          "The game opens here from now on, and friends land here. The ferry on the map goes back to Hearth Isle.",
-          null,
-          "You're home",
-        );
-      },
-    });
+    launch(EVENING);
     launch(STROLL);
     launch(BOT, {
       after,
@@ -1504,7 +1459,7 @@ const ISLES = (() => {
       berth: () => (N.on() ? N.id : 0),
       moved: () => {
         if (!AWAY.on && !N.visiting()) gather(looks);
-        g.says = g.says.filter(s => (s.el.remove(), false));
+        SPEECH.clear();
         g.shot = null;
         A.st.vis = 0;
         DAYTIME.due();
@@ -1707,18 +1662,7 @@ const ISLES = (() => {
     soft: FOOTING.soft,
     ink: () => S.ink,
     ease: n => LIGHT.ease(n),
-    // the picture is gone, and only loading the page again brings it back (area.js). It lies over everything, for behind it all goes on and looks as if it could be played. (No dialog: a browser shuts one at the second Escape, whatever the page says)
-    lost: () => {
-      const e = $("lost");
-      if (!e.hidden) return;
-      if (WALLPAPER.on) return WALLPAPER.lost();
-      if ($("book").open) $("book").close();
-      $("lostkept").hidden = !keep();
-      $("again").onclick = () => location.reload();
-      e.hidden = false;
-      for (const o of document.body.children) if (o !== e) o.inert = true;
-      $("again").focus();
-    },
+    lost: PICTURE.lost,
     get S() {
       return S;
     },
