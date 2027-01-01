@@ -301,6 +301,28 @@ const SWIM = (() => {
     tiles.clear();
   };
   // ---- the chests. Where they lie follows from the hour, one off each island, out where it is deep
+  // whatever one is about is put by before going in
+  const ready = () => {
+    FISHING.stow();
+    H.g.waved = 0;
+    GETABOUT.rest(A.st.me);
+  };
+  const landed = from => {
+    const m = A.st.me,
+      i = (H.g.isle = I.at(m.x, m.z, 1.8) || H.g.isle);
+    BOARDING.disembark([m.x, m.z], i);
+    BOARDING.touchdown(i, from);
+    H.keep();
+  };
+  // on a landing stage
+  const stage = (x, z) => I.L.some(i => GETABOUT.onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 2);
+  // is a hull there, for somebody that deep in the water
+  const hulls = (x, z, y) =>
+    [
+      SHIPYARD.boat,
+      ...(TOGETHER.visiting() ? [] : SHIPYARD.fleet),
+      ...[...TOGETHER.people.values()].filter(p => p.ship.to).map(p => p.ship),
+    ].some(o => SHIPYARD.toHull(o, { x, z }) < 1.5 && y > I.SEA - SHIPYARD.SHIPS[o.kind].draught - A.st.me.size * 0.3);
   const mine = () => H.S.sunk || (H.S.sunk = { tide: 0, got: [], have: {} });
   const wash = () => {
     const now = Math.floor(CLOCK.now() / TIDE);
@@ -450,8 +472,9 @@ const SWIM = (() => {
     q.got.push(s.id);
     q.have[w.id] = (q.have[w.id] || 0) + 1;
     SOUND.prize();
-    H.earn(n, s.x, s.y + 12, s.z);
-    H.toast(
+    CARDS.earn(n);
+    SPEECH.float("+" + n, s.x, s.y + 12, s.z);
+    SPEECH.toast(
       (first ? w.say : "Another one. The sea must be getting them somewhere.") + " And " + n + " shells.",
       icon(w),
       w.name + (first ? ", a new one!" : ""),
@@ -509,7 +532,7 @@ const SWIM = (() => {
   const go = (...a) => slide(() => go1(...a));
   const go1 = (x, z, y, fall, from = null) => {
     const m = A.st.me;
-    H.ready();
+    ready();
     on = {
       x,
       z,
@@ -535,7 +558,7 @@ const SWIM = (() => {
     if (!fall) splash(x, z, 0.6);
     if (T - told > 1200 || !SAVE.had("swum")) {
       told = T;
-      H.toast(
+      SPEECH.toast(
         (document.body.classList.contains("touch")
           ? "The arrows go down and up."
           : document.body.classList.contains("padded")
@@ -591,7 +614,7 @@ const SWIM = (() => {
     m.yaw = m.want = o.yaw;
     m.amp = 0.6;
     splash(x, z, 0.4);
-    H.landed(o.isle);
+    landed(o.isle);
   };
   // where this body is, for a middle, a way and how far it is tipped over
   const body = (b, [x, y, z], yaw, tip, roll) =>
@@ -646,8 +669,8 @@ const SWIM = (() => {
   // what is in the way of somebody at that depth
   const shut = (x, z, y) => {
     if (Math.hypot(x, z) > I.edge - 10) return true;
-    if (H.hulls(x, z, y) || MARKS.hit(x, z, 1.5) || (y < -14 && MARKS.deep(x, z, y))) return true;
-    return y > I.SEA - 5 && H.stage(x, z) && !(on && H.stage(on.x, on.z));
+    if (hulls(x, z, y) || MARKS.hit(x, z, 1.5) || (y < -14 && MARKS.deep(x, z, y))) return true;
+    return y > I.SEA - 5 && stage(x, z) && !(on && stage(on.x, on.z));
   };
   // how deep somebody stands: nearly to the waist
   const waist = b => Math.min(6, b.size * 0.38);
@@ -678,7 +701,7 @@ const SWIM = (() => {
       Object.assign(m, { x: o.x, z: o.z, y: y0, up: 0, uv: 0, yaw: q.a, want: q.a, amp: 0 });
       m.mv = { vx: 0, vz: 0, off: 0, want: 9, held: true, push: 0, lean: 0, past: 0, kept: 0, from: [o.x, o.z], side: 1, x: o.x, z: o.z, grab: { x0: o.x, z0: o.z, x1: q.x, z1: q.z, y0, y1: q.y, t: 0, tall: Math.min(1.5, (q.y - y0) / 9), a: q.a } }; // prettier-ignore
       splash(o.x, o.z, 0.7);
-      H.landed(o.isle);
+      landed(o.isle);
     });
   const drive = (dx, dz, run, dt) => {
     const m = A.st.me,
@@ -687,11 +710,12 @@ const SWIM = (() => {
       ux = push ? dx / Math.hypot(dx, dz) : 0,
       uz = push ? dz / Math.hypot(dx, dz) : 0;
     if (!on) {
-      if (!push || m.deck || H.busy() || (m.mv && m.mv.grab)) return false;
+      if (!push || m.deck || DOING.is("indoors carry seek race tour") || !!H.g.line || (m.mv && m.mv.grab))
+        return false;
       // (off the edge of something he falls first, like anywhere: leap, below)
       if (m.up > 0.02) return false;
       // (on boards of any kind it doesn't matter how deep it is below them)
-      if (H.stage(m.x, m.z) || m.y > Math.max(I.SEA - 0.5, I.h(m.x, m.z) + 1.4)) return false;
+      if (stage(m.x, m.z) || m.y > Math.max(I.SEA - 0.5, I.h(m.x, m.z) + 1.4)) return false;
       // or on, from where one can still stand
       const h = I.h(m.x + ux * 2, m.z + uz * 2);
       if (h > I.SEA - waist(m) || h >= I.h(m.x, m.z) || I.h(m.x, m.z) > I.SEA) return false;
@@ -731,7 +755,7 @@ const SWIM = (() => {
           h > I.SEA - waist(m) * 0.85 &&
           h < I.SEA + 4.5 &&
           h > I.h(on.x, on.z) - 0.2 &&
-          !H.stage(x, z) &&
+          !stage(x, z) &&
           !A.blocked(Object.assign({}, m, { x: 1e6, z: 1e6, y: undefined, low: I.SEA - waist(m) - 0.8 }), x, z)
         ) {
           ashore(x, z);
@@ -803,7 +827,7 @@ const SWIM = (() => {
     } else if (on.top) {
       if (up < 0 && thin(on.x, on.z, DUCK) && T - shoal > 20) {
         shoal = T;
-        H.toast("It's too shallow to dive here. Swim a little further out.");
+        SPEECH.toast("It's too shallow to dive here. Swim a little further out.");
       }
       if (up < 0 && g < f - 1.5 && !thin(on.x, on.z, DUCK)) {
         on.top = false;
@@ -905,7 +929,7 @@ const SWIM = (() => {
     }
     if (on.top && on.v > 6 && (foamT -= dt) < 0) {
       foamT = 0.55 - on.v * 0.008;
-      H.ring(on.x - Math.sin(on.yaw) * 5, on.z - Math.cos(on.yaw) * 5);
+      PICTURE.ringed(on.x - Math.sin(on.yaw) * 5, on.z - Math.cos(on.yaw) * 5, 0.25);
     }
     SHOALS.tick(dt, on, under);
   };
@@ -1139,6 +1163,7 @@ const SWIM = (() => {
       [-1, 1],
       [0, 1e6],
     ];
+  MODELS.forgets(() => HANG.clear());
   return {
     // (something large went through the top of the water there)
     burst: (x, z, big) => splash(x, z, big),

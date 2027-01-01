@@ -54,7 +54,7 @@ const BAG = (() => {
     mine = () => K.mine(),
     all = () => [...mine().team, ...mine().box],
     picture = (k, px, dark) => {
-      const i = H.face(k, px);
+      const i = BOOK.inTurn(k, px);
       if (dark) i.classList.add("dark");
       return i;
     };
@@ -362,7 +362,7 @@ const BAG = (() => {
         ? el(
             "p",
             "holds",
-            H.face(m.holds),
+            BOOK.inTurn(m.holds),
             el("span", "", el("b", "", "It holds: " + SNACKS.name(m.holds)), el("small", "", SNACKS.does(m.holds))),
             press(
               "",
@@ -395,7 +395,7 @@ const BAG = (() => {
               return el(
                 "li",
                 "",
-                H.face(f),
+                BOOK.inTurn(f),
                 el("span", "", el("b", "", MORE.FOODS[f]), " " + n, el("small", "", SNACKS.does(f))),
                 eat,
                 hold,
@@ -590,11 +590,11 @@ const BAG = (() => {
               says = r.why
                 ? "A battle, " + when(e.t)
                 : (Object.hasOwn(HOW, e.how) ? HOW[e.how] : "Against ") +
-                  (r.wild ? "a wild " + K.bugs[foes[0].k].name : r.name || (r.who ? H.called(r.who) : "somebody")),
+                  (r.wild ? "a wild " + K.bugs[foes[0].k].name : r.name || (r.who ? nameOf(r.who) : "somebody")),
               b = press(
                 "bout",
                 () => {
-                  const why = H.still() || BUGS.again(e.r, { then: () => H.show("bugs") });
+                  const why = still() || BUGS.again(e.r, { then: () => H.show("bugs") });
                   if (why) H.toast(why, "Not now");
                   else document.getElementById("book").close();
                 },
@@ -962,10 +962,10 @@ const BAG = (() => {
       );
     },
     items: p => {
-      const things = H.things(),
-        no = H.cant(),
-        finds = H.finds(),
-        n = H.shells();
+      const things = H.words.things.filter(t => H.S.have[t.id]),
+        no = cant(),
+        finds = ashore(),
+        n = CARDS.purse();
       p.append(
         el(
           "p",
@@ -980,7 +980,7 @@ const BAG = (() => {
           "grid",
           press(
             "it",
-            () => H.spy(),
+            () => spy(),
             el("span", "pic", UI.drawing("Spyglass")),
             el("b", "", "Spyglass"),
             el("small", "", "Look a long way off. V"),
@@ -994,7 +994,7 @@ const BAG = (() => {
           things.map(t => {
             const b = press(
               "it",
-              () => H.take(t),
+              () => (document.getElementById("book").close(), CARRY.take(t.id, t.k)),
               BOOK.pic(BOOK.sight(t.id)),
               el("b", "", t.name),
               el("small", "", LURES.says(t.id)),
@@ -1023,6 +1023,34 @@ const BAG = (() => {
     },
   };
 
+  const nameOf = n => H.cap(String(H.name(n)));
+  // why nothing can be put out just now
+  const cant = () =>
+    !GUESTS.may
+      ? "Not while you are over at " + TOGETHER.who(0) + "'s."
+      : WYRM.up
+        ? "Land first."
+        : SWIM.on
+          ? "Swim ashore first."
+          : AWAY.on
+            ? "Nothing of yours would stay where you put it, here."
+            : H.adrift()
+              ? "Go ashore first."
+              : "";
+  // why no battle can be watched just now
+  const still = () =>
+    H.adrift() || !GUESTS.may || !!H.g.line || DOING.is("table game indoors carry rings uses photo")
+      ? "Come back to this when you stand on an island, with nothing else going on."
+      : "";
+  const spy = () => (
+    document.getElementById("book").close(),
+    GLASS.may ? GLASS.open() : H.toast("Not just now.", "Spyglass")
+  );
+  // what came up out of the sea
+  const ashore = () =>
+    SWIM.list
+      .filter(q => SWIM.have[q.id])
+      .map(q => ({ name: q.name, say: q.say, n: SWIM.have[q.id], pic: SWIM.icon(q) }));
   return {
     TABS,
     start: h => {

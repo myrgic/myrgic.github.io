@@ -8,7 +8,7 @@
 // What each is built of besides (columns, bergs, crystals ...) is at the end: SHORES.dress. Author: wingnut.
 "use strict";
 const SHORES = (() => {
-  const { sin, cos, hypot, atan2, max, min, abs, PI, floor } = Math,
+  const { sin, cos, hypot, max, min, abs, PI, floor } = Math,
     TAU = PI * 2,
     clamp = (v, a = 0, b = 1) => max(a, min(b, v)),
     sm = (a, b, v) => {

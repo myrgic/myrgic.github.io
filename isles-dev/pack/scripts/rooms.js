@@ -94,11 +94,11 @@ const ROOMS = (() => {
           .filter(Boolean)
       : [];
   const own = () => {
-    const L = H.kept();
+    const L = H.S.rooms;
     return L ? clean(L) : clean(H.words.rooms);
   };
   const all = () => {
-    const from = N.visiting() ? theirs : H.kept();
+    const from = N.visiting() ? theirs : H.S.rooms;
     if (!list || wasL !== from || wasFrom !== N.visiting()) {
       wasL = from;
       wasFrom = N.visiting();
@@ -107,7 +107,7 @@ const ROOMS = (() => {
     return list;
   };
   const edit = L => {
-    H.keepRooms(L);
+    keepRooms(L);
     list = null;
     next = null;
     redraw();
@@ -319,7 +319,7 @@ const ROOMS = (() => {
     });
     return saying;
   };
-  const active = () => !!LINE && asked === "ready" && H.open() && (!N.visiting() || !!theirs);
+  const active = () => !!LINE && asked === "ready" && !H.S.quietRooms && (!N.visiting() || !!theirs);
   const as = (who, x) =>
     who.toLowerCase() === me.toLowerCase() ? x : "<" + (who.replace(/[<>]/g, "").trim() || "A friend") + "> " + x;
   // what I typed; and what a friend without a line did
@@ -517,7 +517,7 @@ const ROOMS = (() => {
             : "No room here"
           : asked !== "ready"
             ? "Looking for the rooms…"
-            : !H.open()
+            : !!H.S.quietRooms
               ? "Rooms are shut"
               : "No rooms here";
     if (b.textContent !== t) b.textContent = t;
@@ -643,7 +643,7 @@ const ROOMS = (() => {
           "",
           active() || theirs
             ? "You aren't standing in a room. Walk into one of these."
-            : H.open()
+            : !H.S.quietRooms
               ? "Looking for the rooms…"
               : "The rooms are shut: nothing you type leaves the isles.",
         ),
@@ -746,11 +746,11 @@ const ROOMS = (() => {
       el(
         "div",
         "row",
-        b(H.open() ? "Shut the rooms" : "Open the rooms", () => {
-          H.setOpen(!H.open());
+        b(!H.S.quietRooms ? "Shut the rooms" : "Open the rooms", () => {
+          setOpen(!!H.S.quietRooms);
           redraw();
         }),
-        ...(H.kept() ? [b("The usual rooms again", () => edit(null))] : []),
+        ...(H.S.rooms ? [b("The usual rooms again", () => edit(null))] : []),
       ),
       el(
         "p",
@@ -776,6 +776,14 @@ const ROOMS = (() => {
       });
     }
     redraw();
+  };
+  const keepRooms = L => {
+    H.S.rooms = L;
+    H.keep();
+  };
+  const setOpen = v => {
+    H.S.quietRooms = !v;
+    H.keep();
   };
   return {
     start,

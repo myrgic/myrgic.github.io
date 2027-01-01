@@ -17,9 +17,7 @@ const ISLES = (() => {
   let gone = false,
     leaving = false, // (the page is about to load again: nothing is kept any more)
     A = null,
-    B = null,
     T = 0,
-    quiet = 0,
     kept = true;
   // ---- what is kept
   const KEY = SLOTS.at(SLOTS.KEY),
@@ -49,7 +47,7 @@ const ISLES = (() => {
       letter: null,
       firsts: {},
       yard: { boats: ["rowboat"], own: {}, look: {} },
-      wide: 9,
+      wide: OLDSAVES.WIDE,
     });
   // (a save from before islands were moved or grew: oldsaves.js, where the next step for that belongs as well)
   /** @type {Save} */
@@ -196,7 +194,6 @@ const ISLES = (() => {
   };
   // ---- what is going on
   const { SHIPS, afloat, boat, fleet, fits, toHull, overBy, moor, cleared } = SHIPYARD; // (the boats there are: ships.js)
-  const RING = PLAN.ember.RING; // (on Ember Rock, from its middle: toward the water, across)
   const g = {
     aboard: false,
     riding: null,
@@ -218,120 +215,28 @@ const ISLES = (() => {
     dig: null,
   };
   // the hour: the one outside, or a day in a quarter of an hour
-  const TOD = () => {
-      const theirs = N.hour();
-      if (theirs) return theirs;
-      if (g.hour) return g.hour; // (said in the console)
-      const t = outside();
-      // (slept through some of it: till the hour outside goes on by itself)
-      if (g.slept && g.slept[0] !== t) g.slept = null;
-      return g.slept ? g.slept[1] : t;
-    },
-    oclock = () =>
-      g.at !== null
-        ? g.at
-        : S.clock === "quick"
-          ? ((T / 900) * 24 + 9) % 24
-          : new Date().getHours() + new Date().getMinutes() / 60,
-    // for the dial: the hour it is, or one that goes with the light there is (slept into, or a friend's)
-    // the hour the light is making for: the one it is, or where only a word is known (slept into, a friend's, said in the console) one that goes with that
-    aim = () => {
-      if (N.clock() !== null) return N.clock();
-      const t = TOD();
-      return t !== outside() || (N.hour() && t) ? HOURS.WORD[t] : oclock();
-    },
-    hourNow = () => (HOURS.now === null ? oclock() : HOURS.now),
-    outside = () => {
-      const q = oclock();
-
-      return q < 5.5 || q >= 21.5 ? "night" : q < 7.5 || q >= 19.5 ? "dusk" : q >= 17 ? "eve" : "day";
-    },
-    HOUR = { day: "daytime", eve: "evening", dusk: "dusk", night: "night" };
-  const lies = x => I.at(x.x, x.z, 1.6),
-    // (when the lamps are up)
-    dark = () => HOURS.lit > 0.5;
+  const { HOUR, TOD, aim, hourNow } = DAYTIME; // (daytime.js)
+  // (when the lamps are up)
+  const dark = () => HOURS.lit > 0.5;
   // ---- words. Nothing is said twice while anybody could remember it
-  const { fresh1, say, lineOf, toast } = SPEECH; // (speech.js)
-  const pairOf = (a, b) => [a, b].sort().join("+"),
-    bond = (a, b, k = 1) => {
-      const p = pairOf(a.name, b.name),
-        was = S.bonds[p] || 0;
-      S.bonds[p] = Math.min(50, was + k);
-      g.hearts.push({ a, b, t: 0 });
-      if (Math.floor(S.bonds[p] / 10) > Math.floor(was / 10)) {
-        const t = cap(name(a.name)) + " and " + name(b.name) + " are closer than they were.";
-        log(t);
-        toast(t);
-      }
-    },
-    hearts = p => Math.min(5, Math.floor((S.bonds[p] || 0) / 10));
+  const { float, fresh1, say, toast } = SPEECH; // (speech.js)
   // ---- getting about
-  // (what is put out and is soft, or no higher than a knee, is walked through)
-  const SOFT = new Set([
-    "log",
-    "w_picnic",
-    "flower",
-    "shrub",
-    "obj_cushion",
-    "obj_ball",
-    "fs_stool",
-    "vase",
-    "balloons",
-    "bonsai",
-    "pot_palm",
-    "signw",
-  ]);
   // ---- friends
   const HOME = I.L[0],
-    // whom I asked to live elsewhere than they did (S.moved), and the island of mine that is home (S.home): where the game opens and friends land. Hearth Isle is that for everybody who chose no other, and what goes on there (the fire, the board, the race) stays there
-    homeOf = b =>
-      (S.moved && Object.hasOwn(S.moved, b.name) && I.L.find(i => i.id === S.moved[b.name])) ||
-      I.L.find(i => i.id === W.homes[b.name]) ||
-      I.L.find(i => i.id === RESIDENTS.home(b.name)) ||
-      HOME,
-    homeIsle = () => (S.home && !N.visiting() && I.L.find(i => i.made && i.id === S.home)) || HOME,
-    seat = k => {
-      const a = (k / 6) * TAU + 0.9;
-      return [Math.sin(a) * 11, Math.cos(a) * 11];
-    },
+    { of: homeOf, mine: homeIsle } = ABODES, // (who lives on which island: abodes.js)
     free = b => !b.hold && !b.talk && !b.held && !g.crew.includes(b);
-  const { land, open, onDock, root, some, beside, send, walk, pose, rest, face, idle } = GETABOUT; // (getting about on foot: getabout.js)
-  const { chatter, friend, roam, roams, topic } = DAILY; // (what the friends do with a day: daily.js)
+  const { land, open, onDock, root, send, pose, rest, face, idle } = GETABOUT; // (getting about on foot: getabout.js)
   // not on foot: in a boat, on the dragon, or in the water
   // (away: under the isles, where nothing of theirs is)
   const adrift = () => DOING.is("ferry aboard dragon swim away");
-  const { putOn, may, come, guest, met, gift } = VISITORS; // (visitors.js)
+  const { may, come, met, gift } = VISITORS; // (visitors.js)
   // ---- the line in the water: what bites, a letter in a bottle, and how it is all drawn: fishing.js
-  const { water, cast, line, spot, dig, stow, fishing } = FISHING;
-  const { buttons } = OFFERS; // (what there is to do here)
+  const { line, spot, stow, fishing } = FISHING;
+  const { buttons, press, take: takeUp } = OFFERS; // (what there is to do here)
   // ---- the boat goes where you point it
   // (how she lies in the water and sails: sailing.js. Who gets in and out, and the crew: boarding.js)
-  const { deep, ship, hull, stir, sailing, place, taker, sail, WHEELS } = SAILING;
-  const {
-    near4,
-    names,
-    board,
-    join,
-    joined,
-    joinGranted,
-    ashore,
-    boatShore,
-    boatOffer,
-    boatAct,
-    lend,
-    embark,
-    bring,
-    touchdown,
-    leaveBoat,
-    overboard,
-    disembark,
-    alight,
-    ride,
-    drift,
-    crewed,
-  } = BOARDING;
-  let guestBoardOrigin = null; // (where I stood before a captain was asked for a seat)
-  let steered = -9; // (when the player last did so themselves)
+  const { ship, hull, stir, sailing, taker, sail, WHEELS } = SAILING;
+  const { names, board, join, ashore, touchdown, alight, ride, drift, crewed } = BOARDING;
   // ---- what one can be in the middle of (doing.js). Something new that takes whoever plays away from walking about signs in here, or with its own DOING.add
   DOING.add({
     table: {
@@ -369,127 +274,11 @@ const ISLES = (() => {
       title: () => UI.titled,
     },
   });
-  // the ring on Ember Rock (below.js): where it stands, whether I do too, and what it says to that
-  const ringAt = () => {
-      const i = I.L.find(i => i.id === "ember"),
-        [x, z] = I.from(i, RING);
-      return i && { x, z, y: I.h(x, z) - 0.6, yaw: Math.atan2(i.x - x, i.z - z) + 0.5 };
-    },
-    byRing = () => g.isle && g.isle.id === "ember" && dist(ringAt(), A.st.me) < 9,
-    // (p: a place that somebody offers to take me to, without standing at its door)
-    through = p => {
-      if (CARRY.on || SEEK.on || TOUR.on) return toast("Not with your hands full.");
-      const q = p ? [0, p] : AWAY.at();
-      if (q) ENGRAM.gate(q[1], () => AWAY.go(q[1]));
-    },
-    // to where a friend is, without the way to its door
-    follow = id => {
-      const q = AWAY.place(id);
-      if (!q || AWAY.on) return;
-      if (g.line || DOING.is("table seek tour carry indoors") || adrift())
-        return toast("Go ashore, or put down whatever you're doing, and you can follow them.");
-      ENGRAM.gate(q, () => AWAY.go(q));
-    };
-  // somebody (m: me, or a friend over) says hello to b. True: the first time in a while
-  const greet = (b, m) => {
-    if (SEAT.greeted(b, m)) {
-      const first = !(T - (b.greeted || -999) < 90);
-      b.greeted = T;
-      // (busy with a routine, and nobody thinks for them who could answer: then with words of their own, as ever)
-      if (EIDOLONS.free(b.name)) say(b, first ? fresh1(W.lines.hello) : lineOf(b, ""));
-      return first;
-    }
-    b.path = b.then = null;
-    b.hold = 6;
-    if (b.act !== "sit") face(b, m);
-    if (b.guest) {
-      say(b, one(b.guest.say));
-      b.stay = Math.max(b.stay, 20);
-      return false;
-    }
-    const first = !(T - (b.greeted || -999) < 90);
-    b.greeted = T;
-    if (b.act !== "sit") pose(b, first ? "wave" : "think");
-    say(
-      b,
-      (m === A.st.me && ASIDE.of(b.name)) ||
-        (first && Math.random() < 0.5
-          ? fresh1(W.lines.hello)
-          : lineOf(b, b.act === "sit" && b.isle === HOME ? "fire" : "")),
-    );
-    return first;
-  };
-  // somebody who keeps a shop: as with a friend, words of their own
-  const chat = (b, words) => {
-    const box = g.says.find(s => s.b === b && s.box && s.t > 0);
-    if (box) {
-      if (UI.told(box.el)) return;
-      box.t = 0;
-      MOMENTS.done();
-      b.enough = T + 1.2;
-      return;
-    }
-    if (T < (b.enough || 0)) return;
-    const m = A.st.me;
-    m.look = Math.atan2(b.x - m.x, b.z - m.z);
-    MOMENTS.talk(b);
-    say(b, words());
-    A.strike(b, "wave");
-  };
-  const hello = b => {
-    const m = A.st.me,
-      box = g.says.find(s => s.b === b && s.box && s.t > 0);
-    // pressed again while it is being said: then it is said at once, and pressed once more, that was all. The next line is for whoever comes back to it
-    if (box) {
-      if (UI.told(box.el)) return;
-      box.t = 0;
-      MOMENTS.done();
-      b.enough = T + 1.2;
-      return;
-    }
-    if (T < (b.enough || 0) || g.says.some(s => s.b === b && s.t > 0.4)) return;
-    m.look = Math.atan2(b.x - m.x, b.z - m.z);
-    if (!g.aboard && !INDOORS.inside) MOMENTS.talk(b);
-    if (b.guest) met(b);
-    let first;
-    if (N.visiting()) {
-      N.hello(b);
-      first = !b.guest && !(T - (b.greeted || -999) < 90);
-      b.greeted = T;
-    } else if ((first = greet(b, m))) bond(m, b, 2);
-    if (b.held) setTimeout(N.talk); // (the words are yours to find; a moment later, or the key that began this would be the first of them)
-    // (nobody gets up off the lawn for a hello)
-    if (first && !LOCO.on) {
-      A.strike(m, "wave");
-      g.waved = 2.2;
-    }
-  };
+  const { ring: ringAt, atRing: byRing, through } = DOORS; // (the ways to the places away from the isles: doors.js)
+  const { bond, greet } = GREETING; // (greeting.js)
   // what a mouse, a finger, a look or a hand is on: aim.js
-  const { over1, elsewhere, rounds, aimed, ray, pointed } = AIM;
-  let chatty = 0;
+  const { over1, elsewhere, rounds, pointed } = AIM;
   const { choosing, key, pad, padKind, padMet, padSteps } = KEYS; // (keys.js)
-  const press = k => {
-    quiet = 0;
-    takeUp(OFFERS.pressed(k));
-  };
-  const takeUp = q => {
-    if (q) {
-      // (whoever is still saying something is let finish)
-      if (
-        /^(Talk to|Say something)/.test(q[0]) &&
-        q[1].length === 0 &&
-        T < chatty &&
-        !g.says.some(s => s.box && s.t > 0)
-      )
-        return;
-      chatty = T + 1.6;
-      STROLL.stop();
-      SOUND.pop();
-      GRIP.press(q[0]);
-      q[1]();
-      buttons();
-    }
-  };
   // ---- pictures
   const wish = c => {
     if (!g.shot) g.shot = { c, t: 0.9 };
@@ -514,110 +303,10 @@ const ISLES = (() => {
   };
   // (little pictures of whoever and whatever there is: icons.js)
   const { icon, portrait } = ICONS;
-  const { hands, thing, vessel } = DRAWN; // (drawn.js)
-  // a word that goes up and is gone
-  const float = (t, x, y, z, c = "") => {
-    const e = el("div", ("tag up " + c).trim(), t);
-    $("says").append(e);
-    g.says.push({ b: { x, y, z, up: 0 }, el: e, t: 1.1 });
-  };
+  const { hands, thing } = DRAWN; // (drawn.js)
   const { ringed, ripple } = PICTURE; // (what is in a picture, and in which order: picture.js)
-  // Can he get away from where he stands? He tries it, with his own legs and hands: a run of two seconds each way, before anybody sees him. What stands in his way can't be asked for this, for much of it can be climbed
-  let trying = null; // (while he tries: whether he got as far as the water)
-  const shutIn = m => {
-    const was = Object.assign({}, m),
-      back = () => {
-        for (const k in m) if (!(k in was)) delete m[k];
-        Object.assign(m, was, { mv: undefined });
-      };
-    trying = { wet: false };
-    try {
-      for (let a = 0; a < 8; a++) {
-        back();
-        for (let t = 0; t < 60; t++) {
-          A.go(m, Math.sin(a * 0.7854), Math.cos(a * 0.7854), true, 1 / 30);
-          // (swimming is getting away too)
-          if (trying.wet || Math.hypot(m.x - was.x, m.z - was.z) > 7) return false;
-        }
-      }
-      return true;
-    } finally {
-      trying = null;
-      back();
-    }
-  };
-  // home from wherever one is on foot or in the water, whatever is in the way: for whoever is stuck, and for whoever has walked enough. On a visit to where one arrived
-  const homeward = () =>
-    behind(() => {
-      if (AWAY.on || g.aboard || WYRM.up || FERRY.on || (!SWIM.on && stuck()))
-        return toast(stuck() || "Go ashore first.");
-      // (these go on wherever one is put, and one would shoot from the doorstep)
-      if (PLAYS.on || DOING.is("table counter photo spyglass", "jam")) return toast("Finish what you're doing first.");
-      if (JAM.on) JAM.quit();
-      if (SWIM.on) SWIM.out();
-      const m = A.st.me,
-        i = N.visiting() ? HOME : homeIsle(),
-        [x, z] = i === HOME ? [4, 24] : root(i);
-      Object.assign(m, { x, z, y: 10, up: 0, uv: 0, act: "", actK: 0, stop: false, amp: 0, look: undefined });
-      A.settleIn(m);
-      A.st.vis = 0;
-      g.isle = i;
-      where();
-      buttons();
-      keep();
-      toast("Here you are, safe and sound.", null, i.name);
-    });
-  // where one has been before one can be again at once, boat and all
-  const stuck = () =>
-    g.line || DOING.is("seek carry indoors dragon swim") || g.aboard
-      ? "Go ashore, or put down whatever you're doing, and you can be anywhere you've been before."
-      : "";
-  // (to: a place on it, and not by its jetty)
-  const over = (i, to) =>
-    behind(() => {
-      if (N.on() || AWAY.on || g.aboard || !I.L.includes(i)) return;
-      HELM.home("Whoever plays here has taken the boat along.");
-      const m = A.st.me,
-        u = i.r * 0.8;
-      let x = i.x + i.dx * u,
-        z = i.z + i.dz * u;
-      if (to) {
-        // (the nearest free step to it, from whichever side there is one)
-        let q = null;
-        const y = m.y;
-        m.y = I.h(...to); // (what is in his way is asked from where he stands: from the shore a hill is a wall)
-        for (let r = 13; r < 40 && !q; r += 4)
-          for (let k = 0; k < 16 && !q; k++) {
-            const a = Math.atan2(i.dx, i.dz) + k * 0.3927,
-              p = [to[0] + Math.sin(a) * r, to[1] + Math.cos(a) * r];
-            if (I.h(...p) > SEA + 0.6 && Math.abs(I.h(...p) - I.h(...to)) < 5 && !A.blocked(m, ...p)) q = p;
-          }
-        if (q) [x, z] = q;
-        else m.y = y;
-      }
-      for (let k = 1; k < 40 && A.blocked(m, x, z); k++) {
-        x -= i.dx * 1.5;
-        z -= i.dz * 1.5;
-      }
-      if (![boat, ...fleet].some(o => dist(o, { x: i.x + i.dx * i.end, z: i.z + i.dz * i.end }) < 60))
-        Object.assign(boat, moor(boat.kind, i, overBy(boat.kind)), { v: 0, tr: 0 });
-      m.x = x;
-      m.z = z;
-      m.y = land(x, z);
-      m.up = m.uv = 0;
-      m.act = "";
-      const f = to ? Math.atan2(to[0] - x, to[1] - z) : Math.atan2(-i.dx, -i.dz);
-      m.yaw = m.want = f;
-      A.st.yaw = f + Math.PI + (to ? 0.5 : 0);
-      A.settleIn(m);
-      A.st.vis = 0;
-      g.isle = i;
-      touchdown(i, HOME);
-      SOUND.whistle(m.x, m.z);
-      UI.land(i.name, cap(HOUR[g.tod] || ""));
-      keep();
-    });
-  const MEASURED = new WeakMap();
+  // home, or to an isle one has been to, at once: homeward.js
+  const { over, shutIn, stuck } = HOMEWARD;
   const after = () => {
     if (g.shot && (g.shot.t -= 0.017) <= 0) {
       const { c, dev, then, large } = g.shot;
@@ -632,178 +321,26 @@ const ISLES = (() => {
     SAILRACE.lay(PICTURE.cam);
     SEEK.lay(PICTURE.cam);
 
-    // the words, over the heads of whoever says them
-    const E = PICTURE.cam;
-    if (!E) return;
-    const V = A.b3,
-      f = V.norm(V.sub(E.to, E.eye)),
-      r = V.norm(V.cross(f, [0, 1, 0])),
-      u = V.cross(r, f),
-      t = Math.tan(E.fov / 2),
-      w = innerWidth,
-      h = innerHeight;
-    // (words that would lie over somebody else's go above them)
-    const said = [],
-      full = UI.taken();
-    for (const s of [
-      ...g.says,
-      ...N.tags(),
-      ...SEAT.tags(),
-      ...ISLENAMES.now(),
-      ...AWAY.tags(),
-      ...MARKET.tags(),
-      ...GREEN.tags(),
-      ...PATCH.tags(),
-    ]) {
-      if (s.box) continue;
-
-      const b = s.b,
-        // (a friend on their dragon is where she is, on her back)
-        up = N.on() && !b.deck && [...N.people.values()].find(p => p.b === b && p.wyrm && p.wyrm.rider),
-        on1 = up ? [up.wyrm.x, up.wyrm.y + (s.tag ? 0 : up.wyrm.size * 0.62), up.wyrm.z] : b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + b.up, b.z], // prettier-ignore
-        y =
-          on1[1] +
-          (b.size || 0) *
-            (s.tag
-              ? -0.12
-              : b.K && !b.K.legs
-                ? 1.04
-                : b.act === "sit"
-                  ? 0.68
-                  : b.act === "bench" || b.act === "table"
-                    ? 0.84
-                    : b.act === "sleep"
-                      ? 0.4
-                      : 1.04),
-        d = V.sub([on1[0], y, on1[2]], E.eye),
-        z = V.dot(d, f),
-        x0 = (0.5 + V.dot(d, r) / ((z * t * w) / h) / 2) * w,
-        q0 = (0.5 - V.dot(d, u) / (z * t) / 2) * h,
-        // what a friend typed is never lost: from far off, from behind or from out of the picture it stands at its edge, on the side they are on, with their name
-        pin = !!s.who && !(z > 3 && z < 190 && x0 > -40 && x0 < w + 40 && q0 > 20 && q0 < h),
-        [x, q] = !pin ? [x0, q0] : z > 3 ? [Math.max(0, Math.min(w, x0)), Math.max(90, Math.min(h * 0.5, q0))] : [V.dot(d, r) > 0 ? w : 0, h * 0.4], // prettier-ignore
-        // (an island's name stands back where the page says which one this is)
-        on =
-          pin ||
-          (z > 3 && z < (s.far || 190) && x > -40 && x < w + 40 && q > 20 && q < h && !(s.i && x < 210 && q < 125));
-      s.el.style.visibility = on ? "" : "hidden";
-      if (s.who && s.pin !== pin) s.el.classList.toggle("far", (s.pin = pin));
-      if (on) {
-        // (measured when what it says is new: to measure it is to have the whole page laid out)
-        const said1 = s.el.textContent + w + pin,
-          M = MEASURED.get(s.el),
-          size = M && M[0] === said1 && M[1] ? M : [said1, s.el.offsetWidth, s.el.offsetHeight];
-        if (size !== M) MEASURED.set(s.el, size);
-        const e = size[1] / 2,
-          tall = size[2],
-          cx = Math.round(Math.max(e + 8, Math.min(w - e - 8, x)));
-        let cy = Math.round(s.tag ? q + tall : Math.max(tall + 58, q - 10));
-        if (!s.tag && !s.i) {
-          for (let n = 0; n < 4; n++) {
-            const o = said.find(
-              o => Math.abs(o[0] - cx) < o[2] + e + 4 && cy > o[1] - o[3] - 2 && cy - tall < o[1] + 2,
-            );
-            if (!o || o[1] - o[3] - 4 < tall + 4) break;
-            cy = o[1] - o[3] - 4;
-          }
-          said.push([cx, cy, e, tall]);
-        }
-        // (a sign's name or a price doesn't lie on a button: there it isn't shown)
-        if (
-          s.i !== undefined &&
-          full.some(o => cx + e > o.left && cx - e < o.right && cy > o.top && cy - tall < o.bottom)
-        )
-          s.el.style.visibility = "hidden";
-        s.el.style.transform = "translate(-50%,-100%) translate(" + cx + "px," + cy + "px)";
-      }
-    }
-  };
-  // ---- whoever may turn up on this island is made ready before he does, one at a time, and only while nobody would notice: a body takes a moment to make, and that would be a hitch in the middle of a step
-  let aheadT = 1,
-    readied = "";
-  const queue = [];
-  const ahead = (dt, moved) => {
-    if (g.isle && readied !== g.isle.id) {
-      readied = g.isle.id;
-      queue.length = 0;
-      const B = BUGDATA.bugs;
-      queue.push(
-        ...Object.keys(B).filter(k => B[k].where.includes(readied)),
-        ...W.guests.filter(q => (q.at || []).includes(readied)).map(q => q.id),
-      );
-    }
-    aheadT = moved && !UI.titled ? 0.6 : aheadT - dt;
-    if (aheadT > 0 || !queue.length || BUGS.on || g.line) return;
-    aheadT = 0.35;
-    const k = queue.shift();
-    if (HD_MONS[k]) A.R.ready(k);
+    CAPTIONS.lay();
   };
   // ---- a moment
   let saveT = 20,
-    btnT = 0,
-    hourT = 0;
-  // Behind the title: I am seen from the front, from wherever the view is best: nobody and nothing between, and something to look at behind me. The picture turns there by itself, slowly, and never stands quite still
-  let best = null,
-    looked = 0;
-  const portray = dt => {
-    const m = A.st.me;
-    if (g.aboard || INDOORS.inside || WYRM.up || SWIM.on || m.act) return;
-    if ((looked -= dt) < 0) {
-      looked = 2.5;
-      const own = Math.hypot(I.L[0].x - m.x, I.L[0].z - m.z) < I.L[0].r;
-      let top = -1e9;
-      for (let k = 0; k < 24; k++) {
-        const a = (k / 24) * TAU,
-          s = Math.sin(a),
-          c = Math.cos(a);
-        let v = best === null ? 0 : -1.2 * Math.abs(A.turn(a - best));
-        const by = (x, z, r, w) => {
-          const u = (x - m.x) * s + (z - m.z) * c,
-            q = Math.abs((x - m.x) * c - (z - m.z) * s);
-          // before me on the way to the lens it costs; behind me and a little to one side it is welcome
-          if (u > 2 && u < 62 && q < r + 3 + u * 0.12) v -= w;
-          else if (u < -12 && u > -110 && q > 6 && q < 14 + -u * 0.35) v += w * 0.22;
-        };
-        for (const b of st4()) by(b.x, b.z, 4, 3.4);
-        for (const p of A.st.props) if (p.r > 1.6) by(p.x, p.z, Math.min(20, p.r), p.house ? 5 : 1.6);
-        for (const [x, z] of I.trees) if (Math.hypot(x - m.x, z - m.z) < 130) by(x, z, 9, 3);
-        // the sea behind, and not only grass
-        if (I.h(m.x - s * 130, m.z - c * 130) < SEA) v += 1.4;
-        if (own && u0(m, s, c)) v += 0.8;
-        if (v > top) {
-          top = v;
-          best = best === null || top > -1e8 ? a : best;
-        }
-      }
-    }
-    if (best === null) return;
-    const to = best + Math.sin(T * 0.16) * 0.12,
-      first = T < 1.5;
-    A.st.yaw += A.turn(to - A.st.yaw) * (first ? 1 : Math.min(1, dt * 0.55));
-    A.st.pitch += (0.2 - A.st.pitch) * (first ? 1 : Math.min(1, dt));
-    m.want = best;
-    if (first) m.yaw = best;
-    else m.yaw += A.turn(m.want - m.yaw) * Math.min(1, dt * 2);
-  };
-  const st4 = () => A.st.herd.filter(b => !b.deck && dist(b, A.st.me) < 90),
-    // (the fire is behind me, a little to the side)
-    u0 = (m, s, c) => -m.x * s - m.z * c < -10;
+    btnT = 0;
   const tick = (dt, moved) => {
     T += dt;
     KNOBS.tick(dt);
     const st = A.st,
       m = st.me;
-    if (moved || DOING.is("table")) quiet = 0;
-    else quiet += dt;
-    if (T - A.touch() < 0.1 || ARRIVAL.on || BOT.acting) quiet = 0;
-    const away = quiet > 50 && !$("book").open && !HEADSET.on && !WALLPAPER.on;
+    QUIET.tick(dt, moved || DOING.is("table"));
+    if (T - A.touch() < 0.1 || ARRIVAL.on || BOT.acting) QUIET.stir();
+    const away = QUIET.long > 50 && !$("book").open && !HEADSET.on && !WALLPAPER.on;
     document.body.classList.toggle("idle", away);
     ROUTINE.tick(dt);
     WATCH.tick(dt, moved);
     WALLPAPER.tick(dt);
-    TOUR.tick(dt, WATCH.on || WALLPAPER.on ? 999 : quiet, WALLPAPER.on ? WALLPAPER.may() : WATCH.on ? WATCH.may() : away && !WYRM.up && !SWIM.on && !AWAY.on && !INDOORS.inside && !g.line && !WATCH.walks()); // prettier-ignore
+    TOUR.tick(dt, WATCH.on || WALLPAPER.on ? 999 : QUIET.long, WALLPAPER.on ? WALLPAPER.may() : WATCH.on ? WATCH.may() : away && !DOING.is("dragon swim away indoors") && !g.line && !WATCH.walks()); // prettier-ignore
     if (away && !g.aboard && !TOUR.on) st.yaw += dt * 0.018;
-    if (UI.titled) portray(dt);
+    if (UI.titled) PORTRAIT.tick(dt);
     BOT.tick(dt);
     BENCHMARK.tick();
     STROLL.tick(dt);
@@ -827,20 +364,8 @@ const ISLES = (() => {
     WAKE.tick(dt, A.st.me.x, A.st.me.z);
     STRIDE.tick(dt);
     LURK.tick(dt);
-    if ((hourT -= dt) < 0) {
-      hourT = 1;
-      const t = TOD();
-      if (t !== g.tod) {
-        g.tod = t;
-        // (what one sees goes over by itself: hours.js)
-        st.tod = t;
-      }
-      where();
-    }
-    if (g.waved && (g.waved -= dt) <= 0) {
-      g.waved = 0;
-      if (m.act === "wave") rest(m);
-    }
+    DAYTIME.tick(dt);
+    GREETING.lower(dt);
     if (g.line) line(g.line, dt);
     if (!g.aboard) {
       const i = !ARRIVAL.on && I.at(m.x, m.z, 1.7);
@@ -864,7 +389,7 @@ const ISLES = (() => {
     HELD.tick(dt);
     PALMS.tick(dt);
     UI.tick(dt);
-    ahead(dt, moved);
+    AHEAD.tick(dt, moved);
 
     PHOTO.tick(dt);
     GLASS.tick(dt);
@@ -895,46 +420,8 @@ const ISLES = (() => {
     INDOORS.tick(dt);
     WINTER.tick(dt);
     BUGS.tick(dt);
-    if (!N.visiting()) roam(dt);
-    if (!N.visiting())
-      for (const b of st.herd.slice()) {
-        if (b.guest) guest(b, dt);
-        else {
-          if (
-            !b.held &&
-            !roams(b) &&
-            b.isle !== homeOf(b) &&
-            b.isle !== g.isle &&
-            Math.hypot(b.isle.x - m.x, b.isle.z - m.z) > 170
-          ) {
-            b.isle = homeOf(b);
-            b.path = b.then = null;
-            b.job = null;
-            b.act = "";
-            b.actK = 0;
-            [b.x, b.z] = some(b, b.isle, 0.5);
-            b.live = {};
-            A.settleIn(b);
-          }
-          friend(b, dt);
-        }
-      }
-    if (!N.visiting() && (g.next -= dt) < 0) {
-      g.next = rnd(16, 34) / g.quick;
-      for (const i of I.L)
-        if (
-          !i.old &&
-          (Math.hypot(i.x - m.x, i.z - m.z) < i.r + 130 || N.near(i.x, i.z, i.r + 130)) &&
-          g.guests.filter(b => b.isle === i).length < 2
-        ) {
-          const L = W.guests.filter(q => may(q, i, g.tod) && !g.guests.some(b => b.guest === q));
-          if (L.length && Math.random() < 0.55) {
-            const N = L.filter(q => !S.met[q.id]);
-            come(one(N.length && Math.random() < 0.6 ? N : L), i);
-            break;
-          }
-        }
-    }
+    DAILY.tick(dt);
+    VISITORS.tick(dt);
     PICTURE.tick(dt);
 
     CLOUDS.tick(dt, st.me);
@@ -973,8 +460,7 @@ const ISLES = (() => {
     LOOSE.tick(dt);
     SCREEN.tick(dt);
     FERRY.tick(dt);
-    for (const h of g.hearts) h.t += dt;
-    g.hearts = g.hearts.filter(h => h.t < 2.4);
+    GREETING.fade(dt);
     always(dt);
   };
   // down there the isles stand still: only what goes wherever one is
@@ -982,10 +468,7 @@ const ISLES = (() => {
     STORM.tick(dt);
     LOOSE.tick(dt);
     SCREEN.tick(dt);
-    if (g.waved && (g.waved -= dt) <= 0) {
-      g.waved = 0;
-      if (A.st.me.act === "wave" || A.st.me.act === "cheer") rest(A.st.me);
-    }
+    GREETING.lower(dt, true);
     N.tick(dt);
     VOICE.tick(dt);
     SEAT.tick(dt);
@@ -1004,7 +487,7 @@ const ISLES = (() => {
     GLASS.tick(dt);
     VIEW.tick(dt);
     MOMENTS.tick(dt, moved);
-    ahead(dt, moved);
+    AHEAD.tick(dt, moved);
     AWAY.tick(dt, moved);
     // (one's own body is the same there: what it holds, how it sits, and the ring to choose that from)
     HELD.tick(dt);
@@ -1014,10 +497,7 @@ const ISLES = (() => {
     LOCO.tick(dt, moved);
     OSC.tick(dt);
     if (AWAY.bodily) GRIP.tick(dt, moved);
-    if ((hourT -= dt) < 0) {
-      hourT = 1;
-      where();
-    }
+    DAYTIME.tick(dt, true);
     BUGS.tick(dt);
     always(dt);
   };
@@ -1032,7 +512,6 @@ const ISLES = (() => {
     CONSTELLATION.tick();
     COURIER.tick();
     SOUND.tick(dt);
-    g.says = g.says.filter(s => (s.t -= dt) > 0 || (s.el.remove(), false));
     SPEECH.tick(dt);
     if ((btnT -= dt) < 0) {
       btnT = 0.15;
@@ -1044,31 +523,6 @@ const ISLES = (() => {
       keep();
     }
   };
-  let eyeOf = "";
-  const EYES = [
-    ["studio", () => STUDIO.eye()],
-    ["decor", () => DECORATOR.eye()],
-    ["counter", () => COUNTER.eye()],
-    ["refit", () => BOATS.eye()],
-    ["old", () => LOST.eye()],
-    ["arrival", () => ARRIVAL.eye()],
-    ["cards", () => CARDTABLE.eye()],
-    ["chess", () => CHESS.eye()],
-    ["use", () => USES.eye()],
-    ...PLAYS.eyes(),
-    ["circle", () => GREEN.eye()],
-    ["ferry", () => FERRY.eye()],
-    ["storm", () => STORM.eye()],
-    ["regatta", () => REGATTA.eye()],
-    ["board", () => BOARD.eye()],
-    ["photo", () => PHOTO.eye()],
-    ["glass", () => GLASS.eye()],
-    ["swim", () => SWIM.eye()],
-    ["away", () => AWAY.on && AWAY.eye()],
-    ["view", () => VIEW.eye()],
-    // (pictures of a few dozen dots are not to be looked at closely)
-    ["moment", () => (AWAY.id === "city" ? null : MOMENTS.eye())],
-  ];
   const drive = (dx, dz, run, dt) => {
     const on = Math.hypot(dx, dz) > 0.12,
       m = A.st.me;
@@ -1117,7 +571,6 @@ const ISLES = (() => {
         HELM.steer(!about && on) ||
         (!about && CLASP.steer()) ||
         (about ? [0, 0] : [...VIEW.wheel(dx, dz, boat.yaw), run]);
-      if (!about && on) steered = T;
       sail(hx, hz, fast, dt);
       drift(dt, about && DECK.drive(dx, dz, run, dt));
       return true;
@@ -1138,36 +591,11 @@ const ISLES = (() => {
     m.look = undefined;
     return SWIM.drive(dx, dz, run, dt);
   };
-  const where = () => {
-    if (SURF.on) return;
-    if (AWAY.on) {
-      const e = $("where"),
-        q = AWAY.sub(),
-        t = AWAY.id + " " + q;
-      if (e.dataset.t === t) return;
-      e.dataset.t = t;
-      e.replaceChildren(AWAY.name, el("small", "", q));
-      UI.land(AWAY.name, q);
-      LOG.write("place", AWAY.name + (q ? ", " + q : ""));
-      return;
-    }
-    const e = $("where"),
-      i = g.aboard ? I.at(ship().x, ship().z, 1.75) : WYRM.up || SWIM.on ? I.at(A.st.me.x, A.st.me.z, 1.5) : g.isle,
-      t = i ? i.name : WYRM.up ? "Above the sea" : SWIM.under ? "Under the sea" : "Open sea";
-    if (e.dataset.t === t + g.tod) return;
-    e.dataset.t = t + g.tod;
-    if (t !== e.firstChild?.data) LOG.write("place", t);
-    e.replaceChildren(t);
-    const s = document.createElement("small");
-    s.textContent = cap(HOUR[g.tod] || "");
-    e.append(s);
-    if (i && !ARRIVAL.on && !FERRY.on) UI.land(i.name, cap(HOUR[g.tod] || ""));
-  };
+  const where = PLACENAME.show; // (what the place is called, above the picture: placename.js)
   // ---- the book: book.js
   const { show, fresh: fresh2, el, inTurn, found, oneOf } = BOOK;
   // S.setup is 0 until whoever is new has said who they are (firstpage.js); a save from before there was this has none, and is not asked
   const settling = () => S.setup === 0;
-  const { everybody, myName, settled } = FIRST; // (the first page, and what comes after it: firstpage.js)
   // over to others of my isles: these are kept, and the page opens again on those
   const openSlot = id => {
     if (leaving) return;
@@ -1200,129 +628,19 @@ const ISLES = (() => {
   };
   // out of the bag and up over his head: where it goes is for him to say (carry.js)
   const set = t => CARRY.take(t.id, t.k);
-  // (straight down in front of him, without being asked: for a script)
-  const putDown = t => {
-    const m = A.st.me;
-    for (const d of [0, 0.5, -0.5, 1, -1, 1.8, -1.8, 3]) {
-      const p = A.place(t.id, m.x, m.z, t.k, m.yaw + Math.PI + d),
-        r = p.r + m.r + 2;
-      p.x = m.x + Math.sin(m.yaw + d) * r;
-      p.z = m.z + Math.cos(m.yaw + d) * r;
-      if (
-        I.h(p.x, p.z) > SEA + 0.5 &&
-        !FLEET.whose(p.x, p.z) &&
-        !onDock(g.isle, p.x, p.z) &&
-        !A.st.props.some(q => q !== p && dist(q, p) < (q.r + p.r) * 0.6)
-      ) {
-        A.replant();
-        g.next = Math.min(g.next, 14);
-        keep();
-        return;
-      }
-      A.st.props.pop();
-    }
-    toast(FLEET.whose(m.x, m.z) ? FLEET.whose(m.x, m.z) + " says what stands here." : "No room just here.");
-  };
-  const be = n => {
-    if (n === S.me) {
-      delete S.meant; // (whoever stood in for another is chosen now)
-      return;
-    }
-    setTimeout(BOOTME.send, 3000);
-    if (WYRM.up || SWIM.on || AWAY.on) {
-      toast(WYRM.up ? "Land first." : AWAY.on ? "On the isles, not here." : "Swim ashore first.");
-      show("set");
-      return;
-    }
-    const m = A.st.me,
-      b = A.being(n, m.x, m.z);
-    S.me = n;
-    delete S.meant;
-    stow();
-    {
-      const o = g.crew.find(o => o.name === n);
-      if (o) HOUSEHOLD.unseat(o);
-    }
-    const old = A.st.herd.findIndex(o => o.name === n && !o.guest);
-    b.yaw = b.want = m.yaw;
-    b.live = {};
-    b.r = 1.8;
-    if (N.visiting()) {
-      A.st.me = b;
-      if (!g.aboard) A.settleIn(b);
-      A.st.vis = 0;
-      keep();
-      return;
-    }
-    if (old >= 0) A.st.herd.splice(old, 1);
-    const f = A.being(m.name, m.x + 8, m.z);
-    f.isle = g.aboard ? HOME : g.isle;
-    f.r = 1.8;
-    A.st.me = b;
-    if (g.aboard) [f.x, f.z] = some(f, HOME, 0.5);
-    else A.settleIn(b);
-    A.settleIn(f);
-    A.st.herd.push(f);
-    A.st.vis = 0;
-    keep();
-  };
+  const { be } = BECOME; // (somebody else of those who live here, or back: become.js)
   // ---- the card table: where it stands and who comes over to deal: dealer.js
-  // near enough to the fire, and somebody to play with
-  // who is at home on Hearth Isle and has nothing better to do, the nearest to the fire first
-  const company = () =>
-    N.visiting()
-      ? []
-      : A.st.herd
-          .filter(
-            b =>
-              !b.guest &&
-              Object.hasOwn(W.names, b.name) &&
-              b.isle === HOME &&
-              !b.talk &&
-              !b.held &&
-              dist(b, { x: 0, z: 0 }) < 170,
-          )
-          .sort((a, b) => dist(a, { x: 0, z: 0 }) - dist(b, { x: 0, z: 0 }))
-          .map(b => b.name);
   const { crowd } = N; // (whoever is over, and where I am)
   // somewhere within so many steps of a place
   const { TABLE } = DEALER;
   // ---- the friends who live here, and going to see one of ours: household.js
-  const { hush, drop, gather, lay, leaveHome, comeHome } = HOUSEHOLD;
+  const { gather } = HOUSEHOLD;
   // looks: what friends who are over look like. Whoever lives here and looks the same steps aside for them, but not somebody an agent thinks for just now
   let looks = new Set();
   // ---- the land laid out anew while everything runs: laying.js. Whoever makes islands and people, and what becomes of them: maker.js
-  const { calm, houses, again, behind } = LAYING;
-  // what a place is called, for whoever only knows its short name
-  const isleName = id =>
-    ({
-      below: BELOW.NAME,
-      above: ABOVE.NAME,
-      city: CITY.NAME,
-      raid: "a dragon's egg",
-      royal: "wherever the last cup is won",
-      hymn: "the end of a hymn",
-      stair: "the Long Stair",
-      dream: "a dream",
-    })[id] || (I.L.find(i => i.id === id) || { name: "an island" }).name;
+  const { houses, again, behind } = LAYING;
   // ---- while you were away
   const { back } = MEANWHILE; // (meanwhile.js)
-  // which version this is: a release by its number, and anything else as what it was built from (build in area/pack.js)
-  const version = () => {
-    const { version: v, build: b = {} } = ENGINE.pack;
-    if (b.release) return { short: "v" + v + " alpha", long: "Myrgic Isles, version " + v + ", an alpha." };
-    const from = [b.of, b.commit && b.commit + (b.changed ? " with edits" : "")].filter(Boolean);
-    return {
-      dev: true,
-      short: ["dev", ...from].join(" · "),
-      long:
-        "Myrgic Isles, a dev version" +
-        (from.length ? " (" + from.join(", ") + ")" : "") +
-        ". The last release was " +
-        v +
-        ".",
-    };
-  };
   const start = a => {
     const bootTrace = globalThis.__ISLES_BOOT_TRACE__;
     bootTrace?.begin("isles.start");
@@ -1368,81 +686,49 @@ const ISLES = (() => {
         free,
         settling,
         homeOf,
-        isleName,
+        isleName: ISLENAMES.of,
         toast: (t, title) => toast(t, null, title),
         visiting: () => N.visiting(),
       },
       launch = (X, own = {}, ...more) => X.start(Object.setPrototypeOf(own, HOST), ...more);
     launch(SPEECH);
-    launch(AIM, { cam: () => PICTURE.cam });
-    launch(BOOK, { stir: () => (quiet = 0) });
+    launch(ABODES);
+    launch(AIM);
+    launch(BOOK);
     launch(BOOTME);
-    launch(KEYS, { press, homeward, stir: () => (quiet = 0) });
+    launch(KEYS);
     launch(GETABOUT);
+    launch(GREETING);
+    launch(DAYTIME);
+    launch(PORTRAIT);
+    launch(PLACENAME);
+    launch(BECOME);
+    launch(DOORS);
+    launch(AHEAD);
+    launch(PUTDOWN);
+    launch(CAPTIONS);
+    launch(FOOTING);
+    launch(CHORES);
+    launch(HOMEWARD);
     launch(DRAWN);
     launch(PICTURE);
     launch(ISLENAMES);
     launch(EMBERS);
     launch(SAILING);
-    launch(BOARDING, {
-      bond,
-    });
-    launch(DAILY, {
-      bond,
-      hearts,
-      pairOf,
-      seat,
-    });
+    launch(BOARDING);
+    launch(DAILY);
     launch(VISITORS);
-    launch(OFFERS, {
-      hello,
-      through,
-      atTable: DEALER.near,
-      crowd,
-    });
+    launch(OFFERS);
     launch(FISHING, {
       ease1,
-      lies,
     });
-    launch(LAYING, {
-      homeIsle,
-      where,
-    });
-    launch(MAKER, {
-      homeIsle,
-      where,
-      be,
-    });
-    launch(HOUSEHOLD, {
-      homeIsle,
-      left: LAYING.leave,
-      ashore: MAKER.ashore,
-      due: () => (hourT = 0),
-    });
-    launch(MEANWHILE, {
-      pairOf,
-    });
+    launch(LAYING);
+    launch(MAKER);
+    launch(HOUSEHOLD);
+    launch(MEANWHILE);
     launch(ICONS);
-    launch(PAGES, {
-      moveIn: MAKER.moveIn,
-      HOUR,
-      hearts,
-      over,
-      pairOf,
-      set,
-      stuck,
-    });
-    launch(PAPER, {
-      fresh: fresh2,
-      // somebody's picture, drawn when there is time for it
-      later: (n, px) => {
-        const i = new Image();
-        i.alt = "";
-        i.className = "face";
-        setTimeout(() => (i.src = ICONS.icon(n, px * 2)), 60);
-        return i;
-      },
-    });
+    launch(PAGES);
+    launch(PAPER);
     launch(FIRST, {
       be,
       home: HOME,
@@ -1454,15 +740,10 @@ const ISLES = (() => {
       },
     });
     launch(SETTINGS, {
-      be,
-      fresh,
-      homeward,
       moreIsles,
       openSlot,
       pick: oneOf,
-      version,
       album: ALBUM,
-      due: () => (hourT = 0),
       get kept() {
         return kept;
       },
@@ -1473,11 +754,7 @@ const ISLES = (() => {
         leaving = v;
       },
     });
-    launch(SEACHART, {
-      get boat() {
-        return boat;
-      },
-    });
+    launch(SEACHART);
     // Whatever is on the list (W.things) is as large as the list says, whoever put it out and whenever: what lay here before the list was put right, and what a friend with an older version sends, comes out at its size too. setUp: at any size, for what belongs to an island
     A.setUp = A.place;
     // (more: what a newer game has written behind it. It stays with the thing, and is written down again: putOut)
@@ -1491,7 +768,7 @@ const ISLES = (() => {
     // (what everybody has, also whoever played before there was any)
     for (const t of W.things) if (t.scales) S.have[t.id] = 1;
     A.st.speed = SPEED;
-    const v = version();
+    const v = EDITION.now();
     $("version").textContent = (ENVIRONMENT.canChoose() ? ENVIRONMENT.here.name + " · " : "") + v.short;
     $("version").classList.toggle("dev", !!v.dev);
     A.st.name = "isles";
@@ -1501,8 +778,6 @@ const ISLES = (() => {
     launch(ASIDE, {
       words: W.asides,
       dev: !!v.dev,
-      company: () => N.visiting() || N.people.size > 0,
-      busy: () => EVENING.on,
     });
     DEV.start({
       on: () => !!S.dev,
@@ -1558,63 +833,21 @@ const ISLES = (() => {
     // (first what one sees, and the rest beside the page: stream.js)
     STREAM.start(I.L.filter(i => i === HOME || i === homeIsle() || Math.hypot(i.x - m.x, i.z - m.z) < i.r + 260));
     bootTrace?.begin("isles.land.enter");
+    STREAM.lent();
     A.enter("isles", g.tod);
     bootTrace?.end("isles.land.enter");
     bootTrace?.begin("isles.props.houses");
-    for (const p of [
-      ["fs_stool", BOARD.AT[0], BOARD.AT[1], 0.1, 0],
-      ["crafts", ...I.from(I.L[5], PLAN.loose.CRAFTS), 0.62, 0.6],
-      ["tub", ...I.from(I.L[5], PLAN.loose.TUB), 0.8, 0],
-      ["log", 17, 13, 0.9, 0.9],
-      ["log", -18, 10, 0.9, -0.8],
-      ["fs_stool", TABLE.x, TABLE.z, 0.2, 0],
-      // (benches, a well, a pond: `props` in the island's pack)
-      ...I.L.flatMap(i =>
-        PLAN[i.id] ? PLAN[i.id].props.map(([n, u, v, k, w]) => [n, ...B3_MORE.spotOn(i, [u, v]), k, w]) : [],
-      ),
-    ]) {
-      const q = A.setUp(...p);
-      if (q) q.fixed = 1;
-      // (what stops whoever walks into the card table. The table itself is cardtable.js's, and hides it)
-      if (q && p[0] === "fs_stool")
-        Object.assign(
-          q,
-          p[1] === TABLE.x && p[2] === TABLE.z
-            ? { table: CARDTABLE.R, soft: false, r: 3 }
-            : { table: 5.5, soft: false, r: 3 },
-        );
-    }
+    LAYING.furnish();
     CARDTABLE.put(A, TABLE.x, TABLE.z);
     BOARD.put(A);
     houses();
     bootTrace?.end("isles.props.houses");
     // (before back, which asks where whoever was sent out is)
-    launch(CHART, {
-      me: () => (g.aboard ? ship() : A.st.me),
-      atSea: () => g.aboard,
-      away: () => AWAY.on,
-    });
-    launch(FLEET, {
-      behind,
-      news: () => N.news(),
-      tell: f => N.toHost(f),
-      // (the boat I am in is where one of these would be)
-      under: L => g.aboard && L.some(i => Math.hypot(ship().x - i.x, ship().z - i.z) < i.r + 40),
-      // (nobody is in the middle of something that new land would tear them out of)
-      calm: () =>
-        !DOING.is("table game away arrival indoors rings carry swim ferry studio", "jam board stones") &&
-        !$("book").open &&
-        !g.line,
-      // (my boats, for one that is moored goes along with the land)
-      boats: () => [boat, ...fleet],
-    });
+    launch(CHART);
+    launch(FLEET);
     launch(CONSTELLATION);
     launch(COURIER);
-    launch(CARE, {
-      nm: BUGS.book.nm,
-      learnt: BUGS.learnt,
-      earn: CARDS.earn,
-    });
+    launch(CARE);
     bootTrace?.begin("isles.save.restore");
     const news = back(),
       // (after a while away one wakes at home. Else where one was)
@@ -1700,205 +933,26 @@ const ISLES = (() => {
         keep();
       },
     });
-    launch(SWIM, {
-      pick: one,
-      touch: HANDS.phone,
-      toast: (t, u, title) => toast(t, u, title),
-      earn: (n, x, y, z) => {
-        CARDS.earn(n);
-        float("+" + n, x, y, z);
-      },
-      ring: (x, z) => ringed(x, z, 0.25),
-      // whatever one is about is put by before going in
-      ready: () => {
-        stow();
-        g.waved = 0;
-        rest(A.st.me);
-      },
-      busy: () => DOING.is("indoors carry seek race tour") || !!g.line,
-      landed: from => {
-        const m = A.st.me,
-          i = (g.isle = I.at(m.x, m.z, 1.8) || g.isle);
-        disembark([m.x, m.z], i);
-        touchdown(i, from);
-        keep();
-      },
-      // on a landing stage
-      stage: (x, z) => I.L.some(i => onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 2),
-      // is a hull there, for somebody that deep in the water
-      hulls: (x, z, y) =>
-        [boat, ...(N.visiting() ? [] : fleet), ...[...N.people.values()].filter(p => p.ship.to).map(p => p.ship)].some(
-          o => toHull(o, { x, z }) < 1.5 && y > SEA - SHIPS[o.kind].draught - A.st.me.size * 0.3,
-        ),
-    });
+    launch(SWIM);
     gather();
     g.isle = I.at(m.x, m.z, 1.8) || HOME;
     spot();
     where();
-    $("act").onclick = () => {
-      press("act");
-      A.cv.focus();
-    };
-    // a jump, as high as it is held
-    for (const [e, on] of [
-      ["pointerdown", 1],
-      ["pointerup", 0],
-      ["pointercancel", 0],
-      ["lostpointercapture", 0],
-    ])
-      // prettier-ignore
-      $("hop").addEventListener(e, q => {
-        q.preventDefault();
-        if (on) $("hop").setPointerCapture(q.pointerId);
-        A.st.hop = !!on;
-        quiet = 0;
-      });
-    for (const b of document.querySelectorAll("[data-mood]"))
-      b.onclick = () => {
-        quiet = 0;
-        const m = A.st.me;
-        // (who sits already gets up again; by the fire one turns to it)
-        if (b.dataset.mood !== "sit" || (m.act === "sit" && !m.stop) || !EIGENFORM.sit(m)) A.strike(m, b.dataset.mood);
-        A.cv.focus();
-      };
-    FOLDS.start({
-      now: () => OFFERS.now,
-      take: q => ((quiet = 0), takeUp(q)),
-      where: () => A.st.me,
-      away: () => AWAY.on,
-      music: () => show("music"),
-      home: homeward,
-      // (a page that has just been opened keeps the keys)
-      back: () => ((quiet = 0), $("book").open || A.cv.focus()),
-      across: A.across,
-      drawing: UI.drawing,
-      sound: SOUND.ui,
-    });
-    $("deck").onclick = () => {
-      press("deck");
-      A.cv.focus();
-    };
-    $("call").onclick = () => {
-      quiet = 0;
-      WYRM.call();
-      buttons();
-      A.cv.focus();
-    };
-    for (const [i, v] of [
-      ["climb", 1],
-      ["dive", -1],
-    ]) {
-      const e = $(i);
-      e.addEventListener("pointerdown", q => {
-        e.setPointerCapture(q.pointerId);
-        WYRM.lift(v);
-        SWIM.lift(v);
-      });
-      for (const k of ["pointerup", "pointercancel"])
-        e.addEventListener(k, () => {
-          WYRM.lift(0);
-          SWIM.lift(0);
-        });
-    }
-    $("fish").onclick = () => {
-      press("fish");
-      A.cv.focus();
-    };
-    $("photo").onclick = () => {
-      quiet = 0;
-      if (PHOTO.on) PHOTO.shut();
-      else if (SWIM.on) {
-        // (nowhere to stand with it: it is taken from where one looks)
-        g.shot = { c: (SWIM.under ? "Under the sea" : "In the water") + ", " + HOUR[g.tod], t: 0 };
-        toast("It's in the album.", null, "Click");
-      } else if (!DOING.is("table", "jam")) PHOTO.open();
-      A.cv.focus();
-    };
-    for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => show(b.dataset.tab);
-    $("shut").onclick = () => $("book").close();
-    $("book").addEventListener("close", () => {
-      if ($("page").dataset.tab === "first") settled();
-      if ($("book").open) return;
-      SHARE.closeKey();
-      if (!PANEL.on) A.cv.focus(); // (its line has been given the keys already)
-    });
-    // the arrows go from tab to tab, and Home and End to the first and the last
-    $("tabs").addEventListener("keydown", e => {
-      const L = [...$("tabs").children],
-        i = L.indexOf(e.target),
-        to = { ArrowRight: i + 1, ArrowLeft: i - 1 + L.length, Home: 0, End: L.length - 1 }[e.key];
-      // (up and down are for the page under them, which has the keyboard from then on)
-      if (i >= 0 && /^(ArrowDown|ArrowUp|PageDown|PageUp)$/.test(e.key)) {
-        const p = $("page");
-        e.preventDefault();
-        p.focus({ preventScroll: true });
-        p.scrollBy(0, (/Down/.test(e.key) ? 1 : -1) * (/^Page/.test(e.key) ? p.clientHeight * 0.85 : 60));
-        return;
-      }
-      if (i < 0 || to === undefined) return;
-      e.preventDefault();
-      L[to % L.length].click();
-    });
-    $("book").addEventListener("click", e => {
-      if (e.target === $("book")) $("book").close();
-    });
+    launch(BUTTONS);
+    BOOK.handles();
     addEventListener("pagehide", keep);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) keep();
     });
-    addEventListener("pointerdown", () => (quiet = 0));
-    // (a mouse that is moved wants the buttons back; one that trembles doesn't)
-    addEventListener("pointermove", e => {
-      if (e.pointerType === "mouse" && Math.hypot(e.movementX, e.movementY) > 2) quiet = 0;
-    });
-    // (somebody zooms who is there)
-    addEventListener("wheel", () => (quiet = 0), { passive: true });
-    // a click on whoever or whatever a button is about does what the button does, and one on anything else goes there (stroll.js). One that has moved meanwhile is no click. (a finger: `tap` below)
-    let down = null;
-    A.cv.addEventListener("pointerdown", e => {
-      down = e.pointerType === "mouse" && e.button === 0 ? [e.clientX, e.clientY] : null;
-    });
-    A.cv.addEventListener("pointerup", e => {
-      const d = down;
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      down = null;
-      if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 6) {
-        const q = pointed(e);
-        if (q) takeUp(q);
-        else STROLL.press(e);
-      }
-    });
-    A.cv.addEventListener("pointermove", e => {
-      if (e.pointerType === "mouse") A.cv.classList.toggle("over", !!pointed(e));
-    });
-    launch(DEALER, {
-      last: () => PICTURE.cam,
-    });
-    const done = t => ($("getup").firstChild.textContent = t);
+    BUTTONS.picture();
+    launch(DEALER);
+    const { done } = BUTTONS;
     launch(CARDTABLE, {
       done,
       has: n => !!A.kindOf(n),
       pick: one,
       speak: SPEECH.aside,
     });
-    $("getup").onclick = () =>
-      GLASS.on
-        ? GLASS.shut()
-        : BOARD.on
-          ? BOARD.up()
-          : REGATTA.on
-            ? REGATTA.up()
-            : PHOTO.on
-              ? PHOTO.shut()
-              : CHESS.on
-                ? CHESS.up()
-                : CARDS.up();
-    if (APP.touch)
-      for (const k of ["call", "talk"]) {
-        const e = $(k),
-          w = el("span", "", e.firstChild.data);
-        e.firstChild.replaceWith(UI.drawing(w.textContent), w);
-      }
     // (who stands on the island while it loads next time: page.html, #boot)
     setTimeout(BOOTME.send, 7000);
     launch(APP, {
@@ -1962,65 +1016,7 @@ const ISLES = (() => {
     launch(BOARD, {
       done,
       cam: () => PICTURE.cam,
-      // what there is to do on the isles, and how far one has got with it
-      notes: () => {
-        const B = S.bugs || { got: {}, won: {} },
-          D = BUGDATA.bugs,
-          n = Object.keys(B.got).length,
-          beaten = BUGDATA.table.filter(f => f.who !== S.me && B.won[f.who]).length,
-          R = S.rowed,
-          kinds = Object.keys(S.fish).length;
-        return [
-          {
-            t: "Cards tonight",
-            s: "Twenty-one at the round table. You have " + CARDS.purse() + " shells.",
-            at: [TABLE.x, TABLE.z + 14],
-          },
-          {
-            t: "Bugs wanted",
-            s: n
-              ? n + " of " + Object.keys(D).length + " kinds caught. Look for the sparkles."
-              : "Look for a sparkle near the ground.",
-            at: BUGS.wild[0] ? [BUGS.wild[0].b.x, BUGS.wild[0].b.z] : [TABLE.x, TABLE.z + 14],
-          },
-          {
-            t: "Bug battles",
-            s: beaten ? "Round table. " + beaten + " of us beaten so far." : "At the round table. Bring your own.",
-            at: [TABLE.x, TABLE.z + 14],
-          },
-          { t: "Music by the fire", s: "Bring a tune and pick a part. We take the rest.", at: [3, 11] },
-          {
-            t: "Rowing race",
-            s:
-              R && R.best
-                ? "Landing stage. Your best: " + R.best.toFixed(1) + " s."
-                : "From the landing stage. Loser cooks.",
-            at: [0, HOME.end - 4],
-          },
-          kinds < 6 && !S.sky
-            ? {
-                t: "Gone fishing",
-                s: kinds
-                  ? kinds + (kinds > 1 ? " kinds" : " kind") + " so far. The big ones bite after dark."
-                  : "Off the landing stage. Rod provided.",
-                at: [0, HOME.end - 4],
-              }
-            : SAVE.had("dragon") && SWIM.left().length
-              ? {
-                  t: "Sunken treasure",
-                  s: "Gold in the water off every isle. Can you swim?",
-                  at: (([q]) => [q.x, q.z])(SWIM.left().sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))),
-                }
-              : {
-                  t: "Seen: a dragon",
-                  s:
-                    S.sky && S.sky.best
-                      ? "Rings: " + S.sky.best.toFixed(1) + " s. Beat it."
-                      : "On Ember Rock. Friendly. Probably.",
-                  at: [I.L.find(i => i.id === "ember").x, I.L.find(i => i.id === "ember").z],
-                },
-        ];
-      },
+      notes: CHORES.notes,
     });
     launch(REGATTA, {
       done,
@@ -2029,7 +1025,7 @@ const ISLES = (() => {
       seat: SHIPS.rowboat.helm,
       cam: () => PICTURE.cam,
       me: () => A.st.me.name,
-      company: () => company(),
+      company: HOUSEHOLD.company,
       locals: () =>
         A.st.herd
           .filter(b => !b.guest && !b.held && Object.hasOwn(W.names, b.name) && !RESIDENTS.leaves(b.name, "row"))
@@ -2086,11 +1082,27 @@ const ISLES = (() => {
       // (does the ground lie as it likes here? A floor doesn't)
       ground: () => !INDOORS.inside,
       // (on: is it still so?)
-      may: on => !((AWAY.on && !AWAY.bodily) || g.aboard || g.line || SWIM.on || WYRM.up || (JAM.on && !HEADSET.on) || CARRY.on || STONES.on || ARCHERY.on || CHESS.on || CARDTABLE.on || (PHOTO.on && !(on && PHOTO.still)) || BUGS.on || USES.on || TAG.on || SEEK.on || REGATTA.on || SURF.on || SLED.on || UI.titled) && (on || !A.st.me.up), // prettier-ignore
+      may: on =>
+        !(
+          DOING.is("table game aboard swim dragon carry uses title", "jam board") ||
+          (AWAY.on && !AWAY.bodily) ||
+          (PHOTO.on && !(on && PHOTO.still)) ||
+          (JAM.on && !HEADSET.on) ||
+          g.line
+        ) &&
+        (on || !A.st.me.up),
     });
     launch(OSC, { crew: () => g.crew });
     // (full: whoever has their hands full, of an oar, a wheel or a dragon say, holds nothing else)
-    launch(HELD, { toast: (t, w) => toast(t, null, w), hands: (m, side) => hands(m, side), full: () => !!g.line || (g.aboard && (!DECK.at || !!DECK.at.climb)) || g.riding !== null || WYRM.up || JAM.on || CARRY.on || ARCHERY.on || (PHOTO.on && !PHOTO.still) || SWIM.on }); // prettier-ignore
+    launch(HELD, {
+      hands: (m, side) => hands(m, side),
+      full: () =>
+        DOING.is("jam carry archery dragon swim") ||
+        (PHOTO.on && !PHOTO.still) ||
+        (g.aboard && (!DECK.at || !!DECK.at.climb)) ||
+        g.riding !== null ||
+        !!g.line,
+    });
     launch(PALMS, {
       folk: () => [...A.st.herd, ...LOCALS.bodies.values()],
       liked: b => bond(A.st.me, b, 1),
@@ -2103,7 +1115,7 @@ const ISLES = (() => {
       },
     });
     launch(CAIRN, { float: (...q) => float(...q) });
-    launch(YARD, { toast: (t, w) => toast(t, null, w) });
+    launch(YARD);
     launch(CLASP, {
       // the boat I am steering, and where her wheel is
       helm: () =>
@@ -2131,7 +1143,7 @@ const ISLES = (() => {
       wheel: () => RADIAL.open(KEYS.wheel),
       line: () => g.line,
       rod: () => g.line && FISHING.rodIn(),
-      holds: () => eyeOf === "view",
+      holds: CAMERAS.own,
       busy: () => !!g.line || CARRY.on || (g.aboard && !DECK.at),
       say: t => toast(t, null, "Headset"),
       // what is being said, by the game and by whoever is there
@@ -2170,7 +1182,7 @@ const ISLES = (() => {
       busy: () => $("book").open || choosing() || UI.titled,
       // (is it for the player to see from where he likes just now?)
       can: () => HEADSET.on ? !(UI.titled || STUDIO.on) : !(DOING.is("title arrival tour dragon swim studio counter boats surf sled ferry") || elsewhere()), // prettier-ignore
-      holds: () => eyeOf === "view",
+      holds: CAMERAS.own,
       helm: () => (g.aboard && !DECK.at) || g.riding !== null,
       walks: () => !!DECK.at,
       indoors: () => !!INDOORS.inside,
@@ -2178,8 +1190,7 @@ const ISLES = (() => {
     });
     launch(PHOTO, {
       busy: () => DOING.is("table", "race board") || $("book").open,
-      fits: (x, z) =>
-        I.h(x, z) > SEA + 0.5 && !A.blocked(Object.assign({}, A.st.me, { x: 1e6, z: 1e6, y: undefined }), x, z),
+      fits: FOOTING.room,
       near: () =>
         adrift() || INDOORS.inside || N.visiting()
           ? []
@@ -2199,7 +1210,7 @@ const ISLES = (() => {
         };
       },
       album: () => (PHOTO.shut(), show("album")),
-      canWalk: () => !g.aboard && !WYRM.up && !SWIM.on && !g.line,
+      canWalk: () => !DOING.is("aboard dragon swim") && !g.line,
       click: () => SOUND.tap(),
       tock: () => SOUND.tone(880, "chimes", 0.5),
       good: () => SOUND.find(4),
@@ -2220,9 +1231,7 @@ const ISLES = (() => {
           m.fly
         );
       },
-      // is there room for somebody to stand?
-      fits: (x, z) =>
-        I.h(x, z) > SEA + 0.5 && !A.blocked(Object.assign({}, A.st.me, { x: 1e6, z: 1e6, y: undefined }), x, z),
+      fits: FOOTING.room,
       byFire: () => !!EIGENFORM.open(A.st.me, "music"),
       // an evening on which somebody may play for themself
       quiet: () => dark() && !DOING.is("table green indoors photo", "jam chess board") && !adrift(),
@@ -2256,7 +1265,7 @@ const ISLES = (() => {
         keep();
       },
     });
-    launch(VOICE, { toast: (t, w) => toast(t, null, w) });
+    launch(VOICE);
     launch(N, {
       greet,
       only: L => {
@@ -2265,71 +1274,9 @@ const ISLES = (() => {
         if (!AWAY.on) gather(L);
       },
       room: () => HOUSEHOLD.room(looks),
-      follow,
       through,
-      tod: () => TOD(),
+      tod: TOD,
       put: putOut,
-      boardGuest: (p, grant) => {
-        if (
-          g.aboard ||
-          DOING.is("table seek away ferry dragon indoors arrival title carry") ||
-          CABIN.aboard ||
-          (SWIM.on && !SWIM.top) ||
-          !p ||
-          p.on !== p.id ||
-          !p.ship.to ||
-          !grant ||
-          p.ship.kind !== grant.k ||
-          Math.hypot(p.ship.to[0] - grant.x, p.ship.to[1] - grant.z) >= 12 ||
-          Math.abs(p.ship.v) >= 12 ||
-          Math.abs(p.ship.to[4]) >= 12 ||
-          Math.hypot(p.ship.x - A.st.me.x, p.ship.z - A.st.me.z) >= 24 + SHIPS[p.ship.kind].long
-        )
-          return false;
-        const m = A.st.me;
-        guestBoardOrigin = {
-          x: m.x,
-          y: m.y,
-          z: m.z,
-          yaw: m.yaw,
-          swim: !!SWIM.on,
-          isle: g.isle,
-          from: boat.from,
-          who: p.who,
-        };
-        joinGranted(p, true);
-        return true;
-      },
-      confirmGuestBoard: () => {
-        const origin = guestBoardOrigin;
-        guestBoardOrigin = null;
-        g.unsure = false;
-        if (origin && (g.aboard || CABIN.aboard) && g.riding === 0) joined(origin.who);
-      },
-      rejectGuestBoard: () => {
-        const origin = guestBoardOrigin;
-        guestBoardOrigin = null;
-        g.unsure = false;
-        if (g.aboard && g.riding === 0 && origin) {
-          const m = A.st.me;
-          leaveBoat();
-          g.isle = origin.isle;
-          boat.from = origin.from;
-          m.x = origin.x;
-          m.y = origin.y;
-          m.z = origin.z;
-          m.yaw = m.want = origin.yaw;
-          m.up = 0;
-          if (origin.swim) SWIM.go(origin.x, origin.z, origin.y, true);
-          else A.settleIn(m);
-          A.st.vis = 0;
-          toast("The captain could not confirm your seat. You are back where you started.", null, "Boat");
-        } else if (g.aboard && g.riding === 0) {
-          alight();
-          if (g.aboard) overboard();
-          toast("You are out of the boat again.", null, "Boat"); // (the captain may have got out, or their seats changed)
-        }
-      },
       sit: (b, o, seat, line, spot) => {
         b.spot = spot || null;
         taker(b, o, seat - 1, line);
@@ -2337,7 +1284,7 @@ const ISLES = (() => {
     });
     launch(GAZE);
     // (what stands here for everybody to use: the camp fire so far)
-    launch(EIGENFORM, { inside: () => INDOORS.inside, away: () => AWAY.on }, STACK.packs("stock"));
+    launch(EIGENFORM, {}, STACK.packs("stock"));
     launch(SEAT, {
       N,
       table: TABLE,
@@ -2345,155 +1292,21 @@ const ISLES = (() => {
       visiting: N.visiting,
       changed: id => EIDOLONS.changed(id),
     });
-    launch(HELM, {
-      shore: b => !!ashore(b, boat),
-      // (or why it can't stay out any longer)
-      stays: () =>
-        N.visiting()
-          ? "Whoever plays has gone to see somebody."
-          : N.people.size
-            ? "A friend has come over, and the boat is wanted."
-            : "",
-      captain: () => !N.visiting() && !AWAY.on && g.aboard && g.riding === null,
-      busy: () =>
-        SAILRACE.on
-          ? "there is a race on"
-          : g.line && g.aboard
-            ? "a line is in the water, and the boat lies still for it"
-            : "",
-      // (they have let go of it for a moment: whoever only comes round a corner keeps it)
-      hands: () => !DECK.at && T - steered < 3,
-      took: () => (steered = T),
-      up: b => b.berth === 2 && !!SHIPS[boat.kind].room,
-      taken: b => {
-        log(name(b.name) + " took the helm.");
-        toast("Steer, and it is yours again.", null, name(b.name) + " takes the helm");
-      },
-    });
-    launch(ARRIVAL, {
-      high: (x, z) => A.high(x, z),
-      fleet: () => [boat, ...fleet],
-      // whoever is in the middle of something, or has friends over, isn't taken away from it
-      busy: () =>
-        adrift() || N.on() || N.visiting() || N.asked || DOING.is("table seek indoors carry photo") || !!g.line,
-      // (an invitation that is opened meanwhile goes before it)
-      over: () => N.on() || N.visiting() || N.asked,
-      landed: () => {
-        g.isle = I.at(A.st.me.x, A.st.me.z, 1.8) || g.isle;
-        where();
-        buttons(); // (at once, or the first press would still be the dragon's)
-        keep();
-      },
-    });
-    launch(REEL, {
-      toast: t => toast(t),
-      show: () => show("news"),
-      busy: () =>
-        !!globalThis.__ISLES_BENCHMARK__ ||
-        WALLPAPER.on ||
-        UI.titled ||
-        settling() ||
-        N.visiting() ||
-        EVENING.on ||
-        ARRIVAL.on ||
-        AWAY.on ||
-        !!AWAY.shows,
-    });
-    launch(EVENING, {
-      // whether somebody one can speak to just now stands behind that part of the picture
-      behind: r =>
-        pointed(
-          { clientX: (r.left + r.right) / 2, clientY: (r.top + r.bottom) / 2 },
-          OFFERS.all.filter(q => A.st.herd.includes(q.on)),
-          [r.width / 2, r.height / 2],
-        ) !== null,
-      face: n => (Object.hasOwn(W.names, n) ? inTurn(n, 96) : null),
-      atSea: () => g.aboard && !I.at(ship().x, ship().z, 2.2),
-      home: () => (homeIsle() === HOME ? "" : homeIsle().name),
-      out: () => (homeIsle() === HOME ? 0 : putOn(homeIsle())),
-      pling: () => SOUND.ui("title"),
-      open: k => {
-        quiet = 0;
-        if (k === "raise") MADE.newIsle(N.called && N.called.length < 14 ? N.called + "'s Isle" : "");
-        else show(k === "things" ? "things" : "neighbour");
-      },
-      done: () => {
-        const n = homeIsle().name;
-        log("Made a home on " + n + ".");
-        wish("the first evening at home, on " + n);
-        toast(
-          "The game opens here from now on, and friends land here. The ferry on the map goes back to Hearth Isle.",
-          null,
-          "You're home",
-        );
-      },
-    });
-    launch(STROLL, {
-      // how high the ground is there, or the sea over it; null: nothing at all
-      floor: (x, z, from) => {
-        const y = A.high(x, z, from);
-        return AWAY.on ? (y === -1.2 ? null : y) : Math.max(y, SEA);
-      },
-      inside: () => !!INDOORS.inside,
-      boat: () => boat,
-      // whoever is under the pointer, or the boat that is mine
-      over: e => {
-        const L = [...A.st.herd, ...[...N.people.values()].filter(p => p.b && N.here(p)).map(p => p.b)].filter(b => b !== A.st.me); // prettier-ignore
-        if (!AWAY.on && !N.visiting()) L.push(boat);
-        const q = pointed(e, L.map(on => ({ on }))); // prettier-ignore
-        return q && q.on;
-      },
-      here: b => b === boat || A.st.herd.includes(b) || [...N.people.values()].some(p => p.b === b),
-      // (whoever sits in the player's place just now gives it back)
-      took: () => BOT.steer(true),
-      may: () =>
-        !(
-          DOING.is("jam surf sled stones archery title dragon ferry tour studio counter boats") ||
-          settling() ||
-          A.st.free ||
-          $("book").open ||
-          elsewhere() ||
-          HEADSET.on ||
-          g.aboard ||
-          g.riding !== null ||
-          !!g.line ||
-          SWIM.under ||
-          LOST.showing ||
-          // (whoever chose to stay put does)
-          (LOCO.on && LOCO.lock) ||
-          (AWAY.on && (AWAY.shows || AWAY.here?.pointer))
-        ),
-    });
+    launch(HELM);
+    launch(ARRIVAL);
+    launch(REEL);
+    launch(EVENING);
+    launch(STROLL);
     launch(BOT, {
-      be,
       after,
-      people: () => Object.keys(W.names).filter(k => !W.npc.includes(k)),
-      nameOf: k => cap(name(k)),
-      // what is asked on the first page, answered
-      begin: (called, me) => {
-        FIRST.answer(called, me);
-      },
       open: openSlot,
       another: later => moreIsles(null, later),
     });
-    launch(SHARE, {
-      nameOf: name,
-    });
-    launch(AJAR, {
-      visiting: N.visiting,
-      guests: () => N.on() && !N.visiting(),
-      door: () => !!N.door,
-      away: () => AWAY.on,
-      phone: HANDS.phone,
-    });
-    launch(LETIN, {
-      face: inTurn,
-      visiting: N.visiting,
-      phone: HANDS.phone,
-    });
+    launch(SHARE);
+    launch(AJAR);
+    launch(LETIN);
     launch(EIDOLONS, {
       N,
-      face: inTurn,
     });
     launch(SOUND, {
       home: homeIsle,
@@ -2510,14 +1323,7 @@ const ISLES = (() => {
         if (!b.act) b.look = Math.atan2(A.st.me.x - b.x, A.st.me.z - b.z);
       },
     });
-    launch(PURR, {
-      name,
-      bond,
-      visiting: N.visiting,
-      hail: N.hello,
-      heart: (a, b) => g.hearts.push({ a, b, t: 0 }),
-      busy: () => !!g.line || g.aboard || SWIM.on || WYRM.up,
-    });
+    launch(PURR);
     launch(CARRY, {
       reach: (q, k) => b3Foot(q.q) * k,
       // there is ground, and nothing else on it
@@ -2527,7 +1333,7 @@ const ISLES = (() => {
         !(I.at(x, z) && onDock(I.at(x, z), x, z)) &&
         !A.st.props.some(q => dist(q, { x, z }) < (q.r + r) * 0.6) &&
         Math.hypot(x - TABLE.x, z - TABLE.z) > 13 + r,
-      busy: () => adrift() || INDOORS.inside || !GUESTS.may || BUGS.on || CARDTABLE.on,
+      busy: () => adrift() || !GUESTS.may || DOING.is("indoors bugs cards"),
       theirs: () => GUESTS.trusted,
       asks: (k, q) => GUESTS.ask(k, q),
       put: () => {
@@ -2599,236 +1405,35 @@ const ISLES = (() => {
       table: TABLE,
       at: b => (b.isle || g.isle || HOME).id,
     });
-    launch(NEARBY, {
-      // (whoever has hidden is not given away, and at a table or in a game there is something else to do)
-      who: () =>
-        UI.titled || SEEK.on || elsewhere() || AWAY.on || g.line
-          ? []
-          : [
-              ...A.st.herd
-                .filter(b => (INDOORS.inside ? b.inn : !b.inn))
-                .map(b => ({ b, name: cap(b.guest ? b.guest.name : name(b.name)) })),
-              // (indoors, the friends who are in the same house)
-              ...crowd().filter(p => !INDOORS.inside || INDOORS.holds(p.b)),
-            ],
-      offer: b => OFFERS.all.find(q => q.on === b),
-      take: takeUp,
-    });
-    launch(FRIENDS, {
-      face: inTurn,
-      people: () => crowd(),
-      isleAt: b => {
-        if (AWAY.on) return AWAY.name.replace("The", "the");
-        const i = !b.deck && I.at(b.x, b.z, 1.8);
-        return i ? isleName(i.id) : "";
-      },
-      talk: () => N.talk(),
-      // why there is no battle just now
-      cant: () =>
-        INDOORS.inside
-          ? "Not in here. Go outside first."
-          : adrift() && !AWAY.on
-            ? "Not out here. Go ashore first."
-            : "",
-    });
-    launch(TRADE, {
-      face: inTurn,
-      people: () => crowd(),
-      me: () => N.id,
-      tell: N.to,
-      at: () => ($("book").open ? $("page").dataset.tab : ""),
-      chime: () => SOUND.ui("open"),
-      glad: () => SOUND.ui("good"),
-      busy: () => DOING.is("table photo", "board") || AWAY.shows,
-    });
-    launch(GIFT, {
-      face: inTurn,
-      people: () => crowd(),
-      // those an agent thinks for: on my isles they are on this page, on a visit on my host's
-      others: () =>
-        N.visiting()
-          ? N.here(N.people.get(0) || {})
-            ? A.st.herd.filter(b => b.sign).map(b => ({ page: 0, who: b.name, name: cap(name(b.name)), b }))
-            : []
-          : SEAT.bodies().map(b => ({ page: null, who: b.name, name: cap(name(b.name)), b })),
-      sits: id => !N.visiting() && SEAT.sits(id),
-      title: id => cap(name(id)),
-      me: () => N.myName || "Whoever plays here",
-      body: () => A.st.me,
-      nudge: SEAT.nudge,
-      tell: N.to,
-      at: () => ($("book").open ? $("page").dataset.tab : ""),
-      chime: () => SOUND.ui("open"),
-      glad: () => SOUND.ui("good"),
-      busy: () => DOING.is("table photo", "bugs board") || AWAY.shows,
-    });
+    launch(NEARBY);
+    launch(FRIENDS);
+    launch(TRADE);
+    launch(GIFT);
     CARE.pay();
-    const more = {
-      through,
-      chat,
-      hello: (b, t) => {
-        const m = A.st.me;
-        m.look = Math.atan2(b.x - m.x, b.z - m.z);
-        b.path = b.then = null;
-        b.hold = 8;
-        if (b.act !== "sit") face(b, m);
-        MOMENTS.talk(b);
-        say(b, t);
-      },
-      fresh: fresh1,
-      float,
-      bond,
-      found,
-      face: inTurn,
-      shut: () => $("book").close(),
-      away: () => AWAY.on,
-      isleNames: L => L.map(isleName).join(" or "),
-      a: (n, big) => (/^[aeiou]/i.test(n) ? "an " : "a ") + (big ? n : n[0].toLowerCase() + n.slice(1)),
-      shells: CARDS.purse,
-      pay: n => CARDS.earn(-n),
-      earn: (n, b) => {
+    // (the places, the shops and whoever lives there are handed a good deal more: common.js)
+    const more = COMMON.of(HOST),
+      give = (X, own) => X.start(own ? Object.setPrototypeOf(own, more) : more);
+    for (const X of [MORE, COUNTER, BOATS, MARKS, DRIFT, TRAFFIC, PATROL, SAILRACE, WATERS, SWELL, LOST, MARKET, GREEN])
+      give(X);
+    launch(GUESTS);
+    give(PATCH, { ask: q => GUESTS.ask("patch", { q }), tell: () => GUESTS.cropped() });
+    for (const X of [LOCALS, GUIDE, USES, PLAYS, STUDIO]) give(X);
+    give(GAMES, {
+      over,
+      stuck: () => (N.on() || AWAY.on ? "You can go straight there when you're on your own isles." : stuck()),
+    });
+    give(TAG);
+    give(CHESS, { done });
+    SHIPYARD.aside();
+    for (const X of [FERRY, STORM, LOOSE]) give(X);
+    give(ABYSS, {
+      earn: (n, x, y, z) => {
         CARDS.earn(n);
-        float("+" + n, b.x, (b.y || 0) + (b.size || 10) * 0.8, b.z);
-      },
-    };
-    Object.setPrototypeOf(more, HOST);
-    MORE.start(more);
-    COUNTER.start(more);
-    Object.assign(more, {
-      vessel,
-      boat,
-      fleet: () => (N.visiting() ? [boat] : [boat, ...fleet]),
-      // a boat just bought lies where it was for sale
-      launch: (k, x, z, yaw) => fleet.push(afloat(k, x, z, yaw)),
-      // and one that has to make room goes to the stage at home
-      away1: o => Object.assign(o, moor(o.kind, HOME, overBy(o.kind)), { v: 0, tr: 0, sea: null, live: {} }),
-    });
-    more.toHull = toHull;
-    BOATS.start(more);
-    MARKS.start(more);
-    DRIFT.start(more);
-    more.place = place;
-    TRAFFIC.start(more);
-    PATROL.start(more);
-    SAILRACE.start(more);
-    WATERS.start(more);
-    SWELL.start(more);
-    LOST.start(more);
-    MARKET.start(more);
-    more.portrait = (d, px, turn, now, near) => portrait(d.name, px, turn, d.pal ? d : undefined, now, near);
-    more.hands = hands;
-    more.company = () => company();
-    GREEN.start(more);
-    launch(GUESTS, {
-      nameOf: n => (W.things.find(t => t.id === n) || { name: n }).name.toLowerCase(),
-      put: (t, x, z, k, yaw) => {
-        if (!(I.h(x, z) > SEA + 0.5) || FLEET.whose(x, z)) return false;
-        const p = A.place(t, x, z, k, yaw);
-        if (!p) return false;
-        A.replant();
-        SOUND.thud(0.6);
-        keep();
-        return true;
-      },
-      lift: p => {
-        A.st.props.splice(A.st.props.indexOf(p), 1);
-        A.replant();
-        keep();
+        float("+" + n, x, y, z);
       },
     });
-    PATCH.start(
-      Object.assign(Object.create(more), { ask: q => GUESTS.ask("patch", { q }), tell: () => GUESTS.cropped() }),
-    );
-    Object.assign(more, {
-      hearts: k => hearts(pairOf(S.me, k)),
-      pair: k => pairOf(S.me, k),
-      // (somebody can stand there)
-      free: (x, z) => open(A.st.me, x, z) && I.h(x, z) > 1.2,
-      item: id => {
-        const t = MORE.FOODS[id] || (MARKET.DISHES[id] || [id])[0];
-        return more.a(t);
-      },
-      face: (n, px) => inTurn(n, px),
-      arrive: (i, from) => {
-        g.isle = i;
-        A.st.vis = 0;
-        touchdown(i, from);
-      },
-    });
-    LOCALS.start(more);
-    more.isleNames = L => L.map(isleName).join(" or ");
-    more.today = () => MORE.today();
-    GUIDE.start(more);
-    USES.start(more);
-    PLAYS.start(more);
-    STUDIO.start(more);
-    GAMES.start(
-      Object.assign(Object.create(more), {
-        over,
-        stuck: () => (N.on() || AWAY.on ? "You can go straight there when you're on your own isles." : stuck()),
-        shut: () => $("book").close(),
-        face: inTurn,
-        MORE,
-      }),
-    );
-    TAG.start(Object.assign(Object.create(more), { name }));
-    CHESS.start(Object.assign(Object.create(more), { done: t => done(t) }));
-    // (whatever was left where he lies now goes over to my side)
-    for (const o of [boat, ...fleet])
-      for (const i of I.L) {
-        const u = (o.x - i.x) * i.dx + (o.z - i.z) * i.dz - i.end,
-          v = (o.x - i.x) * i.dz - (o.z - i.z) * i.dx,
-          w = SHIPS[o.kind].long;
-        if (SHIPS[o.kind].room && u > -60 && u < 70 && v < 15 + w + 10 && v > -w - 8)
-          Object.assign(o, moor(o.kind, i, overBy(o.kind)));
-      }
-    more.hulls = () => [boat, ...fleet].map(o => [o.x, o.z, SHIPS[o.kind].long]);
-    FERRY.start(more);
-    more.saying = b => g.says.some(q => q.b === b && q.t > 0);
-    STORM.start(more);
-    LOOSE.start(more);
-    ABYSS.start(
-      Object.assign(Object.create(more), {
-        earn: (n, x, y, z) => {
-          CARDS.earn(n);
-          float("+" + n, x, y, z);
-        },
-      }),
-    );
-    LEAGUE.start(more);
-    launch(BAG, {
-      spy: () => ($("book").close(), GLASS.may ? GLASS.open() : toast("Not just now.", null, "Spyglass")),
-      face: inTurn,
-      shells: CARDS.purse,
-      things: () => W.things.filter(t => S.have[t.id]),
-      // why nothing can be put out just now
-      cant: () =>
-        !GUESTS.may
-          ? "Not while you are over at " + N.who(0) + "'s."
-          : WYRM.up
-            ? "Land first."
-            : SWIM.on
-              ? "Swim ashore first."
-              : AWAY.on
-                ? "Nothing of yours would stay where you put it, here."
-                : adrift()
-                  ? "Go ashore first."
-                  : "",
-      called: n => cap(String(name(n))),
-      // why no battle can be watched just now
-      still: () =>
-        adrift() || !GUESTS.may || !!g.line || DOING.is("table game indoors carry rings uses photo")
-          ? "Come back to this when you stand on an island, with nothing else going on."
-          : "",
-      take: t => {
-        $("book").close();
-        set(t);
-      },
-      finds: () =>
-        SWIM.list
-          .filter(q => SWIM.have[q.id])
-          .map(q => ({ name: q.name, say: q.say, n: SWIM.have[q.id], pic: SWIM.icon(q) })),
-    });
+    give(LEAGUE);
+    launch(BAG);
     $("purse").onclick = () => show("team");
     launch(AWAY, {
       portrait,
@@ -2844,18 +1449,19 @@ const ISLES = (() => {
       berth: () => (N.on() ? N.id : 0),
       moved: () => {
         if (!AWAY.on && !N.visiting()) gather(looks);
-        g.says = g.says.filter(s => (s.el.remove(), false));
+        SPEECH.clear();
         g.shot = null;
         A.st.vis = 0;
-        hourT = 0;
-        readied = "";
-        $("where").dataset.t = "";
+        DAYTIME.due();
+        AHEAD.again();
+        PLACENAME.forget();
         where();
         if (LAYING.owed && !AWAY.on) again();
       },
       // the land up here again
       back: () => {
         A.st.tod = g.tod = TOD();
+        STREAM.lent();
         A.enter(LAYING.name, g.tod);
       },
       company: () => N.visiting() || N.people.size > 0,
@@ -2883,22 +1489,7 @@ const ISLES = (() => {
       aboard: () => !!g.aboard,
       busy: () => $("book").open || elsewhere() || !!g.line,
     });
-    launch(MINIMAP, {
-      open: () => show("map"),
-      // (indoors, away from the isles and in a game with a picture of its own there is no land about me to show)
-      may: () =>
-        !(DOING.is("title away indoors studio counter boats jam") || elsewhere() || HEADSET.on || LOST.showing),
-      ship: () => (g.aboard ? ship() : null),
-      flies: () => WYRM.up,
-      get boat() {
-        return boat;
-      },
-      boats: () => (N.visiting() ? [boat] : [...fleet, boat]),
-      dragon: () => (SAVE.had("dragon") && !WYRM.up ? WYRM.b : null),
-      // (whoever has hidden is not given away)
-      folk: () => (SEEK.on ? [] : A.st.herd.filter(b => !b.inn && !b.deck)),
-      friends: () => crowd().map(p => p.b),
-    });
+    launch(MINIMAP);
     launch(RETRO, {
       dots: n => ($("dots").value = n),
     });
@@ -2944,7 +1535,7 @@ const ISLES = (() => {
       pick: one,
       away: () => N.visiting(),
     });
-    launch(DECORATOR, { toast });
+    launch(DECORATOR);
     launch(INDOORS, {
       alone: () => !N.people.size,
       toast,
@@ -2953,19 +1544,9 @@ const ISLES = (() => {
         const K = A.kindOf(n);
         return thing("in" + n, n, A.b3.trs(p, yaw, [k / K.hi, k / K.hi, k / K.hi]));
       },
-      // what comes after this part of the day, and to sleep till then
-      later: () =>
-        N.visiting()
-          ? null
-          : {
-              day: ["eve", "the evening"],
-              eve: ["night", "the night"],
-              dusk: ["night", "the night"],
-              night: ["day", "the morning"],
-            }[g.tod],
+      later: () => (N.visiting() ? null : DAYTIME.later()),
       sleep: t => {
-        g.slept = [outside(), t];
-        hourT = 0;
+        DAYTIME.sleep(t);
         if (SAVE.first("slept")) log("Slept through a good bit of the day.");
         setTimeout(() => {
           rest(A.st.me);
@@ -2973,8 +1554,8 @@ const ISLES = (() => {
         }, 900);
       },
     });
-    launch(ROUTINE, { N, again: id => show(id === S.me ? "agents" : "eidolon", id) });
-    launch(WATCH, { N });
+    launch(ROUTINE);
+    launch(WATCH);
     launch(TOUR, { hull: toHull, fleet: () => [boat, ...fleet] });
     launch(WILD, {
       time: () => T,
@@ -2987,78 +1568,42 @@ const ISLES = (() => {
       },
     });
     launch(PLOTROOM, { version: v.short });
-    launch(FEEDBACK, {
-      version: v.short,
-      // (what a friend calls their island is theirs to tell)
-      place: () => (N.visiting() ? "On a visit" : AWAY.on ? AWAY.name : FLEET.whose(A.st.me.x, A.st.me.z) ? "A friend's island" : (I.at(A.st.me.x, A.st.me.z, 1.7) || { name: "The sea" }).name), // prettier-ignore
-      hands: () => (document.body.classList.contains("padded") ? "A controller" : document.body.classList.contains("touch") ? "Touch" : "Mouse and keys"), // prettier-ignore
-    });
-    launch(PANEL, {
-      be,
-      version: v.short,
-      away: () => N.visiting(),
-      // (where one plays with others, nobody is faster for having Developer mode on)
-      fair: () => N.visiting() || TAG.on || SEEK.on || (AWAY.on && N.people.size > 0),
-      busy: () => adrift() || DOING.is("table game carry"),
-      names: () => Object.fromEntries(Object.entries(W.names).filter(q => !W.npc.includes(q[0]))),
-      here: () => (AWAY.on ? AWAY.name : (I.at(A.st.me.x, A.st.me.z, 1.7) || { name: "the sea" }).name),
-      go: id => MAKER.go(id),
-      stand: (x, z) => {
-        const i = I.at(x, z, 1.7),
-          m = A.st.me;
-        if (!i || !open(m, x, z) || (i.map && !i.map.reach(x - i.x, z - i.z)))
-          throw new Error("Nobody can stand there.");
-        stow();
-        if (m.act) rest(m);
-        [m.x, m.z] = [x, z];
-        A.settleIn(m);
-        A.st.vis = 0;
-        g.isle = i;
-        where();
-      },
-      hour: t => {
-        g.hour = t;
-        g.at = null;
-        hourT = 0;
-      },
-      shells: n => {
-        CARDS.earn(n);
-        keep();
-        return CARDS.purse();
-      },
-    });
+    launch(FEEDBACK, { version: v.short });
+    launch(PANEL, { version: v.short });
     launch(TOOLS, {
-      fair: () => PANEL.host.fair(),
-      busy: () => PANEL.host.busy(),
-      stand: (x, z) => PANEL.host.stand(x, z),
-      here: () => PANEL.host.here(),
+      fair: PANEL.fair,
+      busy: PANEL.busy,
+      stand: PANEL.stand,
+      here: PANEL.here,
       things: () => W.things,
       nameOf: b => (b.guest ? b.guest.name : W.names[b.name] || (LOCALS.names && LOCALS.names[b.name]) || b.name),
-      // (at once: nobody wants to watch the sun go round for it)
-      clock: h => {
-        g.at = h;
-        g.hour = g.slept = null;
-        hourT = 0;
-        if (h !== null) HOURS.set(h);
-      },
+      clock: DAYTIME.set,
     });
     launch(DECK);
     launch(RIG);
     launch(ABOARD);
-    launch(ROOMS, {
-      kept: () => S.rooms,
-      keepRooms: L => {
-        S.rooms = L;
-        keep();
-      },
-      open: () => !S.quietRooms,
-      setOpen: v => {
-        S.quietRooms = !v;
-        keep();
-      },
-    });
+    launch(ROOMS);
     bootTrace?.end("isles.systems.start");
     bootTrace?.begin("isles.ui.save");
+    if (!WALLPAPER.on) {
+      launch(ALONG, {
+        openSlot,
+        wide: OLDSAVES.WIDE,
+        version: v.short,
+        reload: () => {
+          leaving = true;
+          location.reload();
+        },
+        clean: async id => {
+          await LOG.drop(id);
+          await ALBUM.give(id);
+        },
+      });
+      // (whoever shuts the page for isles from another device still has to say who they are)
+      $("book").addEventListener("close", () => {
+        if ($("page").dataset.tab === "along" && settling() && !leaving) show("first");
+      });
+    }
     // (who one is comes before what has happened, and before an invitation)
     if (WALLPAPER.on) {
       S.setup = 1; // (nobody is asked who they are)
@@ -3079,7 +1624,7 @@ const ISLES = (() => {
         $("page").replaceChildren(el("ul", "log", ...news.map(t => el("li", "", t))));
       };
       // (whoever comes on an invitation is on the way already)
-      if (SHARE.HASH.test(location.hash)) away();
+      if (SHARE.HASH.test(location.hash) || ALONG.due) away();
       else UI.title(away);
     }
     fresh2();
@@ -3090,11 +1635,10 @@ const ISLES = (() => {
     });
     keep();
     SLOTS.opened();
+    if (!WALLPAPER.on) ALONG.greet();
     launch(BENCHMARK, {
-      touch: HANDS.phone,
       version: v.short,
       dots: n => ($("dots").value = S.dots = n),
-      whole: () => LAYING.whole,
     });
     bootTrace?.end("isles.ui.save");
     bootTrace?.end("isles.start");
@@ -3127,21 +1671,10 @@ const ISLES = (() => {
       // (nor does whoever chose to stay put)
       return !!q || (LOCO.on && LOCO.lock) || (!led && STROLL.tap(e));
     },
-    soft: n => SOFT.has(n),
+    soft: FOOTING.soft,
     ink: () => S.ink,
     ease: n => LIGHT.ease(n),
-    // the picture is gone, and only loading the page again brings it back (area.js). It lies over everything, for behind it all goes on and looks as if it could be played. (No dialog: a browser shuts one at the second Escape, whatever the page says)
-    lost: () => {
-      const e = $("lost");
-      if (!e.hidden) return;
-      if (WALLPAPER.on) return WALLPAPER.lost();
-      if ($("book").open) $("book").close();
-      $("lostkept").hidden = !keep();
-      $("again").onclick = () => location.reload();
-      e.hidden = false;
-      for (const o of document.body.children) if (o !== e) o.inert = true;
-      $("again").focus();
-    },
+    lost: PICTURE.lost,
     get S() {
       return S;
     },
@@ -3152,80 +1685,29 @@ const ISLES = (() => {
     tick,
     steer: hands => (BENCHMARK.on ? BENCHMARK.steer() : STROLL.steer(hands) || BOT.steer(hands)),
     drive,
-    hollow: (p, b, x, z) =>
-      p.table
-        ? Math.hypot(x - p.x, z - p.z) < p.table + b.r &&
-          Math.hypot(b.x - p.x, b.z - p.z) > Math.hypot(x - p.x, z - p.z)
-        : INDOORS.hollow(p, b, x, z),
-    // is b in this house, or in a wall of it?
-    within: (p, b) => !p.table && INDOORS.within(p, b.x, b.z),
-    // whose camera it is just now: the first that wants it. who() says which, for one goes over into the next (goOver, area/area.js)
-    eye: () => {
-      // (whoever has a headset on sees out of their own head, and no camera of ours takes that away: docs/VR_MARK2.md)
-      const own = HEADSET.on && VIEW.eye();
-      if (own) SWIM.eye();
-      if (own) {
-        eyeOf = "view";
-        return own;
-      }
-      for (const [n, f] of EYES) {
-        const e = f();
-        if (e) {
-          eyeOf = n;
-          return e;
-        }
-      }
-      return null;
-    },
-    who: () => eyeOf,
-    sees: () => VIEW.on && eyeOf === "view",
+    hollow: FOOTING.hollow,
+    within: FOOTING.within,
+    // whose camera it is just now: cameras.js
+    eye: CAMERAS.eye,
+    who: CAMERAS.who,
+    sees: () => VIEW.on && CAMERAS.own(),
     nearer: k => VIEW.nearer(k),
     stands: USES.stands,
     // (the isles, however many of them somebody has raised, have one land for every hour)
     flows: arena => /^isles/.test(arena),
-    // (nobody falls through the rock over a cave because it is too steep to stand on there)
-    // open water, where somebody who jumps off something ends up
-    open: (x, z) =>
-      !AWAY.on &&
-      I.h(x, z) < SEA - 1.4 &&
-      !I.L.some(i => onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 2),
-    // (at the water, feet first; or already on the way down, from high up over deep water: then he dives)
-    plunge: (b, there, { vx, vz }) => {
-      if (SWIM.on) return;
-      // (only a try, before anybody can swim: shutIn)
-      if (trying) return void (trying.wet = trying.wet || there);
-      const y = b.y + b.up;
-      if (!there) {
-        const t = (Math.sqrt(b.uv * b.uv + 200 * Math.max(0, y - SEA)) + b.uv) / 100;
-        if (y < SEA + 20 || [0.4, 0.7, 1].some(k => I.h(b.x + vx * t * k, b.z + vz * t * k) > SEA - 9)) return;
-      }
-      SWIM.leap(b, vx, vz, !there);
-    },
-    // the space below the boards of a landing stage is no way through for whoever wades (he climbs up on them); whoever is in there may come out
-    under: (x, z) => {
-      const m = A.st.me,
-        on = (x, z) => I.L.some(i => onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 1);
-      return !AWAY.on && m.y + m.up < -1.2 && I.h(x, z) < -1.2 && on(x, z) && !on(m.x, m.z);
-    },
-    // how deep he still stands, up to his waist, and how the water holds him back in there
-    low: b => (AWAY.on ? -3 : SEA - SWIM.waist(b) - 0.8),
-    drag: b =>
-      AWAY.on || b.up > 0.5 || I.h(b.x, b.z) > SEA || b.y > SEA
-        ? 1
-        : 1 - 0.5 * Math.min(1, (SEA - b.y) / SWIM.waist(b)),
+    open: FOOTING.open,
+    plunge: FOOTING.plunge,
+    under: FOOTING.under,
+    low: FOOTING.low,
+    drag: FOOTING.drag,
     jumped: () => SOUND.hop(),
-    raw: (x, z) => (AWAY.on ? -99 : I.h(x, z)),
-    lid: (b, x, z, y) => {
-      if (AWAY.on) return false;
-      const i = I.L.find(i => i.cut && Math.hypot(x - i.x, z - i.z) < i.r * 1.2);
-      if (!i) return false;
-      const top = OLDLAND.over(i.id, x - i.x, z - i.z);
-      return top > y + 12 && top > b.y - 5;
-    },
+    raw: FOOTING.raw,
+    lid: FOOTING.lid,
     scene: PICTURE.scene,
     stage: (t, w, h) => {
       const X = BUGS.stage(t, w, h);
       if (X) X.look = LIGHT.look(A.st.tod, true, 0, true);
+      if (X) X.mons = X.mons.filter(m => !MODELS.soon(m.name));
       return X;
     },
     after,
@@ -3237,7 +1719,7 @@ const ISLES = (() => {
     fishing,
     come,
     met,
-    set: putDown,
+    set: PUTDOWN.here,
     carry: set,
     be,
     gift,

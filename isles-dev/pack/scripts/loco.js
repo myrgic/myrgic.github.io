@@ -432,6 +432,7 @@ const LOCO = (() => {
       feet: { 1: { p: at(q.feet[1].p), f: way1(q.feet[1].f), knee: way1(q.feet[1].knee) }, "-1": { p: at(q.feet[-1].p), f: way1(q.feet[-1].f), knee: way1(q.feet[-1].knee) } }, // prettier-ignore
     };
   };
+  MODELS.forgets(n => KNOWN.delete(n));
   return {
     POSES,
     solve,

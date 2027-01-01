@@ -97,17 +97,16 @@ const STORM = (() => {
     const q = H.S.storm && typeof H.S.storm === "object" && !Array.isArray(H.S.storm) ? H.S.storm : {},
       n = v => (Number.isFinite(v) && v >= 0 ? v : 0);
     if (q.ok) return q;
-    return (H.S.storm = Object.defineProperty(
-      {
-        got: SHARDS.map(s => s[0]).filter(k => Array.isArray(q.got) && q.got.includes(k)),
+    const known = SHARDS.map(s => s[0]),
+      clean = q => ({
+        got: known.filter(k => Array.isArray(q.got) && q.got.includes(k)),
         door: q.door ? 1 : 0,
         whole: n(q.whole),
         rolled: n(q.rolled),
         seen: n(q.seen),
-      },
-      "ok",
-      { value: 1 },
-    ));
+      }),
+      later = { of: { got: { odd: k => typeof k === "string" && !known.includes(k) } } };
+    return (H.S.storm = Object.defineProperty(UNREAD.part("storm", q, clean, later), "ok", { value: 1 }));
   };
   const got = () => mine().got.length,
     whole = () => got() >= N;

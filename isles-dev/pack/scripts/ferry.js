@@ -1,4 +1,4 @@
-// Captain Bill, his chick Peep, and the Briny Dash: at the landing stage of whichever island one is on, and to any other in a few seconds. One says where, sits down beside him, and he goes: out, round whatever lies between, and in again.
+// Captain Bill, his chick Peep, and the Briny Dash: at the landing stage of whichever island one is on, and to any other in a few seconds. One says where, sits down beside him, and he goes: out, round whatever lies between, and in again. His bicycle lies in the stern; on his days off (OFF) he takes it ashore now and then and goes round the island on it, Peep in the basket (`outing`). He takes people over on those days all the same.
 "use strict";
 const FERRY = (() => {
   const SIZE = 1.12, // (the boat, of what she is built: about six metres)
@@ -10,7 +10,20 @@ const FERRY = (() => {
     MINE = [-2.6, 2.3, 1.4],
     HIS = [1.9, 1.7, 1.6],
     STANDS = [0, 3.4, -8], // (while he waits: on the boards between the seats)
-    HERS = [0, 10.2, 15];
+    HERS = [0, 10.2, 15],
+    // the bicycle (`bike`, tools/blender/locals.py) is built in his measure. RACK: where it lies in the boat, on its side behind the seats as if in the back of a truck, its front wheel up by the rail, and LIES: how it is turned there (about, up, over); UP: how far off the ground he is on it; BASKET: where Peep sits; GRIPS: where his hands are; HUBS and CRANK: what turns, up and along, and how large it is
+    RACK = [-0.5, 5.7, -21.9],
+    LIES = [-Math.PI / 2 - 0.12, -0.33, -1.5],
+    UP = 2.15,
+    BASKET = [0, 7.35, 10.5],
+    GRIPS = { 1: [5.9, 10.9, 4.4], "-1": [-5.9, 10.9, 4.4] },
+    WHEEL = 3.6,
+    HUBS = { wheelf: [3.6, 9.5], wheelr: [3.6, -9.4] },
+    CRANK = [3, 0.9],
+    PEDAL = 1,
+    TURNS = 0.16, // (how far the crank goes round for each unit he rolls: an easy gear)
+    // his days off, as Date counts them: Sundays and Wednesdays
+    OFF = [0, 3];
   let H = null,
     A = null,
     T = 0,
@@ -18,6 +31,8 @@ const FERRY = (() => {
     peep = null,
     at = null, // the island they lie at
     X = null, // the ride: {to, P (places along it), d (how far each is), len, s, v, t}
+    O = null, // his outing: {ph: "down" | "ride" | "up", t, left, a: how far the wheels have rolled, v, tr, tip, to, M: where the bicycle is}
+    rest = 0, // how long till the next one
     cam = null;
   const { sub, len } = b3,
     rnd = (a, b) => a + Math.random() * (b - a);
@@ -58,6 +73,214 @@ const FERRY = (() => {
     b.deck = A.b3.mm(M, A.b3.trs(L, turn, Array(3).fill(b.k / SIZE)));
     [b.x, b.y, b.z] = [b.deck[12], b.deck[13], b.deck[14]];
     b.up = 0;
+  };
+  // ---- the bicycle
+  const off = () => OFF.includes(new Date().getDay());
+  const rack = M => A.b3.mm(M, A.b3.trs(RACK, LIES[0], Array(3).fill(bill.k / SIZE), LIES[1], LIES[2]));
+  // the bicycle at M, its wheels rolled by a. They turn about their own hubs, and the pedals stay level
+  const bicycle = (who, M, a = 0) => {
+    const t = H.thing(who, "bike", M),
+      R = MODELS.of("bike").rig,
+      w = a / WHEEL,
+      u = a * TURNS,
+      about = (q, [y, z]) => {
+        const c = Math.cos(q),
+          n = Math.sin(q);
+        return { m: [1, 0, 0, 0, c, -n, 0, n, c], o: [0, y - c * y + n * z, z - n * y - c * z] };
+      };
+    t.pose = Object.assign({}, t.pose, {
+      L: t.pose.L.map((p, i) => {
+        const n = R[i][0];
+        if (HUBS[n]) return Object.assign({}, p, about(w, HUBS[n]));
+        if (n === "crank") return Object.assign({}, p, about(u, CRANK));
+        if (!/^ped/.test(n)) return p;
+        const s = n === "pedl" ? PEDAL : -PEDAL;
+        return Object.assign({}, p, { o: [0, s * (Math.cos(u) - 1), s * Math.sin(u)] });
+      }),
+    });
+    return t;
+  };
+  const spot = () => stand(at);
+  const begin = () => {
+    O = {
+      ph: "down",
+      t: 0,
+      left: rnd(70, 130),
+      a: 0,
+      v: 0,
+      tr: 0,
+      tip: 0,
+      to: null,
+      tries: 0,
+      side: 1,
+      M: rack(hull()),
+    };
+    ashore();
+    bill.isle = at;
+    bill.trek = null;
+    if (Math.hypot(A.st.me.x - bill.x, A.st.me.z - bill.z) < 120)
+      H.say(bill, H.fresh(["Day off! Peep, basket.", "Right. Once round the island. Maybe twice.", "Hold the sea for me. Back in a bit."])); // prettier-ignore
+  };
+  // (whatever he was at: the bicycle is back in the boat, and so is he)
+  const end = () => {
+    O = null;
+    rest = rnd(100, 200);
+    for (const b of [bill, peep]) {
+      b.deck = null;
+      b.touch = null;
+      b.act = "";
+      b.actK = 0;
+      b.ways = undefined;
+    }
+    ashore();
+  };
+  // where to next: somewhere one can ride to, not far up or down from here and not just round the corner
+  const somewhere = () => {
+    let best = null;
+    for (let n = 0; n < 8; n++) {
+      const [x, z] = GETABOUT.some(bill, at, 0.85),
+        d = Math.hypot(x - bill.x, z - bill.z),
+        bad = Math.abs(A.high(x, z) - bill.y) * 4 + Math.max(0, 60 - d) + Math.max(0, d - 220);
+      if (!best || bad < best.bad) best = { x, z, bad };
+    }
+    return [best.x, best.z];
+  };
+  // how high the ground is a bit before him or behind: if that is a wall or the sea, as high as here
+  const level = (x, z) => {
+    const y = A.high(x, z, bill.y);
+    return Math.abs(y - bill.y) < 4 ? y : bill.y;
+  };
+  // what he is on, and he and Peep on it. k: how far he has got up on it, 0 to 1
+  const mounted = k => {
+    O.M = A.b3.trs([bill.x, bill.y, bill.z], bill.yaw, Array(3).fill(bill.k), O.tip, -O.tr * 0.16);
+    bill.act = "bike";
+    bill.actK = k;
+    bill.stop = false;
+    bill.ways = { reach: 0, glad: 0, low: 0, look: 0, lean: 0, pedal: O.a * TURNS, tr: O.tr };
+    bill.touch = { hands: { 1: { own: hand(1), k, bow: 0.5 }, "-1": { own: hand(-1), k, bow: 0.5 } } };
+    bill.deck = A.b3.mm(O.M, A.b3.trs([0, UP * k, 0], 0, [1, 1, 1]));
+    peep.act = "bench";
+    peep.actK = 1;
+    peep.deck = A.b3.mm(O.M, A.b3.trs(BASKET, 0, Array(3).fill(peep.k / bill.k)));
+    [peep.x, peep.y, peep.z] = [peep.deck[12], peep.deck[13], peep.deck[14]];
+    peep.yaw = peep.want = bill.yaw;
+  };
+  const hand = s => [GRIPS[s][0], GRIPS[s][1] - UP, GRIPS[s][2]];
+  const outing = dt => {
+    const m = A.st.me,
+      far = Math.hypot(m.x - bill.x, m.z - bill.z),
+      [hx, hz] = spot(),
+      wanted = Math.hypot(m.x - hx, m.z - hz) < 40 && !H.g.aboard;
+    O.t += dt;
+    if (O.ph !== "ride") {
+      // (lifted over the rail, one way or the other)
+      const k = Math.min(1, O.t / 1.1),
+        q = O.ph === "down" ? k : 1 - k,
+        e = q * q * (3 - 2 * q),
+        from = rack(hull()),
+        yaw = Math.atan2(from[8], from[10]); // (and it is stood up on the way)
+      O.M = A.b3.trs(
+        [0, 1, 2].map(i => from[12 + i] + ([bill.x, bill.y, bill.z][i] - from[12 + i]) * e + (i === 1 ? Math.sin(q * Math.PI) * 9 : 0)), // prettier-ignore
+        yaw + A.turn(bill.yaw - yaw) * e,
+        Array(3).fill(bill.k),
+        LIES[1] * (1 - e),
+        LIES[2] * (1 - e),
+      );
+      for (const b of [bill, peep]) A.go(b, 0, 0, false, dt);
+      if (k < 1) return;
+      if (O.ph === "up") return end();
+      O.ph = "ride";
+      O.t = 0;
+    }
+    A.go(bill, 0, 0, false, dt);
+    A.go(peep, 0, 0, false, dt);
+    O.left -= dt;
+    const home = O.left < 0 || wanted || !off();
+    if (home !== O.home) ((O.home = home), (O.to = null), (O.t = 0));
+    // (he stops for a word, and for whoever is in his way, but not for ever)
+    const talks = H.saying(bill) && far < 30;
+    if (far > 45) O.wait = 7;
+    else if (far < 17 && O.wait > 0) O.wait -= dt;
+    const halt = talks || (far < 17 && O.wait > 0);
+    if (!O.to || O.t > 40) {
+      O.to = home ? [hx, hz] : somewhere();
+      O.t = 0;
+      bill.trek = null;
+      // (no way home: then nobody sees how he got there, or not for long)
+      if (home && O.tries++ > 3) return end();
+    }
+    const left = Math.hypot(O.to[0] - bill.x, O.to[1] - bill.z);
+    if (left < (home ? 4 : 9)) {
+      O.to = null;
+      if (home) {
+        for (const b of [bill, peep]) ((b.deck = null), (b.touch = null), (b.act = ""), (b.actK = 0), (b.ways = undefined)); // prettier-ignore
+        peep.y = A.high(peep.x, peep.z, bill.y);
+        O.ph = "up";
+        O.t = 0;
+      }
+      return;
+    }
+    const p = TREK.next(bill, O.to[0], O.to[1], 3, dt) || null,
+      want = p ? Math.atan2(p[0] - bill.x, p[1] - bill.z) : bill.yaw,
+      turn = Math.max(-2.8, Math.min(2.8, A.turn(want - bill.yaw) * 6)),
+      sharp = Math.abs(A.turn(want - bill.yaw)),
+      go = halt || !p ? 0 : (home ? 36 : 28) * Math.max(0.14, 1 - sharp * 1.1) * Math.min(1, 0.3 + left / 30);
+    O.v += (go - O.v) * (1 - Math.exp(-dt * (go < O.v ? 7 : 1.8)));
+    O.tr += (turn * Math.min(1, O.v / 8) - O.tr) * (1 - Math.exp(-dt * 9));
+    bill.yaw = bill.want = bill.yaw + turn * Math.min(1, 0.25 + O.v / 8) * (halt ? 0 : 1) * dt;
+    const s = O.v * dt,
+      // (a ledge he hops up or down: the way that was found goes round by cells, and he rides a little beside it)
+      here = A.high(bill.x, bill.z, bill.y),
+      free = a => {
+        const x = bill.x + Math.sin(a) * s,
+          z = bill.z + Math.cos(a) * s,
+          y = A.high(x, z, bill.y);
+        if (A.blocked(slim, x, z) || y - here > 5 || here - y > 10 || y < -1.4) return false;
+        // (a ledge has a top to it. What goes on up behind it is a wall)
+        if (y - here > s * 1.5 && A.high(bill.x + Math.sin(a) * (s + 2.5), bill.z + Math.cos(a) * (s + 2.5), y + 4) - here > 6) return false; // prettier-ignore
+        ((bill.x = x), (bill.z = z));
+        return true;
+      },
+      // (a little narrower than whoever looked for the way, or he would hang on every post it goes close by)
+      slim = Object.assign(Object.create(bill), { r: bill.r * 0.8 });
+    // (the way he looks, or the way that was found, or the least turn from it that is free)
+    if (s > 1e-4) {
+      if (
+        [bill.yaw, want, ...[0.4, 0.8, 1.2, 1.6].flatMap(k => [want + k * O.side, want - k * O.side])].some(
+          (a, i) => free(a) && (i < 2 || (O.side = i % 2 ? -O.side : O.side)),
+        )
+      )
+        O.a += s / bill.k; // prettier-ignore
+      else {
+        O.v *= Math.exp(-dt * 8);
+        O.t += dt * 6;
+      }
+    }
+    // (up quickly and down more gently, and whether he gets on or not, or he would be left standing in the ground)
+    const y = A.high(bill.x, bill.z, bill.y);
+    bill.y += (y - bill.y) * (1 - Math.exp(-dt * (y > bill.y ? 30 : 12)));
+    const l = 8 * bill.k,
+      [u, v] = [Math.sin(bill.yaw) * l, Math.cos(bill.yaw) * l],
+      tip = -Math.atan2(level(bill.x + u, bill.z + v) - level(bill.x - u, bill.z - v), 2 * l);
+    O.tip += (tip - O.tip) * (1 - Math.exp(-dt * 8));
+    O.on = Math.min(1, (O.on || 0) + dt * 2.6);
+    mounted(O.on);
+    // (the bell, for whoever is ahead of him)
+    O.bell = (O.bell || 0) - dt;
+    if (
+      O.v > 8 &&
+      far < 42 &&
+      Math.abs(m.y - bill.y) < 14 &&
+      !INDOORS.inside &&
+      !H.g.aboard &&
+      !H.saying(bill) &&
+      O.bell < 0 &&
+      Math.abs(A.turn(Math.atan2(m.x - bill.x, m.z - bill.z) - bill.yaw)) < 0.9
+    ) {
+      O.bell = 14;
+      SOUND.ring();
+      if (Math.random() < 0.5) H.say(bill, H.fresh(["Ding ding!", "Mind your toes!", "No hands! …Hands. Hands are good.", "On your left! Or your right! I'll decide when I get there."])); // prettier-ignore
+    }
   };
   // ---- a way over open water. Where she may go is asked of the sea itself, cell by cell (deep enough, a hull's width and more from any shore, landing stage or ship that lies there); the shortest way through those cells is drawn tight, its corners are rounded, and how fast she goes at each place comes of how sharply it bends there
   const CELL = 22,
@@ -288,6 +511,7 @@ const FERRY = (() => {
     const to = H.isles.L.find(i => i.id === id),
       m = A.st.me;
     if (!to || !at || to === at || X) return;
+    if (O) end();
     // (out of the water, over her side)
     if (SWIM.on) SWIM.out();
     const { P, V, back } = way(at, to),
@@ -427,7 +651,19 @@ const FERRY = (() => {
     "There's water out there I don't cross at night. No reason. Lovely stars, though.",
     "My gran used to say the sea breathes in fours. My gran said a lot of things.",
     "They come back pale and tell me there's something big in the deep. It's the whale. It's always the whale.",
+    "That's my bicycle on the back. Sundays and Wednesdays I'm off, and round the island we go.",
+    "People see me on the bicycle and ask if I'm an SVG. I've no idea what an SVG is. I'm a pelican.",
     "Lovely thing, that whale. Goes round at her own pace. Wouldn't hurt a shrimp.",
+  ];
+  // (while he is out on the bicycle)
+  const WHEELS = [
+    "What's an SVG? Everybody who sees me on this thing says SVG. I've no idea what that is.",
+    "A pelican on a bicycle! they say. Draw him! they say. Nobody ever asks the pelican.",
+    "Is it a sort of boat, an SVG? Nobody will tell me.",
+    "Somebody drew me once. The wheels were square and I had three legs. Lovely likeness of the bill.",
+    "It's my day off. The sea's still there, I checked.",
+    "Peep does the basket. I do the legs. He says he does the steering.",
+    "You never forget how to ride one. I did, but you don't.",
   ];
   // (second: something else comes first here, such as one's own boat, and he has the third button)
   const offer = (o, second) => {
@@ -437,6 +673,12 @@ const FERRY = (() => {
     }
     const m = A.st.me;
     if (!bill || !at) return;
+    if (O) {
+      const [x, z] = spot();
+      if (Math.hypot(m.x - x, m.z - z) < 34) o[second ? "deck" : "act"] = Object.assign(["Speedboat", () => H.show("ferry")], { on: { x, y: A.high(x, z), z, spot: true, size: 6 } }); // prettier-ignore
+      if (O.ph === "ride" && Math.hypot(m.x - bill.x, m.z - bill.z) < 18) o.also = Object.assign(["Talk to Captain Bill", () => H.chat(bill, () => H.fresh(WHEELS))], { on: bill }); // prettier-ignore
+      return;
+    }
     if (Math.hypot(m.x - bill.x, m.z - bill.z) > 34) return;
     o[second ? "deck" : "act"] = Object.assign(["Speedboat", () => H.show("ferry")], { on: bill });
     o.also = Object.assign(["Talk to Captain Bill", () => H.chat(bill, () => H.fresh(SAYS))], { on: bill });
@@ -480,7 +722,7 @@ const FERRY = (() => {
     if (AWAY.on) return;
     if (!bill) {
       bill = A.being("bill", 0, 0, 17.5);
-      peep = A.being("peep", 0, 0, 5.5);
+      peep = A.being("chick", 0, 0, 5.5);
     }
     const m = A.st.me;
     if (!X) {
@@ -488,9 +730,15 @@ const FERRY = (() => {
       const i = H.isles.L.slice().sort((a, b) => Math.hypot(a.x - m.x, a.z - m.z) - a.r - Math.hypot(b.x - m.x, b.z - m.z) + b.r)[0]; // prettier-ignore
       if (i && i !== at && (!at || Math.hypot(at.x - m.x, at.z - m.z) > at.r + 150)) {
         at = i;
+        if (O) end();
         ashore();
+        rest = rnd(12, 30);
       }
       if (!at) return;
+      if (O) return outing(dt);
+      // (on a day off he sets out by himself, if nobody stands there waiting for him)
+      const d = Math.hypot(m.x - bill.x, m.z - bill.z);
+      if (off() && d < 420 && (rest -= dt) < 0 && d > 46 && !H.saying(bill)) return begin();
       // (he waits on board, out of everybody's way, and Peep on the stage)
       bill.act = "";
       bill.actK = 0;
@@ -527,11 +775,16 @@ const FERRY = (() => {
     if (AWAY.on || SWIM.under || !at || !bill) return;
     const p = X ? [X.x, X.z] : berth(at);
     const far = A.afar(620);
+    if (O) {
+      // (he may be far from the boat, and the one in the picture without the other)
+      if (Math.hypot(s.cam.eye[0] - O.M[12], s.cam.eye[2] - O.M[14]) < far)
+        s.mons.push(...[bicycle("bike", O.M, O.a), A.bodyOf(bill), A.bodyOf(peep)].map(q => Object.assign(q, { far })));
+    }
     if (!X && Math.hypot(s.cam.eye[0] - p[0], s.cam.eye[2] - p[1]) > far) return;
     const t = H.thing("launch", "launch", hull());
     t.whole = 1;
     if (X) t.pose = Object.assign({}, t.pose, { t: T * 60, ph: T * 30 });
-    s.mons.push(...[t, A.bodyOf(bill), A.bodyOf(peep)].map(q => (X ? q : Object.assign(q, { far }))));
+    s.mons.push(...[t, ...(O ? [] : [bicycle("bike", rack(t.M)), A.bodyOf(bill), A.bodyOf(peep)])].map(q => (X ? q : Object.assign(q, { far })))); // prettier-ignore
     if (H.dark()) {
       const M = hull();
       out.lamp(A.b3.at(M, [0, 10.6, 21.8]), 40, [1.5, 1.2, 0.6], 1);
@@ -552,7 +805,8 @@ const FERRY = (() => {
       M = A.b3.trs([o.x, H.isles.SEA - DRAUGHT + k * 2.6, o.z], b.yaw, [SIZE, SIZE, SIZE], -k * 0.1, 0); // prettier-ignore
     WAKE.hull(o, 28 * SIZE, 8.4 * SIZE);
     s.mons.push(H.thing("launch" + p.id, "launch", M));
-    if (!p.crew) p.crew = [A.being("bill", b.x, b.z, 17.5), A.being("peep", b.x, b.z, 5.5)];
+    if (bill) s.mons.push(bicycle("bike" + p.id, rack(M)));
+    if (!p.crew) p.crew = [A.being("bill", b.x, b.z, 17.5), A.being("chick", b.x, b.z, 5.5)];
     p.crew.forEach((c, i) => {
       c.live = c.live || {};
       c.act = "bench";
@@ -567,7 +821,7 @@ const FERRY = (() => {
     if (X || !bill || !at) return null;
     const [x, z] = berth(at),
       m = A.st.me;
-    return Math.hypot(m.x - x, m.z - z) < 34 ? Object.assign(["Climb into the speedboat", () => H.show("ferry")], { on: bill }) : null; // prettier-ignore
+    return Math.hypot(m.x - x, m.z - z) < 34 ? Object.assign(["Climb into the speedboat", () => H.show("ferry")], { on: O ? { x, y: H.isles.SEA, z, spot: true, size: 12 } : bill }) : null; // prettier-ignore
   };
   return {
     wet,
@@ -577,7 +831,8 @@ const FERRY = (() => {
     start: h => {
       H = h;
       A = h.api;
-      X = at = bill = peep = cam = null;
+      X = O = at = bill = peep = cam = null;
+      rest = 0;
     },
     tick,
     drive,
@@ -604,6 +859,11 @@ const FERRY = (() => {
     },
     get at() {
       return at;
+    },
+    // (his bicycle: whether this is a day off, and where he is on it, if he is)
+    off,
+    get outing() {
+      return O && { ph: O.ph, x: bill.x, y: bill.y, z: bill.z, v: O.v, yaw: bill.yaw };
     },
     // (where she lies: nobody else ties up there)
     berth: () => (at && !X ? berth(at) : null),

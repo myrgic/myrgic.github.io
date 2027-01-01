@@ -865,12 +865,17 @@ const B3_ISLES = (() => {
         }
       bootTrace?.end("land.water.mesh");
       let island = 0;
+      const cells = typeof STREAM !== "undefined" && STREAM.cells;
+      // (they stand on other islands than the first, so they are no part of it)
+      if (L[0] && whole(L[0]) && typeof LOST !== "undefined") LOST.lookouts(M);
       bootTrace?.begin("land.island.meshes", 0, L.length);
       for (const i of L) {
         if (!whole(i)) {
           rough(M, i, t);
           continue;
         }
+        // (an island that lies as it did for somebody who kept it is taken from there: `cells` in stream.js)
+        if (cells && cells.take(M, i)) continue;
         bootTrace?.begin("land.island.mesh", island + 1, L.length);
         const sand = mul(H(i.sand), i.id === "ember" ? 1.05 : t.stars ? 1.1 : 1.42),
           land = H(i.land),
@@ -2242,7 +2247,6 @@ const B3_ISLES = (() => {
           strew(150, 0.2, 0.82, (x, z, y) => M.tuft(x, z, 1.4 + r() * 1.4, 5, H(0x4c8c90), { y, tip: H(0x9ae8d8) }));
         }
         M.stands.push(...big);
-        if (i === L[0] && typeof LOST !== "undefined") LOST.lookouts(M);
         if (typeof LOOSE !== "undefined") LOOSE.build(M, i, { f, lit: LIT });
         if (i.grid) hearthside(M, i, { f, beam, trunk, wood, lit: LIT, r });
         if (i === L[0] && typeof BOATS !== "undefined") BOATS.pier(M, i, { f, beam, wood, r });
@@ -2273,6 +2277,7 @@ const B3_ISLES = (() => {
               (typeof LOST === "undefined" || LOST.clear(i.id, x, z, w)),
           });
         if (typeof B3_MORE !== "undefined") B3_MORE.lay(M, i, { f, beam, lit: LIT });
+        if (cells) cells.keep(M, i);
         bootTrace?.end("land.island.mesh", ++island, L.length);
       }
       bootTrace?.end("land.island.meshes", island, L.length);

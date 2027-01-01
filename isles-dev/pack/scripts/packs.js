@@ -662,9 +662,9 @@ const PACKS = (() => {
     I = h.isles;
     ours = {
       isles: I.L.map(i => i.id),
-      fish: W.fish.map(f => f.id).filter(n => HD_MONS[n]),
-      visitors: W.guests.filter(g => !g.lives && HD_MONS[g.id]).map(g => g.id),
-      critters: Object.keys(BUGDATA.bugs).filter(k => HD_MONS[k]),
+      fish: W.fish.map(f => f.id).filter(n => MODELS.has(n)),
+      visitors: W.guests.filter(g => !g.lives && MODELS.has(g.id)).map(g => g.id),
+      critters: Object.keys(BUGDATA.bugs).filter(k => MODELS.has(k)),
     };
     // (what came of others' since the last time is put in place now, and never under anybody's feet)
     const { L, moved } = COURIER.settle(kept(), MOST);
@@ -739,6 +739,17 @@ const PACKS = (() => {
     }
     return { isles, folk, theirs };
   };
+  // The name something out of a pack is drawn by. Saves, friends and every list go by its id, and only what draws it asks for this (`as`): a fish and a visitor of one word have a look each, and another version of a pack has another name, so nothing that was kept of the old one by its name (the engine, its colours, the little pictures) can be taken for it. The same look again has the name it had
+  const dyed = new Map(), // name: what is drawn by it
+    drawnAs = (base, look) => {
+      const text = JSON.stringify(look),
+        sum = text.length + "." + short(text);
+      for (let n = 1; ; n++) {
+        const k = n > 1 ? base + "~" + n : base;
+        if (!dyed.has(k)) dyed.set(k, sum);
+        if (dyed.get(k) === sum) return k;
+      }
+    };
   // its fish, visitors and critters go with ours. What has been put there: [[list, what]]
   const pour = (p, own, bugs, made = shapes.get(p.id)) => {
     const L = [];
@@ -747,8 +758,12 @@ const PACKS = (() => {
       ["visitors", W.guests],
     ])
       for (const { like, colours, model, tall, ...q } of p[k]) {
+        const look = { like, colours, model, tall },
+          base = p.id + ":" + q.id + "~" + k;
         q.id = p.id + ":" + q.id;
-        if (to.some(o => o.id === q.id) || !MADE.guise(q.id, { like, colours, model, tall })) continue;
+        if (to.some(o => o.id === q.id)) continue;
+        q.as = drawnAs(base, look);
+        if (!MADE.guise(q.as, look)) continue;
         to.push(q);
         L.push([to, q]);
       }
@@ -758,12 +773,25 @@ const PACKS = (() => {
         lost.add(p.id);
         LOG.write("pack", "The shapes of " + p.name + " aren't here.", { id: p.id });
       }
-      for (const { id, like, colours, model, shape } of p.critters || [])
-        if (shape && has(S, shape) && !has(HD_MONS, p.id + ":" + id)) MESHES.put(p.id + ":" + id, S[shape]);
-        else MADE.guise(p.id + ":" + id, { like, colours, model });
-      const bad = CRITTERS.add(p.id, bookOf(p, own).book, bugs);
+      const as = new Map(); // (the first look of a critter is named as its kind is)
+      for (const { id, like, colours, model, shape, turn } of p.critters || []) {
+        const k = p.id + ":" + id,
+          own = shape && has(S, shape) && S[shape],
+          look = own ? { shape: own, turn } : { like, colours, model, turn }, // (turn: the shiny one's colours)
+          n = drawnAs(k, look);
+        as.set(k, n);
+        MODELS.wanted(n);
+        MODELS.wanted(n + "_shiny");
+        if (!own) MADE.guise(n, { like, colours, model });
+        else if (!MODELS.has(n)) MESHES.put(n, own);
+      }
+      const there = (p.critters || []).map(q => q.id).filter(w => MODELS.has(as.get(p.id + ":" + w))),
+        bad = CRITTERS.add(p.id, bookOf(p, own).book, bugs, there);
       if (bad.length) LOG.write("pack", "The critters of " + p.name + " stay out: " + bad[0], { id: p.id });
-      else L.push([null, p.id]);
+      else {
+        for (const [k, n] of as) if (n !== k) CRITTERS.KINDS[k].as = n;
+        L.push([null, p.id, [...as.values()]]);
+      }
     }
     return L;
   };
@@ -780,16 +808,20 @@ const PACKS = (() => {
     return "";
   };
   // a friend's critters go once no battle needs them any more. Those I caught over there wait in my save for the pack (CRITTERS.heal)
-  const goodbye = id => {
+  const goodbye = (id, names) => {
     if (guests.some(q => q.pack.id === id)) return; // (over there again meanwhile)
-    if (BUGS.on) return void setTimeout(goodbye, 500, id);
+    if (BUGS.on) return void setTimeout(goodbye, 500, id, names);
     CRITTERS.remove(id, H.S.bugs);
+    for (const n of names) for (const k of [n, n + "_shiny"]) MODELS.leave(k);
   };
   const giveBack = () => {
     guests = [];
-    for (const [L, q] of lent)
-      if (!L) goodbye(q);
-      else if (L.includes(q)) L.splice(L.indexOf(q), 1);
+    for (const [L, q, names] of lent)
+      if (!L) goodbye(q, names);
+      else if (L.includes(q)) {
+        L.splice(L.indexOf(q), 1);
+        MODELS.leave(q.as);
+      }
     lent = [];
   };
 
@@ -1081,6 +1113,12 @@ ${JSON.stringify(EXAMPLE)}`;
       return have;
     },
     on,
+    // (a friend's, while I am over there)
+    get lent() {
+      return guests.map(q => q.pack);
+    },
+    // what a character out of a pack is called in the game
+    whoIs: (p, c) => (c.id === RESIDENTS.whose(p.id) ? c.id : "c_" + short(p.id + ":" + c.id)),
     changed,
   };
 })();

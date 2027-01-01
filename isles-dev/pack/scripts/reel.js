@@ -28,7 +28,7 @@ const REEL = (() => {
   const watch = n => {
     begin = true;
     seen(n);
-    H.show();
+    H.show("news");
   };
   const card = () => {
     const box = $("reel"),
@@ -219,17 +219,27 @@ const REEL = (() => {
     if (n === newest()) seen(n);
     return [stage, word, say, list];
   };
+  const busy = () =>
+    !!globalThis.__ISLES_BENCHMARK__ ||
+    WALLPAPER.on ||
+    UI.titled ||
+    H.settling() ||
+    TOGETHER.visiting() ||
+    EVENING.on ||
+    ARRIVAL.on ||
+    AWAY.on ||
+    !!AWAY.shows;
   return {
     start: h => {
       H = h;
     },
     // is there anything to say, and is this the moment: not over a visit, a first evening or another place
     tick: dt => {
-      if (!H || H.busy()) wait = Math.max(wait, 1);
+      if (!H || busy()) wait = Math.max(wait, 1);
       else wait -= dt;
       const n = wait <= 0 ? due() : on && due(),
         s = n ? n.release + " " + films(n).map(m => m.src) : ""; // (its films may come a moment after the card)
-      $("reel").hidden = !n || H.busy();
+      $("reel").hidden = !n || busy();
       if (s === sign) return;
       sign = s;
       on = n;

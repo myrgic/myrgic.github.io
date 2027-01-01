@@ -26,8 +26,7 @@ const FIRST = (() => {
       keep();
       // whoever meets one here: the Duke, who is always about, or else the first there is
       const L = A.st.herd.filter(b => !b.guest && b.isle === H.home),
-        who = L.find(b => b.name === "duke") || L[0],
-        m = A.st.me;
+        who = L.find(b => b.name === "duke") || L[0];
       EVENING.begin(who ? who.name : "");
       keep();
       // (whoever has an invitation is waited for, and isn't flown about)
@@ -111,6 +110,7 @@ const FIRST = (() => {
       l,
       n,
       L,
+      ...ALONG.part("I have isles on another device").map(b => el("p", "", b)),
       el(
         "div",
         "row last",

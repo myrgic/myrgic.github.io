@@ -2,6 +2,8 @@
 //   OFFERS.buttons()      works it out anew and writes it on the buttons
 //   OFFERS.now            what the three do: {act, fish, deck}, each an offer or nothing
 //   OFFERS.pressed(k)     what the button k is to do now that it was pressed: what it said when the finger came down, for people walk about and it may say something else by the time the finger is gone. null if there is no such thing to do any more
+//   OFFERS.press(k)       the button k was pressed: that is done
+//   OFFERS.take(q)        does the offer q, whichever way it was chosen: a button, a click on somebody, a finger, a hand. But whoever is still saying something is let finish
 //   OFFERS.every, .all    everything there is to do; and that of it which is about somebody or something one can point at (q.on)
 // An offer is [what the button says, what it does]. A system says what it has with an `offer` of its own; here is only who is asked when, and which goes first.
 // For isles.js: OFFERS.start({...}) before the first buttons(). HOME is the first island, TABLE the card table's place, both as isles.js has them.
@@ -14,7 +16,7 @@ const OFFERS = (() => {
   const { TABLE } = DEALER;
   const { dig, fishing, water } = FISHING;
   const { near4, names, ashore, alight, overboard, join, board } = BOARDING;
-  let H, A, g, name, ship, show, adrift, HOME, dist, hello, through, atTable, crowd;
+  let H, A, g, name, ship, show, adrift, HOME, dist;
   // (an offer that is about somebody, a boat or the dragon: a click on them takes it up as well)
   const about = (b, q) => Object.assign(q, { on: b });
   // (the spyglass goes last of all, behind whatever else there is to do)
@@ -85,7 +87,7 @@ const OFFERS = (() => {
         !DECK.at.climb &&
         !g.line &&
         g.crew.find(b => b.deck && Math.hypot(b.deck[12] - m.x, b.deck[13] - m.y, b.deck[14] - m.z) < 11);
-      if (f) o.act = about(f, ["Talk to " + name(f.name), () => hello(f)]);
+      if (f) o.act = about(f, ["Talk to " + name(f.name), () => GREETING.hello(f)]);
       else if (!g.line && !(DECK.at && (DECK.at.climb || DECK.at.nest)) && ashore()) o.act = ["Go ashore", alight];
       else if (!g.line && !DECK.at && ship().v < 8 && !(g.riding === null && N.aboard(N.id)) && !SEEK.on)
         o.act = ["Go for a swim", overboard];
@@ -121,7 +123,7 @@ const OFFERS = (() => {
       const f = A.st.herd
         .filter(b => b.inn && b.act !== "sleep" && dist(b, m) < 14)
         .sort((a, b) => dist(a, m) - dist(b, m))[0];
-      const talk = f ? about(f, PURR.word(f) || ["Talk to " + name(f.name), () => hello(f)]) : null;
+      const talk = f ? about(f, PURR.word(f) || ["Talk to " + name(f.name), () => GREETING.hello(f)]) : null;
       o.act = INDOORS.offer() || talk;
       o.fish = DECORATOR.offer();
     } else {
@@ -148,7 +150,10 @@ const OFFERS = (() => {
       // (somebody one has turned to and stands close by comes first)
       const facing = f && dist(f, m) < 9 && Math.abs(A.turn(Math.atan2(f.x - m.x, f.z - m.z) - m.yaw)) < 0.7,
         word = b => {
-          const [t, f, ...k] = MARKET.wants(b) || [b.guest ? "Say hello" : "Talk to " + name(b.name), () => hello(b)];
+          const [t, f, ...k] = MARKET.wants(b) || [
+            b.guest ? "Say hello" : "Talk to " + name(b.name),
+            () => GREETING.hello(b),
+          ];
           return about(b, [t, () => (EVENING.did("talk"), f()), ...k]);
         },
         // (an animal is stroked first, and spoken to second)
@@ -198,13 +203,13 @@ const OFFERS = (() => {
       if (free && AWAY.at()) {
         const [t, p] = AWAY.at();
         // (a way in that says where it is can be pointed at)
-        acts.push(Object.assign([t, () => through()], p.mark ? { on: p.mark() } : {}));
+        acts.push(Object.assign([t, () => DOORS.through()], p.mark ? { on: p.mark() } : {}));
       }
       if (talk && (facing || MOMENTS.with(f))) acts.push(talk);
       if (w) acts.push(about(WYRM.b, w));
       if (free) {
         for (const p of [SHELLS, WINTER]) if (p.offer()) acts.push(p.offer());
-        if (atTable()) acts.push(["Sit down for cards", CARDS.sit]);
+        if (DEALER.near()) acts.push(["Sit down for cards", CARDS.sit]);
         ask(GREEN);
         ask(PATCH);
         // (he is always there: so after one's own boat and a friend's, where there is one)
@@ -258,7 +263,7 @@ const OFFERS = (() => {
         ask(YARD);
         ask(MORE);
         ask(GRIP);
-        if (atTable()) fish.unshift(["Bug battle", BUGS.choose]);
+        if (DEALER.near()) fish.unshift(["Bug battle", BUGS.choose]);
         fish.push(...JAM.others());
         if (
           water(
@@ -269,7 +274,7 @@ const OFFERS = (() => {
           fish.push(["Fish", fishing]);
         if (WINTER.throws()) fish.push(WINTER.throws());
         if (!N.visiting()) {
-          if (atTable() && LEAGUE.offer()) deck.unshift(LEAGUE.offer());
+          if (DEALER.near() && LEAGUE.offer()) deck.unshift(LEAGUE.offer());
           const cooks = EIGENFORM.open(m, "dish");
           if (cooks) deck.push([cooks.d.act, () => EIGENFORM.act(m, cooks.f.id, cooks.d.act)]);
           // (or at an oven that was put out)
@@ -298,7 +303,7 @@ const OFFERS = (() => {
       g.isle === HOME &&
       onDock(HOME, m.x, m.z) &&
       !REGATTA.waits &&
-      (N.visiting() ? crowd().length > 0 : A.st.herd.some(b => !b.guest && b.isle === HOME))
+      (N.visiting() ? N.crowd().length > 0 : A.st.herd.some(b => !b.guest && b.isle === HOME))
     )
       besides(o, ["Row a race", REGATTA.go]);
     if (!g.aboard && !g.line && !INDOORS.inside && !WYRM.up && !N.on() && g.isle && SEEK.offer())
@@ -367,6 +372,30 @@ const OFFERS = (() => {
     if (!p && !g.line) H.toast("That was over before you let go, so nothing was done.", h[0]);
     return p;
   };
+  // somebody does what is offered
+  let chatty = 0;
+  const take = q => {
+    if (q) {
+      // (whoever is still saying something is let finish)
+      if (
+        /^(Talk to|Say something)/.test(q[0]) &&
+        q[1].length === 0 &&
+        H.T < chatty &&
+        !g.says.some(s => s.box && s.t > 0)
+      )
+        return;
+      chatty = H.T + 1.6;
+      STROLL.stop();
+      SOUND.pop();
+      GRIP.press(q[0]);
+      q[1]();
+      buttons();
+    }
+  };
+  const press = k => {
+    QUIET.stir();
+    take(pressed(k));
+  };
   let now = {},
     all = [], // (what the buttons offer, those behind More too)
     every = []; // all there is to do just now
@@ -434,10 +463,12 @@ const OFFERS = (() => {
   return {
     start(h) {
       H = h;
-      ({ api: A, g, name, ship, show, adrift, HOME, dist, hello, through, atTable, crowd } = h);
+      ({ api: A, g, name, ship, show, adrift, HOME, dist } = h);
       hold();
     },
     pressed,
+    take,
+    press,
     buttons,
     get now() {
       return now;

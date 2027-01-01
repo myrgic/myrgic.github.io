@@ -4,7 +4,8 @@
 "use strict";
 const MEANWHILE = (() => {
   const W = WORDS;
-  let H, rnd, one, cap, name, pairOf, gift, log;
+  const { pairOf } = GREETING;
+  let H, rnd, one, cap, name, gift, log;
   const back = () => {
     const m = H.S.last ? Math.min(1440, (Date.now() - H.S.last) / 6e4) : 0;
     if (m < 10) return null;
@@ -60,7 +61,7 @@ const MEANWHILE = (() => {
   return {
     start: q => {
       H = q;
-      ({ rnd, one, cap, name, pairOf, gift, log } = q);
+      ({ rnd, one, cap, name, gift, log } = q);
     },
     back,
   };

@@ -136,7 +136,7 @@ const EIGENFORM = (() => {
       if (entries.length > MOST.entries) entries.shift();
     },
     // (in a house, aboard and in the places away from the isles there is nothing of them)
-    about = b => !H.away() && !b.deck && !(b === A.st.me ? H.inside() : b.inn),
+    about = b => !AWAY.on && !b.deck && !(b === A.st.me ? INDOORS.inside : b.inn),
     get = id => forms.find(f => f.id === id || f.pack + ":" + f.id === id) || null,
     // (nearer than that, as it always was: at the very edge it is over)
     open = (b, gives) => {
@@ -193,7 +193,7 @@ const EIGENFORM = (() => {
       if (H && about(b)) for (const f of L || forms.filter(f => far(b, f) < f.reach)) note(b, "look", f, true);
     },
     scene: (out, T, dark) => {
-      if (H.away()) return;
+      if (AWAY.on) return;
       for (const f of forms) if (far(A.st.me, f) < 420) LOOKS[f.shape.looks](f, out, T, dark);
     },
     get entries() {

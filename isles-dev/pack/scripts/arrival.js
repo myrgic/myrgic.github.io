@@ -102,7 +102,7 @@ const ARRIVAL = (() => {
         const d = Math.hypot(x - i.x, z - i.z) - i.r;
         if (d < 40) y = Math.max(y, HIGH, ISLENAMES.top(i) + 16);
       }
-      for (const o of H.fleet())
+      for (const o of [SHIPYARD.boat, ...SHIPYARD.fleet])
         if (Math.hypot(x - o.x, z - o.z) < 60) y = Math.max(y, o.kind === "rowboat" ? LOW : 150);
       return y;
     };
@@ -146,7 +146,7 @@ const ARRIVAL = (() => {
     P.push(gate, [down.x + back[0] * 90, down.z + back[1] * 90], [down.x, down.z]);
     const R = curve(P),
       n = R.length,
-      ground = H.high(down.x, down.z);
+      ground = A.high(down.x, down.z);
     let Y = R.map(([x, z]) => clear(x, z));
     // up in good time, and down again as gently
     const REACH = 22;
@@ -242,7 +242,7 @@ const ARRIVAL = (() => {
       far = 80 + 30 * tall,
       eye = add(add(p, mul(f, -far)), add(mul(side, sway * (26 - 17 * tall)), [0, 30 + 8 * tall, 0])),
       s = stopAt(t);
-    eye[1] = Math.max(eye[1], H.high(eye[0], eye[2]) + 6);
+    eye[1] = Math.max(eye[1], A.high(eye[0], eye[2]) + 6);
     let to = add(p, add(mul(f, 60), [0, 2, 0]));
     if (s && !s.last) {
       // (while it lies ahead; what one is right over isn't looked at)
@@ -273,7 +273,7 @@ const ARRIVAL = (() => {
   // ---- from beginning to end
   // then: what comes when she is down. False: not now, and nothing was begun
   const go = then => {
-    if (F || !H || H.busy()) return false;
+    if (F || !H || busy()) return false;
     const m = A.st.me,
       from = [m.x, m.z, m.yaw];
     H.from = from;
@@ -311,14 +311,17 @@ const ARRIVAL = (() => {
     WYRM.leave(from);
     // (a wheel or a stick turned meanwhile did nothing that was seen)
     [A.st.yaw, A.st.pitch, A.st.zoom] = H.view;
-    H.landed();
+    H.g.isle = B3_ISLES.at(H.A.st.me.x, H.A.st.me.z, 1.8) || H.g.isle;
+    PLACENAME.show();
+    OFFERS.buttons(); // (at once, or the first press would still be the dragon's)
+    H.keep();
     out = skipped || calm ? null : { ...last, t: 0 };
     if (then) then();
   };
   const tick = dt => {
     if (out && (out.t += dt) > 1.6) out = null;
     if (!F) return;
-    if (H.over()) return end(true);
+    if (over()) return end(true);
     F.t += dt;
     if (F.calm) {
       if (F.t > STILL * (F.n + 1) && ++F.n > F.stops.length) return end();
@@ -329,6 +332,10 @@ const ARRIVAL = (() => {
     fly(F.t, dt);
     show(stopAt(F.t));
   };
+  // (an invitation that is opened meanwhile goes before it)
+  const over = () => TOGETHER.on() || TOGETHER.visiting() || TOGETHER.asked;
+  // whoever is in the middle of something, or has friends over, isn't taken away from it
+  const busy = () => H.adrift() || over() || DOING.is("table seek indoors carry photo") || !!H.g.line;
   return {
     start: h => {
       H = h;
@@ -361,7 +368,7 @@ const ARRIVAL = (() => {
     },
     // in Settings: once more
     part: () => {
-      if (F || H.busy()) return [];
+      if (F || busy()) return [];
       const b = H.el("button", "", "Watch the arrival again");
       b.onclick = () => {
         $("book").close();

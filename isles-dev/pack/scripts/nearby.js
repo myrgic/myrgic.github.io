@@ -27,8 +27,8 @@ const NEARBY = (() => {
               : "behind you";
     };
   const press = b => {
-    const q = H.offer(b);
-    if (q) H.take(q);
+    const q = offer(b);
+    if (q) OFFERS.take(q);
     else {
       const m = H.api.st.me;
       H.api.st.yaw = Math.atan2(m.x - b.x, m.z - b.z);
@@ -39,7 +39,7 @@ const NEARBY = (() => {
   const tell = () => {
     const m = H.api.st.me,
       far = q => Math.hypot(q.b.x - m.x, q.b.z - m.z),
-      L = H.who()
+      L = who()
         .filter(q => far(q) < SEEN)
         .sort((a, b) => far(a) - far(b))
         .slice(0, MOST),
@@ -63,7 +63,7 @@ const NEARBY = (() => {
       const t =
         name +
         ", " +
-        (H.offer(b) ? "close by" : Math.max(1, Math.round(far({ b }) / 10)) + " m") +
+        (offer(b) ? "close by" : Math.max(1, Math.round(far({ b }) / 10)) + " m") +
         ", " +
         way(b.x - m.x, b.z - m.z);
       if (e.textContent !== t) e.textContent = t;
@@ -74,6 +74,18 @@ const NEARBY = (() => {
       box().replaceChildren(...order);
     box().hidden = !L.length;
   };
+  const offer = b => OFFERS.all.find(q => q.on === b);
+  // (whoever has hidden is not given away, and at a table or in a game there is something else to do)
+  const who = () =>
+    UI.titled || SEEK.on || AIM.elsewhere() || AWAY.on || H.g.line
+      ? []
+      : [
+          ...H.A.st.herd
+            .filter(b => (INDOORS.inside ? b.inn : !b.inn))
+            .map(b => ({ b, name: H.cap(b.guest ? b.guest.name : H.name(b.name)) })),
+          // (indoors, the friends who are in the same house)
+          ...TOGETHER.crowd().filter(p => !INDOORS.inside || INDOORS.holds(p.b)),
+        ];
   return {
     start: h => {
       H = h;

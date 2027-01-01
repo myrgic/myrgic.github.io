@@ -179,7 +179,7 @@ const BENCHMARK = (() => {
     screenOf(s);
     RETRO.set(!!s.retro);
     H.dots(s.retro ? H.S.dots : s.dots);
-    LIGHT.all(s.light || (H.touch ? "soft" : "full"));
+    LIGHT.all(s.light || (HANDS.phone ? "soft" : "full"));
     A.detail(s.own ? "" : s.detail);
     // (nothing gives way while a setting is measured, or it would be another one)
     A.st.steady = !s.own;
@@ -262,7 +262,7 @@ const BENCHMARK = (() => {
   };
   const device = () => ({
     card: A.R.chip || "",
-    touch: !!H.touch,
+    touch: !!HANDS.phone,
     screen: [screen.width, screen.height, devicePixelRatio],
     window: [innerWidth, innerHeight],
     cores: navigator.hardwareConcurrency || null,
@@ -299,7 +299,7 @@ const BENCHMARK = (() => {
     awake(); // (past the title)
     DEV.set(true);
     // (not before all of the land is there: until then the page has other things to do)
-    await until(() => stopped || H.whole(), 120000, "The islands didn't get ready.");
+    await until(() => stopped || LAYING.whole, 120000, "The islands didn't get ready.");
     check();
     const about = device();
     // (the first seconds of a page are slower than all that follow: bodies are made, and the browser gets to know the code. They are nobody's numbers)
@@ -410,13 +410,9 @@ const BENCHMARK = (() => {
             said.textContent = "The browser wouldn't. Save them instead.";
           }
         }),
-        button("Save them", () => {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(new Blob([text + "\n"], { type: "application/json" }));
-          a.download = "isles-benchmark-" + R.when.slice(0, 16).replace(/\D/g, "-") + ".json";
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        }),
+        button("Save them", () =>
+          PRESS.save(text + "\n", "isles-benchmark-" + R.when.slice(0, 16).replace(/\D/g, "-") + ".json"),
+        ),
         button("Once more", () => location.reload()),
         button("To the game", () => (location.href = home())),
         said,

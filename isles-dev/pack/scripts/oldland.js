@@ -317,6 +317,14 @@ const OLDLAND = (() => {
   const net = id => {
     let N = nets.get(id);
     if (N) return N;
+    // (one that was kept from another page of the tests: `lent` in stream.js)
+    const K = globalThis.navigator && navigator.webdriver && globalThis.ISLES_KEEPS,
+      from = K && (LAND[id].shape || {}).brought,
+      had = K && K.net(id, null, from && JSON.stringify(from));
+    if (had) {
+      nets.set(id, (N = { ...had, I: LAND[id] }));
+      return N;
+    }
     const I = LAND[id],
       CELL = I.cell || 4,
       fat = CELL / 4,
@@ -403,6 +411,7 @@ const OLDLAND = (() => {
     }
     N = { I, CELL, deep, far, n, raw, y, trod, off };
     nets.set(id, N);
+    if (K) K.net(id, { CELL, deep, far, n, raw, y, trod, off });
     return N;
   };
   const read = (N, A, x, z) => {

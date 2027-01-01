@@ -70,7 +70,7 @@ const LETIN = (() => {
       el(
         "div",
         "eidolon",
-        H.face(who, 96),
+        BOOK.inTurn(who, 96),
         el(
           "div",
           "",

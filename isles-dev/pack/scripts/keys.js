@@ -1,11 +1,11 @@
 // The keyboard and the controller: what each key does where one is just now, and which keys the buttons of a controller stand for there.
-// For isles.js: KEYS.start({press, stir}). key(e) -> true if that key was for something here; pad(k) -> the keys that button presses, ["None"] for nothing at all, null for what area.js would do with it; padSteps() -> whether the stick goes from one thing to the next; padMet(id) -> a controller has come; padKind() -> whose buttons it has; choosing() -> whether something is being chosen
+// For isles.js: KEYS.start({}). key(e) -> true if that key was for something here; pad(k) -> the keys that button presses, ["None"] for nothing at all, null for what area.js would do with it; padSteps() -> whether the stick goes from one thing to the next; padMet(id) -> a controller has come; padKind() -> whose buttons it has; choosing() -> whether something is being chosen
 // What a system wants with a key while it has the picture is its own: X.key(e) is asked first, in the order below.
 "use strict";
 const KEYS = (() => {
   const $ = id => document.getElementById(id),
     N = TOGETHER;
-  let H, A, g, adrift, keep, press, show, toast;
+  let H, A, g, adrift, keep, show, toast;
   // at the card table: E takes a card (or what is lit), F stands, R doubles, T splits, 1 to 3 stake, the arrows go from one thing to the next, and Escape gets up
   const atCards = e => {
     const L = [...document.querySelectorAll("#cardtags button.ct:not(:disabled)")],
@@ -67,7 +67,7 @@ const KEYS = (() => {
       !(HEADSET.on && LOCO.on) && { name: "Photo", sign: "=#photo", run: () => $("photo").click() },
       HEADSET.on && !LOCO.on && { name: "Mirror", sign: "M12 3.500c4 0 6 3 6 6.500s-2 6.500-6 6.500S6 13.500 6 10s2-6.500 6-6.500M12 16.500v4M8.500 20.500h7M9.500 10.500l3-3.500", run: () => HEADSET.mirror() }, // prettier-ignore
       { name: "Music", sign: "M9 17.500V5.500l10-2v12M9 17.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0M19 15.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0", more: () => [JAM.on ? { name: "Put it down", sign: "M6 6l12 12M18 6L6 18", run: () => JAM.quit() } : page("Tunes", "music", "M9 17.500V5.500l10-2v12M9 17.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0M19 15.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0"), ...["voice", "whistle", "horn", "lute", "banjo", "fiddle", "squeezebox"].map(k => ({ name: INSTR.NAME[k], sign: INSTR.icon(k), on: () => JAM.playing === k, shuts: true, run: () => JAM.pickUp(k) }))] }, // prettier-ignore
-      !AWAY.on && !(HEADSET.on && !LOCO.on) && { name: "More", sign: "M5.500 12h.01M12 12h.01M18.500 12h.01", more: () => [!HEADSET.on && !$("call").hidden && { name: "Dragon", sign: "M3.500 13c3.500-6 6-7.500 8.500-7.500S17 7 20.500 13c-2-1-3.500-1-5 .5-1-1-2.300-1.500-3.500-1.500s-2.500.5-3.500 1.500C7 12 5.500 12 3.500 13zM12 12v6.500", run: () => $("call").click() }, !HEADSET.on && { name: "My view", sign: "M12 4a5 5 0 1 0 .01 0M4 21c1-4.500 4-6 8-6s7 1.500 8 6", run: () => VIEW.next() }, GLASS.may && { name: "Spyglass", sign: "M4 14.500l11-6 3 5.500-11 6zM15 8.500l3-1.500 3 5.500-3 1.500", run: () => GLASS.open() }, { name: "Go home", sign: "M4 11.500L12 5l8 6.500M6.500 10v9h11v-9M10.500 19v-5h3v5", run: H.homeward }] }, // prettier-ignore
+      !AWAY.on && !(HEADSET.on && !LOCO.on) && { name: "More", sign: "M5.500 12h.01M12 12h.01M18.500 12h.01", more: () => [!HEADSET.on && !$("call").hidden && { name: "Dragon", sign: "M3.500 13c3.500-6 6-7.500 8.500-7.500S17 7 20.500 13c-2-1-3.500-1-5 .5-1-1-2.300-1.500-3.500-1.500s-2.500.5-3.500 1.500C7 12 5.500 12 3.500 13zM12 12v6.500", run: () => $("call").click() }, !HEADSET.on && { name: "My view", sign: "M12 4a5 5 0 1 0 .01 0M4 21c1-4.500 4-6 8-6s7 1.500 8 6", run: () => VIEW.next() }, GLASS.may && { name: "Spyglass", sign: "M4 14.500l11-6 3 5.500-11 6zM15 8.500l3-1.500 3 5.500-3 1.500", run: () => GLASS.open() }, { name: "Go home", sign: "M4 11.500L12 5l8 6.500M6.500 10v9h11v-9M10.500 19v-5h3v5", run: () => HOMEWARD.go() }] }, // prettier-ignore
       { name: "Book", sign: "M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20", more: () => [page("Map", "map", "M3.500 6.500l5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2zM9 4.500v13M15 6.500v13"), page("Bag", "team", "M5.500 8.500h13l1 12h-15zM9 11V7a3 3 0 0 1 6 0v4"), page("Create", "things"), page("Journal", "fish", "=[data-tab=journal]"), page("Settings", "set")] }, // prettier-ignore
       HEADSET.on && !LOCO.on && { name: "Measure me", sign: "M3.500 8.500h17v7h-17zM7.500 8.500V12M12 8.500v4.500M16.500 8.500V12", run: () => HEADSET.measure() }, // prettier-ignore
     ];
@@ -76,7 +76,7 @@ const KEYS = (() => {
   const padKind = () => H.S.pad || (/28de|valve/i.test(padId) ? "xbox" : /054c|dualsense|dualshock|playstation/i.test(padId) ? "ps" : "nintendo"); // prettier-ignore
   const choosing = () => DOING.is("table boats", "jam race");
   const pad = k => {
-    H.stir();
+    QUIET.stir();
     if (!$("lost").hidden) return ["KeyE"];
     if (UI.titled) return ["Enter"];
     if (PANEL.on && k === "b") return (PANEL.shut(), ["None"]);
@@ -194,7 +194,7 @@ const KEYS = (() => {
     if ($("book").open) {
       return true;
     }
-    H.stir();
+    QUIET.stir();
     if (RADIAL.on && !e.repeat && RADIAL.key(e)) return (e.preventDefault(), true);
     // R is for the radial menu. Where R does something already a short press does that, and it comes up if R is held
     if (
@@ -214,12 +214,12 @@ const KEYS = (() => {
       e.preventDefault();
       if (e.repeat) return true;
       if (!OFFERS.now.deck || g.line) return (RADIAL.open(wheel), true);
-      if (!e.isTrusted) return (press("deck"), true);
+      if (!e.isTrusted) return (OFFERS.press("deck"), true);
       const up = u => {
           if (u.code !== "KeyR") return;
           clearTimeout(late);
           removeEventListener("keyup", up);
-          if (OFFERS.now.deck) press("deck");
+          if (OFFERS.now.deck) OFFERS.press("deck");
         },
         late = setTimeout(() => (removeEventListener("keyup", up), RADIAL.open(wheel)), 330);
       addEventListener("keyup", up);
@@ -247,13 +247,13 @@ const KEYS = (() => {
       return true;
     }
     if (FOLDS.press(k, e.repeat)) {
-    } else if (k === "KeyE" && !e.repeat) press("act");
-    else if (k === "KeyF" && !e.repeat) press("fish");
+    } else if (k === "KeyE" && !e.repeat) OFFERS.press("act");
+    else if (k === "KeyF" && !e.repeat) OFFERS.press("fish");
     else if (k === "Space" && g.line) {
-      if (!e.repeat && /^(bite|tussle)$/.test(g.line.phase)) press("fish");
+      if (!e.repeat && /^(bite|tussle)$/.test(g.line.phase)) OFFERS.press("fish");
     } else if (k === "Space" && g.aboard) {
     } else if (k === "KeyR" && OFFERS.now.deck) {
-      if (!e.repeat) press("deck");
+      if (!e.repeat) OFFERS.press("deck");
     } else if (k === "KeyG" && !$("call").hidden) {
       if (!e.repeat) $("call").click();
     } else if (VOICE.key(e)) {
@@ -293,7 +293,7 @@ const KEYS = (() => {
   return {
     start: h => {
       H = h;
-      ({ A, g, adrift, keep, press, show, toast } = h);
+      ({ A, g, adrift, keep, show, toast } = h);
     },
     key,
     pad,

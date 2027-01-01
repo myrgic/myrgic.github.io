@@ -556,12 +556,7 @@ const DECORATOR = (() => {
         }),
       ),
     );
-    const plain = act("Put it back as it was", () => {
-      if (!plain.classList.contains("sure")) {
-        plain.classList.add("sure");
-        plain.textContent = "Sure? Everything as it was";
-        return;
-      }
+    const plain = PRESS.twice(act("Put it back as it was"), "Sure? Everything as it was", () => {
       const was = X.done.concat([copy()]);
       MADE.furnish(k, null);
       X = null;
@@ -647,5 +642,5 @@ const DECORATOR = (() => {
       to = [ox, h.y + h.E * 0.4, oz].map((q, i) => q + side[i] * a - up[i] * c);
     return { eye: to.map((q, i) => q + f[i] * d), to, fov, focus: d, see: true }; // (see: the roof goes, as it does when one walks in)
   };
-  return { start, page, list, offer, eye, near, fresh, titled };
+  return { start, page, list, offer, eye, near, fresh };
 })();

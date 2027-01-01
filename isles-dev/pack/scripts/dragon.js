@@ -187,7 +187,7 @@ const WYRM = (() => {
   };
   // her mouth, in the world, and which way it points
   const mouth = () => {
-    const D = HD_MONS.dragon.rig,
+    const D = MODELS.of("dragon").rig,
       n = D.findIndex(r => r[0] === "head"),
       w = rec.pose.L[n],
       p = v => {

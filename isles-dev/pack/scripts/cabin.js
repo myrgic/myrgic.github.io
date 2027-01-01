@@ -346,9 +346,9 @@ const CABIN = (() => {
       }
       // what one has done, small, on the shelf
       const F = [
-        ["f_duck", ((H.S.rowed || {}).won || 0) > 0],
+        ["fig_duck", ((H.S.rowed || {}).won || 0) > 0],
         ["f_dragon", ((H.S.sky || {}).best || 0) > 0],
-        ["f_angler", !!H.S.below],
+        ["fig_angler", !!H.S.below],
         ["f_seraph", !!H.S.above],
         ["d_chest", SWIM.opened > 2],
       ];

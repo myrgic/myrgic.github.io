@@ -1,6 +1,6 @@
 // The newspaper of the isles: the page News, with everything that was ever new (news/, and notices.js). Its front page has the film of the newest release and the latest stories; whatever is older lies under its day, a headline each, and opens where it stands. One can look for a word, or read all that somebody wrote.
 // It keeps one's place (S.paper: the story, and whether it lay open), and goes back there unless something new has come since. Then the front page comes first, with a button to where one was.
-// For isles.js: PAPER.start({el, later, cap, name, fresh, keep, S}) before the book is opened, then PAPER.page is what `show("news")` draws. S is asked for each time, for the save may be another one by then.
+// For isles.js: PAPER.start({el, cap, name, keep, S}) before the book is opened, then PAPER.page is what `show("news")` draws. S is asked for each time, for the save may be another one by then.
 "use strict";
 const PAPER = (() => {
   const FRONT = [3, 6]; // so many stories stand on the front page at least, and at most, where more is new
@@ -10,6 +10,14 @@ const PAPER = (() => {
   const say = (d, o) => new Date(d).toLocaleString(undefined, o),
     whole = d => say(d, { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" }),
     dayOf = d => say(d, { day: "numeric", month: "long", year: "numeric" });
+  // somebody's picture, drawn when there is time for it
+  const later = (n, px) => {
+    const i = new Image();
+    i.alt = "";
+    i.className = "face";
+    setTimeout(() => (i.src = ICONS.icon(n, px * 2)), 60);
+    return i;
+  };
   // a paragraph may begin with when that part of it came, "@2026-12-27T10:44Z "
   const part = t => {
     const m = /^@(\d{4}-\d\d-\d\dT\d\d:\d\dZ) /.exec(t),
@@ -99,7 +107,7 @@ const PAPER = (() => {
       a.by = n.by;
       name.title = "All that " + H.cap(H.name(n.by)) + " wrote";
       name.onclick = () => ((by = n.by), sift(), top.focus({ preventScroll: true }));
-      who.prepend(H.later(n.by, 40), name);
+      who.prepend(later(n.by, 40), name);
       // (whoever plays a release can't open them: the repository is private)
       for (const k of (ENGINE.pack.build || {}).release ? [] : n.prs) {
         const l = el("a", "", "#" + k);
@@ -259,7 +267,7 @@ const PAPER = (() => {
     if (watching && at) reach(at, true, false);
     else if (old && !some) setTimeout(() => find.isConnected && !place.gone && reach(old, !!was[1], false));
     NOTICES.seen(S);
-    H.fresh();
+    BOOK.fresh();
     H.keep();
   };
   return {

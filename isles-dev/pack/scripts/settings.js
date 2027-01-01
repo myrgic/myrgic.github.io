@@ -7,7 +7,8 @@ const SETTINGS = (() => {
     $ = id => document.getElementById(id);
   const { padKind } = KEYS;
   const { everybody, myName } = FIRST;
-  let H, A, be, cap, el, fresh, homeward, keep, moreIsles, name, openSlot, pick, show, version; // prettier-ignore
+  let H, A, cap, el, keep, moreIsles, name, openSlot, pick, show; // prettier-ignore
+  let heard = null; // (who tells what a button of the controller is for)
   const part = (t, ...k) => el("section", "", el("h3", "", t), ...k),
     rows = (...k) => el("div", "set", ...k.flat());
   // a key held down presses again and again, some only after a second: on what asks "Sure?" none of that counts, or it would say yes by itself
@@ -105,10 +106,12 @@ const SETTINGS = (() => {
       },
       printed = k => ({ l3: "Left stick, pressed", r3: "Right stick, pressed" })[k] || A.padName(k),
       hears = e => {
-        if (!told.isConnected) return document.removeEventListener("padded", hears);
+        if (!told.isConnected) return;
         if (said[e.detail]) told.textContent = printed(e.detail) + ": " + said[e.detail] + ".";
       };
-    document.addEventListener("padded", hears);
+    // (Settings is drawn anew each time: the one before listens no longer)
+    if (heard) document.removeEventListener("padded", heard);
+    document.addEventListener("padded", (heard = hears));
     for (const [k, t] of Object.entries(said)) box.append(el("dt", "", printed(k)), el("dd", "", t));
     box.append(
       el("dt", "", "Cross"),
@@ -187,7 +190,7 @@ const SETTINGS = (() => {
     return [
       part(
         "Choose a build",
-        el("p", "", "Now: " + current.name + " · " + version().short),
+        el("p", "", "Now: " + current.name + " · " + EDITION.now().short),
         el(
           "p",
           "dim",
@@ -216,7 +219,7 @@ const SETTINGS = (() => {
         "You",
         rows([ml, mine]),
         everybody("You are", H.S.me, k => {
-          be(k);
+          BECOME.be(k);
           mine.placeholder = cap(name(H.S.me));
         }),
       ),
@@ -254,6 +257,7 @@ const SETTINGS = (() => {
           SLOTS.choose(SLOTS.on); // (and not those that another tab went over to)
           SLOTS.renew(); // (another tab that has them open is not to write the old ones back)
           localStorage.removeItem(SLOTS.at("isles.links")); // (nor is an agent of theirs to come back: harness.js)
+          for (const k of ["isles.along", "isles.along.was"]) localStorage.removeItem(SLOTS.at(k)); // (and the ones begun now don't go to other devices in their place)
           await H.album.give(SLOTS.on);
           await LOG.clear();
         } catch (e) {}
@@ -359,7 +363,7 @@ const SETTINGS = (() => {
             : "This browser won't keep anything for this page, so save to a file before you close it.",
         ),
         slots,
-        el("div", "row", more, file, save, wipe, ...EVENING.part(), ...ARRIVAL.part()),
+        el("div", "row", more, file, save, ...ALONG.part(), wipe, ...EVENING.part(), ...ARRIVAL.part()),
         said,
       ),
       ...(L => (L.length ? [part("This device", rows(...L))] : []))(APP.rows(el, pick, keep)),
@@ -563,7 +567,7 @@ const SETTINGS = (() => {
             H.S.clock,
             v => {
               H.S.clock = v;
-              H.due();
+              DAYTIME.due();
               keep();
             },
           ),
@@ -630,7 +634,7 @@ const SETTINGS = (() => {
       ]),
       padded = document.body.classList.contains("padded");
     writes.onclick = () => show("feedback");
-    home.onclick = () => ($("book").close(), homeward());
+    home.onclick = () => ($("book").close(), HOMEWARD.go());
     p.append(
       part(
         "Stuck?",
@@ -701,7 +705,7 @@ const SETTINGS = (() => {
           ]
         : []),
       part("Developer mode and the log", ...PANEL.part(pick)),
-      el("p", "dim", version().long),
+      el("p", "dim", EDITION.now().long),
     );
   };
   // its pages, in the order of their tabs
@@ -717,7 +721,7 @@ const SETTINGS = (() => {
   return {
     start(h) {
       H = h;
-      ({ A, be, cap, el, fresh, homeward, keep, moreIsles, name, openSlot, pick, show, version } = h); // prettier-ignore
+      ({ A, cap, el, keep, moreIsles, name, openSlot, pick, show } = h); // prettier-ignore
     },
     TABS,
     PAGE,

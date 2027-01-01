@@ -190,7 +190,7 @@ const VIEW = (() => {
       s.mons = s.mons.filter(q => q.who !== "hat" + m.id);
     }
     if (!me || !me.pose) return;
-    const rig = HD_MONS[m.name] && HD_MONS[m.name].rig;
+    const rig = MODELS.has(m.name) && MODELS.of(m.name).rig;
     let L = me.pose.L;
     const i = rig ? rig.findIndex(r => /^(p\d+)?head$/.test(r[0])) : above(me.pose).indexOf(true);
     // the body as it stands under the head, whichever way its feet are going

@@ -468,8 +468,16 @@ const MADE = (() => {
     return { G, D: Object.assign({}, G.D, { pal, mats, tall: q.tall, own: 0 }) };
   };
   // from now on there is somebody of that name, for the engine and for everything here
+  const looks = new Map(), // id: what they were made of
+    lookOf = q => JSON.stringify([q.body, q.head, q.pal, q.model, q.mesh, q.tall]);
   const know = (q, again) => {
-    if (Object.hasOwn(HD_MONS, q.id) && !again) return;
+    MODELS.wanted(q.id);
+    if (MODELS.has(q.id)) {
+      // (a friend's pack has them in another look than the last time)
+      if (!again && (!looks.has(q.id) || looks.get(q.id) === lookOf(q))) return;
+      if (!again) MODELS.forget(q.id);
+    }
+    looks.set(q.id, lookOf(q));
     const { G, D } = dress(q);
     MODELS.built(q.id, G, D);
   };
@@ -487,7 +495,7 @@ const MADE = (() => {
       if (sketch) A.forget(sketch);
       sketch = name;
     }
-    if (!Object.hasOwn(HD_MONS, name)) MODELS.built(name, G);
+    if (!MODELS.has(name)) MODELS.built(name, G);
     const at = e => {
       const f = i => rgb(D.pal[i]),
         c = Array.isArray(e) ? f(e[0]).map((v, i) => v + (f(e[1])[i] - v) * e[2]) : f(e);
@@ -518,7 +526,7 @@ const MADE = (() => {
       spoken.set(q.id, q.says);
       know(q, true);
       // (their height is their pack's as well, and goes before the one that area.js has for them)
-      HD_MONS[q.id].own = q.tall;
+      MODELS.alter(q.id, { own: q.tall });
     };
   // a friend's character: known by its name and drawn, but nobody who lives here or whom I could be
   // (making a model takes a moment, so nobody can have me make them without end: who is known is not made again, and there is a most)
@@ -526,6 +534,8 @@ const MADE = (() => {
     if (!q || typeof q !== "object") return null;
     const had = who(q.id);
     if (had) return had;
+    // (nobody is called what a model of the game's own is called: a chess piece)
+    if (MODELS.has(q.id) && !looks.has(q.id)) return null;
     if (strange.size >= MOST.strange) return null;
     // (their model comes in a message of its own: whoever is known is never changed, so they are waited for)
     if (q.m === 1 && !q.model) return null;
@@ -538,9 +548,32 @@ const MADE = (() => {
     strange.set(c.id, c);
     return c;
   };
+  // a friend's character whom nobody has any more: what they look like may go
+  const part = id => {
+    if ((worn1 && worn1.id === id) || !strange.delete(id) || folk.has(id)) return;
+    // (only what was made here for somebody, and never a model of the game's own)
+    if (looks.has(id)) MODELS.leave(id);
+  };
   // one of ours in other colours, or a shape of somebody's own, under another name: for what comes with a pack. colours: the one that is most seen first. False if there is no such thing
-  const guise = (id, { like, colours = [], model, tall }) => {
-    if (Object.hasOwn(HD_MONS, id)) return true;
+  const early = new Map(); // id: how they were asked for, while the shape of whom they are like was still being fetched
+  MODELS.forgets(n => {
+    for (const k of [...models.keys()]) if (k.split("+").includes(n)) models.delete(k);
+    // (which of somebody's colours is which goes by how much of them it covers, and that is known only now)
+    for (const [id, q] of [...early])
+      if (q.like === n && !MODELS.soon(n)) {
+        early.delete(id);
+        if (!MODELS.has(id)) continue;
+        MODELS.drop(id);
+        looks.delete(id);
+        MODELS.forget(id);
+        guise(id, q);
+      }
+  });
+  const guise = (id, q0) => {
+    const { like, colours = [], model, tall } = q0;
+    MODELS.wanted(id);
+    if (MODELS.has(id)) return true;
+    if (!model && MODELS.soon(like)) early.set(id, q0);
     if (!model && !monModel(like)) return false;
     const q = { body: like, head: like, model, tall, pal: {} };
     paintsOf(shapeOf(q)).forEach((c, i) => {
@@ -827,7 +860,7 @@ const MADE = (() => {
   };
   // here: I was at home all the time. It is my own sea that lies here, and an island a friend has brought waits for its moment (fleet.js)
   const home = here => {
-    strange.clear();
+    for (const id of strange.keys()) part(id);
     if (worn1) strange.set(worn1.id, worn1);
     tries = 0;
     over = false;
@@ -2141,6 +2174,8 @@ const MADE = (() => {
     reside,
     knows: id => typeof id === "string" && (folk.has(id) || strange.has(id)),
     called: id => (who(id) || {}).name,
+    // whoever was over as one of theirs has gone home, and nobody else is here as them
+    part,
     tame: id => !!(who(id) || {}).pet,
     voice: id => (who(id) || {}).voice || null,
     says: id => (who(id) || { says: spoken.get(id) || [] }).says,

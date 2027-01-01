@@ -287,7 +287,7 @@ const MORE = (() => {
   const mm = b3.mm;
   const hatted = (s, b, hat) => {
     const m = s.mons.find(m => m.who === b.id),
-      f = m && HD_MONS[hat] && fit(b.name);
+      f = m && MODELS.has(hat) && fit(b.name);
     if (!f || !m.pose || !m.pose.L[f.i]) return;
     const P = m.pose.L[f.i],
       R = P.m,
@@ -630,6 +630,7 @@ const MORE = (() => {
       ),
     );
   };
+  MODELS.forgets(n => FIT.delete(n));
   return {
     FOODS,
     BUFFS,

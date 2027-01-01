@@ -523,6 +523,7 @@ const TOGETHER = (() => {
     const p = people.get(i);
     if (!p) return;
     people.delete(i);
+    if (role === "host" && p.c && ![...people.values()].some(o => o.c && o.c.id === p.c.id)) MADE.part(p.c.id);
     LOG.write("friend", p.who + " is gone.");
     GUESTS.gone(i);
     CHESS.gone(i);
@@ -855,11 +856,11 @@ const TOGETHER = (() => {
         MADE.meet(m.c);
         news();
       } else if (m.t === "board_confirm") {
-        if (m.n === guestBoardToken) H.confirmGuestBoard();
+        if (m.n === guestBoardToken) BOARDING.confirmGuestBoard();
       } else if (m.t === "board_result") {
         if (m.n === 0 && m.ok === 0 && m.token === guestBoardToken) {
           guestBoardToken = null;
-          H.rejectGuestBoard();
+          BOARDING.rejectGuestBoard();
         } else if (pendingBoard && m.n === pendingBoard.n) {
           const p = people.get(0),
             time = pendingBoard.until;
@@ -870,7 +871,7 @@ const TOGETHER = (() => {
             !m.vessel ||
             !Number.isFinite(m.vessel.x) ||
             !Number.isFinite(m.vessel.z) ||
-            !H.boardGuest(p, m.vessel)
+            !BOARDING.boardGuest(p, m.vessel)
           ) {
             l.send({ t: "board_cancel", n: m.n });
             H.toast("The captain has no seat for you now.", "Boat");
@@ -1095,15 +1096,17 @@ const TOGETHER = (() => {
     for (const e of m.L.slice(0, 24)) {
       if (!Array.isArray(e) || whole(e[0], 0, 1e9) === null) continue;
       const q = placeIn(e[3]),
-        guest = e[2] ? H.words.guests.find(g => g.id === e[1]) : null;
+        guest = e[2] ? H.words.guests.find(g => g.id === e[1]) : null,
+        // (a visitor goes by what it is, and how that is drawn is for each page to know: packs.js)
+        name = guest ? guest.as || guest.id : e[1];
       if (!q || !(guest || somebody(e[1]))) continue;
       let b = herd.get(e[0]);
-      if (b && b.name !== e[1]) {
+      if (b && b.name !== name) {
         HOUSEHOLD.drop(b);
         b = null;
       }
       if (!b) {
-        b = A.being(e[1], q.x, q.z);
+        b = A.being(name, q.x, q.z);
         if (!b) continue;
         b.live = {};
         b.y = q.y;
@@ -1351,7 +1354,7 @@ const TOGETHER = (() => {
               .filter(b => !AWAY.on || b.guest || b.held || ![...people.values()].some(p => p.b && p.b.name === b.name))
               .map(b => [
                 b.id,
-                b.name,
+                b.guest ? b.guest.id : b.name,
                 b.guest ? 1 : 0,
                 placeOut(AWAY.on ? Object.assign({}, b, { amp: 0, run: 0 }) : b),
                 lineOut(b.fishing),
@@ -1820,7 +1823,7 @@ const TOGETHER = (() => {
                 : here(o)
                   ? [b("Choose", () => FRIENDS.choose(o.id)), ...trust(o)]
                   : o.place && !AWAY.on
-                    ? [b("Go there too", () => H.follow(o.place))]
+                    ? [b("Go there too", () => DOORS.follow(o.place))]
                     : []),
             ),
           ),

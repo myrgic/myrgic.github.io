@@ -9,8 +9,13 @@ const ICONS = (() => {
   let H = null,
     env = null,
     SIDE = null;
-  const ICON = new Map(),
+  const EMPTY = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
+    ICON = new Map(),
+    forget = n => {
+      for (const k of [...ICON.keys()]) if (k.startsWith(n)) ICON.delete(k);
+    },
     icon = (n, px = 64) => {
+      if (MODELS.soon(n)) return EMPTY; // (its shape is still being fetched: not kept, so the next time it is there)
       const k = n + px;
       let u = ICON.get(k);
       if (!u) ICON.set(k, (u = portrait(n, px)));
@@ -20,6 +25,9 @@ const ICONS = (() => {
     aside = px => {
       if (SIDE && SIDE.px === px) return SIDE;
       const g = H.api.cv.getContext("webgl2");
+      // (a page that draws nothing, such as the one in words, has no card: whoever is asked for there is left blank)
+      if (!g)
+        return { f: null, read: () => Object.assign(document.createElement("canvas"), { width: px, height: px }) };
       if (SIDE) {
         g.deleteFramebuffer(SIDE.f);
         g.deleteTexture(SIDE.t);
@@ -49,6 +57,8 @@ const ICONS = (() => {
     },
     // as: colours of its own {pal, key}, for somebody who is still being made. near: a part of them only, [how high its middle is, how wide], as the model is measured
     portrait = (n, px, turn, as, now, near) => {
+      if (globalThis.UNPAINTED === "without icons") return EMPTY; // (tests/unpainted.js: a picture that nobody paints needs no working out either)
+      if (MODELS.soon(n)) return EMPTY;
       const K = H.api.kindOf(n),
         wd = near ? near[1] : Math.max(K.hi + K.up, (K.fr - K.bk) * 1.02, K.wd * 2),
         fish = /^f_/.test(n) && !/boot|bottle|moon/.test(n),
@@ -116,5 +126,11 @@ const ICONS = (() => {
     x.putImageData(d, 0, 0);
     return c.toDataURL();
   };
-  return { start: q => void (H = q), icon, portrait, clear, has: (n, px = 64) => ICON.has(n + px) };
+  return {
+    start: q => ((H = q), MODELS.forgets(forget)),
+    icon,
+    portrait,
+    clear,
+    has: (n, px = 64) => ICON.has(n + px),
+  };
 })();

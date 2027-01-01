@@ -389,7 +389,7 @@ const VOICE = (() => {
       if (live() && level > 0.006) L.push([A.st.me, level]);
       for (const [b, v] of L) {
         const m = s.mons.find(q => q.who === b.id && q.name === b.name);
-        if (!m || !m.pose || !HD_MONS[b.name]) continue;
+        if (!m || !m.pose || !MODELS.has(b.name)) continue;
         const I = b3Limbs(b.name),
           up = Math.min(0.55, v * 7);
         m.pose = Object.assign({}, m.pose, { look: v > 0.045 ? "talk" : v > 0.012 ? "mumble" : m.pose.look });

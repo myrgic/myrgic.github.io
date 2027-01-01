@@ -28,7 +28,7 @@ const SPRITES = (() => {
     // (area.js has them in rows already: the highlight first, then lit, middle and dark; the line round him in parts of one)
     const T = K.pal.map(r => [r[1], r[2], r[3], r[0]]),
       dark = [0, 1, 2].reduce((v, i) => v | (Math.round(K.ink[i] * 150) << (i * 8)), 0),
-      glow = HD_MONS[name].glow || [];
+      glow = MODELS.of(name).glow || [];
     pals.set(key, (q = { T, ink: dark, glow: new Set(glow) }));
     return q;
   };
@@ -188,14 +188,19 @@ const SPRITES = (() => {
   const mod = (a, n) => ((a % n) + n) % n;
   return {
     PER,
-    start: a => (ready = a),
+    start: a => {
+      ready = a;
+      MODELS.forgets(n => {
+        for (const k of [...kept.keys()]) if (k.startsWith(n + ",")) kept.delete(k);
+      });
+    },
     // so much time for new ones in the next picture, in milliseconds
     fresh: ms => (spent = performance.now() + ms),
     // b: a being (area.js). o: {air: its wings are open, act: something it does, step: a number that goes on by itself, wait: without a picture yet there is none till there is time for one}
     of: (b, cam, o = {}) => {
       const name = b.name,
         way = mod(Math.round((b.yaw + (o.turn || 0) - cam) / (TAU / 8)), 8),
-        flier = HD_MONS[name].gait.plan === "flyer" || o.air,
+        flier = MODELS.of(name).gait.plan === "flyer" || o.air,
         act = o.act || (b.act && b.actK > 0.4 ? b.act : ""),
         goes = !act && !flier && b.amp > 0.3,
         n = goes
@@ -207,7 +212,7 @@ const SPRITES = (() => {
         k = Math.max(2, Math.round(b.k * PER * 16)),
         id = [
           name,
-          mark(HD_MONS[name]),
+          mark(MODELS.of(name)),
           mark(b.K.pal),
           k,
           way,

@@ -62,7 +62,7 @@ const DEALER = (() => {
             here: b => A.st.herd.includes(b),
             has: n => typeof n === "string" && !!A.kindOf(n),
             me: () => A.st.me.name,
-            cam: () => h.last(),
+            cam: () => PICTURE.cam,
             over: i => N.looks(i),
             company,
             fetch,

@@ -170,12 +170,12 @@ const BOATS = (() => {
         ["none", "Nothing", 0, null],
         ["ram", "Ram", 60, "f_ram"],
         ["swan", "Swan", 120, "f_swan"],
-        ["cat", "Ship's cat", 140, "f_cat"],
+        ["cat", "Ship's cat", 140, "fig_cat"],
         ["narwhal", "Narwhal", 180, "f_narwhal"],
-        ["horse", "Horse, mostly", 220, "f_horse"],
-        ["duck", "The admiral", 160, "f_duck", "He only goes on a winner. Win a rowing race first.", () => ((H.S.rowed || {}).won || 0) > 0], // prettier-ignore
+        ["horse", "Horse, mostly", 220, "fig_horse"],
+        ["duck", "The admiral", 160, "fig_duck", "He only goes on a winner. Win a rowing race first.", () => ((H.S.rowed || {}).won || 0) > 0], // prettier-ignore
         ["dragon", "Dragon", 380, "f_dragon", "I carve what I've been told about. Fly a dragon through the rings, and tell me.", () => ((H.S.sky || {}).best || 0) > 0], // prettier-ignore
-        ["angler", "Something with a lamp", 420, "f_angler", "You'd have to have been all the way down. I haven't. I won't.", () => !!H.S.below], // prettier-ignore
+        ["angler", "Something with a lamp", 420, "fig_angler", "You'd have to have been all the way down. I haven't. I won't.", () => !!H.S.below], // prettier-ignore
         ["seraph", "It looks back", 480, "f_seraph", "There's a light on Pinewood that goes up. Go up, then we'll talk.", () => !!H.S.above], // prettier-ignore
       ],
     },
@@ -346,7 +346,7 @@ const BOATS = (() => {
     let P = PAINT.get(k);
     if (P) return P;
     const own = A.kindOf(n).pal,
-      D = HD_MONS[n];
+      D = MODELS.of(n);
     P = own.map((r, i) => {
       const c = C[D.mk[i]];
       return c && Array.isArray(r) ? tones(c).map((v, j) => (typeof r[j] === "number" ? v : r[j])) : r;
@@ -395,7 +395,7 @@ const BOATS = (() => {
       (o.way || 0) +
       (clamp((o.tr || 0) * 0.42 + (shown ? 0 : RIG.brace(o)), -0.55, 0.55) * Math.min(1, v / 20) - (o.way || 0)) *
         (1 - Math.exp(-dt * 2.2));
-    HD_MONS[o.kind].rig.forEach((r, i) => {
+    MODELS.of(o.kind).rig.forEach((r, i) => {
       if (!CLOTH.test(r[0])) return;
       const jib = r[0] === "jib",
         // (one after another, the foremost first, and it comes down with a little too much)
@@ -504,7 +504,7 @@ const BOATS = (() => {
     )[4];
   // a part of her, as it is just now
   const held = (t, part) => {
-    const i = HD_MONS[t.name].rig.findIndex(r => r[0] === part),
+    const i = MODELS.of(t.name).rig.findIndex(r => r[0] === part),
       { m, o } = t.pose.L[Math.max(0, i)];
     return A.b3.mm(t.M, [m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, o[0], o[1], o[2], 1]);
   };

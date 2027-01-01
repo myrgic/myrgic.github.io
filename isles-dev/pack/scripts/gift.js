@@ -43,16 +43,16 @@ const GIFT = (() => {
     tell = (page, a, q) => {
       const m = Object.assign({ t: "gift", a }, q);
       if (page === null) heard(null, m);
-      else H.tell(page, m);
+      else TOGETHER.to(page, m);
     },
-    title = who => (who ? H.title(who) : H.me()),
+    title = who => (who ? H.cap(H.name(who)) : TOGETHER.myName || "Whoever plays here"),
     note = (who, t) => {
       t = plain(t); // (names come from other pages, and none of them may look like a line of its own)
       ends.set(who, t);
-      if (who) H.nudge(who, t);
+      if (who) SEAT.nudge(who, t);
       else {
         said = t;
-        if (H.at() === "gift") draw();
+        if (BOOK.at() === "gift") draw();
         else H.toast(t, "A gift");
       }
     };
@@ -115,9 +115,9 @@ const GIFT = (() => {
     };
 
   // ---- who is there
-  const all = () => [...H.people().map(p => ({ page: p.id, who: "", name: p.name, b: p.b })), ...H.others()],
-    near = (who, b = H.body()) =>
-      [...(who ? [{ page: null, who: "", name: H.me(), b: H.body() }] : []), ...all()]
+  const all = () => [...TOGETHER.crowd().map(p => ({ page: p.id, who: "", name: p.name, b: p.b })), ...others()],
+    near = (who, b = H.A.st.me) =>
+      [...(who ? [{ page: null, who: "", name: TOGETHER.myName || "Whoever plays here", b: H.A.st.me }] : []), ...all()]
         .filter(p => !(p.page === null && p.who === who) && p.b && Math.hypot(p.b.x - b.x, p.b.z - b.z) < NEAR)
         // (two of one name are told apart by a number)
         .map((p, i, L) => {
@@ -253,7 +253,7 @@ const GIFT = (() => {
     tell(page, "thanks", { d, w: mine });
     note(who, nm(got) + " is yours now, from " + name + ".");
     if (!who) {
-      H.glad();
+      SOUND.ui("good");
       BAG.changed();
     }
   };
@@ -263,7 +263,7 @@ const GIFT = (() => {
     if (!obj(m) || !word(m.d)) return;
     const d = m.d,
       q = store(),
-      p = page === null ? null : H.people().find(p => p.id === page),
+      p = page === null ? null : TOGETHER.crowd().find(p => p.id === page),
       o = mine(d);
     if (m.a === "offer") {
       const no = why => tell(page, "no", { d, why }),
@@ -273,18 +273,30 @@ const GIFT = (() => {
       if ((page !== null && !p) || who === null || !word(m.it) || !word(m.off) || used(d)) return;
       const by = page === null ? "/" + as : page;
       // (whoever is of the isles I visit is no guest's to speak for, and none here is on a visit)
-      if (who && !H.sits(who)) return no("busy");
+      if (who && !sits(who)) return no("busy");
       // (a no holds for a while, and nobody is asked by one page again and again)
-      if (calm.get(by) > T || asked.has(who) || busy(who) || (!who && H.busy())) return no("busy");
+      if (
+        calm.get(by) > T ||
+        asked.has(who) ||
+        busy(who) ||
+        (!who && (DOING.is("table photo", "bugs board") || AWAY.shows))
+      )
+        return no("busy");
       if (!c || CRITTERS.all(bag(who)).some(x => x.id === c.id)) return no("cant");
-      const name = plain(as && !(as in {}) && !page ? H.title(as) : page === null ? H.me() : p.name);
+      const name = plain(
+        as && !(as in {}) && !page
+          ? H.cap(H.name(as))
+          : page === null
+            ? TOGETHER.myName || "Whoever plays here"
+            : p.name,
+      );
       asked.set(who, { d, page, by, name, m: c, it: m.it, off: m.off, till: T + WAITS });
       if (who)
-        H.nudge(who, name + " wants to give you a critter: " + line(c) + ". Answer with critters: take gift or leave gift."); // prettier-ignore
+        SEAT.nudge(who, name + " wants to give you a critter: " + line(c) + ". Answer with critters: take gift or leave gift."); // prettier-ignore
       else {
         said = "";
         H.toast(line(c) + ". It is yours if you want it.", name + " has a critter for you");
-        H.chime();
+        SOUND.ui("open");
       }
     } else if (m.a === "yes" && word(m.w)) sends(page, d, m.w);
     else if (m.a === "no" && o && o.to.page === page) {
@@ -307,7 +319,7 @@ const GIFT = (() => {
         if (a.d === d && a.page === page) {
           asked.delete(who);
           calm.set(a.by, T + 10);
-          if (H.at() === "gift") draw();
+          if (BOOK.at() === "gift") draw();
         }
     } else if (m.a === "off" && has(q.due, d) && q.due[d].off === m.w) {
       const { who, name } = q.due[d];
@@ -374,7 +386,7 @@ const GIFT = (() => {
 
   // ---- the page
   const draw = () => {
-    if (H.at() !== "gift") return;
+    if (BOOK.at() !== "gift") return;
     const p = document.getElementById("page"),
       on = [...p.querySelectorAll("button")].indexOf(document.activeElement),
       top = p.scrollTop;
@@ -391,7 +403,7 @@ const GIFT = (() => {
         return e;
       },
       it = m => [
-        H.face(BUGS.skin(m), 96),
+        BOOK.inTurn(BUGS.skin(m), 96),
         el("b", m.s ? "shiny" : "", nm(m)),
         BUGS.book.nature(CRITTERS.KINDS[m.k].t),
         el("span", "", " Level " + m.lv),
@@ -435,12 +447,12 @@ const GIFT = (() => {
       return;
     }
     pick = Object.assign({ to: null, m: null }, what);
-    const N = near("", H.body()),
+    const N = near("", H.A.st.me),
       // (whoever was chosen from further off comes up again once they are near)
       to = N.find(p => p.key === pick.to) || (N.length === 1 && !pick.to ? N[0] : null),
       m = pick.m && place("", pick.m) && !cant("", pick.m) ? pick.m : null,
       go = b(m && to ? "Give " + nm(m) + " to " + to.name : "Give it", () => {
-        const why = give("", H.body(), to.key, m);
+        const why = give("", H.A.st.me, to.key, m);
         if (why) said = why;
         draw();
       }, "go"); // prettier-ignore
@@ -479,6 +491,14 @@ const GIFT = (() => {
     );
   };
 
+  // those an agent thinks for: on my isles they are on this page, on a visit on my host's
+  const others = () =>
+    TOGETHER.visiting()
+      ? TOGETHER.here(TOGETHER.people.get(0) || {})
+        ? H.A.st.herd.filter(b => b.sign).map(b => ({ page: 0, who: b.name, name: H.cap(H.name(b.name)), b }))
+        : []
+      : SEAT.bodies().map(b => ({ page: null, who: b.name, name: H.cap(H.name(b.name)), b }));
+  const sits = id => !TOGETHER.visiting() && SEAT.sits(id);
   return {
     start: h => {
       H = h;
@@ -486,21 +506,21 @@ const GIFT = (() => {
     },
     tick: dt => {
       T += dt;
-      const P = H.people(),
+      const P = TOGETHER.crowd(),
         here = page => page === null || P.some(p => p.id === page);
       for (const o of [...offers.values()])
         if (!here(o.to.page)) drop(o, "The line to " + o.to.name + " went. You have " + nm(o.c) + " still.");
-        else if (o.who && !H.sits(o.who)) back(o.who);
+        else if (o.who && !sits(o.who)) back(o.who);
         else if (T > o.till + 5) {
           back(o.who);
           note(o.who, o.to.name + " didn't answer.");
         }
       for (const [who, a] of [...asked])
-        if (T > a.till || !here(a.page) || (who && !H.sits(who))) {
+        if (T > a.till || !here(a.page) || (who && !sits(who))) {
           asked.delete(who);
           calm.set(a.by, T + 10);
           if (here(a.page)) tell(a.page, "no", { d: a.d, why: "late" });
-          if (!who && H.at() === "gift") draw();
+          if (!who && BOOK.at() === "gift") draw();
         }
       if (P.length > came) againT = Math.min(againT, 0.3);
       came = P.length;

@@ -2,7 +2,8 @@
 //   PANEL.start(h), .tick()     isles.js
 //   PANEL.key(e)                ` opens and shuts it
 //   PANEL.log(p), .part(el)     the log's page in the book, and Developer mode's part of Settings
-//   PANEL.host                  what isles.js gave it: tools.js, its third page, goes by the same
+//   PANEL.fair(), .busy()       does one play with others, and so goes as they do? Is one not free to be set down elsewhere? tools.js, its third page, goes by the same
+//   PANEL.here(), .stand(x, z)  where one is, in a word, and to stand there; it throws where nobody can
 //   PANEL.lately()              the last that was said, over the box one types in
 // The commands that come with it are at the end of `start`. Another part of the game brings its own (DEV.command), and what is to be turned with a finger as well (DEV.control). Author: Cog.
 "use strict";
@@ -27,6 +28,25 @@ const PANEL = (() => {
     sky = "real", // what the weather was told to be
     off = null;
 
+  // ---- where one is, and what one may
+  // (where one plays with others, nobody is faster for having Developer mode on)
+  const fair = () => TOGETHER.visiting() || TAG.on || SEEK.on || (AWAY.on && TOGETHER.people.size > 0),
+    busy = () => H.adrift() || DOING.is("table game carry"),
+    names = () => Object.fromEntries(Object.entries(H.words.names).filter(q => !H.words.npc.includes(q[0]))),
+    here = () => (AWAY.on ? AWAY.name : (H.isles.at(H.A.st.me.x, H.A.st.me.z, 1.7) || { name: "the sea" }).name),
+    stand = (x, z) => {
+      const i = H.isles.at(x, z, 1.7),
+        m = H.A.st.me;
+      if (!i || !GETABOUT.open(m, x, z) || (i.map && !i.map.reach(x - i.x, z - i.z)))
+        throw new Error("Nobody can stand there.");
+      H.stow();
+      if (m.act) GETABOUT.rest(m);
+      [m.x, m.z] = [x, z];
+      H.A.settleIn(m);
+      H.A.st.vis = 0;
+      H.g.isle = i;
+      PLACENAME.show();
+    };
   // ---- lines
   const two = v => String(v).padStart(2, "0"),
     clock = t => {
@@ -131,7 +151,7 @@ const PANEL = (() => {
     since = performance.now();
     return [
       [n, "pictures a second"],
-      [Math.round(m.x) + ", " + Math.round(m.z), H.here()],
+      [Math.round(m.x) + ", " + Math.round(m.z), here()],
       [A.st.herd.length, "about"],
       [A.st.props.length, "things out"],
       [N0(), "friends over"],
@@ -172,7 +192,7 @@ const PANEL = (() => {
     box.out.scrollTop = box.out.scrollHeight;
   };
   // why one of them can't be turned just now, or ""
-  const why = c => (c.home && H.away() ? "On your own isles only" : (c.not && c.not()) || "");
+  const why = c => (c.home && H.visiting() ? "On your own isles only" : (c.not && c.not()) || "");
   const how = () => DEV.controls.map(c => c.get() + why(c)).join("|");
   let stood = "";
   const turns = () => {
@@ -350,7 +370,7 @@ const PANEL = (() => {
   };
   // (switched off, nothing stays turned that could then not be turned back)
   const undo = () => {
-    H.hour(null);
+    DAYTIME.say(null);
     H.g.quick = 1;
     TOOLS.undo();
     WEATHER.force(null);
@@ -404,7 +424,7 @@ const PANEL = (() => {
 
   const start = h => {
     H = h;
-    SPEED.fair = H.fair;
+    SPEED.fair = fair;
     $("devopen").onclick = () => (box ? shut() : open());
     button();
     const whole = (t, lo, hi, what) => {
@@ -417,7 +437,7 @@ const PANEL = (() => {
     command("clear", { say: "empties the console, and leaves the log as it is", run: () => "" });
     command("where", {
       say: "where you are",
-      run: () => Math.round(H.api.st.me.x) + " " + Math.round(H.api.st.me.z) + ", " + H.here(),
+      run: () => Math.round(H.api.st.me.x) + " " + Math.round(H.api.st.me.z) + ", " + here(),
     });
     command("go", {
       use: "ISLAND | X Z",
@@ -427,15 +447,15 @@ const PANEL = (() => {
         const L = H.isles.L,
           n = a.join(" ").toLowerCase();
         if (!n) return L.map(i => i.id + ": " + i.name);
-        if (H.busy()) throw new Error("Get off first: on foot, and on the isles.");
+        if (busy()) throw new Error("Get off first: on foot, and on the isles.");
         if (a.length === 2 && a.every(v => Number.isFinite(Number(v)))) {
-          H.stand(Number(a[0]), Number(a[1]));
+          stand(Number(a[0]), Number(a[1]));
           return "There you are.";
         }
         const i =
           L.find(i => i.id === n || i.name.toLowerCase() === n) || L.find(i => i.name.toLowerCase().startsWith(n));
         if (!i) throw new Error("There is no island " + n + ". There are: " + L.map(i => i.id).join(", "));
-        H.go(i.id);
+        MAKER.go(i.id);
         return "To " + i.name + ".";
       },
     });
@@ -443,21 +463,21 @@ const PANEL = (() => {
       use: "[WHO]",
       say: "you are somebody else. Without a name it says who there is",
       run: a => {
-        const L = Object.keys(H.names()),
+        const L = Object.keys(names()),
           n = a.join(" ").toLowerCase();
         if (!n) return L.join(", ");
-        const k = L.find(k => k === n) || L.find(k => H.names()[k].toLowerCase() === n);
+        const k = L.find(k => k === n) || L.find(k => names()[k].toLowerCase() === n);
         if (!k) throw new Error("There is nobody called " + n + " to be. There are: " + L.join(", "));
-        if (H.busy()) throw new Error("Get off first: on foot, and on the isles.");
-        H.be(k);
-        return "You are " + H.names()[k] + ".";
+        if (busy()) throw new Error("Get off first: on foot, and on the isles.");
+        BECOME.be(k);
+        return "You are " + names()[k] + ".";
       },
     });
     command("shells", {
       use: "HOW MANY",
       say: "so many more in your purse",
       home: true,
-      run: ([n]) => "You have " + H.shells(whole(n, 1, 100000, "HOW MANY")) + " now.",
+      run: ([n]) => "You have " + shells(whole(n, 1, 100000, "HOW MANY")) + " now.",
     });
     command("chance", {
       use: "[SEED]",
@@ -474,7 +494,7 @@ const PANEL = (() => {
       home: true,
       run: ([t]) => {
         if (!["day", "eve", "dusk", "night", "real"].includes(t)) throw new Error("Say day, eve, dusk, night or real.");
-        H.hour(t === "real" ? null : t);
+        DAYTIME.say(t === "real" ? null : t);
         return t === "real" ? "As the clock has it." : "It is " + t + ".";
       },
     });
@@ -510,7 +530,7 @@ const PANEL = (() => {
     });
     control("Speed", {
       home: true,
-      not: () => H.fair() && "Not in a game",
+      not: () => fair() && "Not in a game",
       options: [
         ["0.5", "× 0.5"],
         ["1", "Usual"],
@@ -553,6 +573,11 @@ const PANEL = (() => {
       set: v => DEV.run("hurry " + v),
     });
   };
+  const shells = n => {
+    CARDS.earn(n);
+    H.keep();
+    return CARDS.purse();
+  };
   return {
     start,
     tick,
@@ -567,8 +592,9 @@ const PANEL = (() => {
     get on() {
       return !!box;
     },
-    get host() {
-      return H;
-    },
+    fair,
+    busy,
+    here,
+    stand,
   };
 })();

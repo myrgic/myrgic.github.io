@@ -350,6 +350,7 @@ const WEAR = (() => {
     o.yaw = look + clamp(turned(o.yaw - look), -1.15, 1.15);
     return o.yaw;
   };
+  MODELS.forgets(n => KNOWN.delete(n));
   return {
     on,
     faces,

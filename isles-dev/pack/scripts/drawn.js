@@ -62,7 +62,7 @@ const DRAWN = (() => {
       pose: p,
       M,
       pal: K.pal,
-      palKey: n,
+      palKey: MODELS.key(n),
       flash: [1, 1, 1, 0],
       ink: K.ink,
       tint: null,
@@ -74,7 +74,7 @@ const DRAWN = (() => {
     hands = (m, side) => {
       let H = GRASPS.get(m.name);
       if (!H) {
-        const D = HD_MONS[m.name],
+        const D = MODELS.of(m.name),
           P = monModel(m.name).parts;
         GRASPS.set(
           m.name,
@@ -125,6 +125,11 @@ const DRAWN = (() => {
     start: h => {
       H = h;
       A = h.A;
+      MODELS.forgets(n => {
+        GRASPS.delete(n);
+        POSED.clear();
+        A.forget(n);
+      });
     },
     next: () => void turn++,
     dusk,

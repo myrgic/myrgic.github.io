@@ -39,12 +39,27 @@ const FEEDBACK = (() => {
         return false;
       }
     };
+  // (what a friend calls their island is theirs to tell)
+  const place = () => {
+    const { x, z } = H.A.st.me;
+    if (TOGETHER.visiting()) return "On a visit";
+    if (AWAY.on) return AWAY.name;
+    return FLEET.whose(x, z) ? "A friend's island" : (H.isles.at(x, z, 1.7) || { name: "The sea" }).name;
+  };
   // what the game knows of itself, for whoever looks for a fault: [[key, what it is called, what it says]]
   const facts = () => {
     const faults = LOG.list({ kind: "fault", last: 3 }).map(e => e.text.slice(0, 250));
     return [
-      ["place", "Where you are", H.place()],
-      ["hands", "Played with", H.hands()],
+      ["place", "Where you are", place()],
+      [
+        "hands",
+        "Played with",
+        document.body.classList.contains("padded")
+          ? "A controller"
+          : document.body.classList.contains("touch")
+            ? "Touch"
+            : "Mouse and keys",
+      ],
       ["window", "Window", innerWidth + " x " + innerHeight + ", " + devicePixelRatio + " dots to one"],
       ["device", "Browser and device", navigator.userAgent.slice(0, 400)],
       ["faults", "The last faults", faults.join("\n") || "None"],

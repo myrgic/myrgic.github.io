@@ -2,7 +2,7 @@
 "use strict";
 const GREEN = (() => {
   MODELS.add(HD_GREEN);
-  HD_MONS.d_brownie = HD_GREEN.s_brownie;
+  MODELS.put("d_brownie", HD_GREEN.s_brownie);
   const TAU = Math.PI * 2,
     // from the middle of High Tide, plainly by x and z
     { SHOP, SHED, HOUSE, TOWER, LOUNGE, HEAP } = GREEN_AT,
@@ -351,8 +351,20 @@ const GREEN = (() => {
   const mine = () => {
     const old = H.S.green;
     if (old && old === seen) return old;
-    const G = old && typeof old === "object" ? old : {},
-      num = (v, a, b, d = a) => (Number.isFinite(v) ? clamp(v, a, b) : d),
+    const plain = old && typeof old === "object" && !Array.isArray(old);
+    return (H.S.green = seen = UNREAD.part("green", plain ? old : {}, clean, { of: { ...LATER, patch: PATCH.LATER } }));
+  };
+  // what a newer game may have written there, strains above all (unread.js). What is in a bed goes back to that bed, as long as nothing else was sown there, and a bunch takes up its place on the lines
+  const room = () => RACK - UNREAD.rows("green", "hung"),
+    hands = () => ARMS - UNREAD.rows("green", "arms"),
+    unknown = q => !!q && typeof q === "object" && typeof q.k === "string" && !Object.hasOwn(STRAINS, q.k),
+    LATER = {
+      beds: { spots: true },
+      hung: { odd: unknown, most: RACK },
+      arms: { odd: unknown, most: ARMS },
+    };
+  const clean = G => {
+    const num = (v, a, b, d = a) => (Number.isFinite(v) ? clamp(v, a, b) : d),
       obj = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {}),
       now = Date.now();
     const know = obj(G.know);
@@ -398,7 +410,7 @@ const GREEN = (() => {
     G.best = {};
     for (const k of K) if (best[k]) G.best[k] = Math.round(num(best[k], 1, 5));
     G.xp = Math.round(num(G.xp, 0, 1e6));
-    H.S.green = seen = G;
+    if (G.patch !== undefined) G.patch = PATCH.clean(G.patch);
     return G;
   };
   const level = () => 1 + Math.floor(Math.sqrt(mine().xp / 12)),
@@ -704,7 +716,7 @@ const GREEN = (() => {
   const hang = () => {
     const G = mine();
     let n = 0;
-    while (G.arms.length && G.hung.length < RACK) {
+    while (G.arms.length && G.hung.length < room()) {
       G.hung.push(Object.assign(G.arms.pop(), { t: Date.now() }));
       n++;
     }
@@ -1449,7 +1461,7 @@ const GREEN = (() => {
       pour(x, z, ground(x, z) + 5);
     } else if (q.do === "top" && wants(b) === "top") b.top = 1;
     else if (q.do === "shoo" && b.bug) b.bug = 0;
-    else if (q.do === "reap" && b.g >= 1 && G.hung.length < RACK) {
+    else if (q.do === "reap" && b.g >= 1 && G.hung.length < room()) {
       // (cut by somebody else: good, and never the best there is)
       G.hung.push({ k: b.k, q: clamp(2 + b.top + (b.dry < 4 ? 1 : 0), 1, 4), t: Date.now() });
       G.beds[q.i] = 0;
@@ -1484,7 +1496,9 @@ const GREEN = (() => {
       };
     if (!b) go("Plant " + nm(G.sow), "sow", "sow", 1.1);
     else if (b.g >= 1)
-      G.hung.length < RACK ? go("Harvest " + nm(b.k), "reap", "sow", 1.2) : (o.act = ["The lines are full", () => {}]);
+      G.hung.length < room()
+        ? go("Harvest " + nm(b.k), "reap", "sow", 1.2)
+        : (o.act = ["The lines are full", () => {}]);
     else if (w === "bug") go("Shoo it off", "shoo", "wave", 0.9);
     else if (w === "top") go("Top it", "top", "hang", 0.9);
     else if (b.w < WET * 0.7) go("Water it", "water", "pour", 1.3);
@@ -1585,7 +1599,7 @@ const GREEN = (() => {
         const w = wants(b);
         if (b.g >= 1)
           o.act =
-            G.arms.length >= ARMS
+            G.arms.length >= hands()
               ? [
                   "Your arms are full: to the shed",
                   () => H.toast("Hang up what you've got first. It's the long roof at the back."),
@@ -1614,7 +1628,7 @@ const GREEN = (() => {
     }
     if (!H.visiting() && near(...at(SHED), 21)) {
       const n = dried().length;
-      if (G.arms.length && G.hung.length < RACK) o.act = ["Hang it up", hang];
+      if (G.arms.length && G.hung.length < room()) o.act = ["Hang it up", hang];
       else if (n) o.act = ["Jar it up", jar];
       if (n && G.arms.length) o.fish = ["Jar what's dry", jar];
       if (o.act) return;

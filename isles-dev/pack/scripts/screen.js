@@ -314,7 +314,7 @@ const SCREEN = (() => {
             t = A.st.props.indexOf(x);
           if (t < 0) return;
           A.st.props.splice(t, 1);
-          A.place(x.name, x.x, x.z, k, x.yaw);
+          A.place(x.name, x.x, x.z, k, x.yaw, ...(x.more || []));
           H.sizes();
           again();
         };

@@ -1,7 +1,7 @@
 // The boats there are: every kind with its size, its speed and its places, the ones that are mine, and where one may lie.
 //   SHIPYARD.SHIPS[kind]             the kinds. SHIPYARD.R0(kind): whether it is an open boat, that no one walks about in
 //   SHIPYARD.boat, SHIPYARD.fleet    the one I took last, always the same object, and my others where I left them. take(o): o of the fleet is the one now
-//   SHIPYARD.fits(x, z, kind)        whether one has room there. moor(kind, isle, side): one at its mooring off the landing stage; overBy(kind): how far over from it; cleared(o): o, or where it no longer lies in the way
+//   SHIPYARD.fits(x, z, kind)        whether one has room there. moor(kind, isle, side): one at its mooring off the landing stage; overBy(kind): how far over from it; cleared(o): o, or where it no longer lies in the way. aside(): all of mine go from where Captain Bill has his boat (ferry.js)
 //   SHIPYARD.toHull(o, m), byMe(m)   how far m is from a hull, and the nearest of mine within a stride
 // How a hull lies in the water and sails: sailing.js. Who gets in and out: boarding.js. What is on them and what they look like: boats.js, deck.js, rigging.js. It needs no start.
 "use strict";
@@ -230,6 +230,17 @@ const SHIPYARD = (() => {
     const q = moor(o.kind, i, (o.z - i.z) * i.dx - (o.x - i.x) * i.dz < 0 ? -1 : 1);
     return fits(q.x, q.z, q.kind) ? q : o;
   };
+  // (whatever was left where he lies now goes over to my side)
+  const aside = () => {
+    for (const o of [boat, ...fleet])
+      for (const i of I.L) {
+        const u = (o.x - i.x) * i.dx + (o.z - i.z) * i.dz - i.end,
+          v = (o.x - i.x) * i.dz - (o.z - i.z) * i.dx,
+          w = SHIPS[o.kind].long;
+        if (SHIPS[o.kind].room && u > -60 && u < 70 && v < 15 + w + 10 && v > -w - 8)
+          Object.assign(o, moor(o.kind, i, overBy(o.kind)));
+      }
+  };
   return {
     SHIPS,
     R0,
@@ -243,5 +254,6 @@ const SHIPYARD = (() => {
     overBy,
     moor,
     cleared,
+    aside,
   };
 })();

@@ -43,7 +43,7 @@ const USES = (() => {
 
   // how high his hips are as he sits (legs are of all lengths): `bench` lets them down by not quite half (ACTS, src/hd2dmon.js)
   const hips = b => {
-    const L = HD_MONS[b.name].rig.filter(q => q[5] === "leg" || /^leg/.test(q[0]));
+    const L = MODELS.of(b.name).rig.filter(q => q[5] === "leg" || /^leg/.test(q[0]));
     return L.length ? 0.54 * Math.max(...L.map(q => q[3])) * b.k : 0;
   };
   // ---- to sit, and to lie down

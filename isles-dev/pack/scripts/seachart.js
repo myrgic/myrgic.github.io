@@ -1,5 +1,5 @@
 // The sea chart as it is drawn, for the journal and for whoever raises an island. (Which number lies where is chart.js's.)
-// For isles.js: SEACHART.start({api, S, boat, fleet}) before the first; S is asked for each time, for the save may be another one by then.
+// For isles.js: SEACHART.start({api, S}) before the first; S is asked for each time, for the save may be another one by then.
 "use strict";
 const SEACHART = (() => {
   const I = B3_ISLES,
@@ -141,7 +141,7 @@ const SEACHART = (() => {
     // (those that lie together are drawn side by side)
     const lie = [{ x: HOME.x + BOATS.WHO[0], z: HOME.z + BOATS.WHO[1] }];
     if (!TOGETHER.visiting())
-      for (const o of [H.boat, ...SHIPYARD.fleet]) {
+      for (const o of [SHIPYARD.boat, ...SHIPYARD.fleet]) {
         const q = { x: o.x, z: o.z };
         for (let k = 0; k < 6 && lie.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 118 * big); k++) q.x += 122 * big;
         lie.push(q);

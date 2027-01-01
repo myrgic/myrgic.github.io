@@ -14,7 +14,7 @@ const EYE = (() => {
   const way = (yaw, tilt) => [Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(yaw) * Math.cos(tilt)];
   const feet = b => (b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + (b.up || 0), b.z]);
   const joint = (b, m) => {
-    const rig = HD_MONS[b.name] && HD_MONS[b.name].rig,
+    const rig = MODELS.has(b.name) && MODELS.of(b.name).rig,
       i = rig ? rig.findIndex(r => /^(p\d+)?head$/.test(r[0])) : -1;
     if (i < 0) return null;
     m = m || ISLES.api.bodyOf(b);

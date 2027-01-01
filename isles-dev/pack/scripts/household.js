@@ -1,15 +1,16 @@
 // The household: who is at home on my islands, and what becomes of them and of what stands there while I am over at a friend's.
 //   HOUSEHOLD.gather(looks)    everybody who lives here is there, but for me, whoever is out in the boat, and those a friend who is over walks as (looks)
+//   HOUSEHOLD.company()        their names: who is at home on Hearth Isle and could join a game, the nearest to the fire first
 //   HOUSEHOLD.drop(b)          somebody goes from the picture. HOUSEHOLD.hush(b): what they are saying goes
 //   HOUSEHOLD.leaveHome()      my things and my company are put by. HOUSEHOLD.lay(L): what a friend has out is laid down here, again whenever it changes
 //   HOUSEHOLD.comeHome()       and all of mine is back
-// For isles.js: HOUSEHOLD.start({g, ...}) before the first of them. It is handed whom to tell where my boat lay when I left (left: laying.js), that I haven't been set down at a friend's yet (ashore: maker.js) and that the hour is to be looked at (due: isles.js).
+// For isles.js: HOUSEHOLD.start({g, ...}) before the first of them. That the hour is to be looked at it tells daytime.js, where my boat lay when I left it laying.js, and that I haven't been set down at a friend's yet maker.js.
 "use strict";
 const HOUSEHOLD = (() => {
   const W = WORDS,
     TAU = Math.PI * 2;
   const { some, root } = GETABOUT;
-  let H, A, g, rnd, homeOf, homeIsle, stow, keep;
+  let H, A, g, rnd, stow, keep;
   const hush = b => {
       if (b) g.says = g.says.filter(s => s.b !== b || (s.el.remove(), false));
     },
@@ -45,7 +46,7 @@ const HOUSEHOLD = (() => {
         !A.st.herd.some(b => b.name === n && !b.guest)
       ) {
         const b = A.being(n, 0, 0);
-        b.isle = homeOf(b);
+        b.isle = ABODES.of(b);
         [b.x, b.z] = some(b, b.isle, 0.55);
         A.settleIn(b);
         b.live = {};
@@ -85,25 +86,25 @@ const HOUSEHOLD = (() => {
     WYRM.home();
     if (SWIM.on) {
       SWIM.out();
-      [A.st.me.x, A.st.me.z] = root(homeIsle());
+      [A.st.me.x, A.st.me.z] = root(ABODES.mine());
       A.settleIn(A.st.me);
     }
     stow();
     g.next = 12;
-    H.due();
+    DAYTIME.due();
   };
   const leaveHome = () => {
       HELM.home("Whoever plays has gone to see somebody.");
       g.quick = 1; // (the console may have hurried things along at home)
       AWAY.out();
       keep();
-      H.left();
+      LAYING.leave();
       clearOut();
       lay([]);
     },
     comeHome = () => {
       AWAY.out();
-      H.ashore();
+      MAKER.ashore();
       clearOut();
       A.st.props = A.st.props.filter(p => p.fixed === 1);
       for (const p of H.S.put) A.place(...p);
@@ -112,11 +113,28 @@ const HOUSEHOLD = (() => {
       gather();
       keep();
     };
+  // who is at home on Hearth Isle and has nothing better to do, the nearest to the fire first
+  const company = () =>
+    TOGETHER.visiting()
+      ? []
+      : A.st.herd
+          .filter(
+            b =>
+              !b.guest &&
+              Object.hasOwn(W.names, b.name) &&
+              b.isle === H.HOME &&
+              !b.talk &&
+              !b.held &&
+              H.dist(b, { x: 0, z: 0 }) < 170,
+          )
+          .sort((a, b) => H.dist(a, { x: 0, z: 0 }) - H.dist(b, { x: 0, z: 0 }))
+          .map(b => b.name);
   return {
     start(h) {
       H = h;
-      ({ A, g, rnd, homeOf, homeIsle, stow, keep } = h);
+      ({ A, g, rnd, stow, keep } = h);
     },
+    company,
     hush,
     drop,
     unseat,

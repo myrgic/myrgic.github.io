@@ -3,6 +3,7 @@
 //   PICTURE.ringed(x, z, t, much), .ripple([x, y, z])     a ring on the water; and one with a plop
 //   PICTURE.cam                  the camera of the picture before, or null
 //   PICTURE.tick(dt)             the rings grow and are gone
+//   PICTURE.lost()               the browser has taken the picture away: whoever plays is told so, and the isles are kept
 // Something new that is seen: a line in `scene`, where it belongs. A game out there on foot needs none (core/plays.js).
 // For isles.js: PICTURE.start({A, T, g, dark}) before the first picture. T is asked for each time. How one thing or a boat gets into it: drawn.js.
 "use strict";
@@ -284,6 +285,18 @@ const PICTURE = (() => {
   };
   // all of it into the picture
   const pour = (s, out) => {
+    // (and who has no shape yet, just after the game has begun, is there and not seen)
+    s.mons = s.mons.filter(m => !MODELS.soon(m.name));
+    // (what a friend's visit left behind goes once nobody is that any more)
+    MODELS.seen(
+      s.mons,
+      H.T,
+      n =>
+        BUGS.on ||
+        [A.st.me, ...A.st.herd, ...(AWAY.kept ? AWAY.kept.herd : [])].some(
+          b => b.name === n || (b.rider && b.rider.name === n),
+        ),
+    );
     if (!GAZE.on) STROLL.scene(out);
     // (sat down, or at something that has its own camera: what stands about there is what one came for)
     if (s.hole && s.hole.knee && (USES.on || CARDTABLE.on || CHESS.on)) s.hole.keep = 60;
@@ -325,6 +338,19 @@ const PICTURE = (() => {
     if (s.look && CARDTABLE.on) s.look.glow = Math.min(s.look.glow, 0.9);
     if (PHOTO.on && !GAZE.on) PHOTO.wall(s);
   };
+  // the picture is gone, and only loading the page again brings it back (area.js). It lies over everything, for behind it all goes on and looks as if it could be played. (No dialog: a browser shuts one at the second Escape, whatever the page says)
+  const lost = () => {
+    const $ = i => document.getElementById(i),
+      e = $("lost");
+    if (!e.hidden) return;
+    if (WALLPAPER.on) return WALLPAPER.lost();
+    if ($("book").open) $("book").close();
+    $("lostkept").hidden = !(H && H.keep()); // (it may be gone before the game has begun)
+    $("again").onclick = () => location.reload();
+    e.hidden = false;
+    for (const o of document.body.children) if (o !== e) o.inert = true;
+    $("again").focus();
+  };
   return {
     start(h) {
       H = h;
@@ -336,6 +362,7 @@ const PICTURE = (() => {
     tick(dt) {
       for (let k = rings.length - 1; k >= 0; k--) if ((rings[k][2] += dt) > 0.9) rings.splice(k, 1);
     },
+    lost,
     ringed,
     ripple,
     scene,

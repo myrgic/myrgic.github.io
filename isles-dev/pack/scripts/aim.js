@@ -4,10 +4,10 @@
 const AIM = (() => {
   const $ = id => document.getElementById(id);
   const { SHIPS } = SHIPYARD;
-  let H, A;
+  let A;
   // where over somebody, or a boat, a mark can stand on the glass
   const over1 = b => {
-    const E = H.cam(),
+    const E = PICTURE.cam,
       V = A.b3;
     if (!E) return null;
     const f = V.norm(V.sub(E.to, E.eye)),
@@ -63,7 +63,7 @@ const AIM = (() => {
   };
   // a line from the eye through a dot of the screen: [eye, which way], or null while nothing has been drawn
   const ray = (x, y) => {
-    const E = H.cam();
+    const E = PICTURE.cam;
     if (!E) return null;
     const V = A.b3,
       f = V.norm(V.sub(E.to, E.eye)),
@@ -75,7 +75,7 @@ const AIM = (() => {
   };
   // (half: as wide and as high as that to either side, for whoever asks about more than a dot)
   const pointed = (e, only, half = [0, 0]) => {
-    const E = H.cam();
+    const E = PICTURE.cam;
     if (!E || $("book").open || (AWAY.on && AWAY.here?.pointer)) return null;
     if (elsewhere()) return null;
     const V = A.b3,
@@ -106,7 +106,6 @@ const AIM = (() => {
   };
   return {
     start: h => {
-      H = h;
       ({ A } = h);
     },
     over1,

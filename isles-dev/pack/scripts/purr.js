@@ -46,13 +46,14 @@ const PURR = (() => {
     if (up) b.look = a;
     b.path = b.then = null;
     // (a hello would wake it over there)
-    if (H.visiting()) up && H.hail(b);
+    if (TOGETHER.visiting()) up && TOGETHER.hello(b);
     else if (b.act !== "sleep") b.act = "";
     if (T - (last.get(b.name) || -999) > AGAIN) {
       last.set(b.name, T);
-      if (!H.visiting()) H.bond(m, b, 2);
+      if (!TOGETHER.visiting()) GREETING.bond(m, b, 2);
     }
   };
+  const busy = () => !!H.g.line || DOING.is("aboard swim dragon");
   const tick = (dt, moved) => {
     T += dt;
     if (!job) return;
@@ -60,7 +61,7 @@ const PURR = (() => {
       m = A.st.me,
       was = job.t;
     job.t += dt;
-    if ((moved && was > 0.15) || job.t > LONG || !A.st.herd.includes(b) || H.busy()) return void (job = null);
+    if ((moved && was > 0.15) || job.t > LONG || !A.st.herd.includes(b) || busy()) return void (job = null);
     // (it stays for as long as this goes on, and a moment more)
     b.hold = Math.max(b.hold || 0, 1.2);
     const [x, , z] = head(b);
@@ -76,7 +77,7 @@ const PURR = (() => {
       }
     }
     // (where one can't get close, it comes the rest of the way)
-    else if (job.up && !H.visiting()) {
+    else if (job.up && !TOGETHER.visiting()) {
       const dx = m.x - b.x,
         dz = m.z - b.z,
         d = Math.hypot(dx, dz),
@@ -107,10 +108,10 @@ const PURR = (() => {
     if (n >= job.n && job.t > UP) {
       job.n = n + 1;
       SOUND.purr(b.x, b.z);
-      H.heart(m, b);
+      H.g.hearts.push({ a: m, b, t: 0 });
       // (into the hand: a push from the side away from whoever strokes it)
       if (b.act !== "sleep") GRIP.knock(b, { x: 2 * b.x - m.x, z: 2 * b.z - m.z }, 2.2);
-      if (job.n === 2 && b.act !== "sleep" && !H.visiting())
+      if (job.n === 2 && b.act !== "sleep" && !TOGETHER.visiting())
         SPEECH.say(b, SAYS[Math.floor(Math.random() * SAYS.length)]);
     }
   };

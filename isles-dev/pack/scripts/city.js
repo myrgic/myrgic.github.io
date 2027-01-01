@@ -4,7 +4,7 @@ const CITY = (() => {
   MODELS.add(HD_CITY);
   // the second dragon is the first one in other colours
   const again = (n, to, f) => {
-    MODELS.like(to, n, { pal: HD_MONS[n].pal.map(f) });
+    MODELS.like(to, n, { pal: MODELS.of(n).pal.map(f) });
   };
   const turned =
     (order, by = 1) =>

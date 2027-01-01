@@ -70,10 +70,7 @@ const TELEVISION = (() => {
         b.disabled = true;
         said.textContent = "Looking for TVs…";
         try {
-          said.textContent =
-            "Sent to " +
-            (await send()) +
-            ". The isles take a minute or two to open there, and then go on without this device.";
+          said.textContent = "Sent to " + (await send()) + ". They go on there without this device.";
         } catch (e) {
           // (Google's own words for it: "cancel" when somebody shuts the list)
           said.textContent =

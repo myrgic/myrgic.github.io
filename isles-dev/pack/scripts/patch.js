@@ -50,25 +50,26 @@ const PATCH = (() => {
   // (what a friend who is over sees is what whoever lives here last said)
   const mine = () => {
     if (H.visiting()) return sum || (sum = { b: Array(64).fill(0), line: [] });
-    const g = G(),
-      P = g.patch;
-    if (P && P === seen) return P;
+    const g = G();
+    return g.patch && g.patch === seen ? g.patch : (g.patch = clean(g.patch));
+  };
+  // (green.js has it looked through along with its own part of the save, as it lies in there)
+  const clean = P => {
     const now = Date.now(),
       num = (v, a, b) => (Number.isFinite(v) ? clamp(v, a, b) : a),
       Q = P && typeof P === "object" ? P : {},
       B = Array.isArray(Q.b) ? Q.b : [],
       known = k => typeof k === "string" && Object.hasOwn(GREEN.STRAINS, k);
-    return (g.patch = seen =
-      {
-        b: Array.from({ length: N * N }, (_, i) => {
-          const q = B[i];
-          return Array.isArray(q) && known(q[0]) ? [q[0], num(q[1], 0, 1), num(q[2], 0, 1), num(q[3], 0, now)] : 0;
-        }),
-        line: (Array.isArray(Q.line) ? Q.line : [])
-          .filter(q => Array.isArray(q) && known(q[0]))
-          .slice(0, LINE)
-          .map(q => [q[0], Math.round(num(q[1], 1, 5)), num(q[2], 0, now)]),
-      });
+    return (seen = {
+      b: Array.from({ length: N * N }, (_, i) => {
+        const q = B[i];
+        return Array.isArray(q) && known(q[0]) ? [q[0], num(q[1], 0, 1), num(q[2], 0, 1), num(q[3], 0, now)] : 0;
+      }),
+      line: (Array.isArray(Q.line) ? Q.line : [])
+        .filter(q => Array.isArray(q) && known(q[0]))
+        .slice(0, LINE)
+        .map(q => [q[0], Math.round(num(q[1], 1, 5)), num(q[2], 0, now)]),
+    });
   };
   const grow = () => {
     const now = Date.now(),
@@ -123,7 +124,7 @@ const PATCH = (() => {
           k: 0,
         });
     } else {
-      if (P.line.length >= LINE) return 0;
+      if (P.line.length >= LINE - UNREAD.rows("green", "patch", "line")) return 0;
       P.line.push([b[0], clamp(2 + (Math.random() < 0.4) + (G().own.i_snips ? 1 : 0), 1, 5), Date.now()]);
       P.b[i] = 0;
       bits(x, y + 5, z, rgb(S(b[0])[6][0]), 9);
@@ -391,7 +392,7 @@ const PATCH = (() => {
           return !!(o.act || o.fish);
         };
       // (what is ready first, then what is thirsty, then what is empty)
-      if (b && b[1] >= 1 && P.line.length >= LINE)
+      if (b && b[1] >= 1 && P.line.length >= LINE - UNREAD.rows("green", "patch", "line"))
         o.act = ["The frame is full: jar some", () => H.toast("It's the long frame at the back of the patch.")];
       else both("pick", "Pick it", "Pick the row") || both("water", "Water it", "Water the row");
       if (!o.act && both("sow", "Plant " + nm(k), "Plant the row") && my) {
@@ -711,6 +712,17 @@ const PATCH = (() => {
     return [...plates, face];
   };
   return {
+    clean,
+    // what a newer game may have written there (unread.js)
+    LATER: {
+      of: {
+        b: { spots: true },
+        line: {
+          odd: q => Array.isArray(q) && typeof q[0] === "string" && !Object.hasOwn(GREEN.STRAINS, q[0]),
+          most: LINE,
+        },
+      },
+    },
     start: h => {
       // (asked through and not copied: what there is of S may be another one later)
       H = Object.create(h);

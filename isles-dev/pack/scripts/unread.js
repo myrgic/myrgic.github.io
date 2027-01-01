@@ -12,9 +12,10 @@
 //   {group: [names]}    these belong together, and go back together or not at all
 //   {only: it => its id} goes back only on the very same one
 //   {id: row => its id, each: how}   a list of things that have ids. One that was refused is put at the end
+//   {spots: true, each: how}  a list where what counts is the place in it, such as beds: each goes back to its own place, as long as the same thing lies there
 //   {among: [names], ...}  beside of: lists whose things may go from one to the other, with ids. Whatever was refused there is somebody else's to keep
 //   {odd: row => true if it isn't known, most: how many fit, still: true if only as long as the rest is as it was}   a list of anything else: those are put at the end
-// structure.json says which script writes which part. Used by made.js, fleet.js, boats.js, bugs.js, care.js and isles.js. Author: Claude, for Chaz.
+// structure.json says which script writes which part. Used by made.js, fleet.js, boats.js, bugs.js, keepers.js, care.js, evening.js, routine.js, green.js, storm.js and isles.js. Author: Claude, for Chaz.
 "use strict";
 const UNREAD = (() => {
   const plain = v => !!v && typeof v === "object" && !Array.isArray(v),
@@ -43,6 +44,19 @@ const UNREAD = (() => {
         }
         return gone.length || [...ids.values()].some(Boolean) ? { id: how.id, ids, gone } : null;
       }
+      if (how.spots) {
+        const at = new Map();
+        was.forEach((q, i) => {
+          const it = is && is[i],
+            row = Array.isArray(q) && Array.isArray(it),
+            // (of a row known here, what stands behind: all before it may change by the minute)
+            tail = row && q.length > it.length && { tail: copy(q.slice(it.length)) },
+            d = row ? tail || null : q && typeof q === "object" ? miss(q, it, how.each) : null;
+          // (it belongs to this very thing, and not to the next one that lies there)
+          if (d) at.set(i, [d, is && is[i] && typeof is[i] === "object" ? is[i] : null]);
+        });
+        return at.size ? { at } : null;
+      }
       if (how.odd) {
         const rows = was.filter(how.odd);
         return rows.length ? { rows: copy(rows), most: how.most || Infinity, is: how.still && copy(is) } : null;
@@ -58,7 +72,8 @@ const UNREAD = (() => {
         if (d) kids[k] = d;
       }
       if (how.among) {
-        const L = how.among.map(k => kids[k]).filter(Boolean),
+        // (one that is no list at all has nobody in it)
+        const L = how.among.map(k => kids[k]).filter(d => d && d.ids),
           ids = new Map(L.flatMap(d => [...d.ids]).filter(q => q[1]));
         for (const k of how.among)
           if (ids.size) kids[k] = { id: how.of[k].id, ids, gone: [] };
@@ -80,6 +95,22 @@ const UNREAD = (() => {
         have = new Set(now.map(d.id));
       d.gone = d.gone.filter(q => !have.has(d.id(q)));
       return [...L, ...d.gone];
+    }
+    if (d.tail) return [...now, ...d.tail];
+    if (d.at) {
+      if (!Array.isArray(now)) return now;
+      const L = now.slice();
+      for (const [i, [q, it]] of d.at) {
+        if (it && L[i] !== it) {
+          d.at.delete(i);
+          continue;
+        }
+        const v = over(q, L[i]);
+        if (v === undefined) continue;
+        while (L.length < i) L.push(null);
+        L[i] = v;
+      }
+      return L;
     }
     if (d.rows) {
       const L = Array.isArray(now) ? now : [];
@@ -109,7 +140,14 @@ const UNREAD = (() => {
       if (d.ids.get(was)) d.ids.set(id, d.ids.get(was));
       for (const q of d.ids.values()) renamed(q, was, id);
     }
-    if (d && d.kids) Object.values(d.kids).forEach(q => renamed(q, was, id));
+    if (d && d.at) d.at.forEach(([q]) => renamed(q, was, id));
+    if (d && d.kids) {
+      Object.values(d.kids).forEach(q => renamed(q, was, id));
+      // (what lies by who it is)
+      if (!Object.hasOwn(d.kids, was)) return;
+      d.kids[id] = d.kids[was];
+      delete d.kids[was];
+    }
   };
 
   const parts = new Map();
@@ -142,6 +180,11 @@ const UNREAD = (() => {
     swap: (was, id) => parts.forEach(d => renamed(d, was, id)),
     miss,
     over,
+    // how many in a list nobody here sees, as in rows("green", "hung"): they take up room there all the same
+    rows: (k, ...way) => {
+      const d = way.reduce((d, n) => d && d.kids && d.kids[n], parts.get(k));
+      return d && d.rows ? d.rows.length : 0;
+    },
     get things() {
       return things;
     },

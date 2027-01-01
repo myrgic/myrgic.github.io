@@ -9,7 +9,8 @@ const BOARDING = (() => {
     { ship, hull, taker, WHEELS } = SAILING;
   const { land, onDock, open, rest, root } = GETABOUT;
   const { R0, SHIPS, boat, byMe, take, toHull } = SHIPYARD;
-  let H, A, HOME, bond, cap, dist, g, keep, log, name, one, rnd, say, stow, wish; // prettier-ignore
+  const { bond } = GREETING;
+  let H, A, HOME, cap, dist, g, keep, log, name, one, rnd, say, stow, wish; // prettier-ignore
   const near4 = (m, k = boat.kind) =>
     N.people.size
       ? []
@@ -464,10 +465,73 @@ const BOARDING = (() => {
       g.banter = p.talk = q.talk = { ...DAILY.topic(p, q), k: 0, t: 0.4 };
     }
   };
+  // a seat in a friend's boat, asked for by another page: in at once, and where I stood is kept till the captain has said yes or no
+  let guestBoardOrigin = null;
+  const boardGuest = (p, grant) => {
+      if (
+        g.aboard ||
+        DOING.is("table seek away ferry dragon indoors arrival title carry") ||
+        CABIN.aboard ||
+        (SWIM.on && !SWIM.top) ||
+        !p ||
+        p.on !== p.id ||
+        !p.ship.to ||
+        !grant ||
+        p.ship.kind !== grant.k ||
+        Math.hypot(p.ship.to[0] - grant.x, p.ship.to[1] - grant.z) >= 12 ||
+        Math.abs(p.ship.v) >= 12 ||
+        Math.abs(p.ship.to[4]) >= 12 ||
+        Math.hypot(p.ship.x - A.st.me.x, p.ship.z - A.st.me.z) >= 24 + SHIPS[p.ship.kind].long
+      )
+        return false;
+      const m = A.st.me;
+      guestBoardOrigin = {
+        x: m.x,
+        y: m.y,
+        z: m.z,
+        yaw: m.yaw,
+        swim: !!SWIM.on,
+        isle: g.isle,
+        from: boat.from,
+        who: p.who,
+      };
+      joinGranted(p, true);
+      return true;
+    },
+    confirmGuestBoard = () => {
+      const origin = guestBoardOrigin;
+      guestBoardOrigin = null;
+      g.unsure = false;
+      if (origin && (g.aboard || CABIN.aboard) && g.riding === 0) joined(origin.who);
+    },
+    rejectGuestBoard = () => {
+      const origin = guestBoardOrigin;
+      guestBoardOrigin = null;
+      g.unsure = false;
+      if (g.aboard && g.riding === 0 && origin) {
+        const m = A.st.me;
+        leaveBoat();
+        g.isle = origin.isle;
+        boat.from = origin.from;
+        m.x = origin.x;
+        m.y = origin.y;
+        m.z = origin.z;
+        m.yaw = m.want = origin.yaw;
+        m.up = 0;
+        if (origin.swim) SWIM.go(origin.x, origin.z, origin.y, true);
+        else A.settleIn(m);
+        A.st.vis = 0;
+        SPEECH.toast("The captain could not confirm your seat. You are back where you started.", null, "Boat");
+      } else if (g.aboard && g.riding === 0) {
+        alight();
+        if (g.aboard) overboard();
+        SPEECH.toast("You are out of the boat again.", null, "Boat"); // (the captain may have got out, or their seats changed)
+      }
+    };
   return {
     start: h => {
       H = h;
-      ({ A, HOME, bond, cap, dist, g, keep, log, name, one, rnd, say, stow, wish } = h); // prettier-ignore
+      ({ A, HOME, cap, dist, g, keep, log, name, one, rnd, say, stow, wish } = h); // prettier-ignore
     },
     near4,
     names,
@@ -475,6 +539,9 @@ const BOARDING = (() => {
     join,
     joined,
     joinGranted,
+    boardGuest,
+    confirmGuestBoard,
+    rejectGuestBoard,
     ashore,
     boatShore,
     boatOffer,

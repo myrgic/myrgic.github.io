@@ -22,7 +22,8 @@ const FISHING = (() => {
   const { SHIPS, boat } = SHIPYARD;
   const { hands } = DRAWN;
   const { taker } = SAILING;
-  let H, A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, lies, ship, ripple, thing, dark;
+  const isleOf = b => I.at(b.x, b.z, 1.6);
+  let H, A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, ship, ripple, thing, dark;
   const water = (b, yaws) => {
     for (const a of yaws)
       for (const d of [15, 19, 24]) {
@@ -93,7 +94,7 @@ const FISHING = (() => {
       if (L.struck || !ROD.left(L)) {
         // (what others catch has dice of its own: they fish while one does something else)
         const die = CHANCE.of(me ? "fish" : "their fish");
-        L.f = pick(b.deck && !lies(b) ? "sea" : (lies(b) || { id: "sea" }).id, L.struck, die);
+        L.f = pick(b.deck && !isleOf(b) ? "sea" : (isleOf(b) || { id: "sea" }).id, L.struck, die);
         if (by && !L.struck && die.likely(0.12)) {
           to("wait");
           ROD.tell(L, "off");
@@ -186,7 +187,7 @@ const FISHING = (() => {
     if (me || (isNew && !g.aboard))
       toast(
         isNew ? f.say : best ? L.cm + " cm, your longest yet." : L.cm + " cm",
-        icon(f.id),
+        icon(f.as || f.id),
         (me ? "" : cap(name(b.name)) + " caught: ") + f.name + (isNew ? ", a new one!" : ""),
       );
     const o =
@@ -398,13 +399,13 @@ const FISHING = (() => {
       bob = [0, 1, 2].map(a => far[a] + (hold[a] + (a === 1 ? 3 : 0) - far[a]) * e);
       bob[1] += Math.sin(q * Math.PI) * 9;
       if (q > 0) {
-        const K = A.kindOf(L.f.id),
+        const K = A.kindOf(L.f.as || L.f.id),
           len = Math.max(K.fr - K.bk, K.hi),
           z = Math.min(1.5, Math.max(0.62, 0.5 + L.cm / 60)) * (6.2 / len) * 1.15,
           up = /boot|bottle|moon/.test(L.f.id);
         f = thing(
           "f" + b.id,
-          L.f.id,
+          L.f.as || L.f.id,
           V.mm(
             V.trs(
               [bob[0], bob[1] - 1, bob[2]],
@@ -436,7 +437,7 @@ const FISHING = (() => {
   return {
     start: q => {
       H = q;
-      ({ A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, lies, ship, ripple, thing, dark } = q);
+      ({ A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, ship, ripple, thing, dark } = q);
     },
     water,
     cast,

@@ -4,7 +4,7 @@
 //   VISITORS.guest(b, dt)      what one of them does, every moment. In the end they go
 //   VISITORS.met(b)            I have met them: the first time it is noted, and remembered in the save (S.met)
 //   VISITORS.gift()            the next thing I don't have yet, given to me, or null
-// When somebody comes is worked out in tick of isles.js.
+//   VISITORS.tick(dt)          now and then somebody new comes, to an island near me or near a friend, and two to one island at most
 // For isles.js: VISITORS.start({g, ...}) before the first of them. g.guests is who is there, and is kept there.
 "use strict";
 const VISITORS = (() => {
@@ -38,7 +38,7 @@ const VISITORS = (() => {
   };
   const come = (q, i) => {
     const [x, z] = shore(i),
-      b = A.being(q.id, x, z);
+      b = A.being(q.as || q.id, x, z);
     A.settleIn(b);
     b.guest = q;
     b.isle = i;
@@ -121,11 +121,31 @@ const VISITORS = (() => {
       }
     }
   };
+  const tick = dt => {
+    const m = A.st.me;
+    if (!TOGETHER.visiting() && (g.next -= dt) < 0) {
+      g.next = rnd(16, 34) / g.quick;
+      for (const i of I.L)
+        if (
+          !i.old &&
+          (Math.hypot(i.x - m.x, i.z - m.z) < i.r + 130 || TOGETHER.near(i.x, i.z, i.r + 130)) &&
+          g.guests.filter(b => b.isle === i).length < 2
+        ) {
+          const L = W.guests.filter(q => may(q, i, g.tod) && !g.guests.some(b => b.guest === q));
+          if (L.length && Math.random() < 0.55) {
+            const fresh = L.filter(q => !H.S.met[q.id]);
+            come(one(fresh.length && Math.random() < 0.6 ? fresh : L), i);
+            break;
+          }
+        }
+    }
+  };
   return {
     start(h) {
       H = h;
       ({ A, g, rnd, one, dist, log, wish, adrift } = h);
     },
+    tick,
     putOn,
     may,
     come,

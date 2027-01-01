@@ -16,13 +16,12 @@ const MAKER = (() => {
   const { icon, portrait } = ICONS;
   const { leaveBoat, disembark } = BOARDING;
   const { toast } = SPEECH;
-  let H, A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling, homeIsle, where, be;
+  let H, A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling;
   let maker,
     arrived = false; // (was I set down on the island that is home at a friend's?)
   // onto an island, and the boat I took last comes along
   const land1 = id => {
-    const i = I.L.find(i => i.id === id),
-      m = A.st.me;
+    const i = I.L.find(i => i.id === id);
     if (!i || adrift() || N.visiting()) return;
     setDown(i);
   };
@@ -40,7 +39,7 @@ const MAKER = (() => {
     const q = moor(boat.kind, i, overBy(boat.kind));
     [boat.x, boat.z, boat.yaw, boat.v] = [q.x, q.z, q.yaw, 0];
     boat.live = {};
-    where();
+    PLACENAME.show();
   };
   // out of the boat and onto that island with everybody in it, for land that has risen beside her
   const stepOff = i => {
@@ -80,7 +79,7 @@ const MAKER = (() => {
     keep();
   };
   const hand = () => ({
-    homeIsle,
+    homeIsle: ABODES.mine,
     rooms: L => (H.S.rooms = L),
     settleAt: id => {
       H.S.home = id || undefined;
@@ -115,7 +114,7 @@ const MAKER = (() => {
     moored: LAYING.moored,
     portrait: (d, px, turn, now, near) => portrait(d.name, px, turn, d, now, near),
     shut: () => $("book").close(),
-    be: n => be(n),
+    be: n => BECOME.be(n),
     here: () => g.isle,
     me: () => A.st.me,
     busy: () => adrift() && !(g.aboard && g.riding === null && !N.on() && EVENING.raising()),
@@ -263,7 +262,7 @@ const MAKER = (() => {
   return {
     start(h) {
       H = h;
-      ({ api: A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling, homeIsle, where, be } = h);
+      ({ api: A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling } = h);
       maker = hand();
     },
     get hand() {

@@ -173,7 +173,7 @@ const CRITTERS = (() => {
   // a pack's own word for something is pack:word everywhere else. Within it, its own go before ours
   const full = (pack, k, own) => (typeof k === "string" && !k.includes(":") && has(own, k) ? pack + ":" + k : k);
   // book: {moves: {word: move}, kinds: {word: kind}, wild: {place: [from, to]}}, as BUGDATA has them. What is wrong with it, in words: all of it, not only the first.
-  // A kind looks like `model`, a shape that is there, or has one of its own: in HD_MONS as pack:word before it is added, and among `shapes` (words) if it is only on its way there
+  // A kind looks like `model`, a shape that is there, or has one of its own: known to MODELS as pack:word before it is added, and among `shapes` (words) if it is only on its way there
   const check = (pack, book, shapes = []) => {
     const bad = [],
       no = (at, why) => bad.push(at + ": " + why);
@@ -280,18 +280,21 @@ const CRITTERS = (() => {
       if (q.deep !== undefined && !whole(q.deep, 0, 999)) no(at, "deep: a step of the stair");
       if (q.turn !== undefined && !real(q.turn, 0, 360)) no(at, "turn: 0 to 360");
       if (q.model === undefined) {
-        if (!shapes.includes(w) && !has(HD_MONS, pack + ":" + w)) no(at, "model: one of ours, or a shape of its own");
+        if (!shapes.includes(w) && !MODELS.has(pack + ":" + w)) no(at, "model: one of ours, or a shape of its own");
         if (q.pal !== undefined) no(at, "pal: goes with a model of ours. A shape of its own has its own colours");
-      } else if (!has(HD_MONS, q.model)) no(at, "model: a shape that is there, such as one of our own kinds");
+      } else if (!MODELS.has(q.model)) no(at, "model: a shape that is there, such as one of our own kinds");
       else if (
         q.pal !== undefined &&
         !(
           Array.isArray(q.pal) &&
-          q.pal.length === (HD_MONS[q.model].pal || []).length &&
+          q.pal.length === (MODELS.of(q.model).pal || []).length &&
           q.pal.every(c => /^#[0-9a-f]{6}$/i.test(c))
         )
       )
-        no(at, "pal: " + (HD_MONS[q.model].pal || []).length + " colours, as #rrggbb, in the order of the model's own");
+        no(
+          at,
+          "pal: " + (MODELS.of(q.model).pal || []).length + " colours, as #rrggbb, in the order of the model's own",
+        );
     }
     const wild = book.wild === undefined ? {} : book.wild;
     if (!obj(wild)) no("wild", "{place: [from level, to level]}");
@@ -327,8 +330,9 @@ const CRITTERS = (() => {
     for (const p of places[pack] || []) delete BUGDATA.wild[p];
     delete places[pack];
   };
-  const add = (pack, book, S) => {
-    const bad = check(pack, book);
+  // shapes: whose shapes are there under another name than their own (packs.js, drawnAs)
+  const add = (pack, book, S, shapes) => {
+    const bad = check(pack, book, shapes);
     if (bad.length) return bad;
     drop(pack);
     const moves = book.moves || {},
@@ -344,7 +348,7 @@ const CRITTERS = (() => {
         MODELS.like(k, o.model, o.pal ? { pal: o.pal.slice() } : null);
       }
       // (made anew when one is met, for the colours may be others now)
-      delete HD_MONS[k + "_shiny"];
+      MODELS.drop(k + "_shiny");
       KINDS[k] = q;
     }
     // (a place that has its levels keeps them)

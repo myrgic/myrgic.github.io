@@ -113,10 +113,10 @@ const MINIMAP = (() => {
   const draw = () => {
     const st = H.api.st,
       m = st.me,
-      by = H.ship(),
+      by = H.g.aboard ? H.ship() : null,
       isle = I.at(m.x, m.z, 1.5),
       // (a small island is seen from closer by)
-      wide = by || H.flies() ? FAR.r : isle ? cap(isle.r * 1.5, 90, NEAR.r) : NEAR.r;
+      wide = by || WYRM.up ? FAR.r : isle ? cap(isle.r * 1.5, 90, NEAR.r) : NEAR.r;
     // (from one to the other it goes in a moment, and not at once)
     r = !r || matchMedia("(prefers-reduced-motion:reduce)").matches ? wide : r + (wide - r) * 0.16;
     if (Math.abs(r - wide) < 1) r = wide;
@@ -200,12 +200,13 @@ const MINIMAP = (() => {
       g.fill(path(d));
       g.restore();
     };
-    for (const o of H.boats()) if (o !== by) mark(o, SEACHART.SAIL[o.kind], "#5a3ea0", 0.48, o === H.boat);
-    const w = H.dragon();
+    for (const o of TOGETHER.visiting() ? [SHIPYARD.boat] : [...SHIPYARD.fleet, SHIPYARD.boat])
+      if (o !== by) mark(o, SEACHART.SAIL[o.kind], "#5a3ea0", 0.48, o === SHIPYARD.boat);
+    const w = SAVE.had("dragon") && !WYRM.up ? WYRM.b : null;
     if (w) mark(w, SEACHART.DRAGON, "#7c3cc4", 0.5);
     const round = (b, c, k, rim) => mark(b, "M-9 0A9 9 0 1 1 9 0A9 9 0 1 1-9 0Z", c, k, rim);
-    if (near) for (const b of H.folk()) round(b, "#ffb52e", 0.3);
-    for (const b of H.friends()) round(b, "#c23f7e", 0.42, true);
+    if (near) for (const b of SEEK.on ? [] : H.A.st.herd.filter(b => !b.inn && !b.deck)) round(b, "#ffb52e", 0.3);
+    for (const b of TOGETHER.crowd().map(p => p.b)) round(b, "#c23f7e", 0.42, true);
     // where I look, and me, pointing where I go
     const turned = (yaw, f) => {
       g.save();
@@ -239,7 +240,7 @@ const MINIMAP = (() => {
     if (w && w !== size) cv.width = cv.height = size = w;
   };
   const show = () => {
-    const v = on() && H.may();
+    const v = on() && may();
     if (box.hidden === v) {
       box.hidden = !v;
       if (v) fit();
@@ -257,6 +258,9 @@ const MINIMAP = (() => {
     show();
     H.keep();
   };
+  // (indoors, away from the isles and in a game with a picture of its own there is no land about me to show)
+  const may = () =>
+    !(DOING.is("title away indoors studio counter boats jam") || AIM.elsewhere() || HEADSET.on || LOST.showing);
   return {
     start: h => {
       // (whoever has the isles in words sees no picture: plain.js)
@@ -266,7 +270,7 @@ const MINIMAP = (() => {
       cv = box.querySelector("canvas");
       g = cv.getContext("2d");
       sheet = document.createElement("canvas");
-      box.onclick = () => H.open();
+      box.onclick = () => H.show("map");
       addEventListener("resize", fit);
     },
     get on() {
@@ -280,7 +284,7 @@ const MINIMAP = (() => {
     // (true: the key was ours)
     key: e => {
       if (!H || e.code !== "KeyL") return false;
-      if (!e.repeat && H.may()) set(!on());
+      if (!e.repeat && may()) set(!on());
       return true;
     },
     tick: dt => {

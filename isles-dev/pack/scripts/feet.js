@@ -960,10 +960,10 @@ const FEET = (() => {
           if (PHOTO.on && !PHOTO.walks)
             return ok({ ok: false, text: "You are behind the camera. " + q("Put the camera away") + " first." });
           if (!f.at()) return ok({ ok: false, text: "They are gone." });
-          // (on another island: said at once, and not after a walk into the sea)
+          // (on another island: said at once, and not after a walk into the sea. What is near whoever swims far out isn't)
           const isle = mode() === "land" && !AWAY.on && g.isle,
             off = isle ? far(f.at(), isle) - Math.max(isle.r, isle.end) : 0;
-          if (off > 200)
+          if (off > 200 && far(f.at(), me()) > 200)
             return ok({
               ok: false,
               text:

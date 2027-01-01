@@ -2,6 +2,7 @@
 //   ISLENAMES.now()       the names that are seen, for whoever puts words over things: [{el, far, b: {x, y, z}}]
 //   ISLENAMES.clear()     they are written anew: an island came, went or got another name
 //   ISLENAMES.top(i)      how high over island i its name stands
+//   ISLENAMES.of(id)      what an island, or a place away from them, is called
 // For isles.js: ISLENAMES.start({A, g, el}).
 "use strict";
 const ISLENAMES = (() => {
@@ -44,6 +45,18 @@ const ISLENAMES = (() => {
     }
     return SIGNS.filter(s => s.el.style.display !== "none");
   };
+  // what a place is called, for whoever only knows its short name
+  const of = id =>
+    ({
+      below: BELOW.NAME,
+      above: ABOVE.NAME,
+      city: CITY.NAME,
+      raid: "a dragon's egg",
+      royal: "wherever the last cup is won",
+      hymn: "the end of a hymn",
+      stair: "the Long Stair",
+      dream: "a dream",
+    })[id] || (I.L.find(i => i.id === id) || { name: "an island" }).name;
   // the names are written anew: an island came, went or moved
   const clear = () => {
     for (const s of SIGNS) s.el.remove();
@@ -57,6 +70,7 @@ const ISLENAMES = (() => {
     },
     now,
     clear,
+    of,
     top,
   };
 })();

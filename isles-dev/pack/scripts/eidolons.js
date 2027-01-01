@@ -14,7 +14,6 @@ const EIDOLONS = (() => {
       land: "Change your islands: ways, plants, and the land of those you raised",
     };
   let H = null,
-    A = null,
     shown = "";
   const $ = i => document.getElementById(i),
     drivers = [],
@@ -263,7 +262,7 @@ const EIDOLONS = (() => {
       li = el(
         "li",
         now.has(id) ? "on" : "",
-        H.face(id),
+        BOOK.inTurn(id),
         el("div", "", el("b", "", title(id)), el("span", "dim", (mine(id) && !out && HARNESS.waits(id)) || state(id))),
         el(
           "div",
@@ -390,7 +389,7 @@ const EIDOLONS = (() => {
         "row",
         button("Back", () => H.show("agents")),
       ),
-      el("div", "eidolon", H.face(id, 128), el("div", "", el("h3", "", title(id)), el("p", "", state(id)))),
+      el("div", "eidolon", BOOK.inTurn(id, 128), el("div", "", el("h3", "", title(id)), el("p", "", state(id)))),
     );
     if (H.N.visiting()) {
       p.append(el("p", "dim", "You are out visiting. " + title(id) + " is at home, and so is this page."));
@@ -570,7 +569,6 @@ const EIDOLONS = (() => {
   return {
     start: h => {
       H = h;
-      A = h.api;
       HARNESS.start({
         el: h.el,
         cap: h.cap,

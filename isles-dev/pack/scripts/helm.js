@@ -15,12 +15,24 @@ const HELM = (() => {
   const TAKEN = "Whoever plays here has taken the helm.",
     CALLED = "Whoever plays here has called the boat back.";
   let H = null,
+    last = -9, // (when the player last steered themselves)
     b = null,
     way = null,
     may = null,
     end = null,
     lone = null; // {b: who has it now, x, z, yaw, isle: the id of where that is, may, who: everybody who took it since, and how each is told}
   const outside = () => !!lone && !H.g.aboard && H.g.crew.includes(lone.b);
+  // why it can't stay out alone any longer, or ""
+  const stays = () =>
+      TOGETHER.visiting()
+        ? "Whoever plays has gone to see somebody."
+        : TOGETHER.people.size
+          ? "A friend has come over, and the boat is wanted."
+          : "",
+    // the player is at the wheel of their own boat
+    captain = () => !TOGETHER.visiting() && !AWAY.on && H.g.aboard && H.g.riding === null,
+    // (they have let go of it for a moment: whoever only comes round a corner keeps it)
+    steering = () => !DECK.at && H.T - last < 3;
   const over = r => {
       const f = end;
       end = way = null;
@@ -32,13 +44,25 @@ const HELM = (() => {
     },
     // why nobody but the player can have it now
     shut = o =>
-      !(H.captain() || (outside() && lone.b === o)) || !H.g.crew.includes(o)
+      !(captain() || (outside() && lone.b === o)) || !H.g.crew.includes(o)
         ? "You are not aboard a boat that whoever plays here sails."
-        : H.busy()
-          ? "Not just now: " + H.busy() + "."
-          : H.up(o)
+        : busy()
+          ? "Not just now: " + busy() + "."
+          : up(o)
             ? "You are up in the crow's nest, and the wheel is down on deck."
             : "";
+  const shore = b => !!BOARDING.ashore(b, SHIPYARD.boat);
+  const busy = () =>
+    SAILRACE.on
+      ? "there is a race on"
+      : H.g.line && H.g.aboard
+        ? "a line is in the water, and the boat lies still for it"
+        : "";
+  const up = b => b.berth === 2 && !!H.ships[SHIPYARD.boat.kind].room;
+  const taken = b => {
+    H.log(H.name(b.name) + " took the helm.");
+    H.toast("Steer, and it is yours again.", H.name(b.name) + " takes the helm");
+  };
   return {
     start: h => (H = h),
     get b() {
@@ -74,7 +98,7 @@ const HELM = (() => {
         why = shut(o);
       if (why) return no(why);
       if (b && b !== o) return no("Somebody else has the helm.");
-      if (H.hands()) return no("Whoever plays here is steering just now. Ask, or wait until they let go.");
+      if (steering()) return no("Whoever plays here is steering just now. Ask, or wait until they let go.");
       over({ ok: false, text: "You went somewhere else instead." });
       const w = FEET.get().pilot(
         to,
@@ -84,7 +108,7 @@ const HELM = (() => {
           if (way === w) over(r);
         },
         // (alone in it: whether there is a shore to step onto, for no button of the player's says so)
-        () => (outside() && lone.b === o ? { shore: H.shore(o) } : null),
+        () => (outside() && lone.b === o ? { shore: shore(o) } : null),
       );
       if (w.no) return no(w.no);
       const first = b !== o;
@@ -92,7 +116,7 @@ const HELM = (() => {
       way = w;
       end = f;
       may = ok;
-      if (first && !outside()) H.taken(o);
+      if (first && !outside()) taken(o);
       return { ok: true, text: "You have the helm." };
     },
     leave: (o, why) => {
@@ -106,14 +130,15 @@ const HELM = (() => {
       if (!lone) return;
       // (the player got in as well: then they are aboard together, as ever)
       if (H.g.aboard) return void (lone = null);
-      const no = H.stays() || (lone.may() ? "" : "You are not allowed to steer any more.");
+      const no = stays() || (lone.may() ? "" : "You are not allowed to steer any more.");
       if (no) HELM.home(no);
     },
     mine: () => {
       if (b) drop(TAKEN);
-      H.took();
+      last = H.T;
     },
     steer: hands => {
+      if (hands) last = H.T;
       if (!b) return null;
       const why = shut(b);
       if (why || hands) {

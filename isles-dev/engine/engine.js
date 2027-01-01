@@ -664,11 +664,13 @@ const HD_MONS={};const AREAS={};
 // The HD-2D renderer of Pokemon Emerald that they come from isn't here any more, as nothing here drew with it. It is in this repository's history: this file as it was before 2026-12-31.
 // raw deflate, at once (the browser's own is a promise); n: how many bytes come out
 function hdInflate(b,n){
-  const o=new Uint8Array(n);let p=0,w=0,k=0,at=0;const bits=c=>{while(k<c){w|=(b[p++]||0)<<k;k+=8}const v=w&((1<<c)-1);w>>>=c;k-=c;return v};
-  const table=L=>{const cnt=new Uint16Array(16),off=new Uint16Array(16),sym=new Uint16Array(L.length);for(const l of L)cnt[l]++;cnt[0]=0;for(let i=1;i<16;i++)off[i]=off[i-1]+cnt[i-1];L.forEach((l,i)=>{if(l)sym[off[l]++]=i});return{cnt,sym}};
-  const get=t=>{let c=0,f=0,i=0;for(let l=1;l<16;l++){c|=bits(1);const q=t.cnt[l];if(c-q<f)return t.sym[i+c-f];i+=q;f=(f+q)<<1;c<<=1}throw new Error("deflate: a code of no table")};
+  const o=new Uint8Array(n);let p=0,w=0,k=0,at=0;const fill=()=>{while(k<=24){w|=(b[p++]||0)<<k;k+=8}},bits=c=>{if(k<c)fill();const v=w&((1<<c)-1);w>>>=c;k-=c;return v};
+  // (quick: what the next ten bits are, symbol and length at once, for hundreds of thousands of them are asked for while a page opens. Longer ones, which are rare, a bit at a time. 0: a code of more than ten, or none)
+  const table=L=>{const cnt=new Uint16Array(16),off=new Uint16Array(16),sym=new Uint16Array(L.length),quick=new Uint16Array(1024);for(const l of L)cnt[l]++;cnt[0]=0;for(let i=1;i<16;i++)off[i]=off[i-1]+cnt[i-1];L.forEach((l,i)=>{if(l)sym[off[l]++]=i});
+    for(let l=1,c=0,s=0;l<11;l++,c<<=1)for(let i=0;i<cnt[l];i++,c++,s++){let r=0;for(let q=0;q<l;q++)if(c>>q&1)r|=1<<l-1-q;for(;r<1024;r+=1<<l)quick[r]=sym[s]<<4|l}return{cnt,sym,quick}};
+  const get=t=>{if(k<15)fill();const e=t.quick[w&1023];if(e){w>>>=e&15;k-=e&15;return e>>4}let c=0,f=0,i=0;for(let l=1;l<16;l++){c|=bits(1);const q=t.cnt[l];if(c-q<f)return t.sym[i+c-f];i+=q;f=(f+q)<<1;c<<=1}throw new Error("deflate: a code of no table")};
   const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DX=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
-  for(let last=0;!last;){last=bits(1);const t=bits(2);if(t===0){w=k=0;const l=b[p]|b[p+1]<<8;p+=4;o.set(b.subarray(p,p+l),at);p+=l;at+=l;continue}
+  for(let last=0;!last;){last=bits(1);const t=bits(2);if(t===0){p-=k>>3;w=k=0;const l=b[p]|b[p+1]<<8;p+=4;o.set(b.subarray(p,p+l),at);p+=l;at+=l;continue}
     let A,B;if(t===1){const L=[];for(let i=0;i<288;i++)L.push(i<144?8:i<256?9:i<280?7:8);A=table(L);B=table(new Array(30).fill(5))}
     else{const nl=bits(5)+257,nd=bits(5)+1,nc=bits(4)+4,C=new Array(19).fill(0),L=[];for(let i=0;i<nc;i++)C[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]]=bits(3);const T=table(C);while(L.length<nl+nd){const s=get(T);if(s<16)L.push(s);else{const v=s===16?L[L.length-1]:0;let r=s===16?3+bits(2):s===17?3+bits(3):11+bits(7);while(r--)L.push(v)}}A=table(L.slice(0,nl));B=table(L.slice(nl))}
     for(;;){const s=get(A);if(s<256){o[at++]=s;continue}if(s===256)break;const l=LB[s-257]+bits(LX[s-257]),d=get(B),q=DB[d]+bits(DX[d]);for(let i=0;i<l;i++,at++)o[at]=o[at-q]}}
@@ -690,10 +692,12 @@ if(typeof HD_MONS!=="undefined")Object.assign(CM_E,{mons:HD_MONS,inflate:(b,n)=>
 const MON_M={};
 function monModel(name){
   if(MON_M[name]!==undefined)return MON_M[name];const D=CM_E.mons&&CM_E.mons[name];if(!D)return MON_M[name]=null;
-  const n=D.n,t=D.t*3,b=CM_E.inflate(Uint8Array.from(atob(D.z),c=>c.charCodeAt(0)),n*11+t*2),pos=[0,1,2].map(a=>{const o=new Float32Array(n);let v=0;for(let i=0;i<n;i++){v=(v+(b[a*2*n+i]|b[(a*2+1)*n+i]<<8))&65535;o[i]=(v<<16>>16)/32}return o}),nr=[6,7,8].map(a=>i=>(b[a*n+i]<<24>>24)/127),I=new Uint16Array(t);
+  const n=D.n,t=D.t*3,s=atob(D.z),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);const b=CM_E.inflate(u,n*11+t*2),pos=[0,1,2].map(a=>{const o=new Float32Array(n);let v=0;for(let i=0;i<n;i++){v=(v+(b[a*2*n+i]|b[(a*2+1)*n+i]<<8))&65535;o[i]=(v<<16>>16)/32}return o}),I=new Uint16Array(t);
   let top=0;for(let i=0;i<t;i++){I[i]=top-(b[n*11+i]|b[n*11+t+i]<<8);if(I[i]===top)top++}
-  const P=D.rig.map(()=>({at:new Map(),v:[],I:[]}));for(let i=0;i<t;i++){const v=I[i],q=P[b[n*10+v]];let k=q.at.get(v);if(k===undefined){k=q.v.length;q.at.set(v,k);q.v.push(v)}q.I.push(k)}
-  return MON_M[name]={D,front:pos[2].reduce((a,b)=>Math.max(a,b),0),parts:P.map(q=>{const m=q.v.length,M={p:new Float32Array(m*3),N:new Float32Array(m*3),c:new Uint8Array(m),I:Uint16Array.from(q.I),q:new Float32Array(m*4)};q.v.forEach((v,i)=>{for(let a=0;a<3;a++){M.p[i*3+a]=pos[a][v];M.N[i*3+a]=nr[a](v)}M.c[i]=b[n*9+v]});return M})}}
+  // (a corner belongs to one part. Everybody in sight is opened while the game begins: nothing is made on the way but what they are made of)
+  const at=new Int32Array(n).fill(-1),P=D.rig.map(()=>({v:[],I:[]}));for(let i=0;i<t;i++){const v=I[i],q=P[b[n*10+v]];if(at[v]<0){at[v]=q.v.length;q.v.push(v)}q.I.push(at[v])}
+  let front=0;for(const z of pos[2])if(z>front)front=z;
+  return MON_M[name]={D,front,parts:P.map(q=>{const m=q.v.length,M={p:new Float32Array(m*3),N:new Float32Array(m*3),c:new Uint8Array(m),I:Uint16Array.from(q.I),q:new Float32Array(m*4)};for(let i=0;i<m;i++){const v=q.v[i];for(let a=0;a<3;a++){M.p[i*3+a]=pos[a][v];M.N[i*3+a]=(b[(6+a)*n+v]<<24>>24)/127}M.c[i]=b[n*9+v]}return M})}}
 // 3 x 3 matrices by rows. x to its left as we look at it from the front, y up, z the way it faces
 const mm3=(a,b)=>{const o=new Array(9);for(let r=0;r<3;r++)for(let c=0;c<3;c++)o[r*3+c]=a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c];return o},mv3=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
 const rx3=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c]},ry3=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c]},rz3=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,s,c,0,0,0,1]};
@@ -1029,6 +1033,8 @@ const ACTS={
     a={arm:[.5,0,s*.2],elbow:[-.04,0,0],leg:[.06,0,s*.02],shin:[.04,0,0],foot:[.95,0,0],head:[-.2,0,0],fingers:[0,0,0]}[r],b={arm:[-.35,0,s*1.15],elbow:[-.7,0,s*.3],leg:[-1.05+s*.18,0,s*.08],shin:[1.35,0,0],foot:[.3,0,0],head:[.12,0,0],fingers:[0,0,s*.2]}[r];return w.dive?mix3(mix3(m,a,Math.max(0,w.dive)),b,Math.max(0,-w.dive)):m}},
   helm:{root:t=>[[.03+.01*Math.sin(t*1.5),0,.03*Math.sin(t*.8)],[0,0,0]],joint:(r,s,t)=>r==="arm"?[-1.15+s*.16*Math.sin(t*.8),0,-s*.1]:r==="elbow"?[-.3,0,-s*.1]:r==="head"?[0,.22*Math.sin(t*.4),0]:null},
   bench:{root:t=>[[-.02+.012*Math.sin(t*1.6),0,0],[0,-.46,0]],joint:(r,s,t)=>r==="leg"?[-1.42,s*.06,0]:r==="shin"?[1.4,0,0]:r==="foot"?[.02,0,0]:r==="arm"?[-.55,0,-s*.12]:r==="elbow"?[-.5,0,-s*.15]:r==="head"?[.02+.02*Math.sin(t*1.6),.28*Math.sin(t*.45),.04*Math.sin(t*.7)]:null},
+  // on a bicycle: w.pedal is how far round the crank is (0: the left foot on top), w.tr how he turns. His feet go round with it (stand), and his hands are where whoever has the bicycle says (b.touch)
+  bike:{root:(t,w)=>[[.07+.02*Math.sin((w.pedal||0)*2),0,.05*Math.sin(w.pedal||0)],[0,0,0]],stand:(t,s,w)=>{const u=(w.pedal||0)+(s>0?0:Math.PI);return[0,.217*(1+Math.cos(u)),.03+.217*Math.sin(u)]},joint:(r,s,t,p,W,w)=>{const u=(w.pedal||0)+(s>0?0:Math.PI),c=.5+.5*Math.cos(u);return r==="leg"?[-.25-.75*c-.2*Math.sin(u),0,0]:r==="shin"?[.3+1.2*c,0,0]:r==="foot"?[-.1-.3*c,0,0]:r==="arm"?[-.75,0,0]:r==="elbow"?[-.45,0,0]:r==="head"?[-.05,.35*(w.tr||0),0]:null}},
   // on a swing: w.lean how he works at it, 1 lying back with his legs thrown out, -1 sat up with his feet under him; w.low: how far the seat is tipped, for his head stays level
   swing:{root:(t,w)=>[[-.02-.27*w.lean,0,0],[0,-.46,0]],joint:(r,s,t,p,W,w)=>r==="leg"?[-1.42-.2*w.lean,s*.05,0]:r==="shin"?[1.2-1.15*w.lean,0,0]:r==="foot"?[.12+.3*w.lean,0,0]:r==="arm"?[-1.1,0,s*.12]:r==="elbow"?[-.9,0,0]:r==="head"?[.3*w.lean-.6*w.low,.1*Math.sin(t*.45),0]:r==="fingers"?[0,0,-s*1]:null},
   throw:{root:t=>[[-.12,-.42,.04],[0,0,0]],joint:(r,s,t)=>r==="arm"?s>0?[-2.75,0,.5]:[-1.1,0,-.1]:r==="elbow"?s>0?[-1.15,0,.1]:[-.2,0,0]:r==="head"?[-.04,.3,0]:r==="fingers"?[0,0,-s*.9]:null}, // (wound back; letting go of it is the throw)
@@ -1165,7 +1171,7 @@ const b3={
   sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],mix:(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),
   dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len:a=>Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]),norm:a=>{const l=Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},
   clamp:(v,a=0,b=1)=>v<a?a:v>b?b:v,smooth:(a,b,v)=>{const t=v<=a?0:v>=b?1:(v-a)/(b-a);return t*t*(3-2*t)},
-  rnd:seed=>{let s=seed>>>0||1;return()=>{s=Math.imul(s^s>>>15,2246822519);s=Math.imul(s^s>>>13,3266489917);s^=s>>>16;return(s>>>0)/4294967296}},
+  rnd:seed=>{let s=seed>>>0||1;const r=()=>{s=Math.imul(s^s>>>15,2246822519);s=Math.imul(s^s>>>13,3266489917);s^=s>>>16;return(s>>>0)/4294967296};r.at=v=>v===undefined?s>>>0:s=v;/* (how far it has come, and to go on from there) */return r},
   // 4 x 4 matrices by columns, as WebGL takes them
   mm:(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o},
   persp:(fov,asp,n,f)=>{const t=1/Math.tan(fov/2),o=new Float32Array(16);o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o},
@@ -1283,13 +1289,13 @@ float netOn(vec3 p,vec3 n){return uSea.x<.5||p.y>uSea.y?0.:web(above(p),uTime)*e
 vec3 fogged(vec3 c,vec3 p){if(uSea.x>.5)return sunk(c,p);float d=length(p-uEye),f=clamp((d-uFog.x)/(uFog.y-uFog.x),0.,1.);f=f*f*uFog.z;f=max(f,uFog.w*clamp(1.-p.y/14.,0.,1.)*clamp(d/160.,0.,1.));vec3 hz=uFogC;if(uLook2.x>0.){float w=max(0.,dot(normalize(p-uEye),normalize(uSun)));hz+=uSunC*uLook2.x*(pow(w,5.)*.34+pow(w,40.)*.4);}return mix(c,hz,clamp(f,0.,1.));}`; // (uLook2, S.look: how much the sun shines in the haze, how bright an edge it draws on whoever stands before it, how much more what glows glows)
 // Two sides of one sheet (a leaf, a flag, a tent's cloth, a plank of no thickness) lie nearer to one another than the depth of a picture can tell, and showed by turns. The side that looks away from the camera is held back a little, more the further off it is, so that the other always wins. n: which way it looks, w: where it is
 const B3_BACK=`vec4 held(mat4 V,vec3 w,vec3 n,vec3 eye){vec4 p=V*vec4(w,1.);vec3 d=w-eye;if(dot(n,d)>0.){float l=length(d);vec4 z=V*vec4(w+d/max(l,1.)*(.08+l*.0012),1.);p.z=z.z/z.w*p.w;}return p;}`;
-// The swell, the same as in packs/isles/world/sea/sea.js: uSw: the middle of it, how far it reaches, how high it goes (0: there is none); uCalmT: how far any place is from the still water about the islands, uCalmE: how far that goes each way. Past them the net of water is drawn, within them and further off the flat sheet
+// (uCalmT says highp itself: it is in both halves of a program, and in the upper one a picture is lowp unless told otherwise. Some drivers refuse the two together) The swell, the same as in packs/isles/world/sea/sea.js: uSw: the middle of it, how far it reaches, how high it goes (0: there is none); uCalmT: how far any place is from the still water about the islands, uCalmE: how far that goes each way. Past them the net of water is drawn, within them and further off the flat sheet
 // S.hulls: ships with a deck, up to two: {M: as they are drawn, long, beam}. Between their planks and over the boards of the deck there is no sea, however high a wave goes by: the shape is that of ship() in tools/blender/animals.py, and p is put into the ship's own measure for it. Of each: her up and her ahead, which do that, and [long, beam, how far off across her]; what is across follows from the two. (Few rows, and on purpose: a card need have no more than 224 in all, and the world's own shader has about 216)
 const B3_ABOARD=`uniform vec4 uHull[6];
 bool aboard(vec3 p){for(int i=0;i<2;i++){vec4 b=uHull[i*3],c=uHull[i*3+1],h=uHull[i*3+2];if(h.x<=0.)break;float x=abs(dot(cross(b.xyz,c.xyz),p)/length(b.xyz)+h.z),u=dot(b.xyz,p)+b.w,y=-dot(c.xyz,p)-c.w;if(u<6.8||u>40.||x>h.y*1.1||abs(y)>h.x*.54)continue;
  float t=y/h.x+.54,s=0.;for(int j=0;j<2;j++){float q=clamp(1.-t,0.,1.),top=14.2+5.5*q*q*q+7.6*clamp((y-.19*h.x+3.)/5.,0.,1.),low=.4+7.5*q*q*q*q*q;s=pow(clamp((top-u)/(top-low),0.,1.),1.613);t=y/h.x+.54-9.*pow(q,7.)*pow(s,1.4)/h.x;}
  if(t<=0.)continue;if(x<sqrt(max(0.,1.-s*s))*(1.+.12*s)*h.y*pow(sin(3.14159*min(1.,t*.655)),.6)*(1.-.4*max(0.,t-.6))-.5)return true;}return false;}`;
-const B3_SWELL=`uniform vec4 uSw,uHeave[5];uniform float uSwT,uCalmE,uHeaveN;uniform sampler2D uCalmT;
+const B3_SWELL=`uniform vec4 uSw,uHeave[5];uniform float uSwT,uCalmE,uHeaveN;uniform highp sampler2D uCalmT;
 // rings that run out from where something large went in or came up: the middle of each, how far out it is, how high it stands
 float heave(vec2 p){float y=0.;for(int i=0;i<5;i++){if(float(i)>=uHeaveN)break;float d=(distance(p,uHeave[i].xy)-uHeave[i].z)/(9.+uHeave[i].z*.03);y+=uHeave[i].w*(exp(-d*d)-.45*exp(-(d+1.7)*(d+1.7)));}return y;}
 float opened(vec2 p){return texture(uCalmT,p/uCalmE*.5+.5).r*180.-20.;}
@@ -1770,10 +1776,10 @@ function b3Skin(D,V,H=[]){const n=V.length/9,S=new Float32Array(n*2),J=[];D.rig.
 const B3_SELF=typeof document!=="undefined"&&document.currentScript;
 const B3_ASIDE=(()=>{let W=null,live=false,dead=typeof Worker==="undefined"||!B3_SELF,F=new Map();
   const work=`onmessage=e=>{const [n,D,f,s]=e.data;let g=null;try{HD_MONS[n]=D;if(f)MON_FACE[n]=f;if(s)MON_STANCE[n]=s;delete MON_M[n];g=b3MonMesh(n);if(g){g.lods=[b3Coarse(g),b3Coarse(g,130,.75),b3Coarse(g,34,.75),b3Coarse(g,18,.6)];g.D=null}}catch(x){g=null}delete MON_M[n];delete HD_MONS[n];const T=g?[g.V,g.I,g.S,...g.lods].filter(Boolean).map(a=>a.buffer):[];postMessage([n,g],[...new Set(T)])};postMessage(["ready"])`;
-  const start=()=>{try{const t=B3_SELF.src?"importScripts("+JSON.stringify(B3_SELF.src)+");":B3_SELF.textContent;const u=URL.createObjectURL(new Blob([t+"\n;\n"+work],{type:"text/javascript"}));W=new Worker(u);W.onerror=e=>{dead=true;F.forEach((v,n)=>F.set(n,null));if(e.preventDefault)e.preventDefault()};W.onmessage=e=>{const [n,g]=e.data;if(n==="ready")live=true;else{if(g)g.D=B3_E.monModel(n).D;F.set(n,g)}}}catch(x){dead=true}};
+  const start=()=>{try{const t=B3_SELF.src?"importScripts("+JSON.stringify(B3_SELF.src)+");":B3_SELF.textContent;const u=URL.createObjectURL(new Blob([((document.getElementById("older")||{}).textContent||"")+"\n;\n"+t+"\n;\n"+work],{type:"text/javascript"}));W=new Worker(u);W.onerror=e=>{dead=true;F.forEach((v,n)=>F.set(n,null));if(e.preventDefault)e.preventDefault()};W.onmessage=e=>{const [n,g]=e.data;if(n==="ready")live=true;else{if(g)g.D=B3_E.monModel(n).D;F.set(n,g)}}}catch(x){dead=true}};
   return{
     // undefined: there is no asking; 0: it is being made; null: it couldn't be; otherwise the body
-    ask:n=>{if(dead)return undefined;if(!W)start();if(dead||!live)return undefined;if(F.has(n)){const g=F.get(n);if(g===0)return 0;F.delete(n);return g}const D=typeof HD_MONS!=="undefined"&&HD_MONS[n];if(!D)return undefined;try{W.postMessage([n,D,MON_FACE[n],MON_STANCE[n]])}catch(x){return undefined}F.set(n,0);return 0},forget:n=>F.delete(n)}})();
+    ask:n=>{if(dead||globalThis.ISLES_KEEPS?.body?.has(n))return undefined;if(!W)start();if(dead||!live)return undefined;if(F.has(n)){const g=F.get(n);if(g===0)return 0;F.delete(n);return g}const D=typeof HD_MONS!=="undefined"&&HD_MONS[n];if(!D)return undefined;try{W.postMessage([n,D,MON_FACE[n],MON_STANCE[n]])}catch(x){return undefined}F.set(n,0);return 0},forget:n=>F.delete(n)}})();
 // the same body with fewer triangles, for its shadow, its ghost and whoever is far off: corners of one part and colour that lie in one small cell become one of them. Only the skin, never the face. Its own corners are used again, so it costs an index and nothing more
 function b3Coarse(g,cells=62,most=.7){if(g.card||!g.V||!(g.nBase>9000))return null;const V=g.V,I=g.I,at=new Map(),rep=new Int32Array(V.length/9).fill(-1),c=(g.hi-(g.lo||0))/cells,out=[];const cell=o=>((V[o+6]*2048+Math.round(V[o]/c)+1024)*2048+Math.round(V[o+1]/c)+1024)*2048+Math.round(V[o+2]/c)+1024;
   // (where two colours meet, each has a corner of its own in the same place. In a cell with such places all its colours go to one and the same of them, or the skin would tear along every line between two colours)
@@ -1942,7 +1948,10 @@ precision highp float;in vec2 vU;uniform sampler2D uT;uniform mat3 uR;uniform ve
   // a creature's model that nobody will ask for again (one that is still being made, a step ago)
   const forget=name=>{B3_ASIDE.forget(name);const m=mons.get(name);mons.delete(name);if(!m)return;gl.bindVertexArray(m.v);const L=[gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING),...[0,3].map(i=>gl.getVertexAttrib(i,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING))];gl.bindVertexArray(null);gl.deleteVertexArray(m.v);for(const b of L)if(b)gl.deleteBuffer(b)};
   const put3=g=>{const v=gl.createVertexArray();gl.bindVertexArray(v);const b=buf(g.V);[[0,3,0],[1,3,12],[2,3,24]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o)});buf(g.I,gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);const m=Object.assign(g,{v,b});m.V=m.I=null;return m};
-  const mons=new Map(),has=n=>mons.has(n),cards=new Map(),mon=(name,made)=>{let m=mons.get(name);if(m===undefined){const g=made?made:name[0]==="#"?cards.has(name)?b3CardMesh(...cards.get(name)):null:b3MonMesh(name);if(!g)m=null;else{const v=gl.createVertexArray();gl.bindVertexArray(v);const b=buf(g.V);[[0,3,0],[1,3,12],[2,3,24]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o)});if(g.S&&g.S.some(v=>v)){buf(g.S);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.FLOAT,false,8,0)}let I1=g.I;const lay=q=>{if(!q)return null;const at=I1.length,I2=new Uint32Array(at+q.length);I2.set(I1);I2.set(q,at);I1=I2;return[at,I2.length]};const [q0,q1,q2,q3]=g.lods||[b3Coarse(g),b3Coarse(g,130,.75),b3Coarse(g,34,.75),b3Coarse(g,18,.6)];g.few=lay(q0);g.some=lay(q1);g.least=lay(q2);g.speck=lay(q3); /* (for whoever is far, for whoever stands about, for a shadow, for whoever is no higher than two dozen dots) */buf(I1,gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);m=Object.assign(g,{v,b});m.V=m.I=m.S=null}mons.set(name,m)}return m};
+  const mons=new Map(),has=n=>mons.has(n),cards=new Map(),mon=(name,made)=>{let m=mons.get(name);
+    // (KEEP: a test whose page paints nothing takes what was noted of a body that another page made, tests/kept.js. No player has it)
+    const KEEP=m===undefined&&name[0]!=="#"&&globalThis.ISLES_KEEPS?.body,had=KEEP&&!made&&KEEP.get(name);if(had){const D=B3_E.monModel(name).D;b3Talks(D);b3Halves(D);mons.set(name,m=Object.assign(had,{D,v:gl.createVertexArray(),b:null}))}
+    if(m===undefined){const g=made?made:name[0]==="#"?cards.has(name)?b3CardMesh(...cards.get(name)):null:b3MonMesh(name);if(!g)m=null;else{const v=gl.createVertexArray();gl.bindVertexArray(v);const b=buf(g.V);[[0,3,0],[1,3,12],[2,3,24]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o)});if(g.S&&g.S.some(v=>v)){buf(g.S);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.FLOAT,false,8,0)}let I1=g.I;const lay=q=>{if(!q)return null;const at=I1.length,I2=new Uint32Array(at+q.length);I2.set(I1);I2.set(q,at);I1=I2;return[at,I2.length]};const [q0,q1,q2,q3]=g.lods||[b3Coarse(g),b3Coarse(g,130,.75),b3Coarse(g,34,.75),b3Coarse(g,18,.6)];g.few=lay(q0);g.some=lay(q1);g.least=lay(q2);g.speck=lay(q3); /* (for whoever is far, for whoever stands about, for a shadow, for whoever is no higher than two dozen dots) */buf(I1,gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);m=Object.assign(g,{v,b});m.V=m.I=m.S=null;if(KEEP)KEEP.put(name,m)}mons.set(name,m)}return m};
   const tex=(w,h,ifmt,fmt,type,filt=gl.LINEAR,data=null)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,ifmt,w,h,0,fmt,type,data);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,filt],[gl.TEXTURE_MAG_FILTER,filt],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
   const fbo=(c,d)=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);if(c)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,c,0);if(d)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,d,0);return f};
   // the pictures of S.sprites, all in one sheet: laid in rows as they come, and the sheet begun again when it is full
@@ -2004,7 +2013,8 @@ precision highp float;in vec2 vU;uniform sampler2D uT;uniform mat3 uR;uniform ve
   // the effects' little pictures: a square drawn many times over
   const qv=gl.createVertexArray();gl.bindVertexArray(qv);buf(new Float32Array([-1,-1,1,-1,-1,1,1,1]));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);const MAXP=4096,ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferData(gl.ARRAY_BUFFER,MAXP*64,gl.DYNAMIC_DRAW);[1,2,3,4].forEach((l,i)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,64,i*16);gl.vertexAttribDivisor(l,1)});gl.bindVertexArray(null);
   const pt=new Float32Array(MAXP*16);
-  const pals=new Map(),palOf=(key,rows,D)=>{let t=pals.get(key);if(!t){const px=new Uint8Array(4*40*4);rows.forEach((r,i)=>r.forEach((c,j)=>{px.set([c&255,c>>8&255,c>>16&255,D&&D.glow&&D.glow.includes(i)?96:D&&D.lined&&D.lined.includes(i)?204:255],(i*4+j)*4)}));t=tex(4,40,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.NEAREST,px);if(pals.size>60){for(const q of pals.values())gl.deleteTexture(q);pals.clear()}pals.set(key,t)}return t};
+  // (a row for each colour: one's head on another's body has the colours of both, which can be more than forty)
+  const pals=new Map(),palOf=(key,rows,D)=>{let t=pals.get(key);if(!t){const tall=Math.max(40,rows.length),px=new Uint8Array(4*tall*4);rows.forEach((r,i)=>r.forEach((c,j)=>{px.set([c&255,c>>8&255,c>>16&255,D&&D.glow&&D.glow.includes(i)?96:D&&D.lined&&D.lined.includes(i)?204:255],(i*4+j)*4)}));t=tex(4,tall,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.NEAREST,px);if(pals.size>60){for(const q of pals.values())gl.deleteTexture(q);pals.clear()}pals.set(key,t)}return t};
   // the models of the overworld: props [[role, x, y, z, size, yaw, {q: the model opened by hdBuiltOpen, art: {w, h, pix}, sway, foot}]] gathered by model and picture
   const pms=new Map(),parts=props=>{const G=new Map();for(const [role,x,y,z,s,yaw,it] of props){let g=G.get(it);if(!g)G.set(it,g=[]);g.push(x,y,z,s,yaw,b3Foot(it.q)*s)}const out=[];for(const [it,d] of G){let v=pms.get(it.q);if(!v){const a=buf(new Uint8Array(it.q.V.buffer,it.q.V.byteOffset,it.q.V.byteLength)),e=buf(it.q.I,gl.ELEMENT_ARRAY_BUFFER);let wide=0;for(let i=0;i<it.q.V.byteLength;i+=16)wide=Math.max(wide,Math.hypot(it.q.V.getInt16(i,true),it.q.V.getInt16(i+4,true))/32);v={a,e,n:it.q.I.length,wide};pms.set(it.q,v)}
       const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,v.a);[[0,3,gl.SHORT,false,0],[1,3,gl.BYTE,true,6],[2,1,gl.UNSIGNED_BYTE,true,9],[3,2,gl.SHORT,false,10],[4,1,gl.UNSIGNED_BYTE,false,14]].forEach(([l,n,t,nm,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,t,nm,16,o)});gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,v.e);const ib2=buf(new Float32Array(d));gl.enableVertexAttribArray(5);gl.vertexAttribPointer(5,4,gl.FLOAT,false,24,0);gl.vertexAttribDivisor(5,1);gl.enableVertexAttribArray(6);gl.vertexAttribPointer(6,2,gl.FLOAT,false,24,16);gl.vertexAttribDivisor(6,1);gl.bindVertexArray(null);
@@ -2228,12 +2238,21 @@ const B3CloudShapes=(()=>{
   const T=(1+Math.sqrt(5))/2,V0=[[-1,T,0],[1,T,0],[-1,-T,0],[1,-T,0],[0,-1,T],[0,1,T],[0,-1,-T],[0,1,-T],[T,0,-1],[T,0,1],[-T,0,-1],[-T,0,1]].map(b3.norm),F0=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
   const ico=n=>{let V=V0.slice(),F=F0;for(let s=0;s<n;s++){const M=new Map(),mid=(a,b)=>{const k=a<b?a+"_"+b:b+"_"+a;if(!M.has(k)){M.set(k,V.length);V.push(b3.norm(b3.add(V[a],V[b])))}return M.get(k)},G=[];for(const [a,b,c] of F){const x=mid(a,b),y=mid(b,c),z=mid(c,a);G.push([a,x,z],[b,y,x],[c,z,y],[x,y,z])}F=G}return{V,F}},ICO=[ico(1),ico(2)];
   // B: [x, y, z, r, how far it is pressed flat]; floor: nothing hangs lower
-  const heap=(B,floor=-.04)=>{const d=[],idx=[];for(const [x,y,z,r,sq=1] of B){const {V,F}=ICO[r>.13?1:0],n0=d.length/7,by=B.filter(o=>Math.hypot(o[0]-x,o[1]-y,o[2]-z)<r*1.12+o[3]*1.24+(y-r<floor?floor-y+r:0)); /* (only those near enough to touch it) */for(const v of V){const b=1+.07*Math.sin(v[0]*7+x*31)*Math.sin(v[1]*8+y*17+1)*Math.sin(v[2]*7+z*23+2),p=[x+v[0]*r*b,y+v[1]*r*sq*b,z+v[2]*r*b];let n=v.slice(),deep=0,under=0;
-        if(p[1]<floor){p[1]=floor+(p[1]-floor)*.12;under=1}
-        for(const [a,c,e,q,s2=1] of by){const l=Math.hypot(p[0]-a,(p[1]-c)/s2,p[2]-e)/q;if(l<1.22&&!(a===x&&c===y&&e===z))deep+=1.22-l}
-        const out=b3.norm([p[0]*.8,p[1]+.05,p[2]*.8]);n=b3.norm(b3.add(b3.mul(n,.68),b3.mul(out,.42)));if(under)n=b3.norm([p[0]*.5,-1,p[2]*.5]); /* (balls that are cut off at one height lie in one another there: they must look the same) */d.push(...p,...n,under?.5:Math.max(0,1-deep*.85))}
-      for(const [a,b,c] of F){const inside=[a,b,c].every(i=>{const o=(n0+i)*7,P=[d[o],d[o+1],d[o+2]];return P[1]>floor+.004&&by.some(([e,f,g,q,s2=1])=>!(e===x&&f===y&&g===z)&&Math.hypot(P[0]-e,(P[1]-f)/s2,P[2]-g)<q*.9)});if(!inside)idx.push(n0+a,n0+b,n0+c)}}
-    return{d:new Float32Array(d),i:new Uint16Array(idx)}};
+  // (tens of thousands of corners are asked about all the balls around them while the game opens: nothing is made on the way but what goes in)
+  const heap=(B,floor=-.04)=>{let nv=0,nf=0;const S=B.map(b=>ICO[b[3]>.13?1:0]);for(const s of S){nv+=s.V.length;nf+=s.F.length}const d=new Float32Array(nv*7),P=new Float64Array(nv*3),idx=new Uint16Array(nf*3);let n0=0,ni=0;
+    B.forEach((ball,at)=>{const [x,y,z,r,sq=1]=ball,{V,F}=S[at],by=[],low=y-r<floor?floor-y+r:0;
+      for(const o of B){const a=o[0]-x,b=o[1]-y,c=o[2]-z,l=r*1.12+o[3]*1.24+low;if(a*a+b*b+c*c<l*l&&!(o[0]===x&&o[1]===y&&o[2]===z))by.push(o[0],o[1],o[2],o[3],o[4]===undefined?1:o[4])} /* (only those near enough to touch it) */
+      for(let i=0;i<V.length;i++){const v=V[i],b=1+.07*Math.sin(v[0]*7+x*31)*Math.sin(v[1]*8+y*17+1)*Math.sin(v[2]*7+z*23+2),p0=x+v[0]*r*b,p2=z+v[2]*r*b;let p1=y+v[1]*r*sq*b,deep=0,under=0;
+        if(p1<floor){p1=floor+(p1-floor)*.12;under=1}
+        const o=(n0+i)*7;P[(n0+i)*3]=p0;P[(n0+i)*3+1]=p1;P[(n0+i)*3+2]=p2;d[o]=p0;d[o+1]=p1;d[o+2]=p2;
+        /* (balls that are cut off at one height lie in one another there: they must look the same) */
+        if(under){const n=b3.norm([p0*.5,-1,p2*.5]);d[o+3]=n[0];d[o+4]=n[1];d[o+5]=n[2];d[o+6]=.5;continue}
+        for(let k=0;k<by.length;k+=5){const a=p0-by[k],c=(p1-by[k+1])/by[k+4],e=p2-by[k+2],l=Math.sqrt(a*a+c*c+e*e)/by[k+3];if(l<1.22)deep+=1.22-l}
+        const u=b3.norm([p0*.8,p1+.05,p2*.8]),n=b3.norm([v[0]*.68+u[0]*.42,v[1]*.68+u[1]*.42,v[2]*.68+u[2]*.42]);d[o+3]=n[0];d[o+4]=n[1];d[o+5]=n[2];d[o+6]=Math.max(0,1-deep*.85)}
+      const hid=i=>{const o=(n0+i)*3,p1=P[o+1];if(!(p1>floor+.004))return false;for(let k=0;k<by.length;k+=5){const a=P[o]-by[k],c=(p1-by[k+1])/by[k+4],e=P[o+2]-by[k+2],q=by[k+3]*.9;if(a*a+c*c+e*e<q*q)return true}return false},H=V.map((v,i)=>hid(i));
+      for(const [a,b,c] of F)if(!(H[a]&&H[b]&&H[c])){idx[ni++]=n0+a;idx[ni++]=n0+b;idx[ni++]=n0+c}
+      n0+=V.length});
+    return{d,i:idx.slice(0,ni)}};
   // (fair weather: a few large masses that lean on one another, longer than they are high, a flat shelf under them, and a tail where the wind takes it)
   const fair=(seed,long,tall)=>{const r=b3.rnd(seed),B=[];const n=3+(r()*2|0),top=r()*n|0;for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,k=i===top?1:.55+.25*r(),q=(.25+.08*r())*(.6+.4*k);B.push([u*.52*long,.20*k*tall+.02,(r()-.5)*.26,q*1.15,.74+.2*k]);B.push([u*.52*long+.10,(.20*k+.24*k)*tall,(r()-.5)*.18,q*.86*k,.80]);if(i===top)B.push([u*.52*long+.20,.62*tall,(r()-.5)*.1,q*.62,.7])}
     for(let i=0;i<9;i++){const u=i/8*2-1;B.push([u*.80*long,.03+.02*r(),(r()-.5)*.34,.15+.07*r()-.05*u*u,.42])}
@@ -3922,7 +3941,7 @@ bootTrace?.watchWebGL(cv);bootTrace?.begin("area.webgl");const PHONE=typeof HAND
 // the browser may take the picture away: a graphics card that starts anew, or too many pages that draw. Nothing that is drawn after that is seen, and all that was laid on the card is gone, so it doesn't come back by itself. A game can say what to do (G.lost)
 cv.addEventListener("webglcontextlost",()=>{if(G&&G.lost)G.lost();else{$("sorry").textContent="The browser has stopped drawing this page. Load it again.";$("sorry").hidden=false}});
 // how high each stands: ten units are a metre (a person: about 17). The largest are kept a little under their real height, or there would be no room for anybody else; who is not here gets 11
-const TALL={fox:7,bear:15,stag:20,owl:6,rook:17,mallard:5,penguin:8,elephant:32,furry:15,horror:24,angel:26,duke:20,bobobson:14,rince:19,slowbrow:14,vroku:17,wingnut:15,cog:13,dragon:36,trex:40,triceratops:27,stegosaurus:32,brachiosaurus:64,velociraptor:9,frog:5,capybara:7.5,hedgehog:5,tortoise:8,flamingo:13,panda:8,yeti:25,mossy:13,nettle:13,bill:17.5,peep:5.5,mudge:13.5,yuki:15.5,bjorn:19,cinder:12.5,lumi:15,coco:12,thistle:14,wisp:15,storm:18,echo:15.5,juniper:17,basalt:22,knight:20,hern:20.5,tico:14,mort:19,sol:18,pip:9.5,tyto:15,rivet:15,kullt:19.3,kullt_socks:19.3,kicks:3};
+const TALL={fox:7,bear:15,stag:20,owl:6,rook:17,mallard:5,penguin:8,elephant:32,furry:15,horror:24,angel:26,duke:20,bobobson:14,rince:19,slowbrow:14,vroku:17,wingnut:15,cog:13,dragon:36,trex:40,triceratops:27,stegosaurus:32,brachiosaurus:64,velociraptor:9,frog:5,capybara:7.5,hedgehog:5,tortoise:8,flamingo:13,panda:8,yeti:25,mossy:13,nettle:13,bill:17.5,chick:5.5,mudge:13.5,yuki:15.5,bjorn:19,cinder:12.5,lumi:15,coco:12,thistle:14,wisp:15,storm:18,echo:15.5,juniper:17,basalt:22,knight:20,hern:20.5,tico:14,mort:19,sol:18,pip:9.5,tyto:15,rivet:15,kullt:19.3,kullt_socks:19.3,kicks:3};
 // ---- a model, measured once
 const COL=new Map();let bootModels=0;let rom=null,speciesOf={};
 const coloursOf=n=>HD_MONS[n].pal?HD_MONS[n].pal.map(c=>parseInt(c.slice(5,7)+c.slice(3,5)+c.slice(1,3),16)):rom&&speciesOf[n]?emMonPalette(rom,speciesOf[n]).map(q=>q[0]|q[1]<<8|q[2]<<16):null;
@@ -3944,16 +3963,18 @@ const enter=(arena,tod,hold)=>{if(hold&&st.land&&!st.made)shelf={arena:st.arena,
 // what there is to stand on, read off the arena's own triangles: for each cell of 1.5 units the heights of what faces up in it, and of any water or lava. So a pad, a deck or a lily leaf carries like the ground does, in every arena there is or will be
 // (how high anything reaches, by squares of three cells: one number to a square and no table, for every corner of the land asks)
 const crowns=(wide,L)=>{const n=Math.ceil(wide/3)+2,w=2*n+1;return{get:(k,j)=>k<-n||j<-n||k>n||j>n?0:L[(k+n)*w+j+n]/32}};
-const KEY=32768; // (so many cells across the sea can be, both ways)
 // (a.bear: somebody has worked out already which of them could, beside the page: b3Bear in src/b3dgl.js)
-const CELL=1.5,PART=64,footing=a=>{const WIDE=a.wide||112,up=new Map(),wet=new Map(),B=a.bear||b3Bear(a),P=B.P,top=crowns(WIDE,B.tops),parts=new Map(),of=(k,j)=>((k>>6)+512)*1024+(j>>6)+512;
+const CELL=1.5,PART=64,footing=a=>{const WIDE=a.wide||112,B=a.bear||b3Bear(a),P=B.P,top=crowns(WIDE,B.tops),parts=new Map(),of=(k,j)=>((k>>6)+512)*1024+(j>>6)+512;
   // Where one can stand is worked out part by part (PART cells across), the first time anybody asks about a place in it: all of it at once was a good second before the first picture. Till then only the faces are kept that could bear, by the parts they lie in
-  B.keys.forEach((q,i)=>parts.set(q,B.list.subarray(B.from[i],B.from[i+1])));let last=-1;
-  const ask=(k0,j0)=>{const q=of(k0,j0);if(q===last)return;last=q;const L=parts.get(q);if(!L)return;parts.delete(q);const K0=(k0>>6)*PART,J0=(j0>>6)*PART;
+  B.keys.forEach((q,i)=>parts.set(q,B.list.subarray(B.from[i],B.from[i+1])));
+  // (what is worked out: for each part two lists, a place in them for each of its cells, with the heights there or nothing. Everybody asks four times for every step, so the part that was asked about last lies ready)
+  const UP=new Map(),WET=new Map(),here={up:undefined,wet:undefined};let last=-1;
+  const ask=(k0,j0)=>{const q=of(k0,j0);if(q===last)return here;last=q;const L=parts.get(q);if(!L){here.up=UP.get(q);here.wet=WET.get(q);return here}parts.delete(q);const K0=(k0>>6)*PART,J0=(j0>>6)*PART,up=new Array(PART*PART),wet=new Array(PART*PART);let any=false,sea=false;
     for(const t of L){const T=t<0?wet:up,o=(t<0?-t-1:t)*9,ax=P[o],ay=P[o+1],az=P[o+2],bx=P[o+3],by=P[o+4],bz=P[o+5],cx=P[o+6],cy=P[o+7],cz=P[o+8],d=bx*cz-cx*bz,x0=Math.max(-WIDE,K0,Math.floor(Math.min(ax,ax+bx,ax+cx)/CELL)),x1=Math.min(WIDE,K0+PART-1,Math.ceil(Math.max(ax,ax+bx,ax+cx)/CELL)),z0=Math.max(-WIDE,J0,Math.floor(Math.min(az,az+bz,az+cz)/CELL)),z1=Math.min(WIDE,J0+PART-1,Math.ceil(Math.max(az,az+bz,az+cz)/CELL));
-      for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const px=k*CELL-ax,pz=j*CELL-az,s=(px*cz-cx*pz)/d,t2=(bx*pz-px*bz)/d;if(s<-.001||t2<-.001||s+t2>1.001)continue;const y=ay+s*by+t2*cy,key=k*KEY+j;let M=T.get(key);if(!M)T.set(key,M=[]);M.push(y)}}};
-  return{up,wet,top,ask}};
-const at1=(k,j,from)=>{const up=from+(st.land.wide?4.6:2.6);st.foot.ask(k,j);const key=k*KEY+j,L=st.foot.up.get(key),w=st.foot.wet.get(key);let y=-99;if(L)for(const h of L)if(h<=up&&h>y)y=h;if(w)for(const h of w)if(h<=up&&h>y+.4)return-99;return y};
+      for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const px=k*CELL-ax,pz=j*CELL-az,s=(px*cz-cx*pz)/d,t2=(bx*pz-px*bz)/d;if(s<-.001||t2<-.001||s+t2>1.001)continue;const y=ay+s*by+t2*cy,at=(j-J0)*PART+k-K0;(T[at]||(T[at]=[])).push(y);if(t<0)sea=true;else any=true}}
+    if(any)UP.set(q,up);if(sea)WET.set(q,wet);here.up=any?up:undefined;here.wet=sea?wet:undefined;return here};
+  return{top,ask}};
+const at1=(k,j,from)=>{const up=from+(st.land.wide?4.6:2.6),q=st.foot.ask(k,j),at=(j&PART-1)*PART+(k&PART-1),L=q.up&&q.up[at],w=q.wet&&q.wet[at];let y=-99;if(L)for(const h of L)if(h<=up&&h>y)y=h;if(w)for(const h of w)if(h<=up&&h>y+.4)return-99;return y};
 // the height of the ground under a place for whoever stands at `from` (he steps up 2.6 at most), or for one who comes from nowhere or out of the air, if it isn't said; -99: nothing that bears
 const ground=(x,z,from)=>{if(from===undefined){const y=ground(x,z,10);return y<-90&&st.land.wide?ground(x,z,st.land.tall||22):y} // (a hill may be higher than that)
   const u=x/CELL,v=z/CELL,k=Math.floor(u),j=Math.floor(v),a=u-k,b=v-j,H=[at1(k,j,from),at1(k+1,j,from),at1(k,j+1,from),at1(k+1,j+1,from)],n=H[(a>.5?1:0)+(b>.5?2:0)];if(n<-90)return-99;const q=H.map(h=>h<-90||Math.abs(h-n)>2.6?n:h);return(q[0]*(1-a)+q[1]*a)*(1-b)+(q[2]*(1-a)+q[3]*a)*b};
@@ -4303,6 +4324,42 @@ bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof
   if (!/^[A-Z][A-Z0-9_]*$/.test(name) || (0, eval)("typeof " + name) !== "undefined")
     throw new Error("a pack can't call its data " + name);
   globalThis[name] = value;
+  // (models and the shapes that come later, whichever of the two was first: whoever has had one of these models in hand has it still, and now it is whole)
+  const of = name.replace(/_Z$/, ""),
+    L = globalThis[of],
+    Z = globalThis[of + "_Z"];
+  if (L && Z) for (const k in Z) if (delete L[k].late) Object.assign(L[k], Z[k]);
+};ENGINE.rest=async (files, url) => {
+  ENGINE.due = files.length;
+  for (const f of files)
+    for (let go = 1; ; go++) {
+      const stop = new AbortController();
+      // (let go of when nothing has come for a while, and not when it takes long)
+      let quiet = setTimeout(() => stop.abort(), 20000);
+      try {
+        const r = await fetch(url(f), { signal: stop.signal });
+        if (!r.ok) throw new Error(f.path + ": " + r.status);
+        const from = r.body.getReader(),
+          text = new TextDecoder();
+        let t = "";
+        for (;;) {
+          const { done, value } = await from.read();
+          if (done) break;
+          clearTimeout(quiet);
+          quiet = setTimeout(() => stop.abort(), 20000);
+          t += text.decode(value, { stream: true });
+        }
+        const J = JSON.parse(t + text.decode());
+        ENGINE.data(J.name, J.data);
+        ENGINE.due--;
+        if (ENGINE.came) ENGINE.came(J.data);
+        break;
+      } catch (e) {
+        await new Promise(ok => setTimeout(ok, Math.min(10, go) * 700));
+      } finally {
+        clearTimeout(quiet);
+      }
+    }
 };ENGINE.run=async (at, on = () => {}, own = false) => {
   const above = !own && navigator.serviceWorker && navigator.serviceWorker.controller;
   if (
@@ -4386,7 +4443,8 @@ bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof
     if (!ENGINE.suits(P.engine, ENGINE.version))
       throw new Error(P.name + " " + P.version + " is for engine " + P.engine + ", and this is " + ENGINE.version);
     const url = f => at + f.path + "?" + f.sha256.slice(0, 12),
-      data = P.files.filter(f => f.mediaType === "application/json"),
+      data = P.files.filter(f => f.mediaType === "application/json" && !f.annotations.later),
+      later = P.files.filter(f => f.annotations.later),
       scripts = P.files
         .filter(f => f.mediaType === "text/javascript")
         .sort((a, b) => a.annotations.order - b.annotations.order),
@@ -4450,8 +4508,10 @@ bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof
     });
     ENGINE.pack = P;
     bootTrace?.begin("engine.start");
+    ENGINE.due = later.length;
     ENGINE.start();
     bootTrace?.end("engine.start");
+    ENGINE.rest(later, url);
   } finally {
     end();
   }

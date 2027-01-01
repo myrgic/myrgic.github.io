@@ -1,5 +1,6 @@
 // The book: the Journal, the bag, Create, Connect, News and Settings, and every other page. Which tab holds which page (TABS and the rest), what draws each (PAGE), and how the book opens on one.
 //   BOOK.show(id, what)          opens it there. "journal": where the Journal was left. what: which of those on that page, where one of them has a page of its own
+//   BOOK.at()                    the tab that is open, or ""
 //   BOOK.fresh()                 the button that says what is new
 //   BOOK.el(tag, class, ...what), .pic(address), .day(time), .ago(time)      pieces of a page: an element, a picture, the day in short, how long ago
 //   BOOK.inTurn(who, px)         somebody's picture, made when there is time for it: the page comes first
@@ -8,7 +9,7 @@
 //   BOOK.sight(place)            a small picture of a place
 //   BOOK.isl(L), .toAgents()     islands in words; a button to the agents
 // A new page: a line in PAGE that calls the script it is about, its title in `show`, and if it has a tab, a line in one of the lists of tabs and its sign (ui.js).
-// For isles.js: BOOK.start({api, S, settling, stir}). S is asked for each time. stir(): somebody is there, so the tour waits.
+// For isles.js: BOOK.start({api, S, settling}), and handles() once the page is there: its tabs and the way out can be pressed. S is asked for each time.
 "use strict";
 const BOOK = (() => {
   const $ = i => document.getElementById(i),
@@ -83,6 +84,7 @@ const BOOK = (() => {
     map: p => PAGES.map(p),
     errands: p => PAGES.errands(p),
     first: p => FIRST.page(p),
+    along: p => ALONG.page(p),
     fish: p => PAGES.fish(p),
     guests: p => PAGES.guests(p),
     friends: p => PAGES.friends(p),
@@ -190,7 +192,7 @@ const BOOK = (() => {
     if (!$("lost").hidden) return; // (a book would lie over the only button there is)
     // (the Journal opens where it was left)
     if (t === "journal") t = Object.hasOwn(TABS, H.S.leaf || "") ? H.S.leaf : "map";
-    H.stir();
+    QUIET.stir();
     const b = $("book"),
       tabs = $("tabs"),
       p = $("page");
@@ -251,7 +253,9 @@ const BOOK = (() => {
                                                       ? "Engram"
                                                       : t === "share"
                                                         ? SHARE.title()
-                                                        : "Settings";
+                                                        : t === "along"
+                                                          ? "Your other devices"
+                                                          : "Settings";
     tabs.replaceChildren(
       ...(BOOKS.some(q => q[t])
         ? Object.entries(BOOKS.find(q => q[t])).map(([k, word]) => {
@@ -296,6 +300,37 @@ const BOOK = (() => {
     } else if (!was) p.focus();
   };
 
+  // what the book itself can be pressed on: its tabs, the way out, and beside it. (before ui.js, whose sounds come after)
+  const handles = () => {
+    for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => show(b.dataset.tab);
+    $("shut").onclick = () => $("book").close();
+    $("book").addEventListener("close", () => {
+      if ($("page").dataset.tab === "first") FIRST.settled();
+      if ($("book").open) return;
+      SHARE.closeKey();
+      if (!PANEL.on) A.cv.focus(); // (its line has been given the keys already)
+    });
+    // the arrows go from tab to tab, and Home and End to the first and the last
+    $("tabs").addEventListener("keydown", e => {
+      const L = [...$("tabs").children],
+        i = L.indexOf(e.target),
+        to = { ArrowRight: i + 1, ArrowLeft: i - 1 + L.length, Home: 0, End: L.length - 1 }[e.key];
+      // (up and down are for the page under them, which has the keyboard from then on)
+      if (i >= 0 && /^(ArrowDown|ArrowUp|PageDown|PageUp)$/.test(e.key)) {
+        const p = $("page");
+        e.preventDefault();
+        p.focus({ preventScroll: true });
+        p.scrollBy(0, (/Down/.test(e.key) ? 1 : -1) * (/^Page/.test(e.key) ? p.clientHeight * 0.85 : 60));
+        return;
+      }
+      if (i < 0 || to === undefined) return;
+      e.preventDefault();
+      L[to % L.length].click();
+    });
+    $("book").addEventListener("click", e => {
+      if (e.target === $("book")) $("book").close();
+    });
+  };
   return {
     start(h) {
       H = h;
@@ -309,6 +344,8 @@ const BOOK = (() => {
         { passive: true },
       );
     },
+    at: () => ($("book").open ? $("page").dataset.tab : ""),
+    handles,
     show,
     fresh,
     el,

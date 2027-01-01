@@ -6,14 +6,16 @@ const PAGES = (() => {
   const W = WORDS,
     I = B3_ISLES;
   const { boat, fleet } = SHIPYARD;
-  let H, el, name, cap, adrift, homeOf, moveIn, show, HOUR, g, keep, hearts, over, pairOf, set, stuck;
+  const { hearts, pairOf } = GREETING;
+  const { HOUR } = DAYTIME;
+  let H, el, name, cap, adrift, show, g;
   // the list on the map: anywhere one has been before
   const ferry = p => {
     if (TOGETHER.on() || AWAY.on) return;
     const B = MORE.mine().been,
       L = I.L.filter(i => B[i.id] && i !== g.isle);
     if (!L.length) return;
-    const why = stuck();
+    const why = HOMEWARD.stuck();
     p.append(
       el("h3", "", "The ferry"),
       el("p", "dim", why || "It takes you anywhere you've been before, and tows your boat along."),
@@ -23,7 +25,7 @@ const PAGES = (() => {
         ...L.map(i => {
           const b = el("button", "", i.name);
           b.disabled = !!why;
-          b.onclick = () => over(i);
+          b.onclick = () => HOMEWARD.over(i);
           return b;
         }),
       ),
@@ -32,7 +34,7 @@ const PAGES = (() => {
   return {
     start: q => {
       H = q;
-      ({ el, name, cap, adrift, homeOf, moveIn, show, HOUR, g, keep, hearts, over, pairOf, set, stuck } = q);
+      ({ el, name, cap, adrift, show, g } = q);
     },
     fish: p => {
       const n = W.fish.filter(f => H.S.fish[f.id]).length;
@@ -46,7 +48,7 @@ const PAGES = (() => {
             return el(
               "div",
               "it" + (r ? "" : " no"),
-              BOOK.inTurn(f.id),
+              BOOK.inTurn(f.as || f.id),
               el("b", "", r ? f.name : "Not yet"),
               r ? f.say : null,
               r
@@ -176,7 +178,7 @@ const PAGES = (() => {
           ...Object.keys(W.names)
             .filter(n => n !== H.S.me && !W.npc.includes(n) && !MADE.knows(n))
             .map(n => {
-              const here = homeOf({ name: n }) === i,
+              const here = ABODES.of({ name: n }) === i,
                 b = el(
                   "button",
                   "it",
@@ -186,7 +188,7 @@ const PAGES = (() => {
                 );
               b.setAttribute("aria-pressed", here);
               b.onclick = () => {
-                moveIn(n, here ? null : i);
+                MAKER.moveIn(n, here ? null : i);
                 if (here) show("neighbour", i.id);
                 else document.getElementById("book").close();
               };
@@ -293,7 +295,7 @@ const PAGES = (() => {
             return el(
               "div",
               "it" + (r ? "" : " no"),
-              BOOK.inTurn(q.id),
+              BOOK.inTurn(q.as || q.id),
               el("b", "", r ? q.name : "Not yet"),
               el(
                 "span",
@@ -406,7 +408,7 @@ const PAGES = (() => {
               b.disabled = off;
               b.onclick = () => {
                 document.getElementById("book").close();
-                set(t);
+                CARRY.take(t.id, t.k);
               };
               return b;
             }),
