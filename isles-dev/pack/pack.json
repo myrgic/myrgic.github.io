@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "b4b6379"
+  "commit": "4257528"
  },
  "files": [
   {
@@ -1313,8 +1313,8 @@
   {
    "path": "scripts/held.js",
    "mediaType": "text/javascript",
-   "bytes": 19059,
-   "sha256": "30d9fd94386c18a8ace03b432c64f25e7102f145571e78da6451934914ce2df2",
+   "bytes": 19563,
+   "sha256": "87eecf8192ad032e2fffc250d4d2019fb817c6e0f242a4c837af496639342cd0",
    "annotations": {
     "order": 241
    }
@@ -1394,8 +1394,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 115246,
-   "sha256": "b677fe48e6756b3d72e25fc103a538d18282b8e2ef7b2bffd0ce7d813ad34ee3",
+   "bytes": 115362,
+   "sha256": "e7c8fafcc4341ddbd654180f1eac69800d197233400d6c5c5bdaa9dab0613949",
    "annotations": {
     "order": 309
    }
@@ -2204,8 +2204,8 @@
   {
    "path": "scripts/settings.js",
    "mediaType": "text/javascript",
-   "bytes": 26597,
-   "sha256": "30f610e18ccccc4b6708f671cb0e38806a1b0e68274859f23985270310f46636",
+   "bytes": 27661,
+   "sha256": "b8d6ecc5eb9b8887c5e7f7849a77cdce636ca1acd6e878c75d18264928731ad3",
    "annotations": {
     "order": 294
    }

@@ -2074,8 +2074,8 @@ const ISLES = (() => {
       may: on => !(g.aboard || g.line || SWIM.on || WYRM.up || (JAM.on && !HEADSET.on) || CARRY.on || STONES.on || ARCHERY.on || CHESS.on || CARDTABLE.on || PHOTO.on || BUGS.on || USES.on || TAG.on || SEEK.on || REGATTA.on || SURF.on || SLED.on || UI.titled) && (on || !A.st.me.up), // prettier-ignore
     });
     launch(OSC, { crew: () => g.crew });
-    // (full: whoever has their hands full holds nothing else)
-    launch(HELD, { toast: (t, w) => toast(t, null, w), hands: (m, side) => hands(m, side), full: () => !!g.line || JAM.on || CARRY.on || ARCHERY.on || PHOTO.on || SWIM.on }); // prettier-ignore
+    // (full: whoever has their hands full, of an oar, a wheel or a dragon say, holds nothing else)
+    launch(HELD, { toast: (t, w) => toast(t, null, w), hands: (m, side) => hands(m, side), full: () => !!g.line || (g.aboard && (!DECK.at || !!DECK.at.climb)) || g.riding !== null || WYRM.up || JAM.on || CARRY.on || ARCHERY.on || PHOTO.on || SWIM.on }); // prettier-ignore
     launch(PALMS, {
       folk: () => [...A.st.herd, ...LOCALS.bodies.values()],
       liked: b => bond(A.st.me, b, 1),

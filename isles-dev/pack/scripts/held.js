@@ -55,7 +55,7 @@ const HELD = (() => {
   };
   // Without a headset nobody says how it is held. So an arm that has nothing else to do bends, and has it before its owner and upright: a mug that hangs from a hand pours out. Where that is, or null
   const lifts = (b, side) => {
-    if (b.deck || b.oscs || (b.act && !b.stop) || (b.vrAt && b.vrAt[7]) || !b.K || !b.K.acts) return null;
+    if (b.oscs || (b.act && !b.stop) || (b.vrAt && b.vrAt[7]) || !b.K || !b.K.acts) return null;
     const I = b3Limbs(b.name),
       a = I.arms[side];
     if (!a || !a.E) return null;
@@ -66,7 +66,14 @@ const HELD = (() => {
       [x, y, d] = [a.S[0] + side * far * (0.1 + 0.14 * go), a.S[1] - far * 0.55, a.S[2] + far * (0.52 + 0.14 * go)].map(v => v * z), // prettier-ignore
       c = Math.cos(b.yaw),
       s = Math.sin(b.yaw);
-    return [b.x + c * x + s * d, b.y + (b.up || 0) + y, b.z - s * x + c * d];
+    // (on deck where he stands is said by the ship, and where a hand goes by him: grip.js, `to`)
+    const o = b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + (b.up || 0), b.z],
+      p = add(o, [c * x + s * d, y, c * d - s * x]);
+    if (!b.deck) return p;
+    const M = b.deck,
+      k = 1 / (M[0] * M[0] + M[1] * M[1] + M[2] * M[2]),
+      v = sub(p, o);
+    return { own: [0, 1, 2].map(i => (M[i * 4] * v[0] + M[i * 4 + 1] * v[1] + M[i * 4 + 2] * v[2]) * k) };
   };
   const hand = (i, side, lean = 0.12) => {
     if (i === me() && HEADSET.on) {
@@ -281,8 +288,8 @@ const HELD = (() => {
       if (q.st === "held" && !lies(q)) continue;
       if (!q.p || Math.hypot(q.p[0] - e[0], q.p[2] - e[2]) > 420) continue;
       const k = K(q);
-      // (no hands free: whatever it is stays in the pocket meanwhile)
-      if (q.st === "held" && q.i === me() && !HEADSET.on && H.full()) continue;
+      // (no hands free: whatever it is stays in the pocket meanwhile. Of a friend aboard one can't tell)
+      if (q.st === "held" && (q.i === me() ? !HEADSET.on && H.full() : (b => b && b.deck && !(b.vrAt && b.vrAt[7]))(whose(q.i)))) continue; // prettier-ignore
       const z = k.scale || 1,
         M = new Float32Array([...mul(q.R.slice(0, 3), z), 0, ...mul(q.R.slice(3, 6), z), 0, ...mul(q.R.slice(6), z), 0, ...q.p, 1]); // prettier-ignore
       if (k.draw) k.draw(q, M, s);
