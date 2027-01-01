@@ -61,8 +61,21 @@ const MOUTH = (function make() {
     CH: { f: [320, 1850, 2700], stop: 50, burst: [2300, 6000, 0.4], open: 65 },
     JH: { f: [260, 1850, 2700], stop: 45, burst: [2300, 6000, 0.28], open: 45, bar: 0.14 }, // prettier-ignore
   };
-  // how all of them go together: glide, how many steps of five thousandths of a second either way the mouth takes to get somewhere (on the whole, and for how loud the cords are); hum, hush: what the nose gives of an M, and what it takes from the mouth; touch: how long the tongue lies on the teeth before a word with a "th" in front, pop: and how it comes away
-  const WAY = { glide: 5, cords: 2, hum: 0.8, hush: 0.6, touch: 18, pop: 0.14 };
+  // how all of them go together: glide, how many steps of five thousandths of a second either way the mouth takes to get somewhere (on the whole, and for how loud the cords are); hum, hush: what the nose gives of an M, and what it takes from the mouth; unroll, out: an R, a W and a Y have no end, and a B is told from a D by how the vowel leaves it: how much of what was before is still in a vowel as it begins (and by which sound: ROLL), and for how many thousandths of a second; hiss, air, hums: how loud all that hisses is, all breath, and all M and N, beside the vowels; touch: how long the tongue lies on the teeth before a word with a "th" in front, pop: and how it comes away
+  const WAY = {
+    glide: 4,
+    cords: 2,
+    hum: 0.8,
+    hush: 0.6,
+    touch: 18,
+    pop: 0.14,
+    unroll: 0.55,
+    out: 55,
+    hiss: 2.6,
+    air: 1.6,
+    hums: 1.6,
+  };
+  const ROLL = { R: 1, RR: 0.7, W: 0.9, Y: 0.8, B: 0.7, D: 0.7, G: 0.7, M: 0.4, N: 0.4, P: 0.2, T: 0.2, K: 0.2 };
   // ---- where somebody is from: other vowels; r: an R is said though no vowel follows; flap: a T between two vowels is a soft D; bath: "can't" and "last" have the long a
   const FROM = {
     us: { r: 1, flap: 1, V: { AE: [[610, 1880, 2500], [650, 1650, 2430], 150], AO: [[680, 1050, 2550], 0, 140], OW: [[540, 1000, 2350], [410, 780, 2300], 140], AA: [[740, 1160, 2550], 0, 145] } }, // prettier-ignore
@@ -416,7 +429,7 @@ const MOUTH = (function make() {
           }
         });
       }
-      S.push({ rest: 1, phrase: pi, ms: pi === said.length - 1 ? 90 : /[.!?]/.test(P.stop) ? 300 : 150 });
+      S.push({ rest: 1, phrase: pi, ms: pi === said.length - 1 ? 90 : /[.!?]/.test(P.stop) ? 450 : 150 });
     });
     const put = (ms, f) => {
       const n = Math.max(1, Math.round((ms * 1.13) / 5 / c.speed));
@@ -430,10 +443,13 @@ const MOUTH = (function make() {
       if (s.rest) return put(s.ms, () => ({ f: was, v: 0, a: 0 }));
       if (M.from < 0) M.from = t0;
       if (s.vowel) {
+        const roll = i && ROLL[S[i - 1].n];
         // (one that turns into another goes late and quickly if it is short, and takes its time if it is long)
         put(s.ms, t => {
           const q = s.turns ? clamp((t - 0.22) / 0.62, 0, 1) : t;
-          return { f: s.a.map((x, j) => x + (s.b[j] - x) * q), v: s.v, a: c.breath * (s.final ? 1 + t : 1) };
+          const f = s.a.map((x, j) => x + (s.b[j] - x) * q),
+            r = roll ? WAY.unroll * clamp(1 - (t * s.ms) / (WAY.out * roll), 0, 1) ** 1.3 : 0;
+          return { f: r ? f.map((x, j) => x + (was[j] - x) * r) : f, v: s.v, a: c.breath * (s.final ? 1 + t : 1) };
         });
         was = s.b;
         M.L.push({ a: t0, b: F.length, s });
@@ -512,7 +528,7 @@ const MOUTH = (function make() {
         const [x0, y0] = T[k],
           [x1, y1] = T[k + 1] || T[k],
           u = x1 > x0 ? clamp((f - x0) / (x1 - x0), 0, 1) : 0;
-        F[f].p = (y0 + (y1 - y0) * (0.5 - 0.5 * Math.cos(Math.PI * u))) * c.range;
+        F[f].p = (y0 + (y1 - y0) * (0.5 - 0.5 * Math.cos(Math.PI * u))) * c.range * 1.16;
         // (one grows a little quieter to the end, and louder on what stands out)
         if (F[f].v > 0.5) F[f].v *= 1 - 0.22 * ((f - M.from) / long) ** 2;
       }
@@ -606,12 +622,12 @@ const MOUTH = (function make() {
       // the cords open slowly and shut at once; what is heard is how fast that changes
       const g = turn < 0.4216 ? 1.863 * Math.sin(7.4515 * turn) : turn < 0.62 ? -3.9587 * Math.sin(7.9174 * (turn - 0.4216)) : 0; // prettier-ignore
       lp += (g - lp) * 0.92;
-      let x = lp * L(AV) * 0.5 + rnd() * L(AH) * (turn < 0.62 ? 0.5 : 0.25);
+      let x = lp * L(AV) * 0.5 + rnd() * L(AH) * (turn < 0.62 ? 0.5 : 0.25) * (L(AV) < 0.4 ? WAY.air : 1);
       const n1 = L(NM),
         hum = nose.run(x);
       for (const r of R) x = r.run(x);
-      if (n1 > 0.001) x = x * (1 - WAY.hush * n1) + hum * WAY.hum * n1;
-      const y = x * 1.1 + B[1].run(B[0].run(rnd())) * L(HI) * 2.2;
+      if (n1 > 0.001) x = (x * (1 - WAY.hush * n1) + hum * WAY.hum * n1) * (1 + (WAY.hums - 1) * n1);
+      const y = x * 1.1 + B[1].run(B[0].run(rnd())) * L(HI) * 2.2 * WAY.hiss;
       hy = 0.985 * (hy + y - hx);
       hx = y;
       let q = LO ? hy * L(LO) : hy;
@@ -713,54 +729,87 @@ const MOUTH = (function make() {
     });
     return at.map((_, k) => P.slice(k ? cuts[k - 1] : 0, k < cuts.length ? cuts[k] : P.length));
   };
-  // any words at all, sung to a tune made up for them: the same words have the same tune. Each line of it goes by one turn of phrase, so that it hangs together, and comes home at the end, unless it asks something
+  // any words at all, sung to a tune made up for them: the same words have the same tune. What has weight in the words falls on the beat, and the little ones between. Two lines belong together: the first goes up and is left open, the second comes home. Under them, though nobody plays them, are the chords every other song has, and what falls on a beat is one of their notes
   const serenade = (text, who) => {
     const c = Object.assign({}, USUAL, who),
       W = phones(text);
     accent(W, c.from);
     let h = 2166136261;
-    for (const x of String(text)
-      .toLowerCase()
-      .replace(/[^a-z]/g, ""))
-      h = Math.imul(h ^ x.charCodeAt(0), 16777619) >>> 0;
+    for (const x of String(text).toLowerCase().replace(/[^a-z]/g, "")) h = Math.imul(h ^ x.charCodeAt(0), 16777619) >>> 0; // prettier-ignore
     const dice = () => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) / 4294967296,
-      FIVE = [0, 2, 4, 7, 9, 12, 14, 16],
-      // (the turn of phrase: how it moves about, one step or two at a time)
-      turn = Array.from({ length: 8 }, () => (dice() < 0.18 ? 0 : (dice() < 0.5 ? 1 : -1) * (dice() < 0.25 ? 2 : 1))),
-      beat = 0.4 / clamp(c.speed, 0.7, 1.3),
-      base = Math.round(midi(c.f0)) + 2,
+      CHORD = { 1: [0, 4, 7], 4: [0, 5, 9], 5: [-1, 2, 7], 6: [0, 4, 9] },
+      ASKS = dice() < 0.5 ? [1, 4, 1, 5] : [1, 6, 4, 5],
+      TELLS = [1, 4, 5, 1],
+      SCALE = [-3, -1, 0, 2, 4, 5, 7, 9, 11, 12, 14],
+      // (what makes this tune this one and no other: how far each beat strays from the way up and down)
+      turn = Array.from({ length: 8 }, () => Math.round((dice() - 0.5) * 5)),
+      beat = 0.42 / clamp(c.speed, 0.75, 1.25),
+      base = Math.round(midi(c.f0)) + 1,
+      near = (L, x) => L.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a)),
+      LINES = [],
       N = [];
-    let t = 0,
-      line = [],
-      lines = 0;
+    let line = [];
     const end = stop => {
-      if (!line.length) return;
-      let at = lines % 2 ? 4 : 2;
-      line.forEach((n, i) => {
-        at += turn[i % 8];
-        if (at < 0 || at > 6) at = clamp(at - 2 * turn[i % 8], 0, 6);
-        const last = i === line.length - 1;
-        if (last) at = stop === "?" ? 4 : lines % 2 || stop !== "," ? 0 : 3;
-        const d = last ? 2.5 : n.weak ? 0.5 : i % 4 === 2 ? 1.5 : 1;
-        N.push({ t, d: d * beat * 0.97, p: base + FIVE[at], v: n.weak ? 0.55 : 0.75, w: n.s });
-        t += d * beat;
-      });
-      // (to the next whole beat, and a breath)
-      t = Math.ceil(t / beat + 0.5) * beat;
-      lines++;
+      // (a line ends on its feet: "look for me")
+      if (line.length && line.at(-1).whole) line.at(-1).weak = false;
+      if (line.length) LINES.push({ L: line, stop });
       line = [];
     };
     for (const w of W) {
       if (w.stop) {
-        end(w.stop);
+        // (two or three words are no line yet)
+        if (line.length > 3 || w.stop !== ",") end(w.stop);
         continue;
       }
       const P = w.p || [],
         at = P.map((x, i) => (/\d/.test(x) ? i : -1)).filter(i => i >= 0);
-      if (at.length) parted(P, at).forEach((s, i) => line.push({ s, weak: w.weak || /0$/.test(P[at[i]]) }));
+      if (at.length)
+        parted(P, at).forEach((s, i) => line.push({ s, weak: w.weak || /0$/.test(P[at[i]]), whole: at.length === 1 }));
       if (line.length > 15) end(",");
     }
     end(".");
+    let t = 0;
+    LINES.forEach(({ L, stop }, n) => {
+      // (one with no weight anywhere gets some: every other syllable)
+      if (!L.some(q => !q.weak)) L.forEach((q, i) => (q.weak = i % 2 > 0));
+      // (and two heavy ones in a row after a light one are as they are)
+      const tells = n % 2 === 1 || (n === LINES.length - 1 && stop !== "?"),
+        first = L.findIndex(q => !q.weak);
+      let at = -0.5 * first;
+      L.forEach((q, i) => {
+        q.at = at;
+        if (q.weak) return void (at += 0.5);
+        const next = L.findIndex((o, j) => j > i && !o.weak),
+          light = (next < 0 ? L.length : next) - i - 1;
+        at += (light < 2 ? 1 : Math.ceil(light / 2) + 1) - light * 0.5;
+      });
+      // (the last is held to the end of its bar, and that of a pair that asks is not as long)
+      const long = Math.max(4, Math.ceil((L.at(-1).at + 1.25) / 4) * 4),
+        tone = q => {
+          const u = clamp(q.at / long, 0, 1),
+            ch = CHORD[(tells ? TELLS : ASKS)[Math.min(3, Math.floor(u * 4))]],
+            way = tells ? 9 - 8 * u : 2 + 9 * Math.sin(Math.PI * Math.min(0.72, u));
+          return near([...ch, ...ch.map(x => x + 12)], way + turn[Math.floor(Math.max(0, q.at)) % 8]);
+        };
+      L.forEach((q, i) => {
+        if (i === L.length - 1)
+          q.p = stop === "?" ? 7 : tells ? 0 : near([2, 7], L[i - 1] && L[i - 1].p !== undefined ? L[i - 1].p : 4); // prettier-ignore
+        else if (!q.weak) q.p = tone(q);
+      });
+      L.forEach((q, i) => {
+        if (q.p !== undefined) return;
+        const a = L.slice(0, i).findLast(o => o.p !== undefined),
+          b = L.slice(i + 1).find(o => o.p !== undefined),
+          x = a && b ? a.p + (b.p - a.p) * 0.55 : b ? b.p - 3 : a.p;
+        q.p = near(SCALE, x);
+      });
+      t += Math.max(0, 0.5 * first - (n ? 0.5 : 0)) * beat;
+      L.forEach((q, i) => {
+        const to = i + 1 < L.length ? L[i + 1].at : long - (n === LINES.length - 1 ? 0 : 0.6);
+        N.push({ t: t + q.at * beat, d: Math.max(0.3, to - q.at) * beat * 0.97, p: base + q.p, v: q.weak ? 0.58 : q.at % 4 ? 0.74 : 0.84, w: q.s }); // prettier-ignore
+      });
+      t += long * beat;
+    });
     return N.length ? sing(N, c) : { pcm: new Float32Array(0), lead: 0 };
   };
   const long = x => {
@@ -855,6 +904,10 @@ const MOUTH = (function make() {
       q.joined = !!joined;
       q.stop = stop;
       const d = open - n.t;
+      // (and out of an R or a B the vowel comes as it does in talking)
+      const by = q.on.at(-1),
+        roll = ROLL[by] || 0,
+        out = roll && REST[by].f;
       put(n.t, open, (t, secs) => {
         // (a vowel of two halves is held on its first, and turns at the very end)
         const turn = clamp((secs - (d - Math.min(0.14, d * 0.45))) / Math.min(0.14, d * 0.45), 0, 1) * (then && then.more ? 0 : 1), // prettier-ignore
@@ -862,7 +915,8 @@ const MOUTH = (function make() {
           scoop = tuned || q.more || secs > 0.09 ? 0 : -0.7 * (1 - secs / 0.09),
           swell = 0.88 + 0.12 * Math.sin(Math.PI * Math.min(1, t * 1.1)),
           fade = joined ? 1 : Math.min(1, (d - secs) / 0.05);
-        return { f: a.map((y, j) => y + (b[j] - y) * turn), v: 1, a: c.breath, p: n.p - base + wob + scoop, loud: loud * swell * fade }; // prettier-ignore
+        const r = out ? WAY.unroll * clamp(1 - (secs * 1000) / (WAY.out * 1.3 * roll), 0, 1) ** 1.3 : 0;
+        return { f: a.map((y, j) => y + (b[j] - y) * turn + (out ? (out[j] - y) * r : 0)), v: 1, a: c.breath, p: n.p - base + wob + scoop, loud: loud * swell * fade }; // prettier-ignore
       });
       let t = open;
       for (const [x, o] of tail) {
