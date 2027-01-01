@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "cc661fa"
+  "commit": "97a2741"
  },
  "files": [
   {
@@ -1313,8 +1313,8 @@
   {
    "path": "scripts/held.js",
    "mediaType": "text/javascript",
-   "bytes": 21287,
-   "sha256": "1facf85f7269c746d5809abc3b4209b4c884d1255c98cd3bdc0efe830739367e",
+   "bytes": 21469,
+   "sha256": "85b962ac5c61eba6507e9ea27759fc483e788cc788f9d280ee3e4c8949676212",
    "annotations": {
     "order": 241
    }
@@ -1394,8 +1394,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 115663,
-   "sha256": "6346fe8e797dae045e5899c6e4ad3a8c310b9c545a0b139d9840c1183fef7f78",
+   "bytes": 115707,
+   "sha256": "f190de47ff52d5cc383ae07351b81bc50153420ce12165b61460ccd4d1625cdd",
    "annotations": {
     "order": 309
    }
@@ -1421,8 +1421,8 @@
   {
    "path": "scripts/keys.js",
    "mediaType": "text/javascript",
-   "bytes": 17770,
-   "sha256": "fb63e9f59cd56a501c72817e6a13adf5aefaf760d4139bfde252eda725b0f0b4",
+   "bytes": 17786,
+   "sha256": "6f923678ced950bd096e5fe95e24005dee4257200891fee0ad3702d9868b1e0a",
    "annotations": {
     "order": 289
    }
@@ -1529,8 +1529,8 @@
   {
    "path": "scripts/loco.js",
    "mediaType": "text/javascript",
-   "bytes": 24488,
-   "sha256": "d69ff77262ca7df86befa3487c26959472889f0a9b3c99b984a308a63904521a",
+   "bytes": 24550,
+   "sha256": "f9d51e6c2a13949374ac8b68a4ac5a2a9a02c791e71a014238ef659c02313f97",
    "annotations": {
     "order": 238
    }
@@ -1880,8 +1880,8 @@
   {
    "path": "scripts/photo.js",
    "mediaType": "text/javascript",
-   "bytes": 28188,
-   "sha256": "a3816416639a9f92920bce68090773fd1772130a893e42f9e18e32ca6192c659",
+   "bytes": 28767,
+   "sha256": "a1435f2e74307bc4669be07517f70a9efed5a82c3af8a4bbf26ef44d62bd8dec",
    "annotations": {
     "order": 232
    }
@@ -2042,8 +2042,8 @@
   {
    "path": "scripts/retro.js",
    "mediaType": "text/javascript",
-   "bytes": 2891,
-   "sha256": "a200c1f0313157deba86ecb05b38145cd53091369252ffe0155147ca5960335f",
+   "bytes": 3115,
+   "sha256": "ef4e223efe01f1138aa3b034ffd5969658f213a1e7cc6038f6794a5f08ce23ff",
    "annotations": {
     "order": 210
    }

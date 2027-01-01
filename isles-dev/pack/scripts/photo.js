@@ -365,6 +365,8 @@ const PHOTO = (() => {
     X.off = [0, 0];
     st.zoom = 1;
     st.pitch = Z.mode ? 0.16 : LEVEL;
+    // (whoever sits or lies stays as they are, and the camera stands before them)
+    if (LOCO.on) return void (st.yaw = m.yaw);
     if (m.act) GETABOUT.rest(m);
     if (Z.mode) m.look = st.yaw;
   };
@@ -381,6 +383,8 @@ const PHOTO = (() => {
   };
   const turns = i => {
     Z.mode = i % MODES.length;
+    // (neither holds one up who sits or lies there: loco.js)
+    if (Z.mode !== 2) LOCO.done();
     tab = "";
     begins();
     goes();
@@ -444,8 +448,11 @@ const PHOTO = (() => {
         spyT: 0,
         far: 0,
         box: $("shoot"),
+        mode: Z.mode,
       };
+      if (LOCO.on) Z.mode = 2;
       begins();
+      X.yaw = st.yaw;
       if (all()) gather();
       document.body.classList.add("shooting");
       build();
@@ -458,6 +465,8 @@ const PHOTO = (() => {
       goes();
       if (A.st.me.act) GETABOUT.rest(A.st.me);
       [A.st.pitch, A.st.zoom] = X.was;
+      // (the way one had it last, and not the one that somebody who sat needed)
+      if (LOCO.on) Z.mode = X.mode;
       X.box.hidden = true;
       X = null;
       A.cv.style.filter = "";
@@ -466,6 +475,10 @@ const PHOTO = (() => {
     },
     get on() {
       return !!X;
+    },
+    // does it stand there by itself, and has one one's hands and one's seat to oneself?
+    get still() {
+      return !!X && Z.mode === 2;
     },
     // does one walk about with it?
     get walks() {
@@ -505,7 +518,7 @@ const PHOTO = (() => {
         }
         return;
       }
-      if (!A.st.me.deck) {
+      if (!A.st.me.deck && !LOCO.on) {
         // (nobody walks while it is open, so what walking looks after is looked after here)
         m.yaw += A.turn(Math.atan2(e[0] - m.x, e[2] - m.z) - m.yaw) * Math.min(1, dt * 8);
         m.want = m.yaw;

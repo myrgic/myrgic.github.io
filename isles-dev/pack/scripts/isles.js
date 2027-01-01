@@ -2079,11 +2079,11 @@ const ISLES = (() => {
       // (does the ground lie as it likes here? A floor doesn't)
       ground: () => !INDOORS.inside,
       // (on: is it still so?)
-      may: on => !((AWAY.on && !AWAY.bodily) || g.aboard || g.line || SWIM.on || WYRM.up || (JAM.on && !HEADSET.on) || CARRY.on || STONES.on || ARCHERY.on || CHESS.on || CARDTABLE.on || PHOTO.on || BUGS.on || USES.on || TAG.on || SEEK.on || REGATTA.on || SURF.on || SLED.on || UI.titled) && (on || !A.st.me.up), // prettier-ignore
+      may: on => !((AWAY.on && !AWAY.bodily) || g.aboard || g.line || SWIM.on || WYRM.up || (JAM.on && !HEADSET.on) || CARRY.on || STONES.on || ARCHERY.on || CHESS.on || CARDTABLE.on || (PHOTO.on && !(on && PHOTO.still)) || BUGS.on || USES.on || TAG.on || SEEK.on || REGATTA.on || SURF.on || SLED.on || UI.titled) && (on || !A.st.me.up), // prettier-ignore
     });
     launch(OSC, { crew: () => g.crew });
     // (full: whoever has their hands full, of an oar, a wheel or a dragon say, holds nothing else)
-    launch(HELD, { toast: (t, w) => toast(t, null, w), hands: (m, side) => hands(m, side), full: () => !!g.line || (g.aboard && (!DECK.at || !!DECK.at.climb)) || g.riding !== null || WYRM.up || JAM.on || CARRY.on || ARCHERY.on || PHOTO.on || SWIM.on }); // prettier-ignore
+    launch(HELD, { toast: (t, w) => toast(t, null, w), hands: (m, side) => hands(m, side), full: () => !!g.line || (g.aboard && (!DECK.at || !!DECK.at.climb)) || g.riding !== null || WYRM.up || JAM.on || CARRY.on || ARCHERY.on || (PHOTO.on && !PHOTO.still) || SWIM.on }); // prettier-ignore
     launch(PALMS, {
       folk: () => [...A.st.herd, ...LOCALS.bodies.values()],
       liked: b => bond(A.st.me, b, 1),

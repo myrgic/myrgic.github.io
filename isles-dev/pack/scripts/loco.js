@@ -349,7 +349,8 @@ const LOCO = (() => {
     site = at;
     if (!on) return;
     if (!H.may(true) || SWIM.on || !known(me().name)) return done();
-    if (moved && !lock && !off && !idle()) take("");
+    // (with the camera up the stick moves that)
+    if (moved && !lock && !off && !PHOTO.on && !idle()) take("");
     ground(dt);
     if (going) {
       half += (0.45 - half) * (1 - Math.exp(-dt * 9));

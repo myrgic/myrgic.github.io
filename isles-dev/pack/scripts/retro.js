@@ -5,10 +5,20 @@ const RETRO = (() => {
   let H = null,
     A = null;
   const on = () => !!H && H.S.retro === 1;
-  // whether somebody can be a sprite just now. Not whoever rides, swims, flies or is held to the lens: for that there are no pictures, and he is drawn as he is
+  // whether somebody can be a sprite just now. Not whoever rides, swims, flies or is held to the lens, nor who has a pose of their own or something in a hand (a sprite sank into the lawn to its waist, and its mug hung beside it): for that there are no pictures, and he is drawn as he is
   const flat = b => {
     const m = b.seen && b.seen.length === 1 && b.seen[0];
-    return m && m.pose && !b.rider && !b.astride && !(b.air > 0.1) && !(b.touch && b.touch.swims) ? m : null;
+    return m &&
+      m.pose &&
+      !b.rider &&
+      !b.astride &&
+      !b.oscs &&
+      !b.vrAt &&
+      !HELD.by(b) &&
+      !(b.air > 0.1) &&
+      !(b.touch && b.touch.swims)
+      ? m
+      : null;
   };
   const scene = (s, out) => {
     if (!on() || s.sprites) return; // (Rince City is so already)
