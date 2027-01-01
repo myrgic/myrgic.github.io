@@ -58,7 +58,7 @@ const HELD = (() => {
   };
   // Without a headset nobody says how it is held. So an arm that has nothing else to do bends, and has it before its owner and upright: a mug that hangs from a hand pours out. Where that is, or null
   const lifts = (b, side) => {
-    if (b.oscs || (b.act && !b.stop) || (b.vrAt && b.vrAt[7]) || !b.K || !b.K.acts) return null;
+    if (b.oscs || (b.act && b.act !== "sit" && !b.stop) || (b.vrAt && b.vrAt[7]) || !b.K || !b.K.acts) return null;
     const I = b3Limbs(b.name),
       a = I.arms[side];
     if (!a || !a.E) return null;
@@ -70,13 +70,21 @@ const HELD = (() => {
       c = Math.cos(b.yaw),
       s = Math.sin(b.yaw);
     // (on deck where he stands is said by the ship, and where a hand goes by him: grip.js, `to`)
-    const o = b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + (b.up || 0), b.z],
-      p = add(o, [c * x + s * d, y, c * d - s * x]);
+    let o = b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + (b.up || 0), b.z],
+      [u, v, w] = [x, y, d];
+    // (on a seat his shoulders are where the last picture had them)
+    if (b.act === "sit") {
+      const m = seen.find(m => m.who === b.id && m.name === b.name);
+      if (!m || !m.pose) return null;
+      o = b3.at(m.M, B3B.at(m.pose.L[0], a.S));
+      [u, v, w] = [side * far * 0.1 * z, -far * 0.5 * z, far * 0.5 * z];
+    }
+    const p = add(o, [c * u + s * w, v, c * w - s * u]);
     if (!b.deck) return p;
     const M = b.deck,
       k = 1 / (M[0] * M[0] + M[1] * M[1] + M[2] * M[2]),
-      v = sub(p, o);
-    return { own: [0, 1, 2].map(i => (M[i * 4] * v[0] + M[i * 4 + 1] * v[1] + M[i * 4 + 2] * v[2]) * k) };
+      q = sub(p, [M[12], M[13], M[14]]);
+    return { own: [0, 1, 2].map(i => (M[i * 4] * q[0] + M[i * 4 + 1] * q[1] + M[i * 4 + 2] * q[2]) * k) };
   };
   const hand = (i, side, lean = 0.12) => {
     if (i === me() && HEADSET.on) {

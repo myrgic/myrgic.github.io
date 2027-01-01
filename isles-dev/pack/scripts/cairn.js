@@ -103,7 +103,7 @@ const CAIRN = (() => {
       if (half <= 0.05 || Math.abs(off) > half || Math.abs(e) > side) {
         const v = [ux * off - uz * e, uz * off + ux * e],
           n = Math.hypot(...v) || 1;
-        SOUND.rattle(q.p[0], q.p[2]);
+        SOUND.rattle(7);
         fall(q, v[0] / n, v[1] / n, 0, L);
         return true;
       }

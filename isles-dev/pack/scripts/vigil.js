@@ -370,8 +370,8 @@ const VIGIL = (() => {
     if (!X || X.ph !== "play") return;
     const m = A.st.me,
       n = X.t / BEAT;
-    SOUND.knock(1);
-    SOUND.tone(130, "drum", 0.35);
+    SOUND.knock(1.4);
+    SOUND.tone(130, "drum", 0.9);
     X.spark = 1;
     if (!HEADSET.on) A.strike(m, "sow");
     // (the count belongs to Rook: what comes before it isn't held against anybody)
@@ -400,7 +400,9 @@ const VIGIL = (() => {
       if (X.hits.filter(q => q < 6).length >= need()) {
         X.good = true;
         X.spark = 1.6;
-        SOUND.knock(1.3);
+        // (as it knocks by itself, from below: loose.js)
+        SOUND.knock(1.6);
+        SOUND.tone(98, "drum", 1.4);
         SOUND.boom(X.x, X.z);
         HEADSET.buzz("left", 0.7, 90);
         HEADSET.buzz("right", 0.7, 90);

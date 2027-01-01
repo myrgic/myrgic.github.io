@@ -557,7 +557,12 @@ const LOOSE = (() => {
     // (six, nothing on the seventh, and one more, at 87 to the minute, as Rook has it on paper: vigil.js. And then a while of nothing)
     for (const k of [0, 1, 2, 3, 4, 5, 7]) {
       const t = ((7 - k) * 60) / 87;
-      if (was > t && knocks <= t) SOUND.knock((k === 7 ? 0.7 : 0.9) * (1 - far(p.nut) / 70));
+      if (was > t && knocks <= t) {
+        // (from below, through brass and a good deal of earth: heard over the sea by whoever stands at it, and not across the island)
+        const v = (k === 7 ? 0.75 : 1) * (1 - far(p.nut) / 65);
+        SOUND.knock(1.5 * v);
+        SOUND.tone(98, "drum", 1.3 * v);
+      }
     }
     if (knocks <= 0) knocks = 15 + (T % 7);
   };

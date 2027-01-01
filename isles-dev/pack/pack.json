@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "2c1a634"
+  "commit": "7b21013"
  },
  "files": [
   {
@@ -692,8 +692,8 @@
   {
    "path": "scripts/cairn.js",
    "mediaType": "text/javascript",
-   "bytes": 9005,
-   "sha256": "0db6943b65e8d9dad9f3a74dc36d355dd7df91df0fe3827142ff2dc39cb7311e",
+   "bytes": 8992,
+   "sha256": "fa2a43b1bad7894863e66e8324b7254972f97cfdd1aebbbb4e15ff48d560731d",
    "annotations": {
     "order": 242
    }
@@ -962,8 +962,8 @@
   {
    "path": "scripts/drift.js",
    "mediaType": "text/javascript",
-   "bytes": 8562,
-   "sha256": "01d67a1ba0cea80aa7b1c73c514d9f6a000b5cd9fe88a353bb24b78fbed77554",
+   "bytes": 8601,
+   "sha256": "422b2c96b6cc42fa3eafeea9852b90b9dc4c0cc7e84a5ade63d542bcba7ca561",
    "annotations": {
     "order": 194
    }
@@ -1313,8 +1313,8 @@
   {
    "path": "scripts/held.js",
    "mediaType": "text/javascript",
-   "bytes": 20721,
-   "sha256": "aba9353f2c52128b297044ea78d1c4c7b1cd0537245f34d6ae08cdafa02419e3",
+   "bytes": 21121,
+   "sha256": "e2b61cabe479a8bb958035beb33502cfba0c3a46a1287e2c1f272b26c8848006",
    "annotations": {
     "order": 241
    }
@@ -1565,8 +1565,8 @@
   {
    "path": "scripts/loose.js",
    "mediaType": "text/javascript",
-   "bytes": 37671,
-   "sha256": "2e354e7d6ad873334dd07ac92dc1867839b724ee762aa4bacd3013b5124a89c5",
+   "bytes": 37891,
+   "sha256": "ed48c59c9b9dfe54a44fe0506da5f70c38f3a1021c3475042becd2d007b29113",
    "annotations": {
     "order": 177
    }
@@ -1817,8 +1817,8 @@
   {
    "path": "scripts/palms.js",
    "mediaType": "text/javascript",
-   "bytes": 11517,
-   "sha256": "210bb9a603487eedca8388872c7609926cfe95c8064c2e7649bc92acec867508",
+   "bytes": 11533,
+   "sha256": "41bd074b878abfe620af3018be333bc9b4e3be754a4efff2a146e13792077202",
    "annotations": {
     "order": 243
    }
@@ -2375,8 +2375,8 @@
   {
    "path": "scripts/stones.js",
    "mediaType": "text/javascript",
-   "bytes": 14659,
-   "sha256": "e9c09032aca65a7a2178728574b8c112f429321b08567cfa4f5ca637d4e02097",
+   "bytes": 14652,
+   "sha256": "bf124696a3a449d64d1fcdecfaf1833db879f8d04fc7f2fbffd066af118a3c0a",
    "annotations": {
     "order": 185
    }
@@ -2600,8 +2600,8 @@
   {
    "path": "scripts/vigil.js",
    "mediaType": "text/javascript",
-   "bytes": 32232,
-   "sha256": "43bfdaacd3c820a6ecf8c9395016a3f52ded6156dfe1acd50bb79acb579a571d",
+   "bytes": 32328,
+   "sha256": "4c5a6762b0916b9eb4f919dfa6cebf913445983c84231b2c4d14304b4d12a282",
    "annotations": {
     "order": 186
    }

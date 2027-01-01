@@ -77,7 +77,7 @@ const PALMS = (() => {
   const does = (what, p, v = 1, told) => {
     if (told && T - lately < 0.6) return;
     lately = T;
-    if (what === "five") (SOUND.clap(), SOUND.slap(v), burst(p, [1, 0.85, 0.35], 9));
+    if (what === "five") (SOUND.clap(), SOUND.thump(0.35 * v), burst(p, [1, 0.85, 0.35], 9));
     else if (what === "fist") (SOUND.thump(0.9), burst(p, [1, 1, 1], 6, 0.45));
     else (SOUND.clink(1), burst(p, [0.5, 0.3, 0.18], 7, 0.32));
     if (!told && TOGETHER.on()) TOGETHER.send({ t: "held", L: [], q: [what, ...p.map(x => Math.round(x * 10) / 10)] });
@@ -183,7 +183,7 @@ const PALMS = (() => {
       if (!up.hit && h && up.k > 0.6 && len(h.v) > 7 && len(sub(h.p, up.at)) < 3.4) {
         up.hit = T;
         SOUND.clap();
-        SOUND.slap(clamp(len(h.v) / 25, 0.4, 1));
+        SOUND.thump(0.35 * clamp(len(h.v) / 25, 0.4, 1));
         burst(up.at, [1, 0.85, 0.35], 10);
         HEADSET.buzz(up.side, 1, 50);
         H.liked(b);
