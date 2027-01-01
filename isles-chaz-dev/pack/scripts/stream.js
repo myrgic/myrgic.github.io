@@ -253,8 +253,10 @@ const STREAM = (() => {
     try {
       const q = asked(tod);
       if (!q) return failed("not all of the scripts were found");
-      const { head, text, isles, key } = q;
-      W = new Worker(URL.createObjectURL(new Blob([[head, ...text, "(" + beside + ")()"].join("\n;\n")], { type: "text/javascript" }))); // prettier-ignore
+      const { head, text, isles, key } = q,
+        // (what an old browser lacks: the page's first script, page.html)
+        older = (document.getElementById("older") || {}).textContent || "";
+      W = new Worker(URL.createObjectURL(new Blob([[older, head, ...text, "(" + beside + ")()"].join("\n;\n")], { type: "text/javascript" }))); // prettier-ignore
       W.onerror = e => {
         if (e.preventDefault) e.preventDefault();
         failed(e.message || "it doesn't start");
