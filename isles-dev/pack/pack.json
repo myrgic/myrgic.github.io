@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "5dad998"
+  "commit": "84e4296"
  },
  "files": [
   {
@@ -1529,8 +1529,8 @@
   {
    "path": "scripts/loco.js",
    "mediaType": "text/javascript",
-   "bytes": 24772,
-   "sha256": "7a540e19ed9aa0f2e4914f0a47cbc6acfe8bda9b2256dc8f056aa4a4bae25e02",
+   "bytes": 25021,
+   "sha256": "4c7db79ec27acc970856f9404347eae17ad662eb4d48114e5767c5eceebf5ffc",
    "annotations": {
     "order": 238
    }

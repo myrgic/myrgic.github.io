@@ -289,6 +289,7 @@ const LOCO = (() => {
     turn = 0, // which way the pose faces, as it was when it began
     fall = 0, // how much lower one sees than one's own head is, in units of the isles
     site = "",
+    spot = [0, 0], // where I was a moment ago
     lie = FLAT, // how the ground lies under it
     going = "", // the one that comes after this, once one is up
     off = false; // on the way up
@@ -345,8 +346,11 @@ const LOCO = (() => {
     T += dt;
     // (through a door and into another place: one comes in on one's feet)
     const at = AWAY.on ? AWAY.id : "";
-    if (at !== site && on) done();
+    const m = me();
+    // (and so does whoever is set down elsewhere: taken home, over to a friend's, brought by Captain Bill)
+    if (on && (at !== site || Math.hypot(m.x - spot[0], m.z - spot[1]) > 12)) done();
     site = at;
+    spot = [m.x, m.z];
     if (!on) return;
     if (!H.may(true) || SWIM.on || !known(me().name)) return done();
     // (with the camera up the stick moves that)
