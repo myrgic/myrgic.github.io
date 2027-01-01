@@ -2068,6 +2068,8 @@ const ISLES = (() => {
       say: t => toast(t),
       // (said by hand how low: then it goes by one's own head no longer)
       byHand: () => S.locoHead && ((S.locoHead = 0), keep()),
+      // (does the ground lie as it likes here? A floor doesn't)
+      ground: () => !INDOORS.inside,
       // (on: is it still so?)
       may: on => !(g.aboard || g.line || SWIM.on || WYRM.up || (JAM.on && !HEADSET.on) || CARRY.on || STONES.on || ARCHERY.on || CHESS.on || CARDTABLE.on || PHOTO.on || BUGS.on || USES.on || TAG.on || SEEK.on || REGATTA.on || SURF.on || SLED.on || UI.titled) && (on || !A.st.me.up), // prettier-ignore
     });

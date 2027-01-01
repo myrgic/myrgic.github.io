@@ -131,17 +131,19 @@ const LOCO = (() => {
   };
   const upright = o => ({ hip: o.hip, lean: 0, look: 0, feet: Object.fromEntries(o.I.legs.map(l => [l.side, { p: l.ankle, f: [0, 0, 1], knee: [0, 0, 1] }])) }); // prettier-ignore
   // (asked several times for one picture, and for somebody who sits still the same again in the next: the last few are kept)
-  const KEPT = new Map(),
-    solve = (name, id, half = 1) => {
+  const FLAT = [0, 0],
+    KEPT = new Map(),
+    solve = (name, id, half = 1, lie = FLAT) => {
       const o = known(name),
-        k = name + "|" + id + "|" + half;
+        k = [name, id, half, ...lie].join("|");
       let q = KEPT.get(k);
       if (q && q.of === o) return q.q;
       if (KEPT.size > 11) KEPT.clear();
-      KEPT.set(k, (q = { of: o, q: work(name, id, half) }));
+      KEPT.set(k, (q = { of: o, q: work(name, id, half, lie) }));
       return q.q;
     };
-  const work = (name, id, half) => {
+  // lie: how the ground lies there, how much higher it is a unit to his left and a unit ahead
+  const work = (name, id, half, lie = FLAT) => {
     const o = known(name),
       P = POSES[id];
     if (!o || !P) return null;
@@ -149,8 +151,12 @@ const LOCO = (() => {
       B = whole(o, P),
       k = clamp(half),
       // (one goes down with one's back bent a little, and back over one's heels)
-      lean = mix(A.lean, B.lean, k * k * (3 - 2 * k)) - (B.lean > -10 && B.lean < 40 ? 22 * Math.sin(k * Math.PI) : 0),
-      hip = mix3(A.hip, B.hip, k),
+      // (legs go with the ground, and somebody who lies goes with it from head to foot; the back of somebody who sits stays upright)
+      rise = v => k * (lie[0] * v[0] + lie[1] * v[2]),
+      on = v => [v[0], v[1] + rise(v), v[2]],
+      lies = /back|front/.test(P.hip) ? Math.atan(k * lie[1]) / RAD : 0,
+      lean = mix(A.lean, B.lean, k * k * (3 - 2 * k)) - (B.lean > -10 && B.lean < 40 ? 22 * Math.sin(k * Math.PI) : 0) + lies, // prettier-ignore
+      hip = on(mix3(A.hip, B.hip, k)),
       feet = {},
       knees = {};
     for (const l of o.I.legs) {
@@ -159,7 +165,8 @@ const LOCO = (() => {
         b = B.feet[s],
         p = mix3(a.p, b.p, k);
       p[1] = Math.max(p[1], Math.min(a.p[1], b.p[1]));
-      feet[s] = { p, f: norm(mix3(a.f, b.f, k)), knee: norm(mix3(a.knee, b.knee, k)) };
+      p[1] += rise(p);
+      feet[s] = { p, f: norm(on(mix3(a.f, b.f, k))), knee: norm(mix3(a.knee, b.knee, k)) };
       // where the knee is then
       const J = add(hip, [l.P[0] - o.hip[0], 0, 0]),
         d = sub(p, J),
@@ -170,17 +177,17 @@ const LOCO = (() => {
       knees[s] = add(J, add(mul(u, x), mul(norm(len(n) > 1e-3 ? n : [0, 0, 1]), Math.sqrt(Math.max(0, o.T * o.T - x * x))))); // prettier-ignore
     }
     // (short arms: one bends to one's knees, as far as it takes, and doesn't get longer)
-    let bent = finish(o, P, B, name, k, lean, hip, feet, knees);
+    let bent = finish(o, P, B, name, k, lean, hip, feet, knees, rise, lies);
     if (/knee|over|thigh/.test(P.hands[0]))
       for (let i = 1; i <= 9 && bent.short > 1.01; i++)
-        bent = finish(o, P, B, name, k, lean - i * 4 * k, hip, feet, knees);
+        bent = finish(o, P, B, name, k, lean - i * 4 * k, hip, feet, knees, rise, lies);
     return bent;
   };
-  const finish = (o, P, B, name, k, lean, hip, feet, knees) => {
+  const finish = (o, P, B, name, k, lean, hip, feet, knees, rise, lies) => {
     let short = 0; // (how much further it is than an arm goes)
     const turn = v => tip(v, lean),
       neck = sub(hip, turn(sub(o.hip, o.neck))),
-      look = mix(0, B.look, k),
+      look = mix(0, B.look, k) + lies,
       eye = add(neck, tip(sub(o.eye, o.neck), look)),
       hands = {};
     for (const s of [1, -1]) {
@@ -199,7 +206,10 @@ const LOCO = (() => {
       if (w === "over") q = { p: add(add(knees[s], [-s * o.T * 0.1, 0, 0]), add(mul(th, o.T * 0.2), mul(shin, o.T * 0.16))), f: norm(add(mul(shin, 1), [-s * 0.3, 0, 0.35])), t: norm([-s, 0.2, 0.2]) }; // prettier-ignore
       else if (w === "knee") q = { p: add(add(knees[s], mul(th, o.T * 0.1)), mul(norm(add(over, mul(shin, -0.4))), o.thick * 0.95)), f: norm(add(mul(th, 0.8), mul(shin, 0.75))), t }; // prettier-ignore
       else if (w === "thigh") q = { p: add(mix3(J, knees[s], 0.66), mul(over, o.thick * 0.95)), f: norm(add(th, [-s * 0.35, 0, 0])), t: [-s, 0, -0.35] }; // prettier-ignore
-      else if (w === "behind") q = { p: [S[0] + s * reach * 0.16, o.a * 0.5, Math.min(S[2] - reach * 0.22, hip[2] - o.T * 0.55)], f: norm([s * 0.75, -0.1, -0.7]), t: [-s * 0.6, 0, -0.75] }; // prettier-ignore
+      else if (w === "behind") {
+        q = { p: [S[0] + s * reach * 0.16, o.a * 0.5, Math.min(S[2] - reach * 0.22, hip[2] - o.T * 0.55)], f: norm([s * 0.75, -0.1, -0.7]), t: [-s * 0.6, 0, -0.75] }; // prettier-ignore
+        q.p[1] += rise(q.p);
+      }
       else if (w === "belly") q = { p: add(mix3(hip, neck, 0.42), [s * 0.12 * o.T, o.front * 1.05, 0]), f: norm([-s, -0.1, 0.35]), t: [0, 0, -1] }; // prettier-ignore
       else if (w === "head") q = { p: add(eye, [s * reach * 0.2, -o.back * 0.55, -reach * 0.1]), f: norm([-s, 0.1, -0.3]), t: [0, 0, 1] }; // prettier-ignore
       else q = { p: add(eye, [s * reach * 0.13, -reach * 0.24, reach * 0.05]), f: norm([-s * 0.25, 1, 0.1]), t: norm([s * 0.3, 0.1, -1]) }; // prettier-ignore
@@ -236,7 +246,8 @@ const LOCO = (() => {
   };
   // a pose as a sign, 24 by 24, for the wheel: from the side, or from in front where its legs go out to the sides. Always the same slim body, so that it is the pose one sees
   const figure = id => {
-    const q = solve("rince", id) || solve(A.st.me.name, id);
+    const q = work("rince", id, 1) || work(A.st.me.name, id, 1);
+    // (worked out for this alone: what solve gives is kept, and the sign pulls it about)
     if (!q) return null;
     // (on one's heels: the shins drawn out a little from under the thighs, or it is a post)
     if (id === "kneel") for (const s of [1, -1]) ((q.bones.knees[s] = add(q.bones.knees[s], [0, 0, 3])), (q.feet[s].p = add(q.feet[s].p, [0, -2, -3]))); // prettier-ignore
@@ -270,6 +281,7 @@ const LOCO = (() => {
     lock = false,
     turn = 0, // which way the pose faces, as it was when it began
     fall = 0, // how much lower one sees than one's own head is, in units of the isles
+    lie = FLAT, // how the ground lies under it
     going = "", // the one that comes after this, once one is up
     off = false; // on the way up
   const me = () => A.st.me,
@@ -294,6 +306,7 @@ const LOCO = (() => {
     turn = HEADSET.on ? HEADSET.yaw : m.yaw;
     // (with a headset one's thumb is on the stick all the time: there it holds from the start)
     lock = HEADSET.on;
+    ground(0);
   };
   // (a stick that has been about never quite rests: it takes a real push to get somebody up)
   const idle = () => {
@@ -306,11 +319,25 @@ const LOCO = (() => {
     off = lock = false;
     OSC.forget(me());
   };
+  const ground = dt => {
+    const m = me(),
+      c = Math.cos(turn),
+      n = Math.sin(turn),
+      r = (m.size || 16) * 0.35,
+      h = (u, v) => A.high(m.x + (c * u + n * v) * r, m.z + (c * v - n * u) * r, m.y),
+      h0 = h(0, 0),
+      // (on deck and indoors it is a floor, and at an edge or beside a step it is flat as far as he is concerned)
+      along = (a, b) => (Math.abs(a + b - 2 * h0) > r * 0.5 ? 0 : clamp((a - b) / (2 * r), -0.6, 0.6)),
+      g = m.deck || !H.ground() ? FLAT : [along(h(1, 0), h(-1, 0)), along(h(0, 1), h(0, -1))],
+      w = dt ? 1 - Math.exp(-dt * 8) : 1;
+    lie = lie.map((v, i) => Math.round((v + (g[i] - v) * w) * 1000) / 1000);
+  };
   const tick = (dt, moved) => {
     T += dt;
     if (!on) return;
     if (!H.may(true) || SWIM.on || !known(me().name)) return done();
     if (moved && !lock && !off && !idle()) take("");
+    ground(dt);
     if (going) {
       half += (0.45 - half) * (1 - Math.exp(-dt * 9));
       if (Math.abs(half - 0.45) < 0.06) ((on = going), (going = ""));
@@ -321,7 +348,7 @@ const LOCO = (() => {
     }
     if (HEADSET.on) {
       // (one sees from where the head of the pose is: what lies between that and one's own head is taken off, slowly, and by one's own head not at all if that is what says how far down one is)
-      const q = solve(me().name, on, half),
+      const q = solve(me().name, on, half, lie),
         w = H.S.locoHead ? 0 : HEADSET.head() - q.eye[1] * me().k * HEADSET.size;
       fall += (w - fall) * (1 - Math.exp(-dt * 5));
     } else me().yaw = me().want = turn;
@@ -330,13 +357,13 @@ const LOCO = (() => {
   const byHead = () => {
     const h = HEADSET.head() / (me().k * HEADSET.size),
       a = known(me().name).eye[1],
-      b = solve(me().name, on, 1).eye[1];
+      b = solve(me().name, on, 1, lie).eye[1];
     return clamp((a - h) / Math.max(0.5, a - b));
   };
   // for whoever has no headset: the bundle that osc.js draws and friends are told (place in headset.js), in heights of the body
   const bundle = q0 => {
     const m = me(),
-      q = solve(m.name, on, half),
+      q = solve(m.name, on, half, lie),
       k = m.k / (m.size || 16),
       at = v => v.map(x => x * k),
       a = q.look * RAD,
@@ -371,7 +398,7 @@ const LOCO = (() => {
   // with a headset: hips and feet as if there were trackers on them. The feet stay where they were put, and the back goes from the hips to wherever one's own head is
   const steps = (eye, out, foot) => {
     const m = me(),
-      q = solve(m.name, on, half),
+      q = solve(m.name, on, half, lie),
       k = m.k * HEADSET.size,
       c = Math.cos(turn),
       n = Math.sin(turn),

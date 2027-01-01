@@ -85,7 +85,7 @@ const VIGIL = (() => {
       L: [
         "I dust the tags on Tuesdays. There are twenty-seven. I know, because I counted them, the night Wingnut mended everything and I couldn't lift a hammer.",
         "This morning there are twenty-eight.",
-        "It's my sort of wire, and my sort of knot. It isn't my tag. There's nothing on it. I don't know what it's for, and I'm saying so out loud, because there was a time I'd have shown you a picture and told you.",
+        "It's the same wire, off Wingnut's bench like all the rest. It isn't my knot, and it isn't my tag. There's nothing on it. I don't know what it's for, and I'm saying so out loud, because there was a time I'd have shown you a picture and told you.",
         "Everybody here has heard something under this island, and everybody's told me it was nothing. All of them. In the same voice. That's not five nothings. That's an edge.",
         "Would you take it round? Wingnut, Rook, Cog, Storm and Echo. Ask what they've got. I'll keep the ledger, and I'll put down which bits nobody's checked.",
       ],
@@ -274,7 +274,7 @@ const VIGIL = (() => {
     }
     if (k === "tag") {
       card(p, "The twenty-eighth tag", "“Held the lamp.”", ["It was blank. You carried it round yourself, and it was blank.", "It doesn't say who. It doesn't say when. There's room left on it."], { dark: true }); // prettier-ignore
-      card(p, "Rivet", "Not checked", ["I'm not going to tell you what it means. I'll tell you what it says, and I'll tell you it's my sort of knot.", "I waited to be sure before I asked anybody. I'd have waited for ever. Thank you for walking it round.", "Come on. Let's hang it up with the others."], { who: "rivet" }); // prettier-ignore
+      card(p, "Rivet", "Not checked", ["I'm not going to tell you what it means. I'll tell you what it says, and I'll tell you it's a good knot, and not one of mine.", "I waited to be sure before I asked anybody. I'd have waited for ever. Thank you for walking it round.", "Come on. Let's hang it up with the others."], { who: "rivet" }); // prettier-ignore
       return row(p, ["Hang it up", () => H.shut()]);
     }
     if (k === "rivet" || PIECES[k]) tells(p, k);

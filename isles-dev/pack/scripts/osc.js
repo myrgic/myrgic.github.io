@@ -160,6 +160,19 @@ const OSC = (() => {
     if (hip) out[4] = [0, -1, 0, ...norm(at(hip.p).map((v, i) => v - out[8][i]))];
     return out;
   };
+  // All of that is said as the body has it: ahead is ahead of it. A headset says where its eyes are, which way they look and how each hand is held by the isles' own north and east, and so it has to be here (told[7] and told[8] in headset.js). For whoever faced south the head sat on the wrong side of them otherwise
+  const abroad = (b, q) => {
+    const c = Math.cos(b.yaw),
+      n = Math.sin(b.yaw),
+      turned = (L, i) => {
+        const [x, z] = [L[i], L[i + 2]];
+        L[i] = c * x + n * z;
+        L[i + 2] = c * z - n * x;
+      };
+    for (const i of [2, 5, 8, 11, 15, 18]) turned(q[7], i);
+    turned(q[8], 0);
+    return q;
+  };
   // ---- programs beside the page, by a small bridge on the player's own computer. Only when they have turned it on, and only for their own body and those who live here
   const listen = () => {
     if (!H.S.osc) return void (line && ((line.onclose = null), line.close(), (line = null)));
@@ -208,7 +221,7 @@ const OSC = (() => {
           continue;
         }
         const s = LOCO.on && b === A.st.me;
-        HEADSET.pose(b, (b.oscs = q.still && s ? LOCO.bundle() : s ? LOCO.bundle(bundle(b, q, dt)) : bundle(b, q, dt)));
+        HEADSET.pose(b, (b.oscs = abroad(b, q.still && s ? LOCO.bundle() : s ? LOCO.bundle(bundle(b, q, dt)) : bundle(b, q, dt)))); // prettier-ignore
       }
     },
     // onto what is about to be drawn of them

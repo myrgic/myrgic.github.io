@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "7d9ac44"
+  "commit": "659ef63"
  },
  "files": [
   {
@@ -1394,8 +1394,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 114728,
-   "sha256": "59aa8e9cfca58e5a2721a93671be95be6312ac12d09094eb157cb79614237368",
+   "bytes": 114830,
+   "sha256": "d731f5bf517cc7fda26dd0fb357e9db9b3c2482cde1cb1633b0e8c7f3126f9fc",
    "annotations": {
     "order": 309
    }
@@ -1520,8 +1520,8 @@
   {
    "path": "scripts/locals.js",
    "mediaType": "text/javascript",
-   "bytes": 47727,
-   "sha256": "df601d79a53d9c14a3a6ddef885a2bc82d313292a13c77d816214772c47a7f0a",
+   "bytes": 47818,
+   "sha256": "a5fddd13d7ab775aff9312b09afa7cac0c2655ad733236fddf3037e4b92fba99",
    "annotations": {
     "order": 198
    }
@@ -1529,8 +1529,8 @@
   {
    "path": "scripts/loco.js",
    "mediaType": "text/javascript",
-   "bytes": 22182,
-   "sha256": "fd37b871da0d67fb7cdda473df1944c55c516742869536a5124c2b2b1b5041ae",
+   "bytes": 23654,
+   "sha256": "ad80b67d7726239fb238e64efd2ffce6365f8be879fe1ab93d9697151899994d",
    "annotations": {
     "order": 238
    }
@@ -1790,8 +1790,8 @@
   {
    "path": "scripts/osc.js",
    "mediaType": "text/javascript",
-   "bytes": 11996,
-   "sha256": "a287f1ed6964c0965cbc1d7eb3c74c2706f2f792b8bea8403f11d028e38c53d0",
+   "bytes": 12671,
+   "sha256": "6d527bdd05488d8e4f922554fb42b42a46392fe97708f39976e5b9ea34b5d61a",
    "annotations": {
     "order": 240
    }
@@ -2600,8 +2600,8 @@
   {
    "path": "scripts/vigil.js",
    "mediaType": "text/javascript",
-   "bytes": 31636,
-   "sha256": "e768651eeb0cc49277005bca53f094e1164586cf037e5c421a460641200ddc7d",
+   "bytes": 31691,
+   "sha256": "3ba5608ec7e7c3c50b8b03f955ab732a847921e37057b53cbb5899b4497f0d67",
    "annotations": {
     "order": 186
    }
@@ -2973,8 +2973,8 @@
   {
    "path": "text/residents/rivet.json",
    "mediaType": "application/json",
-   "bytes": 4734,
-   "sha256": "c10155a40736f36fa74bf316f6eaf07f36afcfe87894eaabe979d2a3ffeb1895",
+   "bytes": 4746,
+   "sha256": "b8ab063580e5f8d0ddcbcd6f887cb4d8ed9f0d95f63f0301684d7dc7a34c9773",
    "annotations": {}
   },
   {

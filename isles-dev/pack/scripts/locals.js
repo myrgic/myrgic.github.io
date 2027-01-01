@@ -729,7 +729,8 @@ const LOCALS = (() => {
       ];
   };
   const strike = () => {
-    if (!X || X.kind !== "forge") return;
+    // (a button that gives two presses for one isn't a second blow)
+    if (!X || X.kind !== "forge" || (X.n && X.t < 0.2)) return;
     const off = Math.abs(X.t - 1),
       hit = off < 0.1 ? 2 : off < 0.24 ? 1 : 0,
       p = [X.b.x + X.b.work[0], ground(X.b.x + X.b.work[0], X.b.z + X.b.work[1]) + 8.2, X.b.z + X.b.work[1]];
