@@ -233,6 +233,7 @@ const KEYS = (() => {
     }
     if (BUGS.key(e) || CHESS.key(e) || REGATTA.key(e) || BOARD.key(e)) return true;
     if (PHOTO.on && PHOTO.key(e)) return true;
+    if (JAM.on && JAM.key(e)) return true;
     if (GLASS.key(e)) return true;
     if (PHOTO.on && k === "Escape") {
       PHOTO.shut();

@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "06c1c4b"
+  "commit": "9fa76df"
  },
  "files": [
   {
@@ -500,8 +500,8 @@
   {
    "path": "scripts/band.js",
    "mediaType": "text/javascript",
-   "bytes": 29391,
-   "sha256": "ea550bbfce38841cd9fc4acf9d3fce9ad68516b1e9746aa11c131eef08a2a035",
+   "bytes": 29938,
+   "sha256": "6085e26d93efab80ba8348d90842837450759a8771e010498945e6022da0c436",
    "annotations": {
     "order": 143
    }
@@ -716,8 +716,8 @@
   {
    "path": "scripts/choir.js",
    "mediaType": "text/javascript",
-   "bytes": 9919,
-   "sha256": "a169fae9786623f9dc0ae27c77b4eedab24363897fc771c3841d60a600aec663",
+   "bytes": 9931,
+   "sha256": "fe8a7c315c84533f721067afa22f749dcab115be1fefd45d206ab583d3db4765",
    "annotations": {
     "order": 144
    }
@@ -1328,8 +1328,8 @@
   {
    "path": "scripts/jam.js",
    "mediaType": "text/javascript",
-   "bytes": 94537,
-   "sha256": "c6d614cc97febefbbcb76c3bdf42be74e19c5a3f00e8c32aaaf76ce643f6a69f",
+   "bytes": 109400,
+   "sha256": "566de0b7ade81ef72e1f419752ca7921caa5c5c180d1b7108108ab731d0067f1",
    "annotations": {
     "order": 146
    }
@@ -1346,8 +1346,8 @@
   {
    "path": "scripts/keys.js",
    "mediaType": "text/javascript",
-   "bytes": 18169,
-   "sha256": "d41cb1f5c213d1704b9e372200a3be2a83281ae900ff4e6075f818d9235c8b4e",
+   "bytes": 18212,
+   "sha256": "8d2e2db18d87b03cb715adcfb5dc3edd136663441c7a9cb1fa7c9edb78a8874f",
    "annotations": {
     "order": 296
    }

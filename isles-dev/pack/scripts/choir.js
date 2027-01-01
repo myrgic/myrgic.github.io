@@ -86,7 +86,7 @@ const CHOIR = (() => {
   };
   const breathsOf = (J, c, b) => {
     const who = TONGUE.of(b),
-      k = [J.h, J.w, c.part, b.name, J.speed].join(":");
+      k = [J.h, J.w, J.key || 0, c.part, b.name, J.speed].join(":");
     let q = WORN.get(k);
     if (!q || q.who !== who) {
       // (four megabytes to a minute of singing: what was sung last is kept, and more of them than can ever sing at once, or they would push one another out for ever)

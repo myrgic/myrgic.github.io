@@ -311,6 +311,13 @@ const BAND = (() => {
     busy += n;
     o.onended = () => (busy -= n);
   };
+  // what ends a note before its time: a finger is taken off
+  const off = (g, s, soft) => () => {
+    const t = C.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setTargetAtTime(0, t, soft / 2);
+    for (const o of [].concat(s)) o.stop(t + soft * 4);
+  };
   // ---- the ways a note can be made
   const pluck = (to, kind, m, t, v, long, slide = 0) => {
     const q = string(kind, m),
@@ -331,6 +338,7 @@ const BAND = (() => {
     s.start(t);
     s.stop(end + 0.8);
     count(s);
+    return off(g, s, kind === "banjo" ? 0.09 : 0.12);
   };
   const hiss = (to, t, long, v, type, f, q, up = 0.003) => {
     const s = C.createBufferSource(),
@@ -402,6 +410,7 @@ const BAND = (() => {
       vib.connect(bend);
     }
     const L = low ? [-22, 3, 24] : q.two ? [-q.two, q.two] : [0];
+    const all = [];
     L.forEach((d, i) => {
       const o = C.createOscillator();
       if (typeof q.of === "string") o.type = q.of;
@@ -414,6 +423,7 @@ const BAND = (() => {
       }
       if (bend) bend.connect(o.detune);
       o.connect(g);
+      all.push(o);
       o.start(t);
       o.stop(end + q.down * 2 + 0.05);
       count(o);
@@ -427,6 +437,7 @@ const BAND = (() => {
         };
       }
     });
+    return off(g, all, q.down);
   };
   const sine = (to, f, t, long, v, bend = 0, type = "sine") => {
     const o = C.createOscillator(),
@@ -488,6 +499,7 @@ const BAND = (() => {
     s.start(t);
     s.stop(Math.min(end + (piano ? 0.6 : 1.6), t + q.long * (q.hz / hz(m))));
     count(s);
+    return off(g, s, piano ? 0.09 : 0.5);
   };
   const chime = (to, m, t, v) => {
     const f = hz(m);
@@ -511,17 +523,18 @@ const BAND = (() => {
     if (t < C.currentTime) t = C.currentTime + 0.002;
     if (busy > MOST && (v < 0.5 || busy > MOST * 1.5)) return;
     const to = S.body(on);
+    let end = null; // (what stops it before its time, for whoever plays by hand)
     if (on === "drums") return drum(S, to, m, t, v);
     if (drone) return sing(to, "drone", m, t, long, v);
     m = fit(on, m);
     if (RINGS[on]) return toll(to, on, m, t, v * 0.9, long);
     if (GUT[on]) {
-      pluck(to, on, m, t, v * (on === "bass" ? 0.95 : on === "guitar" ? 0.42 : 0.8), long, slide);
+      end = pluck(to, on, m, t, v * (on === "bass" ? 0.95 : on === "guitar" ? 0.42 : 0.8), long, slide);
       if (on === "banjo") hiss(to, t, 0.018, 0.22 * v, "bandpass", 2600, 1.2);
       if (on === "bass") hiss(to, t, 0.03, 0.1 * v, "bandpass", 900, 1);
     } else if (on === "chimes") chime(to, m, t, v);
     else {
-      sing(to, on, m, t, long, v * 0.9, slide);
+      end = sing(to, on, m, t, long, v * 0.9, slide);
       if (on === "sax") hiss(to, t, Math.min(long, 0.22), 0.16 * v, "bandpass", 2400, 0.7, 0.02);
       if (on === "whistle") {
         // (breath: a little all along, and a tongue at the front of it)
@@ -531,6 +544,7 @@ const BAND = (() => {
       else if (on === "gurdy") hiss(to, t, 0.05, 0.3 * v, "bandpass", 2400, 2.2, 0.01);
       else if (on === "squeezebox") hiss(to, t, 0.025, 0.1 * v, "bandpass", 1200, 1);
     }
+    return end;
   };
   // something that is made already, such as a voice (choir.js): as it is, from a time on. What of it is past by then is left out
   const say = (S, pcm, rate, t) => {
