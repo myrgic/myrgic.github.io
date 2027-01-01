@@ -114,6 +114,7 @@ const HEADSET = (() => {
     };
   // Every controller has its sticks and buttons where the browser's common order puts them, or hasn't got them. Vive's have a round pad and no stick: the pad under a thumb is the stick there, and pressed it is a button. Those with no A and B (Vive, Windows headsets) have them on that pad: its upper half A or X, its lower half B or Y. On the left of a Vive, where the pad is for walking, pressed is running, and the pages are on the menu over that hand
   const clicks = {},
+    gone = {},
     // a worn stick: whether its controller tells when a thumb is on it, where it lies when none is, and since when it has lain there
     thumbed = {},
     middle = {};
@@ -191,8 +192,11 @@ const HEADSET = (() => {
         else if (!open) rig -= by;
       }
       for (const b in KEYS[side]) {
-        const on = c.press(+b),
-          n = side + b;
+        const n = side + b,
+          is = c.press(+b);
+        // (a worn button lets go for an instant while it is held: less than three hundredths of a second of that is none)
+        gone[n] = is || !held.has(n) ? 0 : gone[n] + dt;
+        const on = is || (held.has(n) && gone[n] < 0.03);
         if (on === held.has(n)) continue;
         // (in the water B goes down, as A comes up. What was pressed is what is let go)
         const does = on ? (SWIM.on && KEYS[side][b] === "KeyF" && !open ? "KeyC" : KEYS[side][b]) : held.get(n);

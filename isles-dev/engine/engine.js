@@ -4117,6 +4117,8 @@ for(const type of ["pointermove","pointerdown","pointerup","mousedown","mouseup"
   /* (a second button pressed beside one that is held sends no pointerdown, only a mousedown) */
   const down=/down$/.test(type);if(down)D.delete(b);const mine=D.has(b)||/^(pointerdown|mousedown|pointerup|click|contextmenu)$/.test(type)&&echoed(k);if(mine){D.add(b);hush(e)}
   if(type==="pointerdown"&&!mine)echo.open.add(b);if(type==="pointerup"&&echo.open.delete(b)&&mine)e.target.dispatchEvent(new PointerEvent("pointercancel",{pointerId:e.pointerId,pointerType:"mouse",isPrimary:true,bubbles:true}))},{capture:true,passive:false});
+// a worn button lets go for an instant while it is held, and says two presses for one. Let go for less than three hundredths of a second it wasn't let go: the press itself is never late for it, only the letting go
+const loose=new Map(),firm=(b,on,dt)=>{if(on||!held1.has(b)){loose.delete(b);return on}const t=(loose.get(b)||0)+dt;loose.set(b,t);return t<.03};
 // how far a stick is pushed from where it lies, 0 to 1 whichever way: all the way is all the way, however far off it lies. And its own true middle is no push either, whatever was thought of it
 const fromMiddle=(x,y,q)=>{const a=x-q.x,b=y-q.y,l=Math.hypot(a,b);if(l<1e-4||Math.hypot(x,y)<.1)return[0,0];const k=1/Math.max(.5,1-Math.max(0,(q.x*a+q.y*b)/l));return[a*k,b*k]};
 // a worn stick lies a good way off its middle, and whoever puts it down walks off by himself. No thumb holds one perfectly still: what hasn't moved by a hair for two and a half seconds, and is no push, is where that stick lies now, and is taken off what it says. (A controller in a headset says itself whether it is touched: headset.js)
@@ -4131,7 +4133,7 @@ const padded=dt=>{hear();const all=pads1(),g=all.length?theirs(all.find(g=>g.map
   if((u||v)&&!book){touched=T;st.yaw-=u*dt*2.6;st.pitch=clamp(st.pitch+v*dt*1.7,st.free?-1.2:LOWEST,1.35)}
   if(v&&book){const e=[...book.querySelectorAll("*")].find(e=>e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY));if(e)e.scrollTop+=v*dt*900}
   let way="";
-  g.buttons.forEach((q,b)=>{const on=q.pressed||q.value>.5,k=gp.role[b];if(!k)return;if(on&&WAY[k])way=k;if(on===held1.has(b))return;if(on){if(steps&&WAY[k]){held1.set(b,[]);return}held1.set(b,[]);const L=padDown(k,b,bookNow());held1.set(b,L);for(const c of L)padKey("keydown",c)}else{const L=held1.get(b);held1.delete(b);for(const c of L)padKey("keyup",c)}});
+  g.buttons.forEach((q,b)=>{const on=firm(b,q.pressed||q.value>.5,dt),k=gp.role[b];if(!k)return;if(on&&WAY[k])way=k;if(on===held1.has(b))return;if(on){if(steps&&WAY[k]){held1.set(b,[]);return}held1.set(b,[]);const L=padDown(k,b,bookNow());held1.set(b,L);for(const c of L)padKey("keydown",c)}else{const L=held1.get(b);held1.delete(b);for(const c of L)padKey("keyup",c)}});
   // where one goes from thing to thing the stick does it as well as the cross, and held it goes on
   if(steps){if(!way&&l>.55)way=Math.abs(x)>Math.abs(y)?(x>0?"right":"left"):y>0?"down":"up";if(!way)gp.again=null;else if(!gp.again||gp.again.way!==way||(gp.again.t-=dt)<0){const first=!gp.again||gp.again.way!==way;gp.again={way,t:first?.38:.12};const L=padDown(way,-1,bookNow());for(const c of L){padKey("keydown",c);padKey("keyup",c)}}}else gp.again=null;
   const is=k=>[...held1.keys()].some(b=>gp.role[b]===k);
