@@ -1,5 +1,6 @@
 // What the buttons on the page set off, and a mouse on the picture. What the three of them say and do is worked out in offers.js, the one with the face is folds.js, keys and controllers are keys.js.
-// For isles.js: BUTTONS.start({A, g, show}) gives every button its work; BUTTONS.picture() comes after the book's: whoever touches anything is there (quiet.js), and a click on the picture does something or goes there.
+//   BUTTONS.done(t)   what the button says that ends whatever one is sitting at
+// For isles.js: BUTTONS.start({A, g, el, show}) gives every button its work; BUTTONS.picture() comes after the book's: whoever touches anything is there (quiet.js), and a click on the picture does something or goes there.
 "use strict";
 const BUTTONS = (() => {
   const $ = i => document.getElementById(i);
@@ -87,7 +88,29 @@ const BUTTONS = (() => {
       A.cv.focus();
     };
   };
+  // what the button says that ends whatever one is sitting at
+  const done = t => ($("getup").firstChild.textContent = t);
+  const up = () =>
+    GLASS.on
+      ? GLASS.shut()
+      : BOARD.on
+        ? BOARD.up()
+        : REGATTA.on
+          ? REGATTA.up()
+          : PHOTO.on
+            ? PHOTO.shut()
+            : CHESS.on
+              ? CHESS.up()
+              : CARDS.up();
   const picture = () => {
+    $("getup").onclick = up;
+    // (a finger's buttons are small: a drawing beside the word)
+    if (APP.touch)
+      for (const k of ["call", "talk"]) {
+        const e = $(k),
+          w = H.el("span", "", e.firstChild.data);
+        e.firstChild.replaceWith(UI.drawing(w.textContent), w);
+      }
     addEventListener("pointerdown", QUIET.stir);
     // (a mouse that is moved wants the buttons back; one that trembles doesn't)
     addEventListener("pointermove", e => {
@@ -114,5 +137,5 @@ const BUTTONS = (() => {
       if (e.pointerType === "mouse") A.cv.classList.toggle("over", !!AIM.pointed(e));
     });
   };
-  return { start, picture };
+  return { start, picture, done };
 })();

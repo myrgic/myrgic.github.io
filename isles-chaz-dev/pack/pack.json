@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "e63609f"
+  "commit": "dc217c0"
  },
  "files": [
   {
@@ -733,8 +733,8 @@
   {
    "path": "scripts/buttons.js",
    "mediaType": "text/javascript",
-   "bytes": 4244,
-   "sha256": "883adb629b6c1a2cf39a0199432e51a6af3d70f6042e4f85d9cda2deb33a1882",
+   "bytes": 5024,
+   "sha256": "da343be0ff162ccd0a932546f7129428b782a3b597270a96e9b13c255164ac31",
    "annotations": {
     "order": 321
    }
@@ -908,6 +908,15 @@
    "sha256": "8c6e1a4295715bd9c16439f08625fea5e2276e11dd22c147d233bb948510189c",
    "annotations": {
     "order": 157
+   }
+  },
+  {
+   "path": "scripts/common.js",
+   "mediaType": "text/javascript",
+   "bytes": 3028,
+   "sha256": "54c1d1a76efa4e1dd70eff658147f38c23ae5aa9b04234d9daee7102e4400c17",
+   "annotations": {
+    "order": 326
    }
   },
   {
@@ -1534,10 +1543,10 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 64141,
-   "sha256": "fc818c3b772282c52629f6267d09e2a202118f53673485d6fa6a74f5893f53c5",
+   "bytes": 60595,
+   "sha256": "888d4e4303cfbbd5e631ef2384f4839f6d018a05e1c4b0d672b28c60c643283a",
    "annotations": {
-    "order": 326
+    "order": 327
    }
   },
   {
@@ -2416,8 +2425,8 @@
   {
    "path": "scripts/ships.js",
    "mediaType": "text/javascript",
-   "bytes": 8290,
-   "sha256": "66762c8932612fdf5cffade85dfa70de951d43802604c0f26212de4e2f1c927c",
+   "bytes": 8845,
+   "sha256": "4bd02c354e2902386e75a79044fe530146604751d92bbccb38311918f8ae29a6",
    "annotations": {
     "order": 148
    }

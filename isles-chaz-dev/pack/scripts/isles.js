@@ -235,7 +235,7 @@ const ISLES = (() => {
   const { buttons, press, take: takeUp } = OFFERS; // (what there is to do here)
   // ---- the boat goes where you point it
   // (how she lies in the water and sails: sailing.js. Who gets in and out, and the crew: boarding.js)
-  const { ship, hull, stir, sailing, place, taker, sail, WHEELS } = SAILING;
+  const { ship, hull, stir, sailing, taker, sail, WHEELS } = SAILING;
   const { names, board, join, ashore, touchdown, alight, ride, drift, crewed } = BOARDING;
   let steered = -9; // (when the player last did so themselves)
   // ---- what one can be in the middle of (doing.js). Something new that takes whoever plays away from walking about signs in here, or with its own DOING.add
@@ -276,7 +276,7 @@ const ISLES = (() => {
     },
   });
   const { ring: ringAt, atRing: byRing, through } = DOORS; // (the ways to the places away from the isles: doors.js)
-  const { bond, chat, greet, hearts, pairOf } = GREETING; // (greeting.js)
+  const { bond, greet } = GREETING; // (greeting.js)
   // what a mouse, a finger, a look or a hand is on: aim.js
   const { over1, elsewhere, rounds, pointed } = AIM;
   const { choosing, key, pad, padKind, padMet, padSteps } = KEYS; // (keys.js)
@@ -297,7 +297,7 @@ const ISLES = (() => {
   };
   // (little pictures of whoever and whatever there is: icons.js)
   const { icon, portrait } = ICONS;
-  const { hands, thing, vessel } = DRAWN; // (drawn.js)
+  const { hands, thing } = DRAWN; // (drawn.js)
   const { ringed, ripple } = PICTURE; // (what is in a picture, and in which order: picture.js)
   // home, or to an isle one has been to, at once: homeward.js
   const { over, shutIn, stuck } = HOMEWARD;
@@ -969,31 +969,13 @@ const ISLES = (() => {
     });
     BUTTONS.picture();
     launch(DEALER);
-    const done = t => ($("getup").firstChild.textContent = t);
+    const { done } = BUTTONS;
     launch(CARDTABLE, {
       done,
       has: n => !!A.kindOf(n),
       pick: one,
       speak: SPEECH.aside,
     });
-    $("getup").onclick = () =>
-      GLASS.on
-        ? GLASS.shut()
-        : BOARD.on
-          ? BOARD.up()
-          : REGATTA.on
-            ? REGATTA.up()
-            : PHOTO.on
-              ? PHOTO.shut()
-              : CHESS.on
-                ? CHESS.up()
-                : CARDS.up();
-    if (APP.touch)
-      for (const k of ["call", "talk"]) {
-        const e = $(k),
-          w = el("span", "", e.firstChild.data);
-        e.firstChild.replaceWith(UI.drawing(w.textContent), w);
-      }
     // (who stands on the island while it loads next time: page.html, #boot)
     setTimeout(BOOTME.send, 7000);
     launch(APP, {
@@ -1478,123 +1460,29 @@ const ISLES = (() => {
     launch(TRADE);
     launch(GIFT);
     CARE.pay();
-    const more = {
-      through,
-      chat,
-      hello: (b, t) => {
-        const m = A.st.me;
-        m.look = Math.atan2(b.x - m.x, b.z - m.z);
-        b.path = b.then = null;
-        b.hold = 8;
-        if (b.act !== "sit") face(b, m);
-        MOMENTS.talk(b);
-        say(b, t);
-      },
-      fresh: fresh1,
-      float,
-      bond,
-      found,
-      face: inTurn,
-      shut: () => $("book").close(),
-      away: () => AWAY.on,
-      isleNames: L => L.map(isleName).join(" or "),
-      a: (n, big) => (/^[aeiou]/i.test(n) ? "an " : "a ") + (big ? n : n[0].toLowerCase() + n.slice(1)),
-      shells: CARDS.purse,
-      pay: n => CARDS.earn(-n),
-      earn: (n, b) => {
-        CARDS.earn(n);
-        float("+" + n, b.x, (b.y || 0) + (b.size || 10) * 0.8, b.z);
-      },
-    };
-    Object.setPrototypeOf(more, HOST);
-    MORE.start(more);
-    COUNTER.start(more);
-    Object.assign(more, {
-      vessel,
-      boat,
-      fleet: () => (N.visiting() ? [boat] : [boat, ...fleet]),
-      // a boat just bought lies where it was for sale
-      launch: (k, x, z, yaw) => fleet.push(afloat(k, x, z, yaw)),
-      // and one that has to make room goes to the stage at home
-      away1: o => Object.assign(o, moor(o.kind, HOME, overBy(o.kind)), { v: 0, tr: 0, sea: null, live: {} }),
-    });
-    more.toHull = toHull;
-    BOATS.start(more);
-    MARKS.start(more);
-    DRIFT.start(more);
-    more.place = place;
-    TRAFFIC.start(more);
-    PATROL.start(more);
-    SAILRACE.start(more);
-    WATERS.start(more);
-    SWELL.start(more);
-    LOST.start(more);
-    MARKET.start(more);
-    more.portrait = (d, px, turn, now, near) => portrait(d.name, px, turn, d.pal ? d : undefined, now, near);
-    more.hands = hands;
-    more.company = HOUSEHOLD.company;
-    GREEN.start(more);
+    // (the places, the shops and whoever lives there are handed a good deal more: common.js)
+    const more = COMMON.of(HOST),
+      give = (X, own) => X.start(own ? Object.setPrototypeOf(own, more) : more);
+    for (const X of [MORE, COUNTER, BOATS, MARKS, DRIFT, TRAFFIC, PATROL, SAILRACE, WATERS, SWELL, LOST, MARKET, GREEN])
+      give(X);
     launch(GUESTS);
-    PATCH.start(
-      Object.assign(Object.create(more), { ask: q => GUESTS.ask("patch", { q }), tell: () => GUESTS.cropped() }),
-    );
-    Object.assign(more, {
-      hearts: k => hearts(pairOf(S.me, k)),
-      pair: k => pairOf(S.me, k),
-      // (somebody can stand there)
-      free: (x, z) => open(A.st.me, x, z) && I.h(x, z) > 1.2,
-      item: id => {
-        const t = MORE.FOODS[id] || (MARKET.DISHES[id] || [id])[0];
-        return more.a(t);
-      },
-      face: (n, px) => inTurn(n, px),
-      arrive: (i, from) => {
-        g.isle = i;
-        A.st.vis = 0;
-        touchdown(i, from);
+    give(PATCH, { ask: q => GUESTS.ask("patch", { q }), tell: () => GUESTS.cropped() });
+    for (const X of [LOCALS, GUIDE, USES, PLAYS, STUDIO]) give(X);
+    give(GAMES, {
+      over,
+      stuck: () => (N.on() || AWAY.on ? "You can go straight there when you're on your own isles." : stuck()),
+    });
+    give(TAG);
+    give(CHESS, { done });
+    SHIPYARD.aside();
+    for (const X of [FERRY, STORM, LOOSE]) give(X);
+    give(ABYSS, {
+      earn: (n, x, y, z) => {
+        CARDS.earn(n);
+        float("+" + n, x, y, z);
       },
     });
-    LOCALS.start(more);
-    more.isleNames = L => L.map(isleName).join(" or ");
-    more.today = () => MORE.today();
-    GUIDE.start(more);
-    USES.start(more);
-    PLAYS.start(more);
-    STUDIO.start(more);
-    GAMES.start(
-      Object.assign(Object.create(more), {
-        over,
-        stuck: () => (N.on() || AWAY.on ? "You can go straight there when you're on your own isles." : stuck()),
-        shut: () => $("book").close(),
-        face: inTurn,
-        MORE,
-      }),
-    );
-    TAG.start(Object.assign(Object.create(more), { name }));
-    CHESS.start(Object.assign(Object.create(more), { done: t => done(t) }));
-    // (whatever was left where he lies now goes over to my side)
-    for (const o of [boat, ...fleet])
-      for (const i of I.L) {
-        const u = (o.x - i.x) * i.dx + (o.z - i.z) * i.dz - i.end,
-          v = (o.x - i.x) * i.dz - (o.z - i.z) * i.dx,
-          w = SHIPS[o.kind].long;
-        if (SHIPS[o.kind].room && u > -60 && u < 70 && v < 15 + w + 10 && v > -w - 8)
-          Object.assign(o, moor(o.kind, i, overBy(o.kind)));
-      }
-    more.hulls = () => [boat, ...fleet].map(o => [o.x, o.z, SHIPS[o.kind].long]);
-    FERRY.start(more);
-    more.saying = b => g.says.some(q => q.b === b && q.t > 0);
-    STORM.start(more);
-    LOOSE.start(more);
-    ABYSS.start(
-      Object.assign(Object.create(more), {
-        earn: (n, x, y, z) => {
-          CARDS.earn(n);
-          float("+" + n, x, y, z);
-        },
-      }),
-    );
-    LEAGUE.start(more);
+    give(LEAGUE);
     launch(BAG, {
       take: t => {
         $("book").close();
