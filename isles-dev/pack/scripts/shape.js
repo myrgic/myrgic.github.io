@@ -1544,16 +1544,19 @@ const SHAPES = (() => {
         V = [],
         N = [],
         C = [],
-        I = [],
-        snap = v => Math.round(v * 32) / 32;
+        I = [];
       for (const f of m.L) {
         const ids = f.p.map(v => {
-          const w = v.map(snap),
-            k = w.join() + "," + f.c;
+          const [x, y, z] = [Math.round(v[0] * 32), Math.round(v[1] * 32), Math.round(v[2] * 32)],
+            // (where it is in 32nds, and which colour, as one number: text for each corner took longer than the rest of it. What is further out than any shape may be is told apart as text)
+            k =
+              Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) > 8000 || f.c > 255
+                ? [x, y, z, f.c].join()
+                : (((x + 8192) * 16384 + y + 8192) * 16384 + z + 8192) * 256 + f.c;
           let i = at.get(k);
           if (i === undefined) {
             at.set(k, (i = C.length));
-            V.push(...w);
+            V.push(x / 32, y / 32, z / 32);
             N.push(0, 0, 0);
             C.push(f.c);
           }

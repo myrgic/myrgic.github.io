@@ -451,9 +451,12 @@ const B3_ISLES = (() => {
       if (!q || !(q.big || i.grid || q.shape)) continue;
       Object.assign(i, stage(i, i.grid ? 40 : q.shape ? q.shape.berth : i.r * 0.7));
     }
-  const h = (x, z) => {
+  const h = (x, z) => among(L, x, z);
+  // (for whoever asks very often, and knows which ones may be there)
+  const among = (by, x, z) => {
     let y = -11;
-    for (const i of L) if (Math.abs(x - i.x) < i.r * 1.7 && Math.abs(z - i.z) < i.r * 1.7) y = Math.max(y, on(i, x, z));
+    for (const i of by)
+      if (Math.abs(x - i.x) < i.r * 1.7 && Math.abs(z - i.z) < i.r * 1.7) y = Math.max(y, on(i, x, z));
     return y;
   };
   // the island that is there, or whose shore is the nearest: a big one reaches past the landing stage of a small one beside it
@@ -779,13 +782,20 @@ const B3_ISLES = (() => {
           const d = i.map.shore(x - i.x, z - i.z);
           return d === null ? null : 2 + d * (1 + 1.6 * sm(1.02, 0.86, out(i, x, z)));
         },
-        low = (x, z) => {
-          for (const i of near) if (Math.hypot(x - i.x, z - i.z) < i.r * 1.5) return i.map.bed(x - i.x, z - i.z);
-          return h(x, z);
+        // (which islands a square has to do with: of sixteen one or two, and ten thousand squares ask)
+        about = (x, z, c) => L.filter(i => Math.abs(x - i.x) < i.r * 1.7 + c && Math.abs(z - i.z) < i.r * 1.7 + c),
+        mapped = new Set(near),
+        low = (x, z, by) => {
+          for (const i of by) if (mapped.has(i) && Math.hypot(x - i.x, z - i.z) < i.r * 1.5) return i.map.bed(x - i.x, z - i.z); // prettier-ignore
+          return among(by, x, z);
         },
         cut = (x, z, w) => {
           let n = 0;
-          for (const u of [0, 0.5, 1]) for (const v of [0, 0.5, 1]) if (low(x + u * w, z + v * w) > SEA + 0.8) n++;
+          const c = w / 2,
+            by1 = about(x + c, z + c, c);
+          // (most of it is open water, and there nobody is asked)
+          if (by1.length)
+            for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++) if (low(x + u * c, z + v * c, by1) > SEA + 0.8) n++;
           const wet = dug.length > 0 && river(x + w / 2, z + w / 2, w);
           if (n === 9 && !(wet && w > 5)) return;
           const o = old.filter(
