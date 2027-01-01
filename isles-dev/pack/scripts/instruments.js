@@ -21,6 +21,7 @@ const INSTR = (() => {
       ["horn", "Horn", "Loud, and proud of it"],
       ["chimes", "Chimes", "A bar for every note"],
       ["drums", "Drums", "Keeps everybody together"],
+      ["voice", "Your voice", "Sings the words, if the tune has any. On the drums it's a mouth as well"],
     ].map(([id, name, text]) => ({ id, name, text }));
   let A = null,
     H = null,
@@ -613,9 +614,23 @@ const INSTR = (() => {
     const w = b.pose_ && b.pose_[g.head];
     return w ? b3.at(limb(w), g.mouth) : g.mouth;
   };
+  // nothing to hold: one hand on the chest, and the other goes along with the tune, out with a long note and up with a high one. No higher than the shoulder, and its elbow bent
+  const singer = (b, tr, now, g) => {
+    const q = at(tr, now.pos),
+      u = g.u,
+      z = g.front(g.y - 5 * u, g.y),
+      o = now.out || (now.out = [0, 0]),
+      far = q.on && q.g.d > 0.45 ? ease((q.age - 0.1) * 2.4) : 0,
+      beat = Math.sin((now.beat || 0) * Math.PI),
+      h = hump(now.flair);
+    GRIP.hold(b, 1, { own: [(1.1 + 2.4 * h) * u, g.y - (2.1 - 1.2 * h) * u, z + (0.7 + 1.8 * h) * u], bow: 0, plays: true }, 0.25, now.k, true); // prettier-ignore
+    GRIP.hold(b, -1, { own: [-(2.6 + 1.7 * far + h) * u, g.y - (3.1 - 1.5 * q.g.u * (q.on ? 1 : 0) - 0.9 * far) * u + 0.35 * beat * u, z + (2.9 - 0.7 * far) * u], bow: 0, plays: true }, 0.25, now.k, true); // prettier-ignore
+    return o;
+  };
   const hold = (b, kind, tr, now) => {
     const g = who(b.name);
     if (g.none) return;
+    if (kind === "voice") return singer(b, tr, now, g);
     const q = at(tr, now.pos),
       M = matrix(b, kind, g, now),
       f = now.flair,
@@ -806,6 +821,12 @@ const INSTR = (() => {
       f = now.flair,
       hot = q.on ? 1 : clamp(1 - (q.age - q.g.d) * 5),
       flash = clamp(1 - q.age * 5) * q.g.v;
+    if (kind === "voice") {
+      const M = b3.at(m.M, b3.at(limb(L[g.head]), g.mouth));
+      // (what comes out of it)
+      if (near && q.on && q.age < 0.5) out.dot(add(M, [0, 0.4, 0]), (0.5 + q.age * 3.2) * k, hue(q.g.p), 0.34 * (1 - q.age * 2) * q.g.v, { s: 6, add: 0.6 }); // prettier-ignore
+      return { tip: add(M, [0, 1.2, 0]), k, hot, flash, q, P: null, mouth: M, h };
+    }
     let P = place(kind, g, now);
     if (P) {
       if (kind !== "bass") P = b3.mm(limb(L[g.body]), P);
@@ -1062,6 +1083,30 @@ const INSTR = (() => {
     c.className = "tool";
     c.setAttribute("aria-hidden", "true");
     const g = c.getContext("2d");
+    if (kind === "voice") {
+      // (a mouth wide open, and a note out of it)
+      const p = new Path2D("M6 25c7-9 14-9 18-4 4-5 11-5 18 4-4 10-12 15-18 15S10 35 6 25z"),
+        t = new Path2D("M15 31c5-3 13-3 18 0-3 5-7 6.500-9 6.500S18 36 15 31z");
+      g.fillStyle = "#3a282c";
+      g.strokeStyle = "#3a282c";
+      g.lineWidth = 4;
+      g.lineJoin = "round";
+      g.stroke(p);
+      g.fillStyle = "#e0505c";
+      g.fill(p);
+      g.fillStyle = "#4a1a28";
+      g.fill(new Path2D("M11 25.500c8-3 18-3 26 0-4 7-9 10.500-13 10.500S15 32.500 11 25.500z"));
+      g.fillStyle = "#fff6e8";
+      g.fill(new Path2D("M13 25.300c7-2 15-2 22 0l-1.500 2.700c-6-1.500-13-1.500-19 0z"));
+      g.fillStyle = "#ff9c94";
+      g.fill(t);
+      g.fillStyle = "#ffc62e";
+      g.lineWidth = 2;
+      const n = new Path2D("M37 4v10.500a3.200 2.700 0 1 1-2.500-2.600V4z");
+      g.stroke(n);
+      g.fill(n);
+      return c;
+    }
     if (!SMALL.has(kind)) {
       const flat = /^(chimes|drums)$/.test(kind),
         V = flat ? b3.trs([0, 0, 0], 0.3, 1, 0.75) : b3.trs([0, 0, 0], kind === "squeezebox" ? 0.35 : -0.5, 1, 0.12, kind === "squeezebox" ? 0 : -0.7), // prettier-ignore

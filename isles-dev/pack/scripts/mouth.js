@@ -1,6 +1,7 @@
 // A mouth: text goes in, and out comes somebody saying it. Every sound is worked out here, and nobody was recorded. The cords are a buzz or a breath, the mouth is five resonances over it, and a sentence is how those move (the way Dennis Klatt's machines spoke).
 //   MOUTH.words(text, who)    -> Float32Array at MOUTH.RATE: the text, said
 //   MOUTH.babble(text, who)   -> the same as a run of small syllables that mean nothing, one for every few letters
+//   MOUTH.sing(notes, who)    -> {pcm, lead}: words on notes, for a jam (sing, below). MOUTH.beatbox(notes, who): a mouth for a set of drums
 //   MOUTH.phones(text)        -> what is said, as sounds: for whoever mends a word
 //   MOUTH.teach(list)         how words are said that the rules get wrong: content/sayings.js
 // who: {from: "uk", "us", "au" or "sc", f0: how high (hertz), size: of the head, 1 a grown one and more for smaller, range: how lively, speed, breath, rough, flat: in steps of so many half tones, chest: 0 to 1, tin: 0 to 1}
@@ -376,7 +377,8 @@ const MOUTH = (function make() {
     });
     return F;
   };
-  const render = (F, c) => {
+  // glide: over how many steps of two hundred a second one height goes into the next
+  const render = (F, c, glide = 5) => {
     const N = F.length;
     if (!N) return new Float32Array(0);
     // (what has no height of its own has it from what is before and after)
@@ -406,7 +408,8 @@ const MOUTH = (function make() {
       AV = smooth(i => F[i].v, 2),
       AH = smooth(i => F[i].a, 2),
       NO = smooth(i => (F[i].nose ? 1 : 0), 2),
-      PI = smooth(i => P[i], 5),
+      PI = smooth(i => P[i], glide),
+      LO = F[0].loud === undefined ? null : smooth(i => (F[i].loud === undefined ? 1 : F[i].loud), 2),
       HI = smooth(i => (F[i].hiss ? F[i].hiss[2] : 0), 1),
       out = new Float32Array(Math.round(N * STEP)),
       R = [0, 1, 2, 3, 4].map(resonance),
@@ -459,7 +462,7 @@ const MOUTH = (function make() {
       const y = x * 1.1 + B[1].run(B[0].run(rnd())) * L(HI) * 2.2;
       hy = 0.985 * (hy + y - hx);
       hx = y;
-      let q = hy;
+      let q = LO ? hy * L(LO) : hy;
       for (const f of tail) q = f.run(q);
       out[i] = q;
     }
@@ -506,5 +509,177 @@ const MOUTH = (function make() {
     }
     return render(moves(W, c), c);
   };
-  return { RATE, words, babble, phones, teach, FROM: Object.keys(FROM), make };
+  // ---- singing
+  // A word cut up as it is sung, "drunk-en": its sounds shared out among the pieces, a vowel to each, and what stands between two vowels goes with the second as far as one can begin a word with it
+  const START = new Set("P B T D K G CH JH F V TH DH S Z SH HH M N L R RR W Y P,L P,R B,L B,R T,R T,W D,R D,W K,L K,R K,W G,L G,R F,L F,R TH,R SH,R S,P S,T S,K S,M S,N S,L S,W S,T,R S,P,R S,K,R S,K,W S,P,L".split(" ")); // prettier-ignore
+  const pieces = (L, from) => {
+    const word = L.join("")
+      .replace(/[^a-z']/gi, "")
+      .toLowerCase();
+    let W = word ? phones(word) : [];
+    if (!W.length) return L.map(() => null);
+    accent(W, from);
+    const P = W.flatMap(w => w.p || []),
+      at = P.map((x, i) => (/\d/.test(x) ? i : -1)).filter(i => i >= 0);
+    if (at.length !== L.length) {
+      // (sung in more or fewer pieces than it is said in: each by itself)
+      return L.map(q => {
+        W = phones(q.replace(/[^a-z']/gi, "") || "a");
+        accent(W, from);
+        const p = W.flatMap(w => w.p || []);
+        return p.some(x => /\d/.test(x)) ? p : [...p, "AX0"];
+      });
+    }
+    const cuts = at.slice(1).map((v, k) => {
+      let c = v;
+      while (c - 1 > at[k] && START.has(P.slice(c - 1, v).join(","))) c--;
+      return c;
+    });
+    return at.map((_, k) => P.slice(k ? cuts[k - 1] : 0, k < cuts.length ? cuts[k] : P.length));
+  };
+  const long = x => {
+    const q = REST[x];
+    return !q ? 0 : q.stop ? q.stop * 0.8 + (q.open || (q.back ? 26 : 16)) + (q.ah || 0) * 0.7 : q.ms * 0.85;
+  };
+  const midi = hz => 69 + 12 * Math.log2(hz / 440);
+  // notes: [{t, d: when and how long, in seconds, p: the note (69 is the a of 440, and it needn't be whole), v: how loud, w: a piece of a word ("drunk-" when it goes on), "_" for more of the one before, or a list of sounds}]. The vowel is there at t, and what comes before it is before it.
+  // -> {pcm, lead: how many seconds of it are before the first note's time}
+  const sing = (notes, who) => {
+    const c = Object.assign({}, USUAL, who, { speed: 1, flat: 0 }),
+      tuned = !!(who && who.flat), // (whoever speaks in steps sings in steps too: no slide and no wobble)
+      V = Object.assign({}, VOWELS, (FROM[c.from] || FROM.uk).V),
+      N = notes.filter(n => n.d > 0).sort((a, b) => a.t - b.t);
+    if (!N.length) return { pcm: new Float32Array(0), lead: 0 };
+    // who sings which sounds
+    for (let i = 0; i < N.length;) {
+      if (Array.isArray(N[i].w) || N[i].w === "_" || !N[i].w) {
+        i++;
+        continue;
+      }
+      let j = i;
+      const L = [];
+      for (;;) {
+        while (j < N.length && N[j].w === "_") j++;
+        if (j >= N.length || typeof N[j].w !== "string") break;
+        L.push(j);
+        const more = /-$/.test(N[j].w);
+        j++;
+        if (!more) break;
+      }
+      pieces(L.map(k => String(N[k].w).replace(/-$/, "")), c.from).forEach((p, k) => (N[L[k]].s = p)); // prettier-ignore
+      i = Math.max(j, i + 1);
+    }
+    const Q = N.map(n => {
+      const s = Array.isArray(n.w) ? n.w : n.w === "_" ? null : n.s || ["L", "AA1"],
+        v = s ? s.findIndex(x => /\d/.test(x)) : -1;
+      return { n, on: s ? s.slice(0, Math.max(0, v)) : [], vowel: s && v >= 0 ? s[v].replace(/\d/, "") : null, off: s ? s.slice(v + 1).filter(x => REST[x]) : [] }; // prettier-ignore
+    });
+    for (let i = 1; i < Q.length; i++) if (Q[i].n.w === "_") { Q[i].vowel = Q[i - 1].vowel; Q[i].off = Q[i - 1].off; Q[i - 1].off = []; Q[i].more = true; } // prettier-ignore
+    const lead = Math.min(0.35, Q[0].on.reduce((s, x) => s + long(x), 0) / 1000 + 0.03),
+      t0 = N[0].t - lead,
+      end = Math.max(...N.map(n => n.t + n.d)) + 0.3,
+      F = Array.from({ length: Math.ceil((end - t0) * 200) }, () => ({ f: [500, 1500, 2500], v: 0, a: 0 })),
+      at = t => Math.round((t - t0) * 200),
+      put = (a, b, f) => {
+        const i0 = Math.max(0, at(a)),
+          i1 = Math.min(F.length, at(b));
+        for (let i = i0; i < i1; i++) F[i] = Object.assign({ loud: 1 }, f(i1 - i0 > 1 ? (i - i0) / (i1 - i0 - 1) : 0, (i - i0) / 200)); // prettier-ignore
+      },
+      base = midi(c.f0);
+    // one consonant, from a to b
+    const shape = (x, a, b, next, loud) => {
+      const s = REST[x];
+      if (!s) return;
+      if (s.stop) {
+        const f = s.back ? [s.f[0], clamp(next[1] * 1.05, 1480, 2300), 2300] : s.f,
+          q = s.back ? [f[1] * 0.88, f[1] * 1.3, s.burst[2] * 1.3] : s.burst,
+          l = b - a,
+          u = (s.open || (s.back ? 26 : 16)) / 1000,
+          h = ((s.ah || 0) * 0.7) / 1000,
+          k = Math.min(1, l / (u + h + 0.02));
+        put(a, b - (u + h) * k, () => ({ f, v: s.bar || 0, a: 0, loud }));
+        put(b - (u + h) * k, b - h * k, t => ({ f, v: 0, a: 0.1, hiss: [q[0], q[1], q[2] * (1 - 0.45 * t)], loud }));
+        if (h) put(b - h * k, b, t => ({ f: f.map((y, j) => y + (next[j] - y) * t * 0.8), v: 0, a: 0.4 * (1 - t * 0.4), loud })); // prettier-ignore
+      } else put(a, b, t => ({ f: s.f || next, v: s.trill ? s.v * (0.55 + 0.45 * Math.cos(t * 12.6)) : s.v, a: s.a || 0, hiss: s.hiss, nose: s.nose, loud })); // prettier-ignore
+    };
+    Q.forEach((q, i) => {
+      const { n } = q,
+        then = Q[i + 1],
+        loud = 0.45 + 0.75 * (n.v === undefined ? 0.7 : n.v),
+        [a, b0] = V[q.vowel] || V.AX,
+        b = b0 || a,
+        room = then ? then.n.t - n.t : 99,
+        joined = then && room - n.d < 0.09,
+        // (what shuts this one and opens the next has to fit in before the next vowel, and leaves half of the note to sing on)
+        tail = [...q.off.map(x => [x, 0]), ...(then && joined ? then.on.map(x => [x, 1]) : [])],
+        need = tail.reduce((s, [x]) => s + long(x), 0) / 1000,
+        stop = joined ? then.n.t : n.t + n.d + (q.off.length ? Math.min(0.12, need) : 0),
+        k = Math.min(1, ((stop - n.t) * 0.5) / (need || 1)),
+        open = stop - need * k;
+      // (its own beginning, if nobody before it had room for that)
+      if (!i || Q[i - 1].joined === false) {
+        let t = n.t - Math.min(i ? n.t - Q[i - 1].stop : 9, q.on.reduce((s, x) => s + long(x), 0) / 1000);
+        const k1 = (n.t - t) / (q.on.reduce((s, x) => s + long(x), 0) / 1000 || 1);
+        for (const x of q.on) {
+          const l = (long(x) / 1000) * k1;
+          shape(x, t, t + l, a, loud);
+          t += l;
+        }
+      }
+      q.joined = !!joined;
+      q.stop = stop;
+      const d = open - n.t;
+      put(n.t, open, (t, secs) => {
+        // (a vowel of two halves is held on its first, and turns at the very end)
+        const turn = clamp((secs - (d - Math.min(0.14, d * 0.45))) / Math.min(0.14, d * 0.45), 0, 1) * (then && then.more ? 0 : 1), // prettier-ignore
+          wob = tuned ? 0 : 0.28 * Math.sin(2 * Math.PI * 5.4 * secs) * clamp((secs - 0.28) * 3, 0, 1),
+          scoop = tuned || q.more || secs > 0.09 ? 0 : -0.7 * (1 - secs / 0.09),
+          swell = 0.88 + 0.12 * Math.sin(Math.PI * Math.min(1, t * 1.1)),
+          fade = joined ? 1 : Math.min(1, (d - secs) / 0.05);
+        return { f: a.map((y, j) => y + (b[j] - y) * turn), v: 1, a: c.breath, p: n.p - base + wob + scoop, loud: loud * swell * fade }; // prettier-ignore
+      });
+      let t = open;
+      for (const [x, o] of tail) {
+        const l = (long(x) / 1000) * k;
+        shape(x, t, t + l, o || !then ? (then && V[then.vowel] ? V[then.vowel][0] : b) : b, loud);
+        t += l;
+      }
+    });
+    return { pcm: render(F, c, tuned ? 1 : 4), lead };
+  };
+  // on the drums of a jam with nothing but a mouth. A note is the drum's number: 36 the deep one, 38 the bright one, all others brass
+  const beatbox = (notes, who) => {
+    const c = Object.assign({}, USUAL, who),
+      end = Math.max(...notes.map(n => n.t)) + 0.4,
+      t0 = notes[0].t - 0.02,
+      o = new Float32Array(Math.ceil((end - t0) * RATE));
+    let seed = 11;
+    const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2147483648 - 1,
+      z = c.size;
+    for (const n of notes) {
+      const i0 = Math.round((n.t - t0) * RATE),
+        v = 0.4 + 0.6 * (n.v === undefined ? 0.7 : n.v);
+      // (b: lips and a chest. k: the back of the tongue and a breath of "ah" behind it. ts: teeth)
+      const kick = n.p === 36 || n.p === 41 || n.p === 45,
+        snare = n.p === 38,
+        l = kick ? 0.2 : snare ? 0.17 : n.p === 49 ? 0.38 : 0.06,
+        A = filter("band", kick ? 420 * z : snare ? 1750 * z : 7200, kick ? 1.2 : snare ? 1.1 : 0.9),
+        B = filter("peak", snare ? 950 * z : 5600, 2, snare ? 9 : 4);
+      let ph = 0;
+      for (let i = 0; i < l * RATE && i0 + i < o.length; i++) {
+        const t = i / RATE;
+        let x;
+        if (kick) {
+          ph += ((58 + 150 * Math.exp(-t * 42)) * Math.sqrt(z)) / RATE;
+          x = Math.sin(2 * Math.PI * ph) * Math.exp(-t * 17) + A.run(rnd()) * 1.6 * Math.exp(-t * 120);
+        } else if (snare)
+          x = B.run(A.run(rnd())) * 2.4 * (Math.exp(-t * 90) + 0.5 * Math.exp(-t * 24) * Math.min(1, t * 90));
+        else x = B.run(A.run(rnd())) * 0.9 * Math.exp(-t * (n.p === 49 ? 9 : 70));
+        o[i0 + i] += x * v;
+      }
+    }
+    for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 0.9) * 0.6;
+    return { pcm: o, lead: 0.02 };
+  };
+  return { RATE, words, babble, phones, teach, sing, beatbox, FROM: Object.keys(FROM), make };
 })();

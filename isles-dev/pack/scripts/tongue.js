@@ -67,19 +67,35 @@ const TONGUE = (() => {
     q.lasts(play.secs);
   };
   const make = (id, kind, text, who) => (kind === "babble" ? MOUTH.babble : MOUTH.words)(text, who);
+  // something to sing (choir.js): {kind: "sing" or "beatbox", notes, who}. done({pcm, lead}) once it is made
+  const sung = new Map(),
+    song = (q, done) => {
+      const id = ++n,
+        w = worker();
+      if (!w) return done(MOUTH[q.kind](q.notes, q.who));
+      sung.set(id, { q, done });
+      w.postMessage(Object.assign({ id }, q));
+    };
   const worker = () => {
     if (W !== null) return W;
     try {
-      const src = `"use strict";const M=(${MOUTH.make.toString()})();onmessage=e=>{const q=e.data;if(q.list)return M.teach(q.list);let o;try{o=M[q.kind](q.text,q.who)}catch(x){o=new Float32Array(0)}postMessage({id:q.id,o},[o.buffer])}`,
+      const src = `"use strict";const M=(${MOUTH.make.toString()})();onmessage=e=>{const q=e.data;if(q.list)return M.teach(q.list);let o,lead;try{o=q.notes?M[q.kind](q.notes,q.who):M[q.kind](q.text,q.who);if(o.pcm){lead=o.lead;o=o.pcm}}catch(x){o=new Float32Array(0)}postMessage({id:q.id,o,lead},[o.buffer])}`,
         at = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
       W = new Worker(at);
       URL.revokeObjectURL(at);
-      W.onmessage = e => came(e.data.id, e.data.o);
+      W.onmessage = e => {
+        const s = sung.get(e.data.id);
+        if (!s) return came(e.data.id, e.data.o);
+        sung.delete(e.data.id);
+        s.done({ pcm: e.data.o, lead: e.data.lead || 0 });
+      };
       // (where a page may have no worker: what was asked for is made here, and nobody is left without a voice)
       W.onerror = () => {
         W = false;
         MOUTH.teach(SAYINGS);
         for (const [id, q] of [...asked]) came(id, make(id, q.kind, q.text, q.who));
+        for (const { q, done } of sung.values()) done(MOUTH[q.kind](q.notes, q.who));
+        sung.clear();
       };
       W.postMessage({ list: SAYINGS });
     } catch (e) {
@@ -140,6 +156,7 @@ const TONGUE = (() => {
     },
     of,
     say,
+    song,
     tick,
     get state() {
       return { heard, asked, how: how(), worker: W };

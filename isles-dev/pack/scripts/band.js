@@ -121,6 +121,7 @@ const BAND = (() => {
         horn: () => filter("peaking", 1200, 0.9, gain(0.3, pan), 3),
         chimes: () => gain(0.34, pan),
         drums: () => gain(0.95, pan),
+        voice: () => gain(2.3, pan),
       }; // prettier-ignore
     let gone = false;
     return {
@@ -302,7 +303,7 @@ const BAND = (() => {
     hiss(to, t, 0.02, 0.12 * v, "bandpass", 3800, 1.2);
   };
   // the notes an instrument has, and by how many octaves what lies outside is moved
-  const REACH = { lute: [40, 88], banjo: [48, 90], bass: [28, 55], fiddle: [55, 98], squeezebox: [41, 91], gurdy: [55, 88], whistle: [62, 98], horn: [46, 84], chimes: [60, 101] }; // prettier-ignore
+  const REACH = { lute: [40, 88], banjo: [48, 90], bass: [28, 55], fiddle: [55, 98], voice: [40, 84], squeezebox: [41, 91], gurdy: [55, 88], whistle: [62, 98], horn: [46, 84], chimes: [60, 101] }; // prettier-ignore
   const fit = (on, m) => {
     const r = REACH[on];
     if (!r) return m;
@@ -335,6 +336,18 @@ const BAND = (() => {
       else if (on === "squeezebox") hiss(to, t, 0.025, 0.1 * v, "bandpass", 1200, 1);
     }
   };
+  // something that is made already, such as a voice (choir.js): as it is, from a time on. What of it is past by then is left out
+  const say = (S, pcm, rate, t) => {
+    if (document.hidden || !C || !S || S.gone) return;
+    const late = Math.max(0, C.currentTime + 0.01 - t),
+      b = C.createBuffer(1, pcm.length, rate),
+      o = C.createBufferSource();
+    if (late > pcm.length / rate) return;
+    b.getChannelData(0).set(pcm);
+    o.buffer = b;
+    o.connect(S.body("voice"));
+    o.start(t + late, late);
+  };
   // ---- time: what the sound card has to be told for something to be heard at a moment of performance.now(), in seconds
   const measure = now => {
     if (C.startRendering) return C.currentTime - now;
@@ -360,6 +373,7 @@ const BAND = (() => {
     build,
     seat,
     play,
+    say,
     skin,
     fit,
     at,

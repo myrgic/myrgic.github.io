@@ -555,7 +555,9 @@ const JAM = (() => {
       part = L.length ? L[0] : N.length ? N[0] : 0;
     }
     const s = H.S.jam || {};
-    on = on || (J.song.parts[part].on === "drums" ? "drums" : INSTR.has(s.on) && s.on !== "drums" ? s.on : J.song.parts[part].on); // prettier-ignore
+    // (what was written for a voice is sung)
+    const own = J.song.parts[part].on;
+    on = on || (/^(drums|voice)$/.test(own) ? own : INSTR.has(s.on) && s.on !== "drums" ? s.on : own);
     if (leads(J)) {
       takes(J, me(), part, on);
       changed(J);
@@ -649,6 +651,7 @@ const JAM = (() => {
   // ---- those who live here: they come over and play along. Only on the page they live on
   const WALK = new Map(); // by name: {J, x, z, there, t}
   const LIKES = { bill: "squeezebox", hern: "fiddle", tico: "banjo", mort: "gurdy", sol: "whistle", pip: "chimes", tyto: "horn", bjorn: "drums", juniper: "lute", fennel: "chimes", ...RESIDENTS.each("plays") }; // prettier-ignore
+  const SINGS = RESIDENTS.each("sings");
   const place = (J, n) => {
     // round the fire, or in a line to both sides of who began
     const m = folk([...J.crew.keys()].find(id => typeof id === "number")) || A.st.me,
@@ -663,6 +666,42 @@ const JAM = (() => {
       v = Math.abs(side) * 1.8;
     return [m.x + Math.cos(a) * u + Math.sin(a) * v, m.z - Math.sin(a) * u + Math.cos(a) * v];
   };
+  // A song for voices wants those who have them, wherever they live: they come from where nobody is looking, and go home the same way once it is over
+  const CALLED = new Map(); // by name: {b, x, z, isle: where from, t: how long it has been over}
+  const unseen = b => {
+    const e = (PICTURE.cam && PICTURE.cam.eye) || [A.st.me.x, 0, A.st.me.z],
+      f = PICTURE.cam ? sub(PICTURE.cam.to, e) : [0, 0, 1],
+      d = [b.x - e[0], 0, b.z - e[2]],
+      l = Math.hypot(d[0], d[2]) * Math.hypot(f[0], f[2]) || 1;
+    return (d[0] * f[0] + d[2] * f[2]) / l < 0.35 || Math.hypot(d[0], d[2]) > 190;
+  };
+  const fetch = b => {
+    const m = A.st.me,
+      i = B3_ISLES.at ? B3_ISLES.at(m.x, m.z, 1.2) : null;
+    if (!i) return false;
+    for (let k = 0; k < 40; k++) {
+      const a = rnd(0, TAU),
+        d = rnd(34, 58),
+        o = { x: m.x + Math.cos(a) * d, z: m.z + Math.sin(a) * d };
+      if (!unseen(o) || !GETABOUT.open(b, o.x, o.z)) continue;
+      CALLED.set(b.name, { b, x: b.x, z: b.z, isle: b.isle, t: 0 });
+      Object.assign(b, { x: o.x, z: o.z, isle: i, path: null, then: null, act: "" });
+      A.settleIn(b);
+      return true;
+    }
+    return false;
+  };
+  const homeward = dt => {
+    for (const [n, q] of CALLED) {
+      if (folk(n) !== q.b) CALLED.delete(n);
+      else if (WALK.has(n) || [...JAMS.values()].some(J => J.crew.has(n))) q.t = 0;
+      else if ((q.t += dt) > 6 && !q.b.talk && !q.b.held && (unseen(q.b) || q.t > 90)) {
+        Object.assign(q.b, { x: q.x, z: q.z, isle: q.isle, path: null, then: null, act: "" });
+        A.settleIn(q.b);
+        CALLED.delete(n);
+      }
+    }
+  };
   const invite = J => {
     if (!J.song || J.soft || H.indoors()) return;
     const m = folk([...J.crew.keys()].find(id => typeof id === "number"));
@@ -671,15 +710,18 @@ const JAM = (() => {
       own =
         [...J.crew.keys()].filter(id => typeof id === "string").length +
         [...WALK.values()].filter(w => w.J === J && !w.there).length;
-    // (one part is left for whoever comes by)
-    if (own >= 3 || L.length < (own ? 2 : 1)) return;
+    // (one part is left for whoever comes by, but a quartet is four)
+    if (own >= 3 || L.length < (own && J.song.parts[L[0]].on !== "voice" ? 2 : 1)) return;
     const far = b => Math.hypot(b.x - m.x, b.z - m.z),
-      can = b => b.K.acts && b.K.legs !== false && b.name !== A.st.me.name && !b.up && !b.fly && !b.deck && !J.crew.has(b.name) && !WALK.has(b.name), // prettier-ignore
+      // (a tune for voices wants those whose voice is missing, and after them whoever is nearest)
+      suits = b => (L.some(i => J.song.parts[i].on === "voice" && J.song.parts[i].name === SINGS[b.name]) ? 0 : 1),
+      // (whoever floats comes over floating, if it is their voice)
+      can = b => b.K.acts && (b.K.legs !== false || !suits(b)) && b.name !== A.st.me.name && !b.up && !b.fly && !b.deck && !J.crew.has(b.name) && !WALK.has(b.name), // prettier-ignore
       // the friends are the host's, wherever the music is; islanders come for whoever leads
-      L1 = TOGETHER.visiting() ? [] : A.st.herd.filter(b => !b.guest && Object.hasOwn(H.words.names, b.name) && can(b) && !b.held && !b.talk && !b.fishing && !b.rider && !b.inn && b.act !== "sleep" && !USES.holds(b) && !TAG.holds(b) && far(b) < (J.fire ? 150 : 120)), // prettier-ignore
+      L1 = TOGETHER.visiting() ? [] : A.st.herd.filter(b => !b.guest && Object.hasOwn(H.words.names, b.name) && can(b) && !b.held && !b.talk && !b.fishing && !b.rider && !b.inn && b.act !== "sleep" && !USES.holds(b) && !TAG.holds(b) && (far(b) < (J.fire ? 150 : 120) || (!suits(b) && leads(J)))), // prettier-ignore
       L2 = leads(J) ? [...LOCALS.bodies.values()].filter(b => can(b) && far(b) < 130 && !(LOCALS.state && LOCALS.state.b === b)) : [], // prettier-ignore
-      b = [...L1, ...L2].sort((a, c) => far(a) - far(c))[0];
-    if (!b) return;
+      b = [...L1, ...L2].sort((a, c) => suits(a) - suits(c) || far(a) - far(c))[0];
+    if (!b || (far(b) > 150 && !fetch(b))) return;
     const n = [0, 1, 2, 3, 4].find(
       n => ![...WALK.values()].some(w => w.J === J && w.n === n) && H.fits(...place(J, n)),
     );
@@ -688,13 +730,18 @@ const JAM = (() => {
     const // (the part that goes with what they like to play, or the one that is missed most: bass, drums, chords)
       like = LIKES[b.name],
       want = L.slice().sort((x, y) => {
-        const v = i => (J.song.parts[i].on === like ? 0 : { bass: 1, drums: 2, lute: 3 }[J.song.parts[i].on] || 4);
+        const v = i =>
+          J.song.parts[i].on === "voice" && J.song.parts[i].name === SINGS[b.name]
+            ? -1
+            : J.song.parts[i].on === like
+              ? 0
+              : { bass: 1, drums: 2, lute: 3 }[J.song.parts[i].on] || 4;
         return v(x) - v(y);
       })[0],
       on = J.song.parts[want].on;
     b.path = b.then = b.job = null;
     b.stop = true;
-    WALK.set(b.name, { J, n, part: want, on: /^(bass|drums)$/.test(on) ? on : like && !/^(bass|drums)$/.test(like) ? like : on, t: 0, there: false }); // prettier-ignore
+    WALK.set(b.name, { J, n, part: want, on: /^(bass|drums|voice)$/.test(on) ? on : like && !/^(bass|drums)$/.test(like) ? like : on, t: 0, there: false }); // prettier-ignore
   };
   // A held resident may ask to join a nearby jam on the page that leads it.
   // Use the same roster and performance as the other musicians, not just a pose.
@@ -896,13 +943,19 @@ const JAM = (() => {
       if (!BAND.ready || v < 0.004) {
         mute(c);
         c.next = null;
+        CHOIR.stop(c);
         continue;
       }
       if (!c.seat || c.seat.gone) {
         c.seat = BAND.seat();
         c.next = null;
+        CHOIR.stop(c);
       }
       c.seat.set(v * many * (c.lev ?? 1), pan(b));
+      if (c.on === "voice") {
+        CHOIR.sing(J, c, b, { p0, when, ends });
+        continue;
+      }
       const N = S.parts[c.part].notes;
       // (from here on: nothing that is past already)
       if (!c.next) {
@@ -978,6 +1031,8 @@ const JAM = (() => {
     L.sort((x, y) => x - y);
     const n = Math.round(clamp((f.secs / J.speed) * 7.5, 6, 12)),
       step = (f.secs * 0.8) / n;
+    // (whoever sings has the next breath already: what they do for it is seen and not heard)
+    if (c.on === "voice") return;
     if (c.on === "drums") {
       for (let i = 0; i < n; i++) BAND.play(c.seat, "drums", [38, 38, 45, 45, 41, 36][Math.floor((i / n) * 6)], when(f.from + i * step), 0.1, 0.5 + (0.45 * i) / n); // prettier-ignore
       BAND.play(c.seat, "drums", 49, when(f.from + f.secs * 0.86), 1, 1);
@@ -1015,6 +1070,7 @@ const JAM = (() => {
     for (const i of CLOCKS.keys()) if (!TOGETHER.on() || !TOGETHER.people.has(i)) CLOCKS.delete(i);
     if (!TOGETHER.on() && me() === 0) for (const J of [...JAMS.values()]) if (!leads(J)) over(J);
     evening(dt);
+    homeward(dt);
     const q = mineIn(),
       m = A.st.me;
     if (q && !can()) quit();
@@ -1184,6 +1240,7 @@ const JAM = (() => {
       c.air = Math.max(clamp(Math.abs(pull) / 0.45), (c.air || 0) * fade);
       return { k: c.air > 0.12 ? 0.35 + 0.75 * c.air : 0 };
     }
+    if (c.on === "voice") return { k: 1 }; // (nothing is held, and one may wave them about)
     if (c.on === "drums" || c.on === "chimes") return { k: 1 }; // (the sticks find their own way)
     if (!W) {
       // (what is blown: a hand with it at one's mouth)
@@ -1248,6 +1305,11 @@ const JAM = (() => {
         const quiet = (c.lev ?? 1) < 0.08,
           r = INSTR.draw(b, m, c.on, trackOf(J, c), quiet ? Object.assign({}, c.now, { pos: -9 }) : c.now, (mesh, M) => s.world.push({ m: mesh, M, own: c.id === me() }), out, d < (few ? 45 : 85)); // prettier-ignore
         if (mine) c.near = touch(c, r);
+        // (whoever sings is seen to)
+        if (c.on === "voice") {
+          const o = quiet ? null : CHOIR.now(J, c, c.now.pos);
+          m.pose = Object.assign({}, m.pose, { look: !o ? "mumble" : o.round ? "wow" : o.open > 0.45 ? "talk" : "happy" }); // prettier-ignore
+        }
         if (quiet) continue;
         const col = INSTR.hue(r.q.g.p);
         // a note rises from it for each that is played, in the colour it has

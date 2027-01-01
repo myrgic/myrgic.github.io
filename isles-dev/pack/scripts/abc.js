@@ -150,6 +150,32 @@ const ABC = (() => {
         else if (v) v.items.push({ k: "q", v: p });
       } else if (k === "T" && !body) head.title = head.title || clean(t).slice(0, 80);
       else if (k === "C" && !body) head.by = head.by || clean(t).slice(0, 60);
+      else if (k === "w" && body && v) words(v, t);
+    };
+    // words under the line of music before them, a piece for each note: "drunk-en" is two, _ is more of the one before, * a note without any, ~ a space, | on to the next bar. A second line under the same music is for the second time through it
+    const words = (v, t) => {
+      const N = [];
+      let bar = 0;
+      for (const q of v.items.slice(v.from || 0))
+        if (q.k === "|") bar++;
+        else if (q.k === "n" && q.p.length) N.push([q, bar]);
+      let i = 0;
+      const verse = (v.verse = (v.sung ? v.verse : -1) + 1);
+      v.sung = true;
+      for (const m of t.replace(/\\-/g, "\u2011").matchAll(/\|(?![^|]*$)|\*|_|[^\s|*_-]+-*|-/g)) {
+        if (i >= N.length) break;
+        let w = m[0];
+        if (w === "|") {
+          const b = N[i][1];
+          while (i < N.length && i > 0 && N[i][1] === b && N[i - 1][1] === b) i++;
+          continue;
+        }
+        if (w === "-") w = "_";
+        const q = N[i++][0];
+        if (w !== "*") (q.w = q.w || [])[verse] = w === "_" ? "_" : clean(w.replace(/-+$/, "-").replace(/~/g, " ").replace(/\u2011/g, "-")).slice(0, 24); // prettier-ignore
+        // ("time--" is held for one more)
+        for (let n = (/-+$/.exec(w) || [""])[0].length - 1; n > 0 && i < N.length; n--) ((N[i][0].w = N[i][0].w || [])[verse] = "_"), i++; // prettier-ignore
+      }
     };
     const NOTE = /(\^\^|\^|__|_|=)?([A-Ga-g])([,']*)(\d*)(\/*)(\d*)/y;
     const note = (s, i, v) => {
@@ -181,6 +207,7 @@ const ABC = (() => {
       let i = 0,
         v = v0,
         grace = null;
+      if (v.sung) Object.assign(v, { from: v.items.length, sung: false });
       const at = re => {
         re.lastIndex = i;
         const m = re.exec(s);
@@ -339,7 +366,7 @@ const ABC = (() => {
             first = -1;
           }
         }
-      } else out.push(q);
+      } else out.push(q.w ? Object.assign({}, q, { pass }) : q);
       i++;
     }
     return out;
@@ -370,6 +397,7 @@ const ABC = (() => {
           else {
             n = [t, q.d, p, q.v];
             if (q.g && q.g !== p) n.g = q.g;
+            if (q.w) ((n.w = q.w), (n.pass = q.pass || 1));
             if (notes.length < MOST.notes) notes.push(n);
           }
           if (q.tie) on.set(p, n);
@@ -467,7 +495,8 @@ const ABC = (() => {
       if (!c) continue;
       let p = q[2] - 3;
       while (p > q[2] - 10 && !c.L.some(i => mod(c.root + i) === mod(p))) p--;
-      second.push([q[0], q[1], p, 0.6]);
+      // (whoever sings it has the same words)
+      second.push(Object.assign([q[0], q[1], p, 0.6], q.w && { w: q.w, pass: q.pass }));
     }
     if (second.length) out.push({ name: "Second voice", on: "fiddle", notes: second });
     // chords, struck as a hand goes: down on the beat, and up between
@@ -573,7 +602,7 @@ const ABC = (() => {
     if (!chords.length) chords = guess(tracks, head.key, lead.bars);
     const parts = tracks.map((t, i) => ({
       name: names[i],
-      on: suits(names[i], t.v.program, t.notes, t.v.bass) || (i === 0 ? "whistle" : ["fiddle", "squeezebox", "lute", "chimes"][(i - 1) % 4]), // prettier-ignore
+      on: (t.notes.some(n => n.w) && tracks.length > 1 && "voice") || suits(names[i], t.v.program, t.notes, t.v.bass) || (i === 0 ? "whistle" : ["fiddle", "squeezebox", "lute", "chimes"][(i - 1) % 4]), // prettier-ignore
       notes: t.notes,
     }));
     if (parts.length < 4) {
@@ -613,6 +642,7 @@ const ABC = (() => {
           const a = secs(q[0]),
             o = [a, Math.max(0.05, secs(q[0] + q[1]) - a), q[2], q[3]];
           if (q.g) o.g = q.g;
+          if (q.w) ((o.w = q.w), (o.pass = q.pass));
           return o;
         })
         .sort((a, b) => a[0] - b[0] || a[2] - b[2]);
