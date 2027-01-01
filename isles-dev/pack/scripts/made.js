@@ -166,6 +166,8 @@ const MADE = (() => {
         .filter(Boolean),
       // (an animal that may be stroked: purr.js)
       ...(q.pet === true ? { pet: true } : null),
+      // (how they sound: mouth.js)
+      ...(MOUTH.clean(q.voice) ? { voice: MOUTH.clean(q.voice) } : null),
       ...(mesh ? { mesh } : null),
       ...(own && own.model
         ? {
@@ -1239,6 +1241,14 @@ const MADE = (() => {
     return { look: c, model: FORMS.build(c), pal: {} };
   };
   // ---- somebody made out of parts is made in the studio (studio.js); this hands them over, and takes them back
+  const voiceOf = q =>
+    VOICEBOX.panel({
+      v: q.voice,
+      usual: TONGUE.of({ name: q.id || "c_somebody", size: q.tall }),
+      b: null,
+      say: (q.says[0] || "").slice(0, 120),
+      change: v => (v ? (q.voice = v) : delete q.voice),
+    });
   const particulars = (q, was) => {
     const { el } = H,
       says = el("textarea", ""),
@@ -1281,6 +1291,7 @@ const MADE = (() => {
         sl,
         says,
       ),
+      part("Their voice", voiceOf(q)),
       part(
         "To keep, or to give away",
         el(
@@ -1433,6 +1444,8 @@ const MADE = (() => {
       ),
       sl,
       says,
+      el("h3", "", "Their voice"),
+      voiceOf(q),
     ];
     const turner = act("Turn", () => {
       turn += Math.PI / 4;
@@ -2128,6 +2141,7 @@ const MADE = (() => {
     knows: id => typeof id === "string" && (folk.has(id) || strange.has(id)),
     called: id => (who(id) || {}).name,
     tame: id => !!(who(id) || {}).pet,
+    voice: id => (who(id) || {}).voice || null,
     says: id => (who(id) || { says: spoken.get(id) || [] }).says,
     // for whoever builds without the page
     plot,

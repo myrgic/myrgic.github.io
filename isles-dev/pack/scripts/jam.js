@@ -902,14 +902,16 @@ const JAM = (() => {
     still = 4;
     const L = sat().slice(0, 3);
     if (!L.length) return;
-    const b = know(one(TUNES)),
+    // (the one for four voices isn't for the fire)
+    const b = know(one(TUNES.filter(t => know(t).songs[0].parts[0].on !== "voice"))),
       song = b.songs[0],
       Q = { id: Math.random().toString(36).slice(2, 10) + "eve", by: me(), n: 1, h: b.h, w: 0, song, speed: 0.72, loop: false, ready: true, soft: true, crew: new Map(), at: [0, 0], fire: true, t0: clock() + 1.5, clicked: 99, rounds: 0, call: 1e9 }; // prettier-ignore
     JAMS.set(Q.id, Q);
     const small = { bass: "lute", drums: "chimes", horn: "whistle", gurdy: "squeezebox" };
     L.forEach((b, i) => {
       const p = [0, song.parts.findIndex(q => q.name === "Chords"), song.parts.findIndex(q => q.on === "fiddle")][i],
-        like = LIKES[b.name] || "lute";
+        // (now and then whoever has the tune sings it, if it has words)
+        like = !i && song.parts[0].notes.some(n => n.w) && Math.random() < 0.45 ? "voice" : LIKES[b.name] || "lute";
       if (p >= 0) member(Q, b.name, p, small[like] || like, i ? barFrom(Q, 4 * i) : 0);
     });
     changed(Q);
@@ -936,7 +938,8 @@ const JAM = (() => {
         continue;
       }
       const m = A.st.me,
-        d = Math.hypot(b.x - m.x, b.z - m.z),
+        // (a scene is heard from the front row, wherever whoever plays may be)
+        d = J.scene ? 6 : Math.hypot(b.x - m.x, b.z - m.z),
         v = d > EAR ? 0 : ((J.soft ? 0.42 : 0.86) * (b === m ? 1.1 : 1)) / (1 + (d / 46) ** 2.4),
         many = 1 / Math.sqrt(Math.max(1, J.crew.size * 0.55));
       loudest = Math.max(loudest, v);
@@ -1753,7 +1756,28 @@ const JAM = (() => {
     finding(p);
   };
 
+  // for a scene (tools/stage): who lives here plays a tune, {name: [part by its name or number, on what]}, from so many seconds into it on, and nobody else comes. Without a tune it is over
+  const perform = (title, cast = {}, { from = 0, speed = 1, at } = {}) => {
+    for (const J of [...JAMS.values()]) if (leads(J)) (send({ a: "off", id: J.id }), over(J));
+    if (!title) return 0;
+    const b = [...TUNES, ...shelf().map(q => q.t)].map(know).find(b => b && b.songs[0].title === title) || know(title);
+    if (!b) throw Error("no tune called " + title);
+    const song = b.songs[0],
+      who = Object.keys(cast).map(folk),
+      mid = k => who.reduce((a, b) => a + b[k], 0) / who.length,
+      J = { id: "scene" + Math.random().toString(36).slice(2, 8), by: me(), n: 1, h: b.h, w: 0, song, speed, loop: false, ready: true, soft: false, scene: true, crew: new Map(), at: at || [mid("x"), mid("z")], fire: false, t0: clock() + 0.6 - from / speed, clicked: 99, rounds: 0, call: 1e9 }; // prettier-ignore
+    JAMS.set(J.id, J);
+    for (const [n, [part, on]] of Object.entries(cast)) {
+      const i = typeof part === "number" ? part : song.parts.findIndex(p => p.name === part);
+      if (!song.parts[i]) throw Error("no part called " + part + ": " + song.parts.map(p => p.name).join(", "));
+      member(J, n, i, on || song.parts[i].on, from);
+    }
+    changed(J);
+    heardOf = 1;
+    return (song.secs - from) / speed;
+  };
   return {
+    perform,
     start: h => {
       H = h;
       A = h.api;

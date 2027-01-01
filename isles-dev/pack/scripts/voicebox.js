@@ -1,0 +1,143 @@
+// Choosing a voice: for somebody one makes (the studio's page, with their sayings), and for oneself whoever one is (Settings, Sound). Whatever is touched is heard at once.
+//   VOICEBOX.panel({v: the voice there is or null, usual: what they have without one, b: who says it, say: a line of theirs or "", change: (v or null) => })   -> an element
+// What a voice is made of is in mouth.js (`clean`), and who has which in tongue.js. Author: rivet.
+"use strict";
+const VOICEBOX = (() => {
+  const SORTS = [
+      ["Plain", { f0: 128, size: 1, range: 1, speed: 1, breath: 0.03, rough: 0.01, flat: 0, chest: 0.2, tin: 0 }],
+      ["Deep", { f0: 78, size: 0.87, range: 0.7, speed: 0.9, breath: 0.03, rough: 0.02, flat: 0, chest: 1, tin: 0 }],
+      ["Bright", { f0: 205, size: 1.14, range: 1.3, speed: 1.05, breath: 0.05, rough: 0.01, flat: 0, chest: 0, tin: 0 }], // prettier-ignore
+      ["Tiny", { f0: 300, size: 1.4, range: 1.4, speed: 1.15, breath: 0.04, rough: 0.01, flat: 0, chest: 0, tin: 0.2 }],
+      ["Giant", { f0: 58, size: 0.74, range: 0.5, speed: 0.74, breath: 0.05, rough: 0.03, flat: 0, chest: 1, tin: 0 }],
+      ["Soft", { f0: 170, size: 1.06, range: 0.7, speed: 0.9, breath: 0.32, rough: 0.01, flat: 0, chest: 0.3, tin: 0 }],
+      ["Gravel", { f0: 88, size: 0.94, range: 0.8, speed: 0.92, breath: 0.1, rough: 0.1, flat: 0, chest: 0.7, tin: 0 }],
+      ["Robot", { f0: 120, size: 1.02, range: 1.2, speed: 1, breath: 0.01, rough: 0, flat: 2, chest: 0.3, tin: 0.5 }],
+      ["Radio", { f0: 138, size: 1.02, range: 1.1, speed: 1.12, breath: 0.03, rough: 0.02, flat: 0, chest: 0, tin: 1 }],
+      ["Excited", { f0: 180, size: 1.1, range: 2, speed: 1.28, breath: 0.05, rough: 0.02, flat: 0, chest: 0, tin: 0.1 }], // prettier-ignore
+    ],
+    FROM = [["uk", "British"], ["us", "American"], ["au", "Australian"], ["sc", "Scottish"]], // prettier-ignore
+    LINES = [
+      "Good morning! I had a very strange dream about a boat.",
+      "Right then. Who wants to go and look at the sea?",
+      "I found a shell today. It's the best one yet.",
+      "Have you eaten? You should eat something.",
+      "That was the wind. Probably.",
+    ];
+  const el = (t, c, ...k) => {
+    const e = document.createElement(t);
+    if (c) e.className = c;
+    e.append(...k);
+    return e;
+  };
+  const btn = (word, f) => {
+    const b = el("button", "", word);
+    b.type = "button";
+    b.onclick = f;
+    return b;
+  };
+  const rnd = (a, b) => a + Math.random() * (b - a),
+    surprise = () => {
+      const size = rnd(0.8, 1.35),
+        odd = Math.random();
+      return MOUTH.clean({
+        from: FROM[Math.floor(Math.random() * FROM.length)][0],
+        size,
+        // (a small head is a high voice, more often than not)
+        f0: 128 * size ** 2.6 * rnd(0.72, 1.35),
+        range: rnd(0.5, 1.8),
+        speed: rnd(0.82, 1.2),
+        breath: odd > 0.8 ? rnd(0.1, 0.3) : rnd(0.01, 0.07),
+        rough: odd < 0.2 ? rnd(0.04, 0.1) : rnd(0, 0.03),
+        flat: odd > 0.45 && odd < 0.55 ? 2 : 0,
+        chest: size < 1 ? rnd(0.3, 1) : rnd(0, 0.3),
+        tin: Math.random() > 0.7 ? rnd(0.3, 1) : 0,
+      });
+    };
+  const panel = ({ v, usual, b, say = "", change }) => {
+    let now = v ? MOUTH.clean(v) : null,
+      open = false,
+      line = say,
+      n = Math.floor(Math.random() * LINES.length);
+    const box = el("div", "voicebox");
+    const voice = () => now || MOUTH.clean(usual) || MOUTH.clean({});
+    const speak = () => TONGUE.try(b, line.trim() || LINES[n % LINES.length], voice());
+    const tune = () => TONGUE.try(b, null, voice());
+    const put = (q, quiet) => {
+      now = q;
+      change(now);
+      if (!quiet) speak();
+    };
+    const like = q => now && Object.entries(q).every(([k, x]) => Math.abs(now[k] - x) < 0.006);
+    const slide = (label, k, min, max, step, says) =>
+      KNOBS.slide(label, {
+        min,
+        max,
+        step,
+        v: Math.round(voice()[k] / step) * step,
+        says,
+        f: x => put({ ...voice(), [k]: x }, true),
+        done: () => (speak(), marks()),
+      });
+    let marks = () => {};
+    const draw = () => {
+      const sorts = el("div", "row sorts"),
+        from = el("div", "seg");
+      const all = [["As it was", null], ...SORTS];
+      for (const [word, q] of all)
+        sorts.append(
+          Object.assign(
+            btn(word, () => (put(q && { ...q, from: voice().from }), draw())),
+            { of: q },
+          ),
+        );
+      sorts.append(btn("Surprise me", () => (put(surprise()), draw())));
+      for (const [id, word] of FROM)
+        from.append(
+          Object.assign(
+            btn(word, () => (put({ ...voice(), from: id }), marks())),
+            { is: id },
+          ),
+        );
+      from.setAttribute("role", "group");
+      from.setAttribute("aria-label", "Accent");
+      marks = () => {
+        for (const o of sorts.children)
+          if (o.of !== undefined) o.setAttribute("aria-pressed", o.of ? !!like(o.of) : !now);
+        for (const o of from.children) o.setAttribute("aria-pressed", voice().from === o.is);
+      };
+      const text = el("input", "find");
+      text.type = "text";
+      text.maxLength = 120;
+      text.placeholder = LINES[n % LINES.length];
+      text.value = line;
+      text.setAttribute("aria-label", "What to say");
+      text.oninput = () => (line = text.value);
+      text.onkeydown = e => {
+        e.stopPropagation();
+        if (e.key === "Enter") speak();
+      };
+      const fine = el("details", "", el("summary", "", "Shape it yourself")),
+        set = el("div", "set");
+      fine.open = open;
+      fine.ontoggle = () => (open = fine.open);
+      const pc = x => Math.round(x * 100) + "%";
+      set.append(
+        ...slide("High or low", "f0", 50, 340, 2, x => Math.round(x) + " Hz"),
+        ...slide("Small or large", "size", 0.7, 1.5, 0.01, x => (x < 0.9 ? "Large" : x < 1.1 ? "Middling" : x < 1.28 ? "Small" : "Tiny")), // prettier-ignore
+        ...slide("Up and down", "range", 0, 2.4, 0.1, pc),
+        ...slide("How fast", "speed", 0.6, 1.5, 0.02, pc),
+        ...slide("Breath", "breath", 0, 0.5, 0.01, x => pc(x * 2)),
+        ...slide("Gravel", "rough", 0, 0.14, 0.01, x => pc(x / 0.14)),
+        ...slide("Chest", "chest", 0, 1, 0.05, pc),
+        ...slide("Tin can", "tin", 0, 1, 0.05, pc),
+        ...slide("Robot", "flat", 0, 4, 1, x => (x ? "Steps of " + x : "Off")),
+      );
+      fine.append(set);
+      box.replaceChildren(sorts, from, el("div", "row", text, btn("Say it", speak), btn("Sing", tune)), fine);
+      marks();
+    };
+    draw();
+    return box;
+  };
+  return { panel, surprise, SORTS };
+})();

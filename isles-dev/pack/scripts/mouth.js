@@ -2,6 +2,7 @@
 //   MOUTH.words(text, who)    -> Float32Array at MOUTH.RATE: the text, said
 //   MOUTH.babble(text, who)   -> the same as a run of small syllables that mean nothing, one for every few letters
 //   MOUTH.sing(notes, who)    -> {pcm, lead}: words on notes, for a jam (sing, below). MOUTH.beatbox(notes, who): a mouth for a set of drums
+//   MOUTH.serenade(text, who) -> the same as sing, for any words: the tune is made up
 //   MOUTH.phones(text)        -> what is said, as sounds: for whoever mends a word
 //   MOUTH.teach(list)         how words are said that the rules get wrong: content/sayings.js
 // who: {from: "uk", "us", "au" or "sc", f0: how high (hertz), size: of the head, 1 a grown one and more for smaller, range: how lively, speed, breath, rough, flat: in steps of so many half tones, chest: 0 to 1, tin: 0 to 1}
@@ -478,8 +479,28 @@ const MOUTH = (function make() {
     return out;
   };
   const words = (text, who) => {
-    const c = Object.assign({}, USUAL, who);
-    return render(moves(phones(text), c), c);
+    const c = Object.assign({}, USUAL, who),
+      F = moves(phones(text), c);
+    // (whispered: what the voice does, air does)
+    if (c.air) for (const q of F) ((q.a = Math.max(q.a, q.v * 0.62)), (q.v = 0));
+    return render(F, c);
+  };
+  // a voice that came in a file, over the line or off a slider: what is in it, within what can be heard, and nothing else. Null if it is none
+  const clean = q => {
+    if (!q || typeof q !== "object" || Array.isArray(q)) return null;
+    const n = (k, a, b, or) => (Number.isFinite(q[k]) ? Math.round(clamp(q[k], a, b) * 1000) / 1000 : or);
+    return {
+      from: typeof q.from === "string" && Object.hasOwn(FROM, q.from) ? q.from : "uk",
+      f0: n("f0", 45, 400, 128),
+      size: n("size", 0.65, 1.6, 1),
+      range: n("range", 0, 2.5, 1),
+      speed: n("speed", 0.5, 1.6, 1),
+      breath: n("breath", 0, 0.6, 0.03),
+      rough: n("rough", 0, 0.16, 0.01),
+      flat: n("flat", 0, 4, 0),
+      chest: n("chest", 0, 1, 0),
+      tin: n("tin", 0, 1, 0),
+    };
   };
   // a syllable for every three letters or so: which one goes by the letters, so that a line always sounds the same, and a question goes up
   const SYL = { m: "M", n: "N", b: "B", p: "B", d: "D", t: "D", g: "G", k: "G", c: "G", l: "L", r: "R", w: "W", h: "HH", y: "Y", s: "S", f: "W", v: "B", j: "Y", z: "S", q: "G", x: "S" }, // prettier-ignore
@@ -530,12 +551,66 @@ const MOUTH = (function make() {
         return p.some(x => /\d/.test(x)) ? p : [...p, "AX0"];
       });
     }
+    return parted(P, at);
+  };
+  // the sounds of a word, a vowel to each piece. at: where its vowels are
+  const parted = (P, at) => {
     const cuts = at.slice(1).map((v, k) => {
       let c = v;
       while (c - 1 > at[k] && START.has(P.slice(c - 1, v).join(","))) c--;
       return c;
     });
     return at.map((_, k) => P.slice(k ? cuts[k - 1] : 0, k < cuts.length ? cuts[k] : P.length));
+  };
+  // any words at all, sung to a tune made up for them: the same words have the same tune. Each line of it goes by one turn of phrase, so that it hangs together, and comes home at the end, unless it asks something
+  const serenade = (text, who) => {
+    const c = Object.assign({}, USUAL, who),
+      W = phones(text);
+    accent(W, c.from);
+    let h = 2166136261;
+    for (const x of String(text)
+      .toLowerCase()
+      .replace(/[^a-z]/g, ""))
+      h = Math.imul(h ^ x.charCodeAt(0), 16777619) >>> 0;
+    const dice = () => (h = (Math.imul(h, 1664525) + 1013904223) >>> 0) / 4294967296,
+      FIVE = [0, 2, 4, 7, 9, 12, 14, 16],
+      // (the turn of phrase: how it moves about, one step or two at a time)
+      turn = Array.from({ length: 8 }, () => (dice() < 0.18 ? 0 : (dice() < 0.5 ? 1 : -1) * (dice() < 0.25 ? 2 : 1))),
+      beat = 0.4 / clamp(c.speed, 0.7, 1.3),
+      base = Math.round(midi(c.f0)) + 2,
+      N = [];
+    let t = 0,
+      line = [],
+      lines = 0;
+    const end = stop => {
+      if (!line.length) return;
+      let at = lines % 2 ? 4 : 2;
+      line.forEach((n, i) => {
+        at += turn[i % 8];
+        if (at < 0 || at > 6) at = clamp(at - 2 * turn[i % 8], 0, 6);
+        const last = i === line.length - 1;
+        if (last) at = stop === "?" ? 4 : lines % 2 || stop !== "," ? 0 : 3;
+        const d = last ? 2.5 : n.weak ? 0.5 : i % 4 === 2 ? 1.5 : 1;
+        N.push({ t, d: d * beat * 0.97, p: base + FIVE[at], v: n.weak ? 0.55 : 0.75, w: n.s });
+        t += d * beat;
+      });
+      // (to the next whole beat, and a breath)
+      t = Math.ceil(t / beat + 0.5) * beat;
+      lines++;
+      line = [];
+    };
+    for (const w of W) {
+      if (w.stop) {
+        end(w.stop);
+        continue;
+      }
+      const P = w.p || [],
+        at = P.map((x, i) => (/\d/.test(x) ? i : -1)).filter(i => i >= 0);
+      if (at.length) parted(P, at).forEach((s, i) => line.push({ s, weak: w.weak || /0$/.test(P[at[i]]) }));
+      if (line.length > 15) end(",");
+    }
+    end(".");
+    return N.length ? sing(N, c) : { pcm: new Float32Array(0), lead: 0 };
   };
   const long = x => {
     const q = REST[x];
@@ -681,5 +756,5 @@ const MOUTH = (function make() {
     for (let i = 0; i < o.length; i++) o[i] = Math.tanh(o[i] * 0.9) * 0.6;
     return { pcm: o, lead: 0.02 };
   };
-  return { RATE, words, babble, phones, teach, sing, beatbox, FROM: Object.keys(FROM), make };
+  return { RATE, words, babble, phones, teach, clean, sing, serenade, beatbox, FROM: Object.keys(FROM), make };
 })();

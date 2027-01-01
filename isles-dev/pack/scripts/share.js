@@ -272,8 +272,8 @@ const SHARE = (() => {
   };
 
   // ---- what comes in
-  const character = ({ name, tall, quirk, look }) =>
-    at() + "#" + LOOKCODE.HEAD + LOOKCODE.write({ name, tall, quirk, look: FORMS.clean(look) });
+  const character = ({ name, tall, quirk, look, voice }) =>
+    at() + "#" + LOOKCODE.HEAD + LOOKCODE.write({ name, tall, quirk, look: FORMS.clean(look), voice });
   const take = ({ text = "", file: body = "" }) => {
     const t = String(text).slice(0, 2e4),
       l = LOOKCODE.find(t),

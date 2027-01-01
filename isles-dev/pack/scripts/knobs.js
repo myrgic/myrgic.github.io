@@ -95,6 +95,19 @@ const KNOBS = (() => {
     ]; // prettier-ignore
   };
   // ---- the sound
+  const hint = () =>
+    el(
+      "p",
+      "dim",
+      "When you type something: begin with ~ and you sing it, (in brackets) you whisper, IN CAPITALS you shout.",
+    );
+  const voice = () =>
+    VOICEBOX.panel({
+      v: TONGUE.mine(),
+      usual: TONGUE.of(A.st.me),
+      b: A.st.me,
+      change: v => (TONGUE.mine(v), H.keep()),
+    });
   const heard = () => SOUND.set(H.S.sound, H.S.tune, M());
   const sound = (pick, rows) => {
     const one = (label, k, try1) =>
@@ -147,6 +160,8 @@ const KNOBS = (() => {
     },
     picture,
     sound,
+    voice,
+    hint,
     slide,
     tick,
     clouds: () => G().clouds !== 0,

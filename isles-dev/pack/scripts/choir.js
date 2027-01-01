@@ -65,7 +65,7 @@ const CHOIR = (() => {
       while (bi + 1 < S.beats.length && S.beats[bi + 1][0] <= g.t + 0.01) bi++;
       const bar = S.beats[bi] && S.beats[bi][1] && Math.abs(S.beats[bi][0] - g.t) < 0.02,
         mid = o && ((o.w && o.w.some(w => /-$/.test(w || ""))) || (g.w && g.w.some(w => w === "_")));
-      if (!now || (!mid && (g.t - (o.t + o.d) > 0.2 || (bar && g.t - now.from > (drums ? 3 : 2.6)) || g.t - now.from > 7))) L.push((now = { from: g.t, notes: [] })); // prettier-ignore
+      if (!now || (!mid && (g.t - (o.t + o.d) > (drums ? 1.5 : 0.2) || (bar && g.t - now.from > (drums ? 3 : 2.6)) || g.t - now.from > 7))) L.push((now = { from: g.t, notes: [] })); // prettier-ignore
       now.notes.push(g);
       now.to = g.t + g.d;
     });
@@ -76,7 +76,8 @@ const CHOIR = (() => {
       k = [J.h, J.w, c.part, b.name, J.speed].join(":");
     let q = WORN.get(k);
     if (!q || q.who !== who) {
-      if (WORN.size > 24) WORN.clear();
+      // (four megabytes to a minute of singing: what was sung last is kept)
+      while (WORN.size > 5) WORN.delete(WORN.keys().next().value);
       WORN.set(k, (q = { who, k, L: cut(J.song, c.part, who, J.speed), made: new Map(), drums: J.song.parts[c.part].on === "drums" })); // prettier-ignore
     }
     return q;
@@ -85,7 +86,9 @@ const CHOIR = (() => {
   const verse = (g, round) => (g.w ? g.w[(round * 2 + g.pass - 1) % g.w.length] || g.w.find(Boolean) || "" : "");
   const ask = (Q, i, round, speed) => {
     const B = Q.L[i],
-      v = B.notes.some(g => g.w && g.w.length > 1) ? round % 6 : 0,
+      // (which of its words: the same ones are the same breath, whatever round it is)
+      g1 = B.notes.find(g => g.w && g.w.length > 1),
+      v = g1 ? (round * 2 + g1.pass - 1) % g1.w.length : 0,
       k = i + ":" + v;
     let o = Q.made.get(k);
     if (o) return o;

@@ -1,6 +1,7 @@
 // Who sounds like whom. Whatever is said over a head or in the box is said aloud as well: by everybody who lives here, by friends who typed it, and by whoever an agent thinks for. How a sentence becomes a sound is mouth.js's; here is the voice each of them has, and where it is heard from.
 //   TONGUE.say(b, text, {lasts, goes})   b says it. lasts(secs): how long that takes, once it is known; goes(): is it still being said? A voice stops with its words
 //   TONGUE.of(b)                         the voice of b, for mouth.js (`who`)
+//   TONGUE.mine(v)                       my own, whoever I am (null: theirs). TONGUE.try(b, text, v): how v sounds
 //   TONGUE.tick(dt)                      every moment: where they stand now
 //   TONGUE.KINDS                         what Settings, Sound offers: in words, in babble, or as small notes (SOUND.talk), as it was before
 // A resident has a voice in their who.js, a few islanders in VOICES. Whoever has none gets one out of their name, always the same: those a player made are British, and the others come from all over (Vroku, 2027-01-01: those one can be are British, Slow and Cog American, the rest a mixture). Which of the kinds: S.mix.how in the save. Author: rivet.
@@ -24,6 +25,7 @@ const TONGUE = (() => {
     ALL = ["uk", "us", "au", "sc"],
     MOST = 4; // (so many at once: a whole beach in full voice is a noise)
   let A = null,
+    H = null,
     S = null,
     W = null, // the worker, null before anybody said anything, false where there is none
     n = 0;
@@ -31,6 +33,10 @@ const TONGUE = (() => {
     heard = [], // what sounds now: {b, play, goes}
     made = new Map();
   const of = b => {
+    // (somebody's own: of whoever was made, and of a player for themselves, with friends as well)
+    const theirs = MADE.voice(b.name),
+      me = b === A.st.me ? H.S.mouth : TOGETHER.voiceOf(b);
+    if (theirs || me) return theirs || me;
     const own = b.guest ? null : OWN[b.name] || (Object.hasOwn(VOICES, b.name) ? VOICES[b.name] : null);
     if (own) return own;
     const key = b.name + (b.guest ? "*" : "");
@@ -42,7 +48,7 @@ const TONGUE = (() => {
       big = clamp((b.size || 16) / 16, 0.55, 2.2);
     v = {
       // (somebody that a player made is a player's)
-      from: !b.guest && MADE.says(b.name).length ? "uk" : ALL[h % 4],
+      from: /^c_/.test(b.name) ? "uk" : ALL[h % 4],
       f0: clamp((105 + 125 * at(4)) / Math.sqrt(big), 62, 290),
       size: clamp((0.96 + 0.2 * at(4)) / big ** 0.3, 0.8, 1.35),
       range: 0.6 + 0.9 * at(9),
@@ -66,13 +72,15 @@ const TONGUE = (() => {
     heard.push({ b: q.b, play, goes: q.goes });
     q.lasts(play.secs);
   };
-  const make = (id, kind, text, who) => (kind === "babble" ? MOUTH.babble : MOUTH.words)(text, who);
+  const make = (id, kind, text, who) =>
+    kind === "serenade" ? MOUTH.serenade(text, who).pcm : (kind === "babble" ? MOUTH.babble : MOUTH.words)(text, who);
   // something to sing (choir.js): {kind: "sing" or "beatbox", notes, who}. done({pcm, lead}) once it is made
+  const made1 = q => (q.notes ? MOUTH[q.kind](q.notes, q.who) : { pcm: make(0, q.kind, q.text, q.who), lead: 0 });
   const sung = new Map(),
     song = (q, done) => {
       const id = ++n,
         w = worker();
-      if (!w) return done(MOUTH[q.kind](q.notes, q.who));
+      if (!w) return done(made1(q));
       sung.set(id, { q, done });
       w.postMessage(Object.assign({ id }, q));
     };
@@ -94,7 +102,7 @@ const TONGUE = (() => {
         W = false;
         MOUTH.teach(SAYINGS);
         for (const [id, q] of [...asked]) came(id, make(id, q.kind, q.text, q.who));
-        for (const { q, done } of sung.values()) done(MOUTH[q.kind](q.notes, q.who));
+        for (const { q, done } of sung.values()) done(made1(q));
         sung.clear();
       };
       W.postMessage({ list: SAYINGS });
@@ -107,13 +115,14 @@ const TONGUE = (() => {
   // how loud, and from which side: by where they stand and how the picture is turned
   const where = b => {
     const m = A.st.me;
-    if (b === m) return { vol: 0.75, pan: 0 };
+    if (b === m) return { vol: 0.75 * Math.min(1.25, b.loud || 1), pan: 0 };
     const x = b.x - m.x,
       z = b.z - m.z,
       l = Math.hypot(x, z),
       a = A.st.yaw;
     return {
-      vol: clamp(1 - l / 110, 0, 1) ** 1.7,
+      // (a shout is heard from further off, and a whisper only close by)
+      vol: clamp(1 - l / (110 * (b.loud || 1)), 0, 1) ** 1.7 * Math.min(1.25, b.loud || 1),
       pan: l < 2 ? 0 : clamp(((x * Math.cos(a) - z * Math.sin(a)) / l) * Math.min(1, l / 14) * 0.75, -0.75, 0.75),
     };
   };
@@ -121,6 +130,14 @@ const TONGUE = (() => {
     const kind = how();
     if (!SOUND.live) return;
     if (kind === "notes") return SOUND.talk(b, text);
+    const t = String(text).trim(),
+      whole = t.replace(/[^\p{L}]/gu, ""),
+      // (in brackets it is whispered, and IN CAPITALS it is shouted)
+      hush = /^\(.*\)[.!?]?$/s.test(t),
+      shout = !hush && whole.length > 3 && /\p{Lu}/u.test(whole) && whole === whole.toUpperCase();
+    const w0 = of(b),
+      who = hush ? { ...w0, air: 1, speed: (w0.speed || 1) * 0.94 } : shout ? { ...w0, f0: (w0.f0 || 128) * 1.26, range: (w0.range || 1) * 1.4, breath: 0.02, rough: (w0.rough || 0) + 0.02 } : w0; // prettier-ignore
+    b.loud = hush ? 0.55 : shout ? 1.5 : 1;
     const { vol } = where(b);
     if (vol < 0.03) return;
     // (the furthest off of too many is not heard: they can be read)
@@ -130,14 +147,30 @@ const TONGUE = (() => {
       if (!far || where(far.b).vol > vol) return;
       far.play.stop();
     }
-    const q = { b, text: String(text), kind, who: of(b), lasts, goes },
+    // (what begins with a note, or with ~, is sung)
+    const q = { b, text: shout ? t.toLowerCase() : t, kind: /^[♪♫~]/.test(t) ? "serenade" : kind, who, lasts, goes },
       id = ++n;
     // (said again before it was even ready: only the last counts)
     for (const [k, o] of asked) if (o.b === b) asked.delete(k);
     asked.set(id, q);
     const w = worker();
-    if (w) w.postMessage({ id, kind, text: q.text, who: q.who });
-    else came(id, make(id, kind, q.text, q.who));
+    if (w) w.postMessage({ id, kind: q.kind, text: q.text, who: q.who });
+    else came(id, make(id, q.kind, q.text, q.who));
+  };
+  // a voice that is being chosen (voicebox.js), said right here whoever's it is, or with no text sung
+  const TRY = [[0, 0.5, 0, "Hoo-"], [0.5, 0.9, 7, "ray,"], [1.6, 0.4, 7, "up"], [2, 0.4, 5, "she"], [2.4, 0.4, 4, "ris-"], [2.8, 1.3, 0, "es!"]]; // prettier-ignore
+  let trying = null;
+  const attempt = (b, text, who) => {
+    if (!SOUND.live) return;
+    for (const o of heard) o.play.stop();
+    if (trying) trying.stop();
+    const id = (attempt.n = (attempt.n || 0) + 1),
+      on = pcm => {
+        if (attempt.n === id && pcm.length) trying = SOUND.utter(pcm, MOUTH.RATE, { vol: 0.75, pan: 0 });
+      };
+    if (text !== null) return song({ kind: how() === "babble" ? "babble" : "words", text, who }, r => on(r.pcm));
+    const p = Math.round(69 + 12 * Math.log2(who.f0 / 440)) + 3;
+    song({ kind: "sing", who, notes: TRY.map(([t, d, n, w]) => ({ t, d, p: p + n, v: 0.8, w: w.replace(/[,!]/g, "") })) }, r => on(r.pcm)); // prettier-ignore
   };
   const tick = () => {
     for (let i = heard.length - 1; i >= 0; i--) {
@@ -151,9 +184,18 @@ const TONGUE = (() => {
     KINDS,
     VOICES,
     start: h => {
+      H = h;
       A = h.api;
       S = h.S;
+      if (H.S.mouth) H.S.mouth = MOUTH.clean(H.S.mouth);
     },
+    // mine, whoever I am; null for theirs
+    mine: v => {
+      if (v === undefined) return H.S.mouth || null;
+      H.S.mouth = v ? MOUTH.clean(v) : undefined;
+      TOGETHER.again();
+    },
+    try: attempt,
     of,
     say,
     song,

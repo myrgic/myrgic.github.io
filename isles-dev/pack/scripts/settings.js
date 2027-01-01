@@ -529,7 +529,12 @@ const SETTINGS = (() => {
       el("p", "dim", "The isles as a picture to leave on, with nothing over it. They go round by themselves, at the hour it is where you are."),
       rows(...TELEVISION.rows(el)),
     ); // prettier-ignore
-  const sound = p => p.append(part("Sound", KNOBS.sound(pick, rows)), VOICE.settings(part, rows, pick));
+  const sound = p =>
+    p.append(
+      part("Sound", KNOBS.sound(pick, rows)),
+      part("Your voice", KNOBS.voice(), KNOBS.hint()),
+      VOICE.settings(part, rows, pick),
+    );
   const world = p =>
     p.append(
       part(

@@ -1,6 +1,7 @@
 // A character as it is written down, whichever editor made it: "character/2". One form for all of them, in a file, in a pack and under a clipboard, so that whoever opens one finds the pieces they know in the same place and leaves the others as they are. `write` turns one of the game's own (made.js) into that, `read` turns it back, or one of the older "character/1". Nothing here knows the page: node can use it too (tools/isles-model.js, tests/isles-character.js). Author: Chaz's side.
 //   {isles: "character/2",
 //    name, tall, quirk, says                who they are (a pack adds id and lives)
+//    voice     {from: uk, us, au or sc, f0, size, range, speed, breath, rough, flat, chest, tin}: how they sound (mouth.js, `clean`). Without one it goes by their name
 //    pet       true: an animal that may be stroked (purr.js)
 //    body      what they stand on, by who makes it:
 //              {by: "parts", size: {heads, legs, ...}, walk, face, muzzle, coat}     the studio (forms.js): face is the shape of the head
@@ -32,7 +33,7 @@ const CHARACTER = (() => {
     only = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)),
     pick = (o, L) => only(Object.fromEntries(L.filter(k => own(o, k)).map(k => [k, o[k]]))),
     rest = (o, L) => Object.fromEntries(Object.entries(o).filter(([k]) => !L.includes(k)));
-  const WHO = ["name", "tall", "quirk", "says", "pet"],
+  const WHO = ["name", "tall", "quirk", "says", "pet", "voice"],
     PLACE = ["id", "lives", "isle"],
     PIECES_OF = ["body", "wear", "face", "colours", "paint", "standin", "made", "stood"],
     // where a part of the studio's belongs. What is in neither list is worn, a new one as well
