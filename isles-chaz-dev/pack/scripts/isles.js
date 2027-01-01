@@ -217,35 +217,7 @@ const ISLES = (() => {
     dig: null,
   };
   // the hour: the one outside, or a day in a quarter of an hour
-  const TOD = () => {
-      const theirs = N.hour();
-      if (theirs) return theirs;
-      if (g.hour) return g.hour; // (said in the console)
-      const t = outside();
-      // (slept through some of it: till the hour outside goes on by itself)
-      if (g.slept && g.slept[0] !== t) g.slept = null;
-      return g.slept ? g.slept[1] : t;
-    },
-    oclock = () =>
-      g.at !== null
-        ? g.at
-        : S.clock === "quick"
-          ? ((T / 900) * 24 + 9) % 24
-          : new Date().getHours() + new Date().getMinutes() / 60,
-    // for the dial: the hour it is, or one that goes with the light there is (slept into, or a friend's)
-    // the hour the light is making for: the one it is, or where only a word is known (slept into, a friend's, said in the console) one that goes with that
-    aim = () => {
-      if (N.clock() !== null) return N.clock();
-      const t = TOD();
-      return t !== outside() || (N.hour() && t) ? HOURS.WORD[t] : oclock();
-    },
-    hourNow = () => (HOURS.now === null ? oclock() : HOURS.now),
-    outside = () => {
-      const q = oclock();
-
-      return q < 5.5 || q >= 21.5 ? "night" : q < 7.5 || q >= 19.5 ? "dusk" : q >= 17 ? "eve" : "day";
-    },
-    HOUR = { day: "daytime", eve: "evening", dusk: "dusk", night: "night" };
+  const { HOUR, TOD, aim, hourNow, outside } = DAYTIME; // (daytime.js)
   const lies = x => I.at(x.x, x.z, 1.6),
     // (when the lamps are up)
     dark = () => HOURS.lit > 0.5;
@@ -641,52 +613,6 @@ const ISLES = (() => {
   let saveT = 20,
     btnT = 0,
     hourT = 0;
-  // Behind the title: I am seen from the front, from wherever the view is best: nobody and nothing between, and something to look at behind me. The picture turns there by itself, slowly, and never stands quite still
-  let best = null,
-    looked = 0;
-  const portray = dt => {
-    const m = A.st.me;
-    if (DOING.is("aboard indoors dragon swim") || m.act) return;
-    if ((looked -= dt) < 0) {
-      looked = 2.5;
-      const own = Math.hypot(I.L[0].x - m.x, I.L[0].z - m.z) < I.L[0].r;
-      let top = -1e9;
-      for (let k = 0; k < 24; k++) {
-        const a = (k / 24) * TAU,
-          s = Math.sin(a),
-          c = Math.cos(a);
-        let v = best === null ? 0 : -1.2 * Math.abs(A.turn(a - best));
-        const by = (x, z, r, w) => {
-          const u = (x - m.x) * s + (z - m.z) * c,
-            q = Math.abs((x - m.x) * c - (z - m.z) * s);
-          // before me on the way to the lens it costs; behind me and a little to one side it is welcome
-          if (u > 2 && u < 62 && q < r + 3 + u * 0.12) v -= w;
-          else if (u < -12 && u > -110 && q > 6 && q < 14 + -u * 0.35) v += w * 0.22;
-        };
-        for (const b of st4()) by(b.x, b.z, 4, 3.4);
-        for (const p of A.st.props) if (p.r > 1.6) by(p.x, p.z, Math.min(20, p.r), p.house ? 5 : 1.6);
-        for (const [x, z] of I.trees) if (Math.hypot(x - m.x, z - m.z) < 130) by(x, z, 9, 3);
-        // the sea behind, and not only grass
-        if (I.h(m.x - s * 130, m.z - c * 130) < SEA) v += 1.4;
-        if (own && u0(m, s, c)) v += 0.8;
-        if (v > top) {
-          top = v;
-          best = best === null || top > -1e8 ? a : best;
-        }
-      }
-    }
-    if (best === null) return;
-    const to = best + Math.sin(T * 0.16) * 0.12,
-      first = T < 1.5;
-    A.st.yaw += A.turn(to - A.st.yaw) * (first ? 1 : Math.min(1, dt * 0.55));
-    A.st.pitch += (0.2 - A.st.pitch) * (first ? 1 : Math.min(1, dt));
-    m.want = best;
-    if (first) m.yaw = best;
-    else m.yaw += A.turn(m.want - m.yaw) * Math.min(1, dt * 2);
-  };
-  const st4 = () => A.st.herd.filter(b => !b.deck && dist(b, A.st.me) < 90),
-    // (the fire is behind me, a little to the side)
-    u0 = (m, s, c) => -m.x * s - m.z * c < -10;
   const tick = (dt, moved) => {
     T += dt;
     KNOBS.tick(dt);
@@ -702,7 +628,7 @@ const ISLES = (() => {
     WALLPAPER.tick(dt);
     TOUR.tick(dt, WATCH.on || WALLPAPER.on ? 999 : quiet, WALLPAPER.on ? WALLPAPER.may() : WATCH.on ? WATCH.may() : away && !DOING.is("dragon swim away indoors") && !g.line && !WATCH.walks()); // prettier-ignore
     if (away && !g.aboard && !TOUR.on) st.yaw += dt * 0.018;
-    if (UI.titled) portray(dt);
+    if (UI.titled) PORTRAIT.tick(dt);
     BOT.tick(dt);
     BENCHMARK.tick();
     STROLL.tick(dt);
@@ -1272,6 +1198,8 @@ const ISLES = (() => {
     launch(KEYS, { press, homeward, stir: () => (quiet = 0) });
     launch(GETABOUT);
     launch(GREETING);
+    launch(DAYTIME);
+    launch(PORTRAIT);
     launch(DRAWN);
     launch(PICTURE);
     launch(ISLENAMES);
@@ -2119,7 +2047,7 @@ const ISLES = (() => {
       room: () => HOUSEHOLD.room(looks),
       follow,
       through,
-      tod: () => TOD(),
+      tod: TOD,
       put: putOut,
       boardGuest: (p, grant) => {
         if (
