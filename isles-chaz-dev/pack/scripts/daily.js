@@ -2,7 +2,7 @@
 //   DAILY.friend(b, dt)     one friend's next moment, whatever they are at: talking, waiting, held by a mind, walking, or done and off to something else
 //   DAILY.topic(a, b)       what those two could talk about, and which of them begins. DAILY.chatter(talk, dt): the next line of it
 //   DAILY.roam(dt)          now and then one of them turns up on another island, mostly where somebody is who plays. DAILY.roams(b): whether they may.
-// What each likes, and what is said, is in words.js (likes, quirk, between, talks). How somebody walks, sits and stands is in isles.js still (send, walk, pose, idle).
+// What each likes, and what is said, is in words.js (likes, quirk, between, talks). How somebody walks, sits and stands is in getabout.js (send, walk, pose, idle).
 // For isles.js: DAILY.start({...}) before the first of them. S and T, the time in the game, are asked for each time.
 "use strict";
 const DAILY = (() => {

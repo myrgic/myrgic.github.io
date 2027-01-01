@@ -8,6 +8,7 @@ const SETTINGS = (() => {
   const { padKind } = KEYS;
   const { everybody, myName } = FIRST;
   let H, A, be, cap, el, homeward, keep, moreIsles, name, openSlot, pick, show, version; // prettier-ignore
+  let heard = null; // (who tells what a button of the controller is for)
   const part = (t, ...k) => el("section", "", el("h3", "", t), ...k),
     rows = (...k) => el("div", "set", ...k.flat());
   // a key held down presses again and again, some only after a second: on what asks "Sure?" none of that counts, or it would say yes by itself
@@ -105,10 +106,12 @@ const SETTINGS = (() => {
       },
       printed = k => ({ l3: "Left stick, pressed", r3: "Right stick, pressed" })[k] || A.padName(k),
       hears = e => {
-        if (!told.isConnected) return document.removeEventListener("padded", hears);
+        if (!told.isConnected) return;
         if (said[e.detail]) told.textContent = printed(e.detail) + ": " + said[e.detail] + ".";
       };
-    document.addEventListener("padded", hears);
+    // (Settings is drawn anew each time: the one before listens no longer)
+    if (heard) document.removeEventListener("padded", heard);
+    document.addEventListener("padded", (heard = hears));
     for (const [k, t] of Object.entries(said)) box.append(el("dt", "", printed(k)), el("dd", "", t));
     box.append(
       el("dt", "", "Cross"),
