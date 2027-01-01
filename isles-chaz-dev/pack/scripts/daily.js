@@ -1,7 +1,7 @@
 // What the friends do with a day: which of the things they like comes next, where they go for it, who they talk to and about what, and how they get from island to island while nobody looks.
-//   DAILY.friend(b, dt)     one friend's next moment, whatever they are at: talking, waiting, held by a mind, walking, or done and off to something else
+//   DAILY.tick(dt)          everybody who is about, whoever is over from the sea too (visitors.js). friend(b, dt) is one friend's next moment, whatever they are at: talking, waiting, held by a mind, walking, or done and off to something else
 //   DAILY.topic(a, b)       what those two could talk about, and which of them begins. DAILY.chatter(talk, dt): the next line of it
-//   DAILY.roam(dt)          now and then one of them turns up on another island, mostly where somebody is who plays. DAILY.roams(b): whether they may.
+//   roam(dt), in tick       now and then one of them turns up on another island, mostly where somebody is who plays. roams(b): whether they may.
 // What each likes, and what is said, is in words.js (likes, quirk, between, talks). How somebody walks, sits and stands is in getabout.js (send, walk, pose, idle).
 // For isles.js: DAILY.start({...}) before the first of them. S and T, the time in the game, are asked for each time.
 "use strict";
@@ -12,7 +12,12 @@ const DAILY = (() => {
     { told, fresh1, lineOf } = SPEECH;
   const { beside, face, idle, open, pose, rest, root, send, some, walk } = GETABOUT;
   const { bond, hearts, pairOf } = GREETING;
-  let H, A, HOME, adrift, dark, dist, free, g, one, rnd, say, seat; // prettier-ignore
+  let H, A, HOME, adrift, dark, dist, free, g, one, rnd, say; // prettier-ignore
+  // round the fire, six of them
+  const seat = k => {
+    const a = (k / 6) * TAU + 0.9;
+    return [Math.sin(a) * 11, Math.cos(a) * 11];
+  };
   // a place by a fire, a towel: the first that nobody has, or is on the way to
   const spotFor = (b, i, k) =>
     I.SPOTS(i).find(
@@ -310,15 +315,42 @@ const DAILY = (() => {
     b.seat = undefined;
     if (!INDOORS.out(b)) begin(b);
   };
+  // everybody who is about. At a friend's they go by what the friend's page says
+  const tick = dt => {
+    if (TOGETHER.visiting()) return;
+    roam(dt);
+    const m = A.st.me;
+    for (const b of A.st.herd.slice()) {
+      if (b.guest) VISITORS.guest(b, dt);
+      else {
+        // (left behind on an island where nobody plays any more: home)
+        if (
+          !b.held &&
+          !roams(b) &&
+          b.isle !== ABODES.of(b) &&
+          b.isle !== g.isle &&
+          Math.hypot(b.isle.x - m.x, b.isle.z - m.z) > 170
+        ) {
+          b.isle = ABODES.of(b);
+          b.path = b.then = null;
+          b.job = null;
+          b.act = "";
+          b.actK = 0;
+          [b.x, b.z] = some(b, b.isle, 0.5);
+          b.live = {};
+          A.settleIn(b);
+        }
+        friend(b, dt);
+      }
+    }
+  };
   return {
     start(h) {
       H = h;
-      ({ A, HOME, adrift, dark, dist, free, g, one, rnd, say, seat } = h); // prettier-ignore
+      ({ A, HOME, adrift, dark, dist, free, g, one, rnd, say } = h); // prettier-ignore
     },
     chatter,
-    friend,
-    roam,
-    roams,
+    tick,
     topic,
   };
 })();

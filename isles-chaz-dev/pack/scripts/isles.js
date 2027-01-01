@@ -224,24 +224,13 @@ const ISLES = (() => {
   // ---- getting about
   // ---- friends
   const HOME = I.L[0],
-    // whom I asked to live elsewhere than they did (S.moved), and the island of mine that is home (S.home): where the game opens and friends land. Hearth Isle is that for everybody who chose no other, and what goes on there (the fire, the board, the race) stays there
-    homeOf = b =>
-      (S.moved && Object.hasOwn(S.moved, b.name) && I.L.find(i => i.id === S.moved[b.name])) ||
-      I.L.find(i => i.id === W.homes[b.name]) ||
-      I.L.find(i => i.id === RESIDENTS.home(b.name)) ||
-      HOME,
-    homeIsle = () => (S.home && !N.visiting() && I.L.find(i => i.made && i.id === S.home)) || HOME,
-    seat = k => {
-      const a = (k / 6) * TAU + 0.9;
-      return [Math.sin(a) * 11, Math.cos(a) * 11];
-    },
+    { of: homeOf, mine: homeIsle } = ABODES, // (who lives on which island: abodes.js)
     free = b => !b.hold && !b.talk && !b.held && !g.crew.includes(b);
-  const { land, open, onDock, root, some, send, pose, rest, face, idle } = GETABOUT; // (getting about on foot: getabout.js)
-  const { friend, roam, roams } = DAILY; // (what the friends do with a day: daily.js)
+  const { land, open, onDock, root, send, pose, rest, face, idle } = GETABOUT; // (getting about on foot: getabout.js)
   // not on foot: in a boat, on the dragon, or in the water
   // (away: under the isles, where nothing of theirs is)
   const adrift = () => DOING.is("ferry aboard dragon swim away");
-  const { putOn, may, come, guest, met, gift } = VISITORS; // (visitors.js)
+  const { putOn, may, come, met, gift } = VISITORS; // (visitors.js)
   // ---- the line in the water: what bites, a letter in a bottle, and how it is all drawn: fishing.js
   const { line, spot, stow, fishing } = FISHING;
   const { buttons, press, take: takeUp } = OFFERS; // (what there is to do here)
@@ -429,30 +418,7 @@ const ISLES = (() => {
     INDOORS.tick(dt);
     WINTER.tick(dt);
     BUGS.tick(dt);
-    if (!N.visiting()) roam(dt);
-    if (!N.visiting())
-      for (const b of st.herd.slice()) {
-        if (b.guest) guest(b, dt);
-        else {
-          if (
-            !b.held &&
-            !roams(b) &&
-            b.isle !== homeOf(b) &&
-            b.isle !== g.isle &&
-            Math.hypot(b.isle.x - m.x, b.isle.z - m.z) > 170
-          ) {
-            b.isle = homeOf(b);
-            b.path = b.then = null;
-            b.job = null;
-            b.act = "";
-            b.actK = 0;
-            [b.x, b.z] = some(b, b.isle, 0.5);
-            b.live = {};
-            A.settleIn(b);
-          }
-          friend(b, dt);
-        }
-      }
+    DAILY.tick(dt);
     VISITORS.tick(dt);
     PICTURE.tick(dt);
 
@@ -734,6 +700,7 @@ const ISLES = (() => {
       },
       launch = (X, own = {}, ...more) => X.start(Object.setPrototypeOf(own, HOST), ...more);
     launch(SPEECH);
+    launch(ABODES);
     launch(AIM);
     launch(BOOK);
     launch(BOOTME);
@@ -750,14 +717,14 @@ const ISLES = (() => {
     launch(CAPTIONS);
     launch(FOOTING);
     launch(CHORES);
-    launch(HOMEWARD, { homeIsle });
+    launch(HOMEWARD);
     launch(DRAWN);
     launch(PICTURE);
     launch(ISLENAMES);
     launch(EMBERS);
     launch(SAILING);
     launch(BOARDING);
-    launch(DAILY, { seat });
+    launch(DAILY);
     launch(VISITORS);
     launch(OFFERS, {
       hello,
@@ -769,11 +736,9 @@ const ISLES = (() => {
       ease1,
       lies,
     });
-    launch(LAYING, { homeIsle });
-    launch(MAKER, { homeIsle });
-    launch(HOUSEHOLD, {
-      homeIsle,
-    });
+    launch(LAYING);
+    launch(MAKER);
+    launch(HOUSEHOLD);
     launch(MEANWHILE);
     launch(ICONS);
     launch(PAGES, {

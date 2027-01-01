@@ -14,7 +14,7 @@ const LAYING = (() => {
   const { onDock, root, some } = GETABOUT;
   const { boat, fleet, fits, moor, overBy } = SHIPYARD;
   const { disembark } = BOARDING;
-  let H, A, g, HOME, ship, adrift, stow, homeIsle, homeOf;
+  let H, A, g, HOME, ship, adrift, stow;
   let sea = 0, // (how often it was laid out: the engine makes land again when it has another name)
     left = null, // (where the boat I took last lay when I left home)
     owed = false;
@@ -129,7 +129,7 @@ const LAYING = (() => {
     const up = adrift() || g.riding !== null;
     if (!up) {
       const i = I.at(m.x, m.z, 1.8);
-      if (!i) [m.x, m.z] = root(homeIsle());
+      if (!i) [m.x, m.z] = root(ABODES.mine());
       // (a friend may have changed the land under my feet: out of the water, and from where there is no way off)
       else if (
         !onDock(i, m.x, m.z) &&
@@ -139,7 +139,7 @@ const LAYING = (() => {
     }
     for (const b of st.herd)
       if (!N.visiting() && !I.L.includes(b.isle)) {
-        b.isle = b.guest ? HOME : homeOf(b);
+        b.isle = b.guest ? HOME : ABODES.of(b);
         calm(b);
         [b.x, b.z] = some(b, b.isle, 0.5);
       }
@@ -215,7 +215,7 @@ const LAYING = (() => {
   return {
     start(h) {
       H = h;
-      ({ api: A, g, HOME, ship, adrift, stow, homeIsle, homeOf } = h);
+      ({ api: A, g, HOME, ship, adrift, stow } = h);
       sea = 0;
     },
     // I leave home, and the boat stays where she is

@@ -7,7 +7,7 @@ const PAGES = (() => {
     I = B3_ISLES;
   const { boat, fleet } = SHIPYARD;
   const { hearts, pairOf } = GREETING;
-  let H, el, name, cap, adrift, homeOf, moveIn, show, HOUR, g, over, set, stuck;
+  let H, el, name, cap, adrift, moveIn, show, HOUR, g, over, set, stuck;
   // the list on the map: anywhere one has been before
   const ferry = p => {
     if (TOGETHER.on() || AWAY.on) return;
@@ -33,7 +33,7 @@ const PAGES = (() => {
   return {
     start: q => {
       H = q;
-      ({ el, name, cap, adrift, homeOf, moveIn, show, HOUR, g, over, set, stuck } = q);
+      ({ el, name, cap, adrift, moveIn, show, HOUR, g, over, set, stuck } = q);
     },
     fish: p => {
       const n = W.fish.filter(f => H.S.fish[f.id]).length;
@@ -177,7 +177,7 @@ const PAGES = (() => {
           ...Object.keys(W.names)
             .filter(n => n !== H.S.me && !W.npc.includes(n) && !MADE.knows(n))
             .map(n => {
-              const here = homeOf({ name: n }) === i,
+              const here = ABODES.of({ name: n }) === i,
                 b = el(
                   "button",
                   "it",

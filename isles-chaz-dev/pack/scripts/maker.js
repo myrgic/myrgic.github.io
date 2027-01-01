@@ -16,7 +16,7 @@ const MAKER = (() => {
   const { icon, portrait } = ICONS;
   const { leaveBoat, disembark } = BOARDING;
   const { toast } = SPEECH;
-  let H, A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling, homeIsle;
+  let H, A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling;
   let maker,
     arrived = false; // (was I set down on the island that is home at a friend's?)
   // onto an island, and the boat I took last comes along
@@ -79,7 +79,7 @@ const MAKER = (() => {
     keep();
   };
   const hand = () => ({
-    homeIsle,
+    homeIsle: ABODES.mine,
     rooms: L => (H.S.rooms = L),
     settleAt: id => {
       H.S.home = id || undefined;
@@ -262,7 +262,7 @@ const MAKER = (() => {
   return {
     start(h) {
       H = h;
-      ({ api: A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling, homeIsle } = h);
+      ({ api: A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling } = h);
       maker = hand();
     },
     get hand() {

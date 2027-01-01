@@ -10,7 +10,7 @@ const HOUSEHOLD = (() => {
   const W = WORDS,
     TAU = Math.PI * 2;
   const { some, root } = GETABOUT;
-  let H, A, g, rnd, homeOf, homeIsle, stow, keep;
+  let H, A, g, rnd, stow, keep;
   const hush = b => {
       if (b) g.says = g.says.filter(s => s.b !== b || (s.el.remove(), false));
     },
@@ -46,7 +46,7 @@ const HOUSEHOLD = (() => {
         !A.st.herd.some(b => b.name === n && !b.guest)
       ) {
         const b = A.being(n, 0, 0);
-        b.isle = homeOf(b);
+        b.isle = ABODES.of(b);
         [b.x, b.z] = some(b, b.isle, 0.55);
         A.settleIn(b);
         b.live = {};
@@ -86,7 +86,7 @@ const HOUSEHOLD = (() => {
     WYRM.home();
     if (SWIM.on) {
       SWIM.out();
-      [A.st.me.x, A.st.me.z] = root(homeIsle());
+      [A.st.me.x, A.st.me.z] = root(ABODES.mine());
       A.settleIn(A.st.me);
     }
     stow();
@@ -132,7 +132,7 @@ const HOUSEHOLD = (() => {
   return {
     start(h) {
       H = h;
-      ({ A, g, rnd, homeOf, homeIsle, stow, keep } = h);
+      ({ A, g, rnd, stow, keep } = h);
     },
     company,
     hush,

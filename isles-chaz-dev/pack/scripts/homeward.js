@@ -4,13 +4,13 @@
 //   HOMEWARD.stuck()     why that can't be just now, "" where it can
 //   HOMEWARD.shutIn(m)   true: m finds no way out of where they stand
 //   HOMEWARD.tries(wet)  for the game's `plunge`: true while shutIn is only trying, and nobody is to go into the water
-// For isles.js: HOMEWARD.start({A, g, HOME, dist, cap, keep, homeIsle}).
+// For isles.js: HOMEWARD.start({A, g, HOME, dist, cap, keep}).
 "use strict";
 const HOMEWARD = (() => {
   const I = B3_ISLES,
     SEA = I.SEA,
     { boat, fleet, moor, overBy } = SHIPYARD;
-  let A, g, HOME, dist, cap, keep, homeIsle;
+  let A, g, HOME, dist, cap, keep;
   // Can he get away from where he stands? He tries it, with his own legs and hands: a run of two seconds each way, before anybody sees him. What stands in his way can't be asked for this, for much of it can be climbed
   let trying = null; // (while he tries: whether he got as far as the water)
   const shutIn = m => {
@@ -46,7 +46,7 @@ const HOMEWARD = (() => {
       if (JAM.on) JAM.quit();
       if (SWIM.on) SWIM.out();
       const m = A.st.me,
-        i = TOGETHER.visiting() ? HOME : homeIsle(),
+        i = TOGETHER.visiting() ? HOME : ABODES.mine(),
         [x, z] = i === HOME ? [4, 24] : GETABOUT.root(i);
       Object.assign(m, { x, z, y: 10, up: 0, uv: 0, act: "", actK: 0, stop: false, amp: 0, look: undefined });
       A.settleIn(m);
@@ -118,7 +118,7 @@ const HOMEWARD = (() => {
       return true;
     },
     start: h => {
-      ({ A, g, HOME, dist, cap, keep, homeIsle } = h);
+      ({ A, g, HOME, dist, cap, keep } = h);
     },
   };
 })();
