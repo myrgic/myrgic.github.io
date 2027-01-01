@@ -16,7 +16,7 @@ const MAKER = (() => {
   const { icon, portrait } = ICONS;
   const { leaveBoat, disembark } = BOARDING;
   const { toast } = SPEECH;
-  let H, A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling, homeIsle, be;
+  let H, A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling, homeIsle;
   let maker,
     arrived = false; // (was I set down on the island that is home at a friend's?)
   // onto an island, and the boat I took last comes along
@@ -114,7 +114,7 @@ const MAKER = (() => {
     moored: LAYING.moored,
     portrait: (d, px, turn, now, near) => portrait(d.name, px, turn, d, now, near),
     shut: () => $("book").close(),
-    be: n => be(n),
+    be: n => BECOME.be(n),
     here: () => g.isle,
     me: () => A.st.me,
     busy: () => adrift() && !(g.aboard && g.riding === null && !N.on() && EVENING.raising()),
@@ -262,7 +262,7 @@ const MAKER = (() => {
   return {
     start(h) {
       H = h;
-      ({ api: A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling, homeIsle, be } = h);
+      ({ api: A, g, el, cap, name, say, log, wish, show, keep, stow, adrift, settling, homeIsle } = h);
       maker = hand();
     },
     get hand() {

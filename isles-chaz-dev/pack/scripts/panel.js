@@ -449,7 +449,7 @@ const PANEL = (() => {
         const k = L.find(k => k === n) || L.find(k => H.names()[k].toLowerCase() === n);
         if (!k) throw new Error("There is nobody called " + n + " to be. There are: " + L.join(", "));
         if (H.busy()) throw new Error("Get off first: on foot, and on the isles.");
-        H.be(k);
+        BECOME.be(k);
         return "You are " + H.names()[k] + ".";
       },
     });

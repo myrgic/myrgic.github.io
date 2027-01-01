@@ -845,11 +845,11 @@ const TOGETHER = (() => {
         MADE.meet(m.c);
         news();
       } else if (m.t === "board_confirm") {
-        if (m.n === guestBoardToken) H.confirmGuestBoard();
+        if (m.n === guestBoardToken) BOARDING.confirmGuestBoard();
       } else if (m.t === "board_result") {
         if (m.n === 0 && m.ok === 0 && m.token === guestBoardToken) {
           guestBoardToken = null;
-          H.rejectGuestBoard();
+          BOARDING.rejectGuestBoard();
         } else if (pendingBoard && m.n === pendingBoard.n) {
           const p = people.get(0),
             time = pendingBoard.until;
@@ -860,7 +860,7 @@ const TOGETHER = (() => {
             !m.vessel ||
             !Number.isFinite(m.vessel.x) ||
             !Number.isFinite(m.vessel.z) ||
-            !H.boardGuest(p, m.vessel)
+            !BOARDING.boardGuest(p, m.vessel)
           ) {
             l.send({ t: "board_cancel", n: m.n });
             H.toast("The captain has no seat for you now.", "Boat");

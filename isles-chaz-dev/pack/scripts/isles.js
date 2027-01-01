@@ -265,23 +265,7 @@ const ISLES = (() => {
   // ---- the boat goes where you point it
   // (how she lies in the water and sails: sailing.js. Who gets in and out, and the crew: boarding.js)
   const { ship, hull, stir, sailing, place, taker, sail, WHEELS } = SAILING;
-  const {
-    names,
-    board,
-    join,
-    joined,
-    joinGranted,
-    ashore,
-    touchdown,
-    leaveBoat,
-    overboard,
-    disembark,
-    alight,
-    ride,
-    drift,
-    crewed,
-  } = BOARDING;
-  let guestBoardOrigin = null; // (where I stood before a captain was asked for a seat)
+  const { names, board, join, ashore, touchdown, disembark, alight, ride, drift, crewed } = BOARDING;
   let steered = -9; // (when the player last did so themselves)
   // ---- what one can be in the middle of (doing.js). Something new that takes whoever plays away from walking about signs in here, or with its own DOING.add
   DOING.add({
@@ -926,49 +910,7 @@ const ISLES = (() => {
     }
     toast(FLEET.whose(m.x, m.z) ? FLEET.whose(m.x, m.z) + " says what stands here." : "No room just here.");
   };
-  const be = n => {
-    if (n === S.me) {
-      delete S.meant; // (whoever stood in for another is chosen now)
-      return;
-    }
-    setTimeout(BOOTME.send, 3000);
-    if (WYRM.up || SWIM.on || AWAY.on) {
-      toast(WYRM.up ? "Land first." : AWAY.on ? "On the isles, not here." : "Swim ashore first.");
-      show("set");
-      return;
-    }
-    const m = A.st.me,
-      b = A.being(n, m.x, m.z);
-    S.me = n;
-    delete S.meant;
-    stow();
-    {
-      const o = g.crew.find(o => o.name === n);
-      if (o) HOUSEHOLD.unseat(o);
-    }
-    const old = A.st.herd.findIndex(o => o.name === n && !o.guest);
-    b.yaw = b.want = m.yaw;
-    b.live = {};
-    b.r = 1.8;
-    if (N.visiting()) {
-      A.st.me = b;
-      if (!g.aboard) A.settleIn(b);
-      A.st.vis = 0;
-      keep();
-      return;
-    }
-    if (old >= 0) A.st.herd.splice(old, 1);
-    const f = A.being(m.name, m.x + 8, m.z);
-    f.isle = g.aboard ? HOME : g.isle;
-    f.r = 1.8;
-    A.st.me = b;
-    if (g.aboard) [f.x, f.z] = some(f, HOME, 0.5);
-    else A.settleIn(b);
-    A.settleIn(f);
-    A.st.herd.push(f);
-    A.st.vis = 0;
-    keep();
-  };
+  const { be } = BECOME; // (somebody else of those who live here, or back: become.js)
   // ---- the card table: where it stands and who comes over to deal: dealer.js
   // near enough to the fire, and somebody to play with
   // who is at home on Hearth Isle and has nothing better to do, the nearest to the fire first
@@ -1010,22 +952,6 @@ const ISLES = (() => {
     })[id] || (I.L.find(i => i.id === id) || { name: "an island" }).name;
   // ---- while you were away
   const { back } = MEANWHILE; // (meanwhile.js)
-  // which version this is: a release by its number, and anything else as what it was built from (build in area/pack.js)
-  const version = () => {
-    const { version: v, build: b = {} } = ENGINE.pack;
-    if (b.release) return { short: "v" + v + " alpha", long: "Myrgic Isles, version " + v + ", an alpha." };
-    const from = [b.of, b.commit && b.commit + (b.changed ? " with edits" : "")].filter(Boolean);
-    return {
-      dev: true,
-      short: ["dev", ...from].join(" · "),
-      long:
-        "Myrgic Isles, a dev version" +
-        (from.length ? " (" + from.join(", ") + ")" : "") +
-        ". The last release was " +
-        v +
-        ".",
-    };
-  };
   const start = a => {
     const bootTrace = globalThis.__ISLES_BOOT_TRACE__;
     bootTrace?.begin("isles.start");
@@ -1086,6 +1012,7 @@ const ISLES = (() => {
     launch(DAYTIME);
     launch(PORTRAIT);
     launch(PLACENAME);
+    launch(BECOME);
     launch(HOMEWARD, { homeIsle });
     launch(DRAWN);
     launch(PICTURE);
@@ -1106,10 +1033,7 @@ const ISLES = (() => {
       lies,
     });
     launch(LAYING, { homeIsle });
-    launch(MAKER, {
-      homeIsle,
-      be,
-    });
+    launch(MAKER, { homeIsle });
     launch(HOUSEHOLD, {
       homeIsle,
       due: () => (hourT = 0),
@@ -1145,11 +1069,9 @@ const ISLES = (() => {
       },
     });
     launch(SETTINGS, {
-      be,
       moreIsles,
       openSlot,
       pick: oneOf,
-      version,
       album: ALBUM,
       due: () => (hourT = 0),
       get kept() {
@@ -1176,7 +1098,7 @@ const ISLES = (() => {
     // (what everybody has, also whoever played before there was any)
     for (const t of W.things) if (t.scales) S.have[t.id] = 1;
     A.st.speed = SPEED;
-    const v = version();
+    const v = EDITION.now();
     $("version").textContent = (ENVIRONMENT.canChoose() ? ENVIRONMENT.here.name + " · " : "") + v.short;
     $("version").classList.toggle("dev", !!v.dev);
     A.st.name = "isles";
@@ -1931,67 +1853,6 @@ const ISLES = (() => {
       through,
       tod: TOD,
       put: putOut,
-      boardGuest: (p, grant) => {
-        if (
-          g.aboard ||
-          DOING.is("table seek away ferry dragon indoors arrival title carry") ||
-          CABIN.aboard ||
-          (SWIM.on && !SWIM.top) ||
-          !p ||
-          p.on !== p.id ||
-          !p.ship.to ||
-          !grant ||
-          p.ship.kind !== grant.k ||
-          Math.hypot(p.ship.to[0] - grant.x, p.ship.to[1] - grant.z) >= 12 ||
-          Math.abs(p.ship.v) >= 12 ||
-          Math.abs(p.ship.to[4]) >= 12 ||
-          Math.hypot(p.ship.x - A.st.me.x, p.ship.z - A.st.me.z) >= 24 + SHIPS[p.ship.kind].long
-        )
-          return false;
-        const m = A.st.me;
-        guestBoardOrigin = {
-          x: m.x,
-          y: m.y,
-          z: m.z,
-          yaw: m.yaw,
-          swim: !!SWIM.on,
-          isle: g.isle,
-          from: boat.from,
-          who: p.who,
-        };
-        joinGranted(p, true);
-        return true;
-      },
-      confirmGuestBoard: () => {
-        const origin = guestBoardOrigin;
-        guestBoardOrigin = null;
-        g.unsure = false;
-        if (origin && (g.aboard || CABIN.aboard) && g.riding === 0) joined(origin.who);
-      },
-      rejectGuestBoard: () => {
-        const origin = guestBoardOrigin;
-        guestBoardOrigin = null;
-        g.unsure = false;
-        if (g.aboard && g.riding === 0 && origin) {
-          const m = A.st.me;
-          leaveBoat();
-          g.isle = origin.isle;
-          boat.from = origin.from;
-          m.x = origin.x;
-          m.y = origin.y;
-          m.z = origin.z;
-          m.yaw = m.want = origin.yaw;
-          m.up = 0;
-          if (origin.swim) SWIM.go(origin.x, origin.z, origin.y, true);
-          else A.settleIn(m);
-          A.st.vis = 0;
-          toast("The captain could not confirm your seat. You are back where you started.", null, "Boat");
-        } else if (g.aboard && g.riding === 0) {
-          alight();
-          if (g.aboard) overboard();
-          toast("You are out of the boat again.", null, "Boat"); // (the captain may have got out, or their seats changed)
-        }
-      },
       sit: (b, o, seat, line, spot) => {
         b.spot = spot || null;
         taker(b, o, seat - 1, line);
@@ -2050,7 +1911,6 @@ const ISLES = (() => {
     });
     launch(STROLL);
     launch(BOT, {
-      be,
       after,
       people: () => Object.keys(W.names).filter(k => !W.npc.includes(k)),
       nameOf: k => cap(name(k)),
@@ -2448,7 +2308,6 @@ const ISLES = (() => {
       place: () => (N.visiting() ? "On a visit" : AWAY.on ? AWAY.name : FLEET.whose(A.st.me.x, A.st.me.z) ? "A friend's island" : (I.at(A.st.me.x, A.st.me.z, 1.7) || { name: "The sea" }).name), // prettier-ignore
     });
     launch(PANEL, {
-      be,
       version: v.short,
       // (where one plays with others, nobody is faster for having Developer mode on)
       fair: () => N.visiting() || TAG.on || SEEK.on || (AWAY.on && N.people.size > 0),

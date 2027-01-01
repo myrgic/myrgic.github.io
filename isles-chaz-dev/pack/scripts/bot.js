@@ -416,7 +416,7 @@ const BOT = (() => {
         if (b.open) b.close();
         UI.begin();
         if (a.as !== undefined && a.as !== H.S.me) {
-          H.be(a.as);
+          BECOME.be(a.as);
           if (H.S.me !== a.as) return no("You can't change who you are here. Be on dry land first.");
         }
         if (n) TOGETHER.callMe(n);

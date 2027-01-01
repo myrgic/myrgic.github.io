@@ -7,7 +7,7 @@ const SETTINGS = (() => {
     $ = id => document.getElementById(id);
   const { padKind } = KEYS;
   const { everybody, myName } = FIRST;
-  let H, A, be, cap, el, keep, moreIsles, name, openSlot, pick, show, version; // prettier-ignore
+  let H, A, cap, el, keep, moreIsles, name, openSlot, pick, show; // prettier-ignore
   let heard = null; // (who tells what a button of the controller is for)
   const part = (t, ...k) => el("section", "", el("h3", "", t), ...k),
     rows = (...k) => el("div", "set", ...k.flat());
@@ -190,7 +190,7 @@ const SETTINGS = (() => {
     return [
       part(
         "Choose a build",
-        el("p", "", "Now: " + current.name + " · " + version().short),
+        el("p", "", "Now: " + current.name + " · " + EDITION.now().short),
         el(
           "p",
           "dim",
@@ -219,7 +219,7 @@ const SETTINGS = (() => {
         "You",
         rows([ml, mine]),
         everybody("You are", H.S.me, k => {
-          be(k);
+          BECOME.be(k);
           mine.placeholder = cap(name(H.S.me));
         }),
       ),
@@ -660,7 +660,7 @@ const SETTINGS = (() => {
           ]
         : []),
       part("Developer mode and the log", ...PANEL.part(pick)),
-      el("p", "dim", version().long),
+      el("p", "dim", EDITION.now().long),
     );
   };
   // its pages, in the order of their tabs
@@ -676,7 +676,7 @@ const SETTINGS = (() => {
   return {
     start(h) {
       H = h;
-      ({ A, be, cap, el, keep, moreIsles, name, openSlot, pick, show, version } = h); // prettier-ignore
+      ({ A, cap, el, keep, moreIsles, name, openSlot, pick, show } = h); // prettier-ignore
     },
     TABS,
     PAGE,
