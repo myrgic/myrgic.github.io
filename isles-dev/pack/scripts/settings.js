@@ -606,7 +606,7 @@ const SETTINGS = (() => {
         ["A", "Jump. In the water, up"],
         ["B", "The second thing there is to do. Over a page, back. In the water, down"],
         ["X", "The third"],
-        ["Y", "The map, and away with it"],
+        ["Y", "The map, and away with it. In a rowing race: leave it"],
         ["Open hand, held up", "Somebody who stands before you puts theirs up to it. To and fro, it is a wave"],
       ]),
       padded = document.body.classList.contains("padded");

@@ -208,6 +208,9 @@ const HEADSET = (() => {
         } else if (RADIAL.on && side === "right") on && RADIAL.back();
         else if (does === "pull") on && pull(side);
         else if (does === "grab") on && grab(side);
+        // (in a rowing race every other button rows, and there was no way out of it; and B leaves a telescope, as it does everything else)
+        else if (does === "book" && !open && REGATTA.on) on && REGATTA.up();
+        else if (does === "KeyF" && !open && USES.on && USES.state.how === "scope") on && USES.up();
         else if (does === "book") on && (open ? H.shut() : (RADIAL.shut(), H.show("map")));
         // (over a page B goes back, and the rest is let be)
         else if (open) on && does === "KeyF" && H.shut();
