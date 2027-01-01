@@ -954,7 +954,8 @@ const JAM = (() => {
         c.next = null;
         CHOIR.stop(c);
       }
-      c.seat.set(v * many * (c.lev ?? 1), pan(b));
+      // (and somebody who talks is heard over it)
+      c.seat.set(v * many * (c.lev ?? 1) * (1 - 0.5 * VOICE.room), pan(b));
       if (c.on === "voice") {
         CHOIR.sing(J, c, b, { p0, when, ends });
         continue;

@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "f160a07"
+  "commit": "ad9917c"
  },
  "files": [
   {
@@ -1307,8 +1307,8 @@
   {
    "path": "scripts/jam.js",
    "mediaType": "text/javascript",
-   "bytes": 80579,
-   "sha256": "ed76905e8c62bfb1c86f73a8a198f8f1855e59533dcbf2e8eb68a0cc87dcab3c",
+   "bytes": 80655,
+   "sha256": "888779716418bc9e36ab7d5374db93b0874eb6e6e80b18cc98ff2828a19c50f0",
    "annotations": {
     "order": 145
    }
@@ -2405,8 +2405,8 @@
   {
    "path": "scripts/together.js",
    "mediaType": "text/javascript",
-   "bytes": 75152,
-   "sha256": "a4719aa820d794938ea23d436956ea5c21a609c034532a5ed4004c3ece8090bf",
+   "bytes": 75214,
+   "sha256": "0b18dce848d5411a5626310cd84b54a7b9937d51ff0b567ae1dc820d610793c8",
    "annotations": {
     "order": 121
    }
@@ -2414,8 +2414,8 @@
   {
    "path": "scripts/tongue.js",
    "mediaType": "text/javascript",
-   "bytes": 9798,
-   "sha256": "ae32ff56d60f4851863272f6ca75d573b63bf630f4d49595dfa500ae4cd2c55f",
+   "bytes": 10330,
+   "sha256": "d0f11bf99b153004e533c47d3255c2c15b62093eff15608fe32e4897b7dfa649",
    "annotations": {
     "order": 135
    }
@@ -2558,8 +2558,8 @@
   {
    "path": "scripts/voice.js",
    "mediaType": "text/javascript",
-   "bytes": 20062,
-   "sha256": "b6132069a425c10207f14504bc21616a33f1bc18c22452e802c6e2b2ba3d301c",
+   "bytes": 21115,
+   "sha256": "03474bc9b8831faa0b772272e36e64562cdeb20f7831ed3584829f9360b49e8f",
    "annotations": {
     "order": 120
    }

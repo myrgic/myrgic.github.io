@@ -113,7 +113,7 @@ const TONGUE = (() => {
     return W;
   };
   // how loud, and from which side: by where they stand and how the picture is turned
-  const where = b => {
+  const from = b => {
     const m = A.st.me;
     if (b === m) return { vol: 0.75 * Math.min(1.25, b.loud || 1), pan: 0 };
     const x = b.x - m.x,
@@ -125,6 +125,11 @@ const TONGUE = (() => {
       vol: clamp(1 - l / (110 * (b.loud || 1)), 0, 1) ** 1.7 * Math.min(1.25, b.loud || 1),
       pan: l < 2 ? 0 : clamp(((x * Math.cos(a) - z * Math.sin(a)) / l) * Math.min(1, l / 14) * 0.75, -0.75, 0.75),
     };
+  };
+  const where = b => {
+    const q = from(b);
+    // (and whoever is speaking already steps back)
+    return VOICE.room > 0.01 ? { vol: q.vol * (1 - 0.72 * VOICE.room), pan: q.pan } : q;
   };
   const say = (b, text, { lasts = secs => {}, goes = () => true } = {}) => {
     const kind = how();
@@ -140,6 +145,8 @@ const TONGUE = (() => {
     b.loud = hush ? 0.55 : shout ? 1.5 : 1;
     const { vol } = where(b);
     if (vol < 0.03) return;
+    // (real people are talking: nobody who lives here begins to chatter over them, unless it is to me. It can still be read)
+    if (VOICE.busy && b !== A.st.me && !b.held && !TOGETHER.isPerson(b) && !MOMENTS.with(b)) return;
     // (the furthest off of too many is not heard: they can be read)
     const now = heard.filter(o => !o.play.over);
     if (now.length + asked.size >= MOST) {
@@ -183,6 +190,10 @@ const TONGUE = (() => {
   return {
     KINDS,
     VOICES,
+    // does anybody of them sound just now?
+    get sounds() {
+      return heard.some(o => !o.play.over);
+    },
     start: h => {
       H = h;
       A = h.api;

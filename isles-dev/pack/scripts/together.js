@@ -2024,6 +2024,7 @@ const TOGETHER = (() => {
     // (an agent plays now, or no more: friends hear the name anew)
     again: () => on() && all(hi()),
     // the voice a friend has chosen for themselves, whoever they are here (tongue.js)
+    isPerson: b => [...people.values()].some(p => p.b === b),
     voiceOf: b => {
       for (const p of people.values()) if (p.b === b) return p.v || null;
       return null;
