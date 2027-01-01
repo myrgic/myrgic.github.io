@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "6c1954c"
+  "commit": "ff82a1e"
  },
  "files": [
   {
@@ -138,10 +138,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-better-map/better-map.webp",
+   "path": "news/2026-12-27-storm-round/storm-round.webp",
    "mediaType": "image/webp",
-   "bytes": 18892,
-   "sha256": "569b8d4128ba59cd654d2aa0bfd335b4d5443b4acdc93a45da0a59634f98defc",
+   "bytes": 24446,
+   "sha256": "801e9e5a8d9626c4ce674d6e9607f973b75e70a57df4245e8489838d546ebdce",
    "annotations": {}
   },
   {
@@ -163,20 +163,6 @@
    "mediaType": "image/webp",
    "bytes": 147254,
    "sha256": "6d7603b7248f596b0bbf3cd49931d1112da01ff80bc50cc053d507977b3db5cc",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-click-and-you-go-there/click-and-you-go-there.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 1261863,
-   "sha256": "8a00b492a15419c60188058116ae2844473be444db56a3f573d203c531e981ff",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-click-and-you-go-there/click-and-you-go-there.webp",
-   "mediaType": "image/webp",
-   "bytes": 30696,
-   "sha256": "acd2b3f94f687bb83b3da25cec98c74855069224968187e6a01532a7eb984fe8",
    "annotations": {}
   },
   {
@@ -247,6 +233,20 @@
    "mediaType": "image/webp",
    "bytes": 62382,
    "sha256": "feec6a5c21cdfd24cb05d475ab1f2806f67549c5b1cf75dce3d08f8073c83915",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-talk-to-whoever-is-near/mouths.webp",
+   "mediaType": "image/webp",
+   "bytes": 108216,
+   "sha256": "6055c122da6bd14da0c9ca3abff1ec96668c85f508932bdee54f73aadff9445f",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-talk-to-whoever-is-near/talk-to-whoever-is-near.webp",
+   "mediaType": "image/webp",
+   "bytes": 58270,
+   "sha256": "ae35278e4d2ff44ec7a618172fc21acbf18a7f7ed7f0346e50877f2b49d25303",
    "annotations": {}
   },
   {
@@ -471,6 +471,20 @@
    "mediaType": "image/webp",
    "bytes": 49534,
    "sha256": "be4c8490d12c6b592e47190a1fe8f877c899b06f95b05c1edb44dafb2c3da136",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-out-loud/out-loud.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 1088362,
+   "sha256": "6df23e6a2df173cdd2f9884a56649f2bb12dca0c3c5dbb455c2bc1635115d242",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-out-loud/out-loud.webp",
+   "mediaType": "image/webp",
+   "bytes": 30594,
+   "sha256": "fa19bed684de890506db6717247e4de185cd8bc2187e258cd19f3804d731b07a",
    "annotations": {}
   },
   {
@@ -2930,8 +2944,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 131325,
-   "sha256": "3dd9b631035b72c312d69e971b835d3218b7db0a80e8160cafabc2b4bb4ba0f0",
+   "bytes": 131949,
+   "sha256": "46096bbd57b590175ec2ef5823ee523aba5c011a5e1c2d2561d601c82e21db78",
    "annotations": {}
   },
   {
