@@ -113,7 +113,7 @@ const JAM = (() => {
   const lag = i => (i === me() ? 0 : CLOCKS.has(i) ? CLOCKS.get(i).off : null);
   // where in the tune it is, in seconds of it as it is written; less than nothing while it is counted in
   const posAt = (J, t) => (t - J.t0) * J.speed;
-  const pos = J => posAt(J, clock());
+  const pos = J => posAt(J, J.scene ? BAND.time(clock()) : clock());
   const inSong = (J, p) => (p < 0 || !J.song ? p : p % J.song.secs);
   const beatAt = (J, p) => {
     if (!J.song) return p * 2;
@@ -929,7 +929,7 @@ const JAM = (() => {
     const S = J.song,
       p0 = pos(J),
       ends = J.loop ? 1e9 : (Math.max(0, Math.floor(p0 / S.secs)) + 1) * S.secs;
-    const when = p => BAND.at(J.t0 + p / J.speed, now);
+    const when = p => (J.scene && BAND.filmed() ? J.t0 + p / J.speed : BAND.at(J.t0 + p / J.speed, now));
     let loudest = 0;
     for (const c of J.crew.values()) {
       const b = folk(c.id);
@@ -1799,7 +1799,7 @@ const JAM = (() => {
     const song = b.songs[0],
       who = Object.keys(cast).map(folk),
       mid = k => who.reduce((a, b) => a + b[k], 0) / who.length,
-      J = { id: "scene" + Math.random().toString(36).slice(2, 8), by: me(), n: 1, h: b.h, w: 0, song, speed, loop: false, ready: true, soft: false, scene: true, crew: new Map(), at: at || [mid("x"), mid("z")], fire: false, t0: clock() + 0.6 - from / speed, clicked: 99, rounds: 0, call: 1e9 }; // prettier-ignore
+      J = { id: "scene" + Math.random().toString(36).slice(2, 8), by: me(), n: 1, h: b.h, w: 0, song, speed, loop: false, ready: true, soft: false, scene: true, crew: new Map(), at: at || [mid("x"), mid("z")], fire: false, t0: BAND.time(clock()) + 0.6 - from / speed, clicked: 99, rounds: 0, call: 1e9 }; // prettier-ignore
     JAMS.set(J.id, J);
     for (const [n, [part, on]] of Object.entries(cast)) {
       const i = typeof part === "number" ? part : song.parts.findIndex(p => p.name === part);

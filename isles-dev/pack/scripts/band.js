@@ -370,7 +370,12 @@ const BAND = (() => {
     else lag += (d - lag) * 0.04;
     return secs + lag;
   };
+  // what a scene on film goes by: the film's own time, which stands still between two shots while the game goes on (tools/film-clock.js). Anywhere else it is the time it is handed
+  const filmed = () => !!(C && C.startRendering),
+    time = now => (filmed() ? C.currentTime : now);
   return {
+    time,
+    filmed,
     build,
     seat,
     play,
