@@ -4,7 +4,9 @@
 //   DAYTIME.aim()       the hour the light is making for, 0 to 24
 //   DAYTIME.hourNow()   the hour the light is at, for the dial
 //   DAYTIME.outside()   the word without sleep, friends or a word said in the console (an hour said there counts)
-// For isles.js: DAYTIME.start({S, T, g}) before the first picture; S and T are asked for each time.
+//   DAYTIME.tick(dt, still)   looks once in a second what part of the day it is (g.tod), and what the place is called. still: in a place away from the isles, where the hour stands
+//   DAYTIME.due()       look at once: somebody has slept, has come back, or has said another hour
+// For isles.js: DAYTIME.start({S, T, g, A}) before the first picture; S and T are asked for each time.
 "use strict";
 const DAYTIME = (() => {
   const N = TOGETHER;
@@ -36,7 +38,25 @@ const DAYTIME = (() => {
       return q < 5.5 || q >= 21.5 ? "night" : q < 7.5 || q >= 19.5 ? "dusk" : q >= 17 ? "eve" : "day";
     },
     HOUR = { day: "daytime", eve: "evening", dusk: "dusk", night: "night" };
+  // once in a second
+  let next = 0;
+  const tick = (dt, still) => {
+    if ((next -= dt) >= 0) return;
+    next = 1;
+    const t = still ? g.tod : TOD();
+    if (t !== g.tod) {
+      g.tod = t;
+      // (what one sees goes over by itself: hours.js)
+      H.A.st.tod = t;
+    }
+    PLACENAME.show();
+  };
+  const due = () => {
+    next = 0;
+  };
   return {
+    tick,
+    due,
     HOUR,
     TOD,
     aim,

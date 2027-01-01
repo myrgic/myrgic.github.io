@@ -4,7 +4,7 @@
 //   HOUSEHOLD.drop(b)          somebody goes from the picture. HOUSEHOLD.hush(b): what they are saying goes
 //   HOUSEHOLD.leaveHome()      my things and my company are put by. HOUSEHOLD.lay(L): what a friend has out is laid down here, again whenever it changes
 //   HOUSEHOLD.comeHome()       and all of mine is back
-// For isles.js: HOUSEHOLD.start({g, ...}) before the first of them. It is handed whom to tell that the hour is to be looked at (due: isles.js); where my boat lay when I left it tells laying.js, and that I haven't been set down at a friend's yet maker.js.
+// For isles.js: HOUSEHOLD.start({g, ...}) before the first of them. That the hour is to be looked at it tells daytime.js, where my boat lay when I left it laying.js, and that I haven't been set down at a friend's yet maker.js.
 "use strict";
 const HOUSEHOLD = (() => {
   const W = WORDS,
@@ -91,7 +91,7 @@ const HOUSEHOLD = (() => {
     }
     stow();
     g.next = 12;
-    H.due();
+    DAYTIME.due();
   };
   const leaveHome = () => {
       HELM.home("Whoever plays has gone to see somebody.");

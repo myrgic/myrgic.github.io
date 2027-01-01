@@ -331,8 +331,7 @@ const ISLES = (() => {
   };
   // ---- a moment
   let saveT = 20,
-    btnT = 0,
-    hourT = 0;
+    btnT = 0;
   const tick = (dt, moved) => {
     T += dt;
     KNOBS.tick(dt);
@@ -371,16 +370,7 @@ const ISLES = (() => {
     WAKE.tick(dt, A.st.me.x, A.st.me.z);
     STRIDE.tick(dt);
     LURK.tick(dt);
-    if ((hourT -= dt) < 0) {
-      hourT = 1;
-      const t = TOD();
-      if (t !== g.tod) {
-        g.tod = t;
-        // (what one sees goes over by itself: hours.js)
-        st.tod = t;
-      }
-      where();
-    }
+    DAYTIME.tick(dt);
     if (g.waved && (g.waved -= dt) <= 0) {
       g.waved = 0;
       if (m.act === "wave") rest(m);
@@ -535,10 +525,7 @@ const ISLES = (() => {
     MOMENTS.tick(dt, moved);
     AHEAD.tick(dt, moved);
     AWAY.tick(dt, moved);
-    if ((hourT -= dt) < 0) {
-      hourT = 1;
-      where();
-    }
+    DAYTIME.tick(dt, true);
     BUGS.tick(dt);
     always(dt);
   };
@@ -762,6 +749,7 @@ const ISLES = (() => {
     launch(PUTDOWN);
     launch(CAPTIONS);
     launch(FOOTING);
+    launch(CHORES);
     launch(HOMEWARD, { homeIsle });
     launch(DRAWN);
     launch(PICTURE);
@@ -785,7 +773,6 @@ const ISLES = (() => {
     launch(MAKER, { homeIsle });
     launch(HOUSEHOLD, {
       homeIsle,
-      due: () => (hourT = 0),
     });
     launch(MEANWHILE);
     launch(ICONS);
@@ -822,7 +809,6 @@ const ISLES = (() => {
       openSlot,
       pick: oneOf,
       album: ALBUM,
-      due: () => (hourT = 0),
       get kept() {
         return kept;
       },
@@ -1113,65 +1099,7 @@ const ISLES = (() => {
     launch(BOARD, {
       done,
       cam: () => PICTURE.cam,
-      // what there is to do on the isles, and how far one has got with it
-      notes: () => {
-        const B = S.bugs || { got: {}, won: {} },
-          D = BUGDATA.bugs,
-          n = Object.keys(B.got).length,
-          beaten = BUGDATA.table.filter(f => f.who !== S.me && B.won[f.who]).length,
-          R = S.rowed,
-          kinds = Object.keys(S.fish).length;
-        return [
-          {
-            t: "Cards tonight",
-            s: "Twenty-one at the round table. You have " + CARDS.purse() + " shells.",
-            at: [TABLE.x, TABLE.z + 14],
-          },
-          {
-            t: "Bugs wanted",
-            s: n
-              ? n + " of " + Object.keys(D).length + " kinds caught. Look for the sparkles."
-              : "Look for a sparkle near the ground.",
-            at: BUGS.wild[0] ? [BUGS.wild[0].b.x, BUGS.wild[0].b.z] : [TABLE.x, TABLE.z + 14],
-          },
-          {
-            t: "Bug battles",
-            s: beaten ? "Round table. " + beaten + " of us beaten so far." : "At the round table. Bring your own.",
-            at: [TABLE.x, TABLE.z + 14],
-          },
-          { t: "Music by the fire", s: "Bring a tune and pick a part. We take the rest.", at: [3, 11] },
-          {
-            t: "Rowing race",
-            s:
-              R && R.best
-                ? "Landing stage. Your best: " + R.best.toFixed(1) + " s."
-                : "From the landing stage. Loser cooks.",
-            at: [0, HOME.end - 4],
-          },
-          kinds < 6 && !S.sky
-            ? {
-                t: "Gone fishing",
-                s: kinds
-                  ? kinds + (kinds > 1 ? " kinds" : " kind") + " so far. The big ones bite after dark."
-                  : "Off the landing stage. Rod provided.",
-                at: [0, HOME.end - 4],
-              }
-            : SAVE.had("dragon") && SWIM.left().length
-              ? {
-                  t: "Sunken treasure",
-                  s: "Gold in the water off every isle. Can you swim?",
-                  at: (([q]) => [q.x, q.z])(SWIM.left().sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))),
-                }
-              : {
-                  t: "Seen: a dragon",
-                  s:
-                    S.sky && S.sky.best
-                      ? "Rings: " + S.sky.best.toFixed(1) + " s. Beat it."
-                      : "On Ember Rock. Friendly. Probably.",
-                  at: [I.L.find(i => i.id === "ember").x, I.L.find(i => i.id === "ember").z],
-                },
-        ];
-      },
+      notes: CHORES.notes,
     });
     launch(REGATTA, {
       done,
@@ -1331,8 +1259,7 @@ const ISLES = (() => {
     });
     launch(PHOTO, {
       busy: () => DOING.is("table", "race board") || $("book").open,
-      fits: (x, z) =>
-        I.h(x, z) > SEA + 0.5 && !A.blocked(Object.assign({}, A.st.me, { x: 1e6, z: 1e6, y: undefined }), x, z),
+      fits: FOOTING.room,
       near: () =>
         adrift() || INDOORS.inside || N.visiting()
           ? []
@@ -1372,9 +1299,7 @@ const ISLES = (() => {
           m.fly
         );
       },
-      // is there room for somebody to stand?
-      fits: (x, z) =>
-        I.h(x, z) > SEA + 0.5 && !A.blocked(Object.assign({}, A.st.me, { x: 1e6, z: 1e6, y: undefined }), x, z),
+      fits: FOOTING.room,
       byFire: () => !!EIGENFORM.open(A.st.me, "music"),
       // an evening on which somebody may play for themself
       quiet: () => dark() && !DOING.is("table green indoors photo", "jam chess board") && !adrift(),
@@ -1745,7 +1670,7 @@ const ISLES = (() => {
         g.says = g.says.filter(s => (s.el.remove(), false));
         g.shot = null;
         A.st.vis = 0;
-        hourT = 0;
+        DAYTIME.due();
         AHEAD.again();
         PLACENAME.forget();
         where();
@@ -1847,7 +1772,7 @@ const ISLES = (() => {
             }[g.tod],
       sleep: t => {
         g.slept = [outside(), t];
-        hourT = 0;
+        DAYTIME.due();
         if (SAVE.first("slept")) log("Slept through a good bit of the day.");
         setTimeout(() => {
           rest(A.st.me);
@@ -1897,7 +1822,7 @@ const ISLES = (() => {
       hour: t => {
         g.hour = t;
         g.at = null;
-        hourT = 0;
+        DAYTIME.due();
       },
     });
     launch(TOOLS, {
@@ -1911,7 +1836,7 @@ const ISLES = (() => {
       clock: h => {
         g.at = h;
         g.hour = g.slept = null;
-        hourT = 0;
+        DAYTIME.due();
         if (h !== null) HOURS.set(h);
       },
     });

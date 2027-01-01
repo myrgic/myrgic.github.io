@@ -3,6 +3,7 @@
 //   FOOTING.hollow(p, b, x, z)    may b be at x, z though p stands there: a table one sits at, a house one is in. FOOTING.within(p, b): is b in it
 //   FOOTING.open(x, z), .plunge(b, there, way)      water to dive into, and somebody does
 //   FOOTING.under(x, z), .low(b), .drag(b), .raw(x, z), .lid(b, x, z, y)      below a landing stage; how deep one still stands; how the water holds one back; the height of the land itself; the rock over a cave
+//   FOOTING.room(x, z)            dry, and nothing in the way: somebody could stand there
 // For isles.js: FOOTING.start({A}).
 "use strict";
 const FOOTING = (() => {
@@ -28,6 +29,9 @@ const FOOTING = (() => {
     start: h => {
       H = h;
     },
+    // is there room for somebody to stand?
+    room: (x, z) =>
+      I.h(x, z) > SEA + 0.5 && !H.A.blocked(Object.assign({}, H.A.st.me, { x: 1e6, z: 1e6, y: undefined }), x, z),
     soft: n => SOFT.has(n),
     hollow: (p, b, x, z) =>
       p.table

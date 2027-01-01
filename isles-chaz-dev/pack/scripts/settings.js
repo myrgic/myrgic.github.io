@@ -547,7 +547,7 @@ const SETTINGS = (() => {
             H.S.clock,
             v => {
               H.S.clock = v;
-              H.due();
+              DAYTIME.due();
               keep();
             },
           ),
