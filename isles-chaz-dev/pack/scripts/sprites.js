@@ -188,7 +188,12 @@ const SPRITES = (() => {
   const mod = (a, n) => ((a % n) + n) % n;
   return {
     PER,
-    start: a => (ready = a),
+    start: a => {
+      ready = a;
+      MODELS.forgets(n => {
+        for (const k of [...kept.keys()]) if (k.startsWith(n + ",")) kept.delete(k);
+      });
+    },
     // so much time for new ones in the next picture, in milliseconds
     fresh: ms => (spent = performance.now() + ms),
     // b: a being (area.js). o: {air: its wings are open, act: something it does, step: a number that goes on by itself, wait: without a picture yet there is none till there is time for one}

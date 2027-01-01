@@ -1,6 +1,7 @@
 // Models the engine can draw, by name. Whoever brings some says so here, and then they are known everywhere: to the engine, with the face and the way of standing that go with them.
 //   MODELS.has(name), .of(name)        is there one of that name, and what it is: {rig, pal, gait, face, ...} as tools/blender writes it, or undefined. Only ask: whoever changes one goes by what follows
 //   MODELS.names()                     all there are
+//   MODELS.soon(name)                  whether its shape is one of those that are fetched once the game has begun (`later` in pack.json), and not here yet. Until then it is as large as it will be, and not drawn (picture.js)
 //   MODELS.add(HD_BOATS)               a whole file of them, as tools/blender writes it
 //   MODELS.put(name, D)                one as it is, and nothing said of its face or stance
 //   MODELS.like(to, from, {pal})       the same shape under another name, with what is given in place of its own
@@ -20,6 +21,7 @@
 const MODELS = (() => {
   const has = name => Object.hasOwn(HD_MONS, name),
     of = name => (has(name) ? HD_MONS[name] : undefined);
+  const soon = name => !!(has(name) && HD_MONS[name].late);
   const add = list => {
     Object.assign(HD_MONS, list);
     for (const n in list) {
@@ -62,6 +64,19 @@ const MODELS = (() => {
     for (const L of [FLOOR, TOPS]) for (const k of [...L.keys()]) if (k.startsWith(name)) L.delete(k);
     turned.set(name, (turned.get(name) || 0) + 1);
   };
+  // (shapes have come: whoever was opened without theirs is opened anew, and those of the same shape in other colours with them)
+  const came = shapes => {
+    for (const [name, D] of Object.entries(HD_MONS)) {
+      if (Object.hasOwn(shapes, D.late)) {
+        Object.assign(D, shapes[D.late]);
+        delete D.late;
+      } else if (!Object.hasOwn(shapes, name)) continue;
+      if (!opened(name)) continue;
+      delete MON_M[name];
+      forget(name);
+    }
+  };
+  if (typeof ENGINE !== "undefined") ENGINE.came = came;
   const gone = name => {
     drop(name);
     for (const o of [MON_EYE, MON_LOOK, MON_DOT, MON_SMALL]) delete o[name];
@@ -87,6 +102,7 @@ const MODELS = (() => {
   return {
     has,
     of,
+    soon,
     names: () => Object.keys(HD_MONS),
     add,
     put,

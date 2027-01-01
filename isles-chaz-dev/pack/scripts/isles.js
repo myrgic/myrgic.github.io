@@ -1674,6 +1674,7 @@ const ISLES = (() => {
     stage: (t, w, h) => {
       const X = BUGS.stage(t, w, h);
       if (X) X.look = LIGHT.look(A.st.tod, true, 0, true);
+      if (X) X.mons = X.mons.filter(m => !MODELS.soon(m.name));
       return X;
     },
     after,

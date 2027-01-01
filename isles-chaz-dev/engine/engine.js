@@ -4272,6 +4272,42 @@ bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof
   if (!/^[A-Z][A-Z0-9_]*$/.test(name) || (0, eval)("typeof " + name) !== "undefined")
     throw new Error("a pack can't call its data " + name);
   globalThis[name] = value;
+  // (models and the shapes that come later, whichever of the two was first: whoever has had one of these models in hand has it still, and now it is whole)
+  const of = name.replace(/_Z$/, ""),
+    L = globalThis[of],
+    Z = globalThis[of + "_Z"];
+  if (L && Z) for (const k in Z) if (delete L[k].late) Object.assign(L[k], Z[k]);
+};ENGINE.rest=async (files, url) => {
+  ENGINE.due = files.length;
+  for (const f of files)
+    for (let go = 1; ; go++) {
+      const stop = new AbortController();
+      // (let go of when nothing has come for a while, and not when it takes long)
+      let quiet = setTimeout(() => stop.abort(), 20000);
+      try {
+        const r = await fetch(url(f), { signal: stop.signal });
+        if (!r.ok) throw new Error(f.path + ": " + r.status);
+        const from = r.body.getReader(),
+          text = new TextDecoder();
+        let t = "";
+        for (;;) {
+          const { done, value } = await from.read();
+          if (done) break;
+          clearTimeout(quiet);
+          quiet = setTimeout(() => stop.abort(), 20000);
+          t += text.decode(value, { stream: true });
+        }
+        const J = JSON.parse(t + text.decode());
+        ENGINE.data(J.name, J.data);
+        ENGINE.due--;
+        if (ENGINE.came) ENGINE.came(J.data);
+        break;
+      } catch (e) {
+        await new Promise(ok => setTimeout(ok, Math.min(10, go) * 700));
+      } finally {
+        clearTimeout(quiet);
+      }
+    }
 };ENGINE.run=async (at, on = () => {}, own = false) => {
   const above = !own && navigator.serviceWorker && navigator.serviceWorker.controller;
   if (
@@ -4355,7 +4391,8 @@ bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof
     if (!ENGINE.suits(P.engine, ENGINE.version))
       throw new Error(P.name + " " + P.version + " is for engine " + P.engine + ", and this is " + ENGINE.version);
     const url = f => at + f.path + "?" + f.sha256.slice(0, 12),
-      data = P.files.filter(f => f.mediaType === "application/json"),
+      data = P.files.filter(f => f.mediaType === "application/json" && !f.annotations.later),
+      later = P.files.filter(f => f.annotations.later),
       scripts = P.files
         .filter(f => f.mediaType === "text/javascript")
         .sort((a, b) => a.annotations.order - b.annotations.order),
@@ -4419,8 +4456,10 @@ bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof
     });
     ENGINE.pack = P;
     bootTrace?.begin("engine.start");
+    ENGINE.due = later.length;
     ENGINE.start();
     bootTrace?.end("engine.start");
+    ENGINE.rest(later, url);
   } finally {
     end();
   }

@@ -23,7 +23,7 @@ const AHEAD = (() => {
     if (aheadT > 0 || !queue.length || BUGS.on || H.g.line) return;
     aheadT = 0.35;
     const k = queue.shift();
-    if (MODELS.has(k)) H.A.R.ready(k);
+    if (MODELS.has(k) && !MODELS.soon(k)) H.A.R.ready(k);
   };
   return {
     tick,

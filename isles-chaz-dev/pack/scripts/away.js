@@ -9,8 +9,11 @@ const AWAY = (() => {
     kept = null, // the isles as they were left: {herd, props, at, isle, yaw, ...}
     folk = [];
   const far = b => Math.hypot(b.x - A.st.me.x, b.z - A.st.me.z);
+  // (the game has only just begun, and who lives there is still being fetched)
+  const soon = p => Object.keys(p.FOLK).some(MODELS.soon);
   const go = p => {
     if (here) return;
+    if (soon(p)) return H.toast("The way there isn't open yet. Try again in a moment.");
     H.behind(() => {
       if (here) return;
       // (whoever is out in the boat is home first: over there nobody can fetch them)
@@ -250,7 +253,7 @@ const AWAY = (() => {
     luck: () => (H ? PLACES.reduce((k, p) => k * (p.luck ? p.luck() : 1), 1) : 1),
     // what stands on the isles because of them
     doors: (s, out, t) => {
-      for (const p of PLACES) p.door(s, out, t);
+      for (const p of PLACES) if (!soon(p)) p.door(s, out, t);
     },
     // and which of those I stand at: what the button says, and does
     at: () => {

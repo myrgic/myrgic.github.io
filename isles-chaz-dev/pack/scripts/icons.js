@@ -14,6 +14,7 @@ const ICONS = (() => {
       for (const k of [...ICON.keys()]) if (k.startsWith(n)) ICON.delete(k);
     },
     icon = (n, px = 64) => {
+      if (MODELS.soon(n)) return EMPTY; // (its shape is still being fetched: not kept, so the next time it is there)
       const k = n + px;
       let u = ICON.get(k);
       if (!u) ICON.set(k, (u = portrait(n, px)));
@@ -22,6 +23,7 @@ const ICONS = (() => {
     // as: colours of its own {pal, key}, for somebody who is still being made. near: a part of them only, [how high its middle is, how wide], as the model is measured
     portrait = (n, px, turn, as, now, near) => {
       if (globalThis.UNPAINTED === "without icons") return EMPTY; // (tests/unpainted.js: a picture that nobody paints needs no working out either)
+      if (MODELS.soon(n)) return EMPTY;
       const K = H.api.kindOf(n),
         cv = H.api.cv,
         w = cv.width,

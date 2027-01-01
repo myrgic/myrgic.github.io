@@ -553,9 +553,25 @@ const MADE = (() => {
     if (looks.has(id)) MODELS.leave(id);
   };
   // one of ours in other colours, or a shape of somebody's own, under another name: for what comes with a pack. colours: the one that is most seen first. False if there is no such thing
-  const guise = (id, { like, colours = [], model, tall }) => {
+  const early = new Map(); // id: how they were asked for, while the shape of whom they are like was still being fetched
+  MODELS.forgets(n => {
+    for (const k of [...models.keys()]) if (k.split("+").includes(n)) models.delete(k);
+    // (which of somebody's colours is which goes by how much of them it covers, and that is known only now)
+    for (const [id, q] of [...early])
+      if (q.like === n && !MODELS.soon(n)) {
+        early.delete(id);
+        if (!MODELS.has(id)) continue;
+        MODELS.drop(id);
+        looks.delete(id);
+        MODELS.forget(id);
+        guise(id, q);
+      }
+  });
+  const guise = (id, q0) => {
+    const { like, colours = [], model, tall } = q0;
     MODELS.wanted(id);
     if (MODELS.has(id)) return true;
+    if (!model && MODELS.soon(like)) early.set(id, q0);
     if (!model && !monModel(like)) return false;
     const q = { body: like, head: like, model, tall, pal: {} };
     paintsOf(shapeOf(q)).forEach((c, i) => {

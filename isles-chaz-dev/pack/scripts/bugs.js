@@ -64,7 +64,7 @@ const BUGS = (() => {
     model = k => (D[k] && D[k].as) || k,
     skin = m => {
       const k = model(m.k);
-      if (!m.s) return k;
+      if (!m.s || MODELS.soon(k)) return k;
       const n = k + "_shiny";
       if (!MODELS.has(n)) {
         MODELS.like(n, k, {
