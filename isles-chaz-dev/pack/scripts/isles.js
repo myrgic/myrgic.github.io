@@ -215,10 +215,9 @@ const ISLES = (() => {
     dig: null,
   };
   // the hour: the one outside, or a day in a quarter of an hour
-  const { HOUR, TOD, aim, hourNow, outside } = DAYTIME; // (daytime.js)
-  const lies = x => I.at(x.x, x.z, 1.6),
-    // (when the lamps are up)
-    dark = () => HOURS.lit > 0.5;
+  const { HOUR, TOD, aim, hourNow } = DAYTIME; // (daytime.js)
+  // (when the lamps are up)
+  const dark = () => HOURS.lit > 0.5;
   // ---- words. Nothing is said twice while anybody could remember it
   const { float, fresh1, say, toast } = SPEECH; // (speech.js)
   // ---- getting about
@@ -277,7 +276,7 @@ const ISLES = (() => {
     },
   });
   const { ring: ringAt, atRing: byRing, through } = DOORS; // (the ways to the places away from the isles: doors.js)
-  const { bond, chat, greet, hearts, hello, pairOf } = GREETING; // (greeting.js)
+  const { bond, chat, greet, hearts, pairOf } = GREETING; // (greeting.js)
   // what a mouse, a finger, a look or a hand is on: aim.js
   const { over1, elsewhere, rounds, pointed } = AIM;
   const { choosing, key, pad, padKind, padMet, padSteps } = KEYS; // (keys.js)
@@ -726,15 +725,9 @@ const ISLES = (() => {
     launch(BOARDING);
     launch(DAILY);
     launch(VISITORS);
-    launch(OFFERS, {
-      hello,
-      through,
-      atTable: DEALER.near,
-      crowd,
-    });
+    launch(OFFERS);
     launch(FISHING, {
       ease1,
-      lies,
     });
     launch(LAYING);
     launch(MAKER);
@@ -1138,7 +1131,7 @@ const ISLES = (() => {
     });
     launch(OSC, { crew: () => g.crew });
     // (full: whoever has their hands full holds nothing else)
-    launch(HELD, { toast: (t, w) => toast(t, null, w), hands: (m, side) => hands(m, side), full: () => !!g.line || DOING.is("jam carry archery photo swim") }); // prettier-ignore
+    launch(HELD, { hands: (m, side) => hands(m, side), full: () => !!g.line || DOING.is("jam carry archery photo swim") }); // prettier-ignore
     launch(PALMS, {
       folk: () => [...A.st.herd, ...LOCALS.bodies.values()],
       liked: b => bond(A.st.me, b, 1),
@@ -1151,7 +1144,7 @@ const ISLES = (() => {
       },
     });
     launch(CAIRN, { float: (...q) => float(...q) });
-    launch(YARD, { toast: (t, w) => toast(t, null, w) });
+    launch(YARD);
     launch(CLASP, {
       // the boat I am steering, and where her wheel is
       helm: () =>
@@ -1298,7 +1291,7 @@ const ISLES = (() => {
         keep();
       },
     });
-    launch(VOICE, { toast: (t, w) => toast(t, null, w) });
+    launch(VOICE);
     launch(N, {
       greet,
       only: L => {
@@ -1398,14 +1391,7 @@ const ISLES = (() => {
         if (!b.act) b.look = Math.atan2(A.st.me.x - b.x, A.st.me.z - b.z);
       },
     });
-    launch(PURR, {
-      name,
-      bond,
-      visiting: N.visiting,
-      hail: N.hello,
-      heart: (a, b) => g.hearts.push({ a, b, t: 0 }),
-      busy: () => !!g.line || DOING.is("aboard swim dragon"),
-    });
+    launch(PURR);
     launch(CARRY, {
       reach: (q, k) => b3Foot(q.q) * k,
       // there is ground, and nothing else on it
@@ -1487,9 +1473,7 @@ const ISLES = (() => {
       table: TABLE,
       at: b => (b.isle || g.isle || HOME).id,
     });
-    launch(NEARBY, {
-      take: takeUp,
-    });
+    launch(NEARBY);
     launch(FRIENDS);
     launch(TRADE);
     launch(GIFT);
@@ -1716,7 +1700,7 @@ const ISLES = (() => {
       pick: one,
       away: () => N.visiting(),
     });
-    launch(DECORATOR, { toast });
+    launch(DECORATOR);
     launch(INDOORS, {
       alone: () => !N.people.size,
       toast,
@@ -1725,19 +1709,9 @@ const ISLES = (() => {
         const K = A.kindOf(n);
         return thing("in" + n, n, A.b3.trs(p, yaw, [k / K.hi, k / K.hi, k / K.hi]));
       },
-      // what comes after this part of the day, and to sleep till then
-      later: () =>
-        N.visiting()
-          ? null
-          : {
-              day: ["eve", "the evening"],
-              eve: ["night", "the night"],
-              dusk: ["night", "the night"],
-              night: ["day", "the morning"],
-            }[g.tod],
+      later: () => (N.visiting() ? null : DAYTIME.later()),
       sleep: t => {
-        g.slept = [outside(), t];
-        DAYTIME.due();
+        DAYTIME.sleep(t);
         if (SAVE.first("slept")) log("Slept through a good bit of the day.");
         setTimeout(() => {
           rest(A.st.me);
@@ -1759,51 +1733,16 @@ const ISLES = (() => {
       },
     });
     launch(PLOTROOM, { version: v.short });
-    launch(FEEDBACK, {
-      version: v.short,
-      // (what a friend calls their island is theirs to tell)
-      place: () => (N.visiting() ? "On a visit" : AWAY.on ? AWAY.name : FLEET.whose(A.st.me.x, A.st.me.z) ? "A friend's island" : (I.at(A.st.me.x, A.st.me.z, 1.7) || { name: "The sea" }).name), // prettier-ignore
-    });
-    launch(PANEL, {
-      version: v.short,
-      // (where one plays with others, nobody is faster for having Developer mode on)
-      fair: () => N.visiting() || TAG.on || SEEK.on || (AWAY.on && N.people.size > 0),
-      busy: () => adrift() || DOING.is("table game carry"),
-      names: () => Object.fromEntries(Object.entries(W.names).filter(q => !W.npc.includes(q[0]))),
-      here: () => (AWAY.on ? AWAY.name : (I.at(A.st.me.x, A.st.me.z, 1.7) || { name: "the sea" }).name),
-      stand: (x, z) => {
-        const i = I.at(x, z, 1.7),
-          m = A.st.me;
-        if (!i || !open(m, x, z) || (i.map && !i.map.reach(x - i.x, z - i.z)))
-          throw new Error("Nobody can stand there.");
-        stow();
-        if (m.act) rest(m);
-        [m.x, m.z] = [x, z];
-        A.settleIn(m);
-        A.st.vis = 0;
-        g.isle = i;
-        where();
-      },
-      hour: t => {
-        g.hour = t;
-        g.at = null;
-        DAYTIME.due();
-      },
-    });
+    launch(FEEDBACK, { version: v.short });
+    launch(PANEL, { version: v.short });
     launch(TOOLS, {
-      fair: () => PANEL.host.fair(),
-      busy: () => PANEL.host.busy(),
-      stand: (x, z) => PANEL.host.stand(x, z),
-      here: () => PANEL.host.here(),
+      fair: PANEL.fair,
+      busy: PANEL.busy,
+      stand: PANEL.stand,
+      here: PANEL.here,
       things: () => W.things,
       nameOf: b => (b.guest ? b.guest.name : W.names[b.name] || (LOCALS.names && LOCALS.names[b.name]) || b.name),
-      // (at once: nobody wants to watch the sun go round for it)
-      clock: h => {
-        g.at = h;
-        g.hour = g.slept = null;
-        DAYTIME.due();
-        if (h !== null) HOURS.set(h);
-      },
+      clock: DAYTIME.set,
     });
     launch(DECK);
     launch(RIG);

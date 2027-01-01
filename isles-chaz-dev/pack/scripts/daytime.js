@@ -6,6 +6,8 @@
 //   DAYTIME.outside()   the word without sleep, friends or a word said in the console (an hour said there counts)
 //   DAYTIME.tick(dt, still)   looks once in a second what part of the day it is (g.tod), and what the place is called. still: in a place away from the isles, where the hour stands
 //   DAYTIME.due()       look at once: somebody has slept, has come back, or has said another hour
+//   DAYTIME.say(word), .set(hour)   it is that, whatever it is outside; null: as the clock has it again
+//   DAYTIME.later(), .sleep(word)   the part of the day that comes after this one, [word, as one says it], and to sleep till then
 // For isles.js: DAYTIME.start({S, T, g, A}) before the first picture; S and T are asked for each time.
 "use strict";
 const DAYTIME = (() => {
@@ -54,9 +56,37 @@ const DAYTIME = (() => {
   const due = () => {
     next = 0;
   };
+  // what somebody does to it
+  const say = t => {
+      g.hour = t;
+      g.at = null;
+      due();
+    },
+    // (at once: nobody wants to watch the sun go round for it)
+    set = h => {
+      g.at = h;
+      g.hour = g.slept = null;
+      due();
+      if (h !== null) HOURS.set(h);
+    },
+    later = () =>
+      ({
+        day: ["eve", "the evening"],
+        eve: ["night", "the night"],
+        dusk: ["night", "the night"],
+        night: ["day", "the morning"],
+      })[g.tod],
+    sleep = t => {
+      g.slept = [outside(), t];
+      due();
+    };
   return {
     tick,
     due,
+    say,
+    set,
+    later,
+    sleep,
     HOUR,
     TOD,
     aim,

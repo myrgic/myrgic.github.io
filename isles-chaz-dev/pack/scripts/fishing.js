@@ -22,7 +22,8 @@ const FISHING = (() => {
   const { SHIPS, boat } = SHIPYARD;
   const { hands } = DRAWN;
   const { taker } = SAILING;
-  let H, A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, lies, ship, ripple, thing, dark;
+  const isleOf = b => I.at(b.x, b.z, 1.6);
+  let H, A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, ship, ripple, thing, dark;
   const water = (b, yaws) => {
     for (const a of yaws)
       for (const d of [15, 19, 24]) {
@@ -93,7 +94,7 @@ const FISHING = (() => {
       if (L.struck || !ROD.left(L)) {
         // (what others catch has dice of its own: they fish while one does something else)
         const die = CHANCE.of(me ? "fish" : "their fish");
-        L.f = pick(b.deck && !lies(b) ? "sea" : (lies(b) || { id: "sea" }).id, L.struck, die);
+        L.f = pick(b.deck && !isleOf(b) ? "sea" : (isleOf(b) || { id: "sea" }).id, L.struck, die);
         if (by && !L.struck && die.likely(0.12)) {
           to("wait");
           ROD.tell(L, "off");
@@ -436,7 +437,7 @@ const FISHING = (() => {
   return {
     start: q => {
       H = q;
-      ({ A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, lies, ship, ripple, thing, dark } = q);
+      ({ A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, ship, ripple, thing, dark } = q);
     },
     water,
     cast,

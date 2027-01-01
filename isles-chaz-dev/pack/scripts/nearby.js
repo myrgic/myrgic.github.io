@@ -28,7 +28,7 @@ const NEARBY = (() => {
     };
   const press = b => {
     const q = offer(b);
-    if (q) H.take(q);
+    if (q) OFFERS.take(q);
     else {
       const m = H.api.st.me;
       H.api.st.yaw = Math.atan2(m.x - b.x, m.z - b.z);
