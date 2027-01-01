@@ -1247,6 +1247,7 @@ const MADE = (() => {
       usual: TONGUE.of({ name: q.id || "c_somebody", size: q.tall }),
       b: null,
       say: (q.says[0] || "").slice(0, 120),
+      who: () => [q.name, ""],
       change: v => (v ? (q.voice = v) : delete q.voice),
     });
   const particulars = (q, was) => {

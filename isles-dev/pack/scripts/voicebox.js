@@ -1,5 +1,6 @@
 // Choosing a voice: for somebody one makes (the studio's page, with their sayings), and for oneself whoever one is (Settings, Sound). Whatever is touched is heard at once.
-//   VOICEBOX.panel({v: the voice there is or null, usual: what they have without one, b: who says it, say: a line of theirs or "", change: (v or null) => })   -> an element
+//   VOICEBOX.panel({v: the voice there is or null, usual: what they have without one, b: who says it, say: a line of theirs or "", change: (v or null) =>, who: () => [the name somebody goes by, whom they play]})   -> an element
+//   "Make it sound like me" listens to whoever sits there talking about anything (likeness.js). What was heard is measured and let go of: it isn't kept, and goes nowhere. "Save as a file" gives {isles: "voice/1", name, as, voice}: the numbers, for somebody else to put in (a who.js has the same)
 // What a voice is made of is in mouth.js (`clean`), and who has which in tongue.js. Author: rivet.
 "use strict";
 const VOICEBOX = (() => {
@@ -53,7 +54,7 @@ const VOICEBOX = (() => {
         tin: Math.random() > 0.7 ? rnd(0.3, 1) : 0,
       });
     };
-  const panel = ({ v, usual, b, say = "", change }) => {
+  const panel = ({ v, usual, b, say = "", change, who = () => ["", ""] }) => {
     let now = v ? MOUTH.clean(v) : null,
       open = false,
       line = say,
@@ -79,6 +80,110 @@ const VOICEBOX = (() => {
         done: () => (speak(), marks()),
       });
     let marks = () => {};
+    // ---- a voice like one's own
+    const ENOUGH = 18, // seconds of talk, without the pauses
+      LEAST = 6,
+      TOPICS = ["What did you have for breakfast?", "What's the best thing you ever found on a beach?", "Tell me about your day.", "Who's the funniest person you know, and why?", "How would you get a piano onto a boat?"]; // prettier-ignore
+    const yap = el("div", "yap");
+    let ear = null, // while it listens: {stream, C, L, timer}
+      before = null;
+    const deaf = () => {
+      if (!ear) return;
+      clearInterval(ear.timer);
+      for (const t of ear.stream.getTracks()) t.stop();
+      ear.C.close().catch(() => {});
+      ear = null;
+      SOUND.hush(false);
+    };
+    const idle = (word = "") => {
+      deaf();
+      const go = btn("Make it sound like me", attend),
+        L = [go];
+      if (before !== null)
+        L.push(btn("Put the old one back", () => (put(before || null), (before = null), draw(), idle())));
+      L.push(
+        btn("Save as a file", () => {
+          const [name, as] = who();
+          PRESS.save(JSON.stringify({ isles: "voice/1", name, as, voice: voice() }, null, 1), "voice-" + ((name || as || "somebody").toLowerCase().replace(/[^a-z0-9]+/g, "-") || "somebody") + ".json"); // prettier-ignore
+        }),
+      );
+      yap.replaceChildren(
+        el("div", "row", ...L),
+        el("p", "dim", word || "Talk for half a minute, about anything, and this voice turns into something like yours. Nothing you say is kept or sent: it's measured here, and only the numbers stay."), // prettier-ignore
+      );
+    };
+    const finish = async () => {
+      const q = ear.L.now();
+      deaf();
+      if (!q) return idle("That was too quiet, or too short. Come a little nearer and try again.");
+      yap.replaceChildren(el("p", "said", "Trying to sound like you…"));
+      const old = now;
+      try {
+        const v = await LIKENESS.match(q, voice().from, (text, who) => new Promise(ok => TONGUE.song({ kind: "words", text, who }, r => ok(r.pcm))), MOUTH.RATE); // prettier-ignore
+        if (!box.isConnected) return;
+        before = old || 0;
+        put(MOUTH.clean(v));
+        draw();
+        idle("There you are, as a cartoon. Is the accent right? Choose it above, and move what isn't you yet.");
+      } catch (e) {
+        idle("That didn't work. Try again?");
+      }
+    };
+    const attend = async () => {
+      if (!navigator.mediaDevices) return idle("There's no microphone to be had in here.");
+      let stream;
+      try {
+        // (as it is: what makes a voice good for a call takes away what makes it somebody's)
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); // prettier-ignore
+      } catch (e) {
+        return idle("The browser didn't let me listen. It asks once: look for the microphone beside the address.");
+      }
+      if (!box.isConnected) return void stream.getTracks().forEach(t => t.stop());
+      deaf();
+      const C = new (window.AudioContext || window.webkitAudioContext)(),
+        L = LIKENESS.listen(C.sampleRate),
+        src = C.createMediaStreamSource(stream),
+        tap = C.createScriptProcessor(4096, 1, 1),
+        mute = C.createGain();
+      mute.gain.value = 0;
+      tap.onaudioprocess = e => L.hear(e.inputBuffer.getChannelData(0).slice());
+      src.connect(tap);
+      tap.connect(mute);
+      mute.connect(C.destination);
+      C.resume();
+      // (or it would hear the sea and the neighbours)
+      SOUND.hush(true);
+      ear = { stream, C, L };
+      const level = el("i"),
+        done = el("i"),
+        far = el("p", "said", "I'm listening."),
+        stop = btn("That's enough", finish);
+      stop.disabled = true;
+      yap.replaceChildren(
+        el("p", "topic", TOPICS[Math.floor(Math.random() * TOPICS.length)]),
+        el("div", "level", level),
+        el("div", "level far", done),
+        far,
+        el(
+          "div",
+          "row",
+          stop,
+          btn("Never mind", () => idle()),
+        ),
+      );
+      let quiet = 0;
+      ear.timer = setInterval(() => {
+        // (the page was shut while somebody talked)
+        if (!box.isConnected || !document.getElementById("book").open && !document.getElementById("studio")) return deaf(); // prettier-ignore
+        const s = L.secs;
+        level.style.width = Math.min(100, L.loud * 900) + "%";
+        done.style.width = Math.min(100, (100 * s) / ENOUGH) + "%";
+        stop.disabled = s < LEAST;
+        quiet = L.loud > 0.004 ? 0 : quiet + 0.12;
+        far.textContent = quiet > 4 ? "I can't hear you." : s < LEAST ? "Go on…" : s < ENOUGH * 0.7 ? "Good. A little more." : "Nearly there."; // prettier-ignore
+        if (s >= ENOUGH) finish();
+      }, 120);
+    };
     const draw = () => {
       const sorts = el("div", "row sorts"),
         from = el("div", "seg");
@@ -133,10 +238,11 @@ const VOICEBOX = (() => {
         ...slide("Robot", "flat", 0, 4, 1, x => (x ? "Steps of " + x : "Off")),
       );
       fine.append(set);
-      box.replaceChildren(sorts, from, el("div", "row", text, btn("Say it", speak), btn("Sing", tune)), fine);
+      box.replaceChildren(sorts, from, el("div", "row", text, btn("Say it", speak), btn("Sing", tune)), yap, fine);
       marks();
     };
     draw();
+    idle();
     return box;
   };
   return { panel, surprise, SORTS };

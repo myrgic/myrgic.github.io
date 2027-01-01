@@ -106,6 +106,7 @@ const KNOBS = (() => {
       v: TONGUE.mine(),
       usual: TONGUE.of(A.st.me),
       b: A.st.me,
+      who: () => [TOGETHER.myName, A.st.me.name],
       change: v => (TONGUE.mine(v), H.keep()),
     });
   const heard = () => SOUND.set(H.S.sound, H.S.tune, M());
