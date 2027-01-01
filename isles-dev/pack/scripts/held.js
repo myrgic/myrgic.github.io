@@ -38,6 +38,9 @@ const HELD = (() => {
     L = new Map(); // id: {id, kind, st: home | held | free | rest, p, R, v, w, i, side, o, g, n, own, t}
   const me = () => TOGETHER.id || 0,
     K = q => KIND.get(q.kind);
+  // (which place it is in: what is let go of in the workshop below lies there, and not in the same spot above)
+  const site = () => (AWAY.on ? AWAY.id : ""),
+    there = q => (q.site || "") === site();
   const make = (kind, id, more) => {
     let q = L.get(id);
     if (!q) L.set(id, (q = { id, kind, st: "home", p: null, R: I3, v: [0, 0, 0], w: [0, 0, 0], i: 0, side: 0, o: [0, 0, 0], g: I3, n: 0, own: 0, t: 0 })); // prettier-ignore
@@ -144,6 +147,8 @@ const HELD = (() => {
         }
       } else if (st !== "home" && !(same && st === "free")) {
         [t.p, t.R, t.v, t.w] = [q[4], q[5], q[6], q[7]];
+        // (it lies where whoever says so is)
+        t.site = whose(i) ? site() : TOGETHER.visiting() || !AWAY.on ? t.site : "?";
         if (!same) t.t = 0;
       }
     }
@@ -176,7 +181,7 @@ const HELD = (() => {
     let best = null,
       d = 1e9;
     for (const q of L.values()) {
-      if (!q.p || (!all && q.st === "held") || (q.st === "held" && q.i === me() && q.given)) continue;
+      if (!q.p || !there(q) || (!all && q.st === "held") || (q.st === "held" && q.i === me() && q.given)) continue;
       const k = K(q),
         r = typeof k.r === "function" ? k.r(q) : k.r,
         l = len(sub(q.p, p)) - r;
@@ -205,10 +210,15 @@ const HELD = (() => {
   const tick = dt => {
     T += dt;
     moved();
-    if (AWAY.on) return;
     for (const q of [...L.values()]) {
       const k = K(q);
       q.t += dt;
+      if (q.st === "held" && (q.i === me() || whose(q.i))) q.site = site();
+      if (!there(q)) {
+        // (it waits where it is, as long as it would anyway)
+        if (q.own === me() && q.st !== "home" && q.t > (k.life || 60) && !(k.stays && k.stays(q))) gone(q);
+        continue;
+      }
       if (q.st === "home") {
         const h = k.home && k.home(q);
         if (h) ((q.p = h.p), (q.R = h.R || I3));
@@ -249,11 +259,20 @@ const HELD = (() => {
           q.v = [q.v[0], q.v[1] - FALL * d, q.v[2]];
           q.p = add(old, mul(q.v, d));
           q.R = mm(spin(q.w, d), q.R);
+          // (a place away has an end, and in the workshop below that is a wall: it comes back from there)
+          const end = AWAY.on && AWAY.here && typeof AWAY.here.edge === "number" ? AWAY.here.edge : 0,
+            off = Math.hypot(q.p[0], q.p[2]);
+          if (end && off > end) {
+            const n = [q.p[0] / off, 0, q.p[2] / off],
+              to = q.v[0] * n[0] + q.v[2] * n[2];
+            q.p = [n[0] * end, q.p[1], n[2] * end];
+            if (to > 0) ((q.v = sub(q.v, mul(n, to * 1.4))), to > 9 && SOUND.tap());
+          }
           if (k.step) k.step(q, old, d);
           const f = k.floor && k.floor(q, old);
           if (f) continue; // (that saw to it)
           const y = A.high(q.p[0], q.p[2]) + r;
-          if (q.p[1] < y && y > r) {
+          if (q.p[1] < y && (y > r || AWAY.on)) {
             q.p[1] = y;
             if (q.v[1] < -9) SOUND.tap();
             q.v = [q.v[0] * 0.72, q.v[1] < -6 ? -q.v[1] * (k.bounce ?? 0.42) : 0, q.v[2] * 0.72];
@@ -264,7 +283,7 @@ const HELD = (() => {
               q.t = 0;
               if (q.own === me()) say(q);
             }
-          } else if (q.p[1] < 0.4 && y <= r) {
+          } else if (q.p[1] < 0.4 && y <= r && !AWAY.on) {
             if (q.wet === undefined || T - q.wet > 1) (SOUND.plop(q.p[0], q.p[2]), (q.wet = T));
             q.p[1] = 0.4;
             q.v = mul(q.v, 0.2);
@@ -282,11 +301,10 @@ const HELD = (() => {
   };
   const scene = (s, light) => {
     seen = s.mons.slice();
-    if (AWAY.on) return;
     const e = s.cam.eye;
     for (const q of L.values()) {
       if (q.st === "held" && !lies(q)) continue;
-      if (!q.p || Math.hypot(q.p[0] - e[0], q.p[2] - e[2]) > 420) continue;
+      if (!q.p || !there(q) || Math.hypot(q.p[0] - e[0], q.p[2] - e[2]) > 420) continue;
       const k = K(q);
       // (no hands free: whatever it is stays in the pocket meanwhile. Of a friend aboard one can't tell)
       if (q.st === "held" && (q.i === me() ? !HEADSET.on && H.full() : (b => b && b.deck && !(b.vrAt && b.vrAt[7]))(whose(q.i)))) continue; // prettier-ignore
@@ -355,7 +373,7 @@ const HELD = (() => {
     },
   });
   const give = kind => {
-    if (AWAY.on || !KIND.has(kind)) return;
+    if ((AWAY.on && !AWAY.bodily) || !KIND.has(kind)) return;
     const side = HEADSET.on ? (of(HEADSET.used) ? (HEADSET.used === "left" ? "right" : "left") : HEADSET.used || "right") : "right", // prettier-ignore
       was = of(side),
       O = [...L.values()].filter(q => q.own === me() && !K(q).home);
@@ -398,20 +416,20 @@ const HELD = (() => {
     all: kind => [...L.values()].filter(q => q.kind === kind),
     // a fist was made there: is something for it to take?
     takes: (side, p) => {
-      if (AWAY.on || of(side)) return false;
+      if (of(side)) return false;
       const q = near(p, true);
       if (!q) return false;
       into(q, SIDE[side]);
       return true;
     },
     holds: side => !!of(side),
-    about: p => !AWAY.on && !!near(p, true),
+    about: p => !!near(p, true),
     get any() {
       return !!(of("left") || of("right"));
     },
     // without a headset: what lies there is picked up, thrown, or handed to whoever stands by
     offer: o => {
-      if (HEADSET.on || AWAY.on) return;
+      if (HEADSET.on) return;
       const m = A.st.me,
         q = of("right") || of("left"),
         on = (p, up = 6) => ({ on: { x: p[0], y: p[1] - up, z: p[2], size: up + 4, spot: true } });

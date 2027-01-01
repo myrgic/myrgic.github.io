@@ -230,11 +230,12 @@ const PALMS = (() => {
       b.p = add(b.p, mul(b.v, dt));
     }
     bits = bits.filter(b => b.t < b.l);
-    if (AWAY.on || (!HEADSET.on && !TOGETHER.on())) return;
+    if ((AWAY.on && !AWAY.bodily) || (!HEADSET.on && !TOGETHER.on())) return;
     const L = hands(dt);
     meet(L);
     mugs(dt);
-    if (HEADSET.on) {
+    // (who lives in other places has other manners)
+    if (HEADSET.on && !AWAY.on) {
       five(dt, L);
       wave(L);
     } else up = null;

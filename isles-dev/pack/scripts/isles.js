@@ -998,6 +998,14 @@ const ISLES = (() => {
     MOMENTS.tick(dt, moved);
     ahead(dt, moved);
     AWAY.tick(dt, moved);
+    // (one's own body is the same there: what it holds, how it sits, and the ring to choose that from)
+    HELD.tick(dt);
+    PALMS.tick(dt);
+    RADIAL.tick(dt);
+    KEYS.tick(dt);
+    LOCO.tick(dt, moved);
+    OSC.tick(dt);
+    if (AWAY.bodily) GRIP.tick(dt, moved);
     if ((hourT -= dt) < 0) {
       hourT = 1;
       where();
@@ -2071,7 +2079,7 @@ const ISLES = (() => {
       // (does the ground lie as it likes here? A floor doesn't)
       ground: () => !INDOORS.inside,
       // (on: is it still so?)
-      may: on => !(g.aboard || g.line || SWIM.on || WYRM.up || (JAM.on && !HEADSET.on) || CARRY.on || STONES.on || ARCHERY.on || CHESS.on || CARDTABLE.on || PHOTO.on || BUGS.on || USES.on || TAG.on || SEEK.on || REGATTA.on || SURF.on || SLED.on || UI.titled) && (on || !A.st.me.up), // prettier-ignore
+      may: on => !((AWAY.on && !AWAY.bodily) || g.aboard || g.line || SWIM.on || WYRM.up || (JAM.on && !HEADSET.on) || CARRY.on || STONES.on || ARCHERY.on || CHESS.on || CARDTABLE.on || PHOTO.on || BUGS.on || USES.on || TAG.on || SEEK.on || REGATTA.on || SURF.on || SLED.on || UI.titled) && (on || !A.st.me.up), // prettier-ignore
     });
     launch(OSC, { crew: () => g.crew });
     // (full: whoever has their hands full, of an oar, a wheel or a dragon say, holds nothing else)

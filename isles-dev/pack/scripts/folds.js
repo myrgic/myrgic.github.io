@@ -138,7 +138,7 @@ const FOLDS = (() => {
       tile("Change the view", H.drawing("Change the view"), VIEW.next, "Q", "wide");
     }
     // (the wheel, for whoever has no key and no stick to press for it)
-    const sits = LOCO.may() && !H.away();
+    const sits = LOCO.may();
     if (sits) tile("Poses", figure(), () => RADIAL.open(KEYS.wheel), "R", "wide");
     // (and out of wherever one is stuck)
     if (!H.away()) tile("Take me home", H.drawing("Take me home"), H.home, "", calls !== sits ? "wide" : "wide all");

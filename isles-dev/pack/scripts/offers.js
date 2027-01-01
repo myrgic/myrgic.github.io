@@ -44,6 +44,12 @@ const OFFERS = (() => {
       }
       // (a friend who is in there as well, if there is nothing else to be done)
       if (o.act === undefined && !AWAY.shows && FRIENDS.near()) o.act = FRIENDS.near();
+      // (what is in one's hand, or lies there, comes after all that the place has)
+      if (AWAY.bodily && o.act !== null) {
+        const q = {};
+        HELD.offer(q);
+        for (const k of ["act", "fish"]) if (q[k]) for (const at of [k, "deck", "fish"]) if (o[at] === undefined) { o[at] = q[k]; break; } // prettier-ignore
+      }
       return o;
     }
     const m = A.st.me,

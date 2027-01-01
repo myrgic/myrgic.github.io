@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "4257528"
+  "commit": "2c1a634"
  },
  "files": [
   {
@@ -566,8 +566,8 @@
   {
    "path": "scripts/away.js",
    "mediaType": "text/javascript",
-   "bytes": 8536,
-   "sha256": "8c58b714c8a3498a3cb435b9aa87cf491954c5f3a65a893922eaa3b52513dada",
+   "bytes": 8821,
+   "sha256": "57b4ae2a39a305a8f48b35e1ea7e5b3fa63891528c92013d8d39ef317a6be333",
    "annotations": {
     "order": 202
    }
@@ -1124,8 +1124,8 @@
   {
    "path": "scripts/folds.js",
    "mediaType": "text/javascript",
-   "bytes": 15706,
-   "sha256": "1df29dac4afbdb49f1138a063a28f3332d0faddf4e9b7f3f5a5783bff0edb047",
+   "bytes": 15693,
+   "sha256": "fd488bfe9a01cac79b0c4ad5dcf495db307b7e03606136656cdd6e673fd56d81",
    "annotations": {
     "order": 145
    }
@@ -1313,8 +1313,8 @@
   {
    "path": "scripts/held.js",
    "mediaType": "text/javascript",
-   "bytes": 19563,
-   "sha256": "87eecf8192ad032e2fffc250d4d2019fb817c6e0f242a4c837af496639342cd0",
+   "bytes": 20721,
+   "sha256": "aba9353f2c52128b297044ea78d1c4c7b1cd0537245f34d6ae08cdafa02419e3",
    "annotations": {
     "order": 241
    }
@@ -1394,8 +1394,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 115362,
-   "sha256": "e7c8fafcc4341ddbd654180f1eac69800d197233400d6c5c5bdaa9dab0613949",
+   "bytes": 115661,
+   "sha256": "fc0ccf11309de073fa2385d53eccc2ff7c7118ce75fe9a3cbda0aee99146acba",
    "annotations": {
     "order": 309
    }
@@ -1421,8 +1421,8 @@
   {
    "path": "scripts/keys.js",
    "mediaType": "text/javascript",
-   "bytes": 17696,
-   "sha256": "cfd36132eccdfb70978bbf56fe81dc1ae19bc0fafd2a8f892b7de1dfa0fd0ada",
+   "bytes": 17770,
+   "sha256": "fb63e9f59cd56a501c72817e6a13adf5aefaf760d4139bfde252eda725b0f0b4",
    "annotations": {
     "order": 289
    }
@@ -1529,8 +1529,8 @@
   {
    "path": "scripts/loco.js",
    "mediaType": "text/javascript",
-   "bytes": 24309,
-   "sha256": "f4b22dcc5a8f424df3199d9e664d4d430e45b7e950ddb505d56dc61017ed660a",
+   "bytes": 24488,
+   "sha256": "d69ff77262ca7df86befa3487c26959472889f0a9b3c99b984a308a63904521a",
    "annotations": {
     "order": 238
    }
@@ -1763,8 +1763,8 @@
   {
    "path": "scripts/offers.js",
    "mediaType": "text/javascript",
-   "bytes": 19113,
-   "sha256": "fc7684719563ac5dd5e7207466d4316b071c0ff0564b1395f7c3daee205a9145",
+   "bytes": 19451,
+   "sha256": "854880c4c2b801e8c701a87d616265ca44e3860ac1e6efe9d02131bcd4d27605",
    "annotations": {
     "order": 304
    }
@@ -1817,8 +1817,8 @@
   {
    "path": "scripts/palms.js",
    "mediaType": "text/javascript",
-   "bytes": 11434,
-   "sha256": "850f91f0418f3102dde5028bfdf55ac8bcffebefddbc9e4104ef4b16f969dd47",
+   "bytes": 11517,
+   "sha256": "210bb9a603487eedca8388872c7609926cfe95c8064c2e7649bc92acec867508",
    "annotations": {
     "order": 243
    }
@@ -1889,8 +1889,8 @@
   {
    "path": "scripts/picture.js",
    "mediaType": "text/javascript",
-   "bytes": 13218,
-   "sha256": "d637305737a31909f667fcd8325e410c3d3e9ed1f6d939e26289828a075e5f6e",
+   "bytes": 13330,
+   "sha256": "0f0eb9049d09e18e4448ef0e1d93fcf4694d3ea7c66b1ad13050b2f6dce05916",
    "annotations": {
     "order": 305
    }

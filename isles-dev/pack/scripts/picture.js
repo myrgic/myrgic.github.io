@@ -54,6 +54,11 @@ const PICTURE = (() => {
       // (in the city everybody is a sprite: city.js sees to them)
       if (AWAY.id !== "city") TOGETHER.scene(s, out);
       BUGS.scene(s, out);
+      if (AWAY.bodily) {
+        HELD.scene(s, out);
+        PALMS.scene(s, out);
+        OSC.scene(s);
+      }
       if (HEADSET.on && !GAZE.on) VIEW.scene(s, cam);
       return pour(s, out);
     }
