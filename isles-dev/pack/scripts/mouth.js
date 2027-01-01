@@ -208,6 +208,7 @@ const MOUTH = (function make() {
             ? number((n / 1000) | 0) + " thousand" + (n % 1000 ? (n % 1000 < 100 ? " and " : " ") + number(n % 1000) : "") // prettier-ignore
             : String(n).split("").map(d => UNITS[+d]).join(" "); // prettier-ignore
   // -> [{w, p: its sounds, weak} or {stop: "."}]
+  const SHORT1 = new Set("ai ui uk usa eu id ufo irl aka faq ip osc abc ui ios api".split(" "));
   const phones = text => {
     const L = [];
     text = String(text)
@@ -244,18 +245,17 @@ const MOUTH = (function make() {
       }
       const w = q.toLowerCase().replace(/^'+|'+$/g, "");
       if (!w) continue;
-      // (VR, NPC: letter by letter; so is a word without a vowel, unless it is a hum)
-      if (
-        !KNOWN.has(w) &&
-        ((/^[A-Z]{2,5}$/.test(q) && text !== text.toUpperCase()) || (!/[aeiouy]/.test(w) && w.length < 6))
-      ) {
+      // (VR, NPC: letter by letter, as is all that has no vowel, unless it is a hum; and a few that have one. Any other word in capitals is a word)
+      if ((/^[A-Z]{2,5}$/.test(q) && SHORT1.has(w)) || (!KNOWN.has(w) && !/[aeiouy]/.test(w) && w.length < 6)) {
         if (/^h?m+$/.test(w)) L.push({ w, p: ["HH", "M", "M", "M"] });
         else if (/^s?h+$/.test(w)) L.push({ w, p: ["SH", "SH"] });
         else L.push({ w, p: [...w].flatMap(c => (SPELT[c] ? SPELT[c].split(" ") : [])) });
         continue;
       }
       // (a word drawn out is said as it would be: "sooooo")
-      L.push({ w, p: sounds(KNOWN.has(w) ? w : w.replace(/(.)\1{2,}/g, "$1$1")), weak: WEAK.has(w) });
+      // (a word in capitals among others that aren't is what it is all about: "I DID ask")
+      const big = /^[A-Z][A-Z']+$/.test(q) && text !== text.toUpperCase();
+      L.push({ w, big, p: sounds(KNOWN.has(w) ? w : w.replace(/(.)\1{2,}/g, "$1$1")), weak: WEAK.has(w) && !big });
     }
     return L;
   };
@@ -386,15 +386,17 @@ const MOUTH = (function make() {
             run = 0;
             continue;
           }
-          head = i;
+          head = W[i].big || head < 0 || !W[head].big ? i : head;
           // (of several in a row every other one is passed over lightly)
-          W[i].lift = ++run % 2 ? 0.75 + 0.4 * dice() : 0.3 + 0.25 * dice();
+          W[i].lift = W[i].big ? 1.5 : ++run % 2 ? 0.7 + 0.5 * dice() : 0.25 + 0.3 * dice();
         }
         if (head < 0) head = b - 1;
         W[head].head = true;
         said.push({
           a,
           b,
+          // (no two are quite as sure of themselves as one another)
+          way: 0.8 + 0.45 * dice(),
           stop: (W[b] || { stop: "." }).stop,
           wh: WH.test(W[a].w) || (b > a + 1 && WH.test(W[a + 1].w)),
         });
@@ -520,7 +522,7 @@ const MOUTH = (function make() {
         else if (P.stop === ",")
           T.push([a - 4, at + 0.4], [mid, at + 3], [off ? b + 4 : a + (b - a) * 0.75, at - 0.8], [e, at + 1.4]); // prettier-ignore
         else {
-          const loud = P.stop === "!" ? 5 : P.wh ? 3.8 : 2.9;
+          const loud = (P.stop === "!" ? 5 : P.wh ? 3.8 : 2.9) * (W[core.s.w].big ? 1.6 : P.way);
           T.push([a - 4, at + 0.6], [mid, at + loud], [off ? b + 5 : a + (b - a) * 0.86, -2.4], [e, P.stop === "!" ? -3.4 : -4.2]); // prettier-ignore
         }
       }
@@ -538,6 +540,8 @@ const MOUTH = (function make() {
     return F;
   };
   // glide: over how many steps of two hundred a second one height goes into the next
+  // as it is as far as .6, and bent only above that: a curve over all of it would be heard in all of it
+  const soft = x => (Math.abs(x) < 0.6 ? x : Math.sign(x) * (0.6 + 0.38 * Math.tanh((Math.abs(x) - 0.6) / 0.38)));
   const SNAP = 3.9587 * Math.sin(7.9174 * (0.62 - 0.4216));
   const render = (F, c, glide = 5) => {
     const N = F.length;
@@ -659,7 +663,7 @@ const MOUTH = (function make() {
       top = Math.max(top, Math.abs(v));
     }
     const by = Math.min(0.16 / (Math.sqrt(e / out.length) || 1), 1.6 / (top || 1));
-    for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * by);
+    for (let i = 0; i < out.length; i++) out[i] = soft(out[i] * by);
     return out;
   };
   // what is seen of it, twenty times a second: 0 shut, 1 a little open, 2 open, 3 round. It goes along with the sound, as `lips`
@@ -983,7 +987,7 @@ const MOUTH = (function make() {
     for (let i = 0; i < o.length; i++) {
       const u = i / W,
         k = u | 0;
-      o[i] = Math.tanh(o[i] * (G[k] + (G[k + 1] - G[k]) * (u - k)));
+      o[i] = soft(o[i] * (G[k] + (G[k + 1] - G[k]) * (u - k)));
     }
     return o;
   };
