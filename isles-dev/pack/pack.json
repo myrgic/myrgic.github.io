@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "464c004"
+  "commit": "aad99a3"
  },
  "files": [
   {
@@ -1658,8 +1658,8 @@
   {
    "path": "scripts/mouth.js",
    "mediaType": "text/javascript",
-   "bytes": 55160,
-   "sha256": "4335aac4c91b31828b79df595961bafab1a6fdaad51fb8396acda869564bd052",
+   "bytes": 55175,
+   "sha256": "97b7a956cba2c138bf32a9a4e5e96c29c0c96be3a9ba5f7d247fb0db6bc08328",
    "annotations": {
     "order": 134
    }
@@ -2414,8 +2414,8 @@
   {
    "path": "scripts/tongue.js",
    "mediaType": "text/javascript",
-   "bytes": 11989,
-   "sha256": "15bf90fbab3599a2e42c7064defde4be813304bd2abd95c00e3b769f33cb53f5",
+   "bytes": 12272,
+   "sha256": "8764f3f2fd390a6fc705530aad57a867e0a77eb2458b0dc7d172e61644a0340c",
    "annotations": {
     "order": 135
    }

@@ -158,7 +158,15 @@ const TONGUE = (() => {
       far.play.stop();
     }
     // (what begins with a note, or with ~, is sung)
-    const q = { b, text: shout ? t.toLowerCase() : t, kind: /^[♪♫~]/.test(t) ? "serenade" : kind, who, lasts, goes },
+    const q = {
+        b,
+        at: performance.now(),
+        text: shout ? t.toLowerCase() : t,
+        kind: /^[♪♫~]/.test(t) ? "serenade" : kind,
+        who,
+        lasts,
+        goes,
+      },
       id = ++n;
     // (said again before it was even ready: only the last counts)
     for (const [k, o] of asked) if (o.b === b) asked.delete(k);
@@ -183,6 +191,8 @@ const TONGUE = (() => {
     song({ kind: "sing", who, notes: TRY.map(([t, d, n, w]) => ({ t, d, p: p + n, v: 0.8, w: w.replace(/[,!]/g, "") })) }, r => on(r.pcm)); // prettier-ignore
   };
   const tick = () => {
+    // (what hasn't come after some seconds isn't coming: nobody waits for it, and it takes up nobody's place)
+    for (const [k, q] of asked) if (performance.now() - q.at > 6000) asked.delete(k);
     for (let i = heard.length - 1; i >= 0; i--) {
       const o = heard[i];
       if (o.play.over) heard.splice(i, 1);
