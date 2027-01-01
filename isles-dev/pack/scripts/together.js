@@ -1416,8 +1416,8 @@ const TOGETHER = (() => {
       peers: [...links.values()].filter(l => l.open && !l.over).map(l => l.c),
     }));
   // whoever has a headset on: their head turns and their hands go where they are over there (before GRIP.tick, which gives them to the body)
-  const limbs = () => {
-    for (const p of people.values()) if (p.b) HEADSET.pose(p.b, here(p) ? p.vr : null);
+  const limbs = dt => {
+    for (const p of people.values()) if (p.b) HEADSET.pose(p.b, here(p) ? p.vr : null, dt);
   };
   // what there is to draw of them: bodies, boats, and the lines they fish with
   const scene = (s, out) => {

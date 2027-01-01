@@ -256,7 +256,6 @@ const OFFERS = (() => {
           acts.push(b.guest ? about(b, ["Say hello to " + b.guest.name, q[1]]) : q);
         }
         ask(YARD);
-        ask(HELD);
         ask(MORE);
         ask(GRIP);
         if (atTable()) fish.unshift(["Bug battle", BUGS.choose]);
@@ -277,6 +276,8 @@ const OFFERS = (() => {
           else if (MARKET.byFire()) deck.push(["Cook something", () => show("kitchen")]);
         }
       }
+      // (what one has in one's hand can wait: whatever there is to do here goes first)
+      if (!g.line) ask(HELD);
       // (two may offer the same: once is enough)
       const said = new Set(),
         once = q => q && !said.has(q[0]) && said.add(q[0]);

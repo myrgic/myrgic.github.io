@@ -865,7 +865,7 @@ const ISLES = (() => {
     CARRY.tick(dt, moved);
     // (before the hands: they go where the instrument has them in this same picture)
     JAM.tick(dt, moved);
-    N.limbs();
+    N.limbs(dt);
     PURR.tick(dt, moved);
     RADIAL.tick(dt);
     KEYS.tick(dt);

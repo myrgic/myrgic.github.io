@@ -443,7 +443,10 @@ const HELD = (() => {
         on = (p, up = 6) => ({ on: { x: p[0], y: p[1] - up, z: p[2], size: up + 4, spot: true } });
       if (q) {
         const f = [...TOGETHER.people.entries()].filter(([, p]) => p.b && TOGETHER.here(p) && Math.hypot(p.b.x - m.x, p.b.z - m.z) < 15)[0]; // prettier-ignore
-        if (f) o.act = Object.assign(["Hand " + f[1].who + " the " + K(q).name, () => { into(q, -1, f[0]); }], { on: f[1].b }); // prettier-ignore
+        if (f)
+          o.act = Object.assign(["Hand " + f[1].who + " the " + K(q).name, () => { into(q, -1, f[0]); }], { on: f[1].b }); // prettier-ignore
+        // (first what does no harm, for the first button is pressed without a look)
+        else o.act = ["Put the " + K(q).name + " away", () => put(q)];
         o.fish = ["Throw the " + K(q).name, () => throwIt(q)];
         return;
       }

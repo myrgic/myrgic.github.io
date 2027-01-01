@@ -221,7 +221,7 @@ const OSC = (() => {
           continue;
         }
         const s = LOCO.on && b === A.st.me;
-        HEADSET.pose(b, (b.oscs = abroad(b, q.still && s ? LOCO.bundle() : s ? LOCO.bundle(bundle(b, q, dt)) : bundle(b, q, dt)))); // prettier-ignore
+        HEADSET.pose(b, (b.oscs = abroad(b, q.still && s ? LOCO.bundle() : s ? LOCO.bundle(bundle(b, q, dt)) : bundle(b, q, dt))), dt); // prettier-ignore
       }
     },
     // onto what is about to be drawn of them

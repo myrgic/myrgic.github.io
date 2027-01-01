@@ -1069,11 +1069,12 @@ const HEADSET = (() => {
       }
       if (steps) TRACKERS.stand(m, steps);
     },
-    pose: (b, q) => {
+    pose: (b, q, dt = 1 / 60) => {
       if (!q) return void (b.sees = b.vrAt = null);
       // (ten times a second it comes, and in between it is on its way)
       const w = b.vrAt || (b.vrAt = [q[0], q[1], q[2] && q[2].slice(), q[3] && q[3].slice()]),
-        k = 0.25,
+        // (a quarter of the way with each of sixty pictures a second, and as fast with any other number)
+        k = 1 - Math.exp(-dt * 17.3),
         s = b.size || 16,
         f = b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + (b.up || 0), b.z];
       w[0] += turned(q[0] - w[0]) * k;
