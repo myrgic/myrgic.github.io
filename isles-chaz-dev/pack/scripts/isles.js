@@ -222,21 +222,6 @@ const ISLES = (() => {
   // ---- words. Nothing is said twice while anybody could remember it
   const { float, fresh1, say, toast } = SPEECH; // (speech.js)
   // ---- getting about
-  // (what is put out and is soft, or no higher than a knee, is walked through)
-  const SOFT = new Set([
-    "log",
-    "w_picnic",
-    "flower",
-    "shrub",
-    "obj_cushion",
-    "obj_ball",
-    "fs_stool",
-    "vase",
-    "balloons",
-    "bonsai",
-    "pot_palm",
-    "signw",
-  ]);
   // ---- friends
   const HOME = I.L[0],
     // whom I asked to live elsewhere than they did (S.moved), and the island of mine that is home (S.home): where the game opens and friends land. Hearth Isle is that for everybody who chose no other, and what goes on there (the fire, the board, the race) stays there
@@ -776,6 +761,7 @@ const ISLES = (() => {
     launch(AHEAD);
     launch(PUTDOWN);
     launch(CAPTIONS);
+    launch(FOOTING);
     launch(HOMEWARD, { homeIsle });
     launch(DRAWN);
     launch(PICTURE);
@@ -930,29 +916,7 @@ const ISLES = (() => {
     A.enter("isles", g.tod);
     bootTrace?.end("isles.land.enter");
     bootTrace?.begin("isles.props.houses");
-    for (const p of [
-      ["fs_stool", BOARD.AT[0], BOARD.AT[1], 0.1, 0],
-      ["crafts", ...I.from(I.L[5], PLAN.loose.CRAFTS), 0.62, 0.6],
-      ["tub", ...I.from(I.L[5], PLAN.loose.TUB), 0.8, 0],
-      ["log", 17, 13, 0.9, 0.9],
-      ["log", -18, 10, 0.9, -0.8],
-      ["fs_stool", TABLE.x, TABLE.z, 0.2, 0],
-      // (benches, a well, a pond: `props` in the island's pack)
-      ...I.L.flatMap(i =>
-        PLAN[i.id] ? PLAN[i.id].props.map(([n, u, v, k, w]) => [n, ...B3_MORE.spotOn(i, [u, v]), k, w]) : [],
-      ),
-    ]) {
-      const q = A.setUp(...p);
-      if (q) q.fixed = 1;
-      // (what stops whoever walks into the card table. The table itself is cardtable.js's, and hides it)
-      if (q && p[0] === "fs_stool")
-        Object.assign(
-          q,
-          p[1] === TABLE.x && p[2] === TABLE.z
-            ? { table: CARDTABLE.R, soft: false, r: 3 }
-            : { table: 5.5, soft: false, r: 3 },
-        );
-    }
+    LAYING.furnish();
     CARDTABLE.put(A, TABLE.x, TABLE.z);
     BOARD.put(A);
     houses();
@@ -2023,7 +1987,7 @@ const ISLES = (() => {
       // (nor does whoever chose to stay put)
       return !!q || (LOCO.on && LOCO.lock) || (!led && STROLL.tap(e));
     },
-    soft: n => SOFT.has(n),
+    soft: FOOTING.soft,
     ink: () => S.ink,
     ease: n => LIGHT.ease(n),
     // the picture is gone, and only loading the page again brings it back (area.js). It lies over everything, for behind it all goes on and looks as if it could be played. (No dialog: a browser shuts one at the second Escape, whatever the page says)
@@ -2048,13 +2012,8 @@ const ISLES = (() => {
     tick,
     steer: hands => (BENCHMARK.on ? BENCHMARK.steer() : STROLL.steer(hands) || BOT.steer(hands)),
     drive,
-    hollow: (p, b, x, z) =>
-      p.table
-        ? Math.hypot(x - p.x, z - p.z) < p.table + b.r &&
-          Math.hypot(b.x - p.x, b.z - p.z) > Math.hypot(x - p.x, z - p.z)
-        : INDOORS.hollow(p, b, x, z),
-    // is b in this house, or in a wall of it?
-    within: (p, b) => !p.table && INDOORS.within(p, b.x, b.z),
+    hollow: FOOTING.hollow,
+    within: FOOTING.within,
     // whose camera it is just now: cameras.js
     eye: CAMERAS.eye,
     who: CAMERAS.who,
@@ -2063,45 +2022,14 @@ const ISLES = (() => {
     stands: USES.stands,
     // (the isles, however many of them somebody has raised, have one land for every hour)
     flows: arena => /^isles/.test(arena),
-    // (nobody falls through the rock over a cave because it is too steep to stand on there)
-    // open water, where somebody who jumps off something ends up
-    open: (x, z) =>
-      !AWAY.on &&
-      I.h(x, z) < SEA - 1.4 &&
-      !I.L.some(i => onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 2),
-    // (at the water, feet first; or already on the way down, from high up over deep water: then he dives)
-    plunge: (b, there, { vx, vz }) => {
-      if (SWIM.on) return;
-      // (only a try, before anybody can swim: shutIn)
-      if (HOMEWARD.tries(there)) return;
-      const y = b.y + b.up;
-      if (!there) {
-        const t = (Math.sqrt(b.uv * b.uv + 200 * Math.max(0, y - SEA)) + b.uv) / 100;
-        if (y < SEA + 20 || [0.4, 0.7, 1].some(k => I.h(b.x + vx * t * k, b.z + vz * t * k) > SEA - 9)) return;
-      }
-      SWIM.leap(b, vx, vz, !there);
-    },
-    // the space below the boards of a landing stage is no way through for whoever wades (he climbs up on them); whoever is in there may come out
-    under: (x, z) => {
-      const m = A.st.me,
-        on = (x, z) => I.L.some(i => onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 1);
-      return !AWAY.on && m.y + m.up < -1.2 && I.h(x, z) < -1.2 && on(x, z) && !on(m.x, m.z);
-    },
-    // how deep he still stands, up to his waist, and how the water holds him back in there
-    low: b => (AWAY.on ? -3 : SEA - SWIM.waist(b) - 0.8),
-    drag: b =>
-      AWAY.on || b.up > 0.5 || I.h(b.x, b.z) > SEA || b.y > SEA
-        ? 1
-        : 1 - 0.5 * Math.min(1, (SEA - b.y) / SWIM.waist(b)),
+    open: FOOTING.open,
+    plunge: FOOTING.plunge,
+    under: FOOTING.under,
+    low: FOOTING.low,
+    drag: FOOTING.drag,
     jumped: () => SOUND.hop(),
-    raw: (x, z) => (AWAY.on ? -99 : I.h(x, z)),
-    lid: (b, x, z, y) => {
-      if (AWAY.on) return false;
-      const i = I.L.find(i => i.cut && Math.hypot(x - i.x, z - i.z) < i.r * 1.2);
-      if (!i) return false;
-      const top = OLDLAND.over(i.id, x - i.x, z - i.z);
-      return top > y + 12 && top > b.y - 5;
-    },
+    raw: FOOTING.raw,
+    lid: FOOTING.lid,
     scene: PICTURE.scene,
     stage: (t, w, h) => {
       const X = BUGS.stage(t, w, h);

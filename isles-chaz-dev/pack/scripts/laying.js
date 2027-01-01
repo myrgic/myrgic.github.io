@@ -1,6 +1,7 @@
 // The sea laid out anew while everything runs: land that somebody made comes, goes or moves (maker.js, fleet.js), and the rest of the isles is there at last (stream.js).
 //   LAYING.carry(f, but)   f moves islands about; what stands on them, whoever is there and the boats beside them go along. LAYING.moored(f): my boats alone
 //   LAYING.again()         and then the land is made again, and nobody is left standing in the water. In a place away from the isles that waits (LAYING.owed)
+//   LAYING.furnish()       once: what always stands there and is nobody's, the benches, the well, the stools at the card table and the board. LAYING.houses(): the houses, each time anew
 //   LAYING.tick()          the rest of the isles goes in place of the rough shapes, when nobody is in the middle of something. LAYING.whole: all of it is done
 //   LAYING.behind(f)       f behind a curtain, for the land takes a moment. LAYING.calm(b): whatever b was about, they are done with it
 // What lies where is said elsewhere (land.js, made.js, chart.js). For isles.js: LAYING.start({g, ...}) before the first of them.
@@ -26,6 +27,33 @@ const LAYING = (() => {
     }
     b.path = b.then = b.job = b.fishing = null;
     b.seat = b.look = undefined;
+  };
+  // what always stands there and is nobody's
+  const furnish = () => {
+    const { TABLE } = DEALER;
+    for (const p of [
+      ["fs_stool", BOARD.AT[0], BOARD.AT[1], 0.1, 0],
+      ["crafts", ...I.from(I.L[5], PLAN.loose.CRAFTS), 0.62, 0.6],
+      ["tub", ...I.from(I.L[5], PLAN.loose.TUB), 0.8, 0],
+      ["log", 17, 13, 0.9, 0.9],
+      ["log", -18, 10, 0.9, -0.8],
+      ["fs_stool", TABLE.x, TABLE.z, 0.2, 0],
+      // (benches, a well, a pond: `props` in the island's pack)
+      ...I.L.flatMap(i =>
+        PLAN[i.id] ? PLAN[i.id].props.map(([n, u, v, k, w]) => [n, ...B3_MORE.spotOn(i, [u, v]), k, w]) : [],
+      ),
+    ]) {
+      const q = A.setUp(...p);
+      if (q) q.fixed = 1;
+      // (what stops whoever walks into the card table. The table itself is cardtable.js's, and hides it)
+      if (q && p[0] === "fs_stool")
+        Object.assign(
+          q,
+          p[1] === TABLE.x && p[2] === TABLE.z
+            ? { table: CARDTABLE.R, soft: false, r: 3 }
+            : { table: 5.5, soft: false, r: 3 },
+        );
+    }
   };
   // the land laid out anew. Nobody is left standing in the water, and no boat on land
   // ours, and those on islands that players raised
@@ -193,6 +221,7 @@ const LAYING = (() => {
     // I leave home, and the boat stays where she is
     leave: () => (left = [boat.x, boat.z]),
     calm,
+    furnish,
     houses,
     carry,
     moored,
