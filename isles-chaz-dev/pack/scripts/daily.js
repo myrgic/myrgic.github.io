@@ -11,7 +11,8 @@ const DAILY = (() => {
     TAU = Math.PI * 2,
     { told, fresh1, lineOf } = SPEECH;
   const { beside, face, idle, open, pose, rest, root, send, some, walk } = GETABOUT;
-  let H, A, HOME, adrift, bond, dark, dist, free, g, hearts, one, pairOf, rnd, say, seat; // prettier-ignore
+  const { bond, hearts, pairOf } = GREETING;
+  let H, A, HOME, adrift, dark, dist, free, g, one, rnd, say, seat; // prettier-ignore
   // a place by a fire, a towel: the first that nobody has, or is on the way to
   const spotFor = (b, i, k) =>
     I.SPOTS(i).find(
@@ -312,7 +313,7 @@ const DAILY = (() => {
   return {
     start(h) {
       H = h;
-      ({ A, HOME, adrift, bond, dark, dist, free, g, hearts, one, pairOf, rnd, say, seat } = h); // prettier-ignore
+      ({ A, HOME, adrift, dark, dist, free, g, one, rnd, say, seat } = h); // prettier-ignore
     },
     chatter,
     friend,

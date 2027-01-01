@@ -250,20 +250,7 @@ const ISLES = (() => {
     // (when the lamps are up)
     dark = () => HOURS.lit > 0.5;
   // ---- words. Nothing is said twice while anybody could remember it
-  const { fresh1, say, lineOf, toast } = SPEECH; // (speech.js)
-  const pairOf = (a, b) => [a, b].sort().join("+"),
-    bond = (a, b, k = 1) => {
-      const p = pairOf(a.name, b.name),
-        was = S.bonds[p] || 0;
-      S.bonds[p] = Math.min(50, was + k);
-      g.hearts.push({ a, b, t: 0 });
-      if (Math.floor(S.bonds[p] / 10) > Math.floor(was / 10)) {
-        const t = cap(name(a.name)) + " and " + name(b.name) + " are closer than they were.";
-        log(t);
-        toast(t);
-      }
-    },
-    hearts = p => Math.min(5, Math.floor((S.bonds[p] || 0) / 10));
+  const { fresh1, say, toast } = SPEECH; // (speech.js)
   // ---- getting about
   // (what is put out and is soft, or no higher than a knee, is walked through)
   const SOFT = new Set([
@@ -382,79 +369,7 @@ const ISLES = (() => {
         return toast("Go ashore, or put down whatever you're doing, and you can follow them.");
       ENGRAM.gate(q, () => AWAY.go(q));
     };
-  // somebody (m: me, or a friend over) says hello to b. True: the first time in a while
-  const greet = (b, m) => {
-    if (SEAT.greeted(b, m)) {
-      const first = !(T - (b.greeted || -999) < 90);
-      b.greeted = T;
-      // (busy with a routine, and nobody thinks for them who could answer: then with words of their own, as ever)
-      if (EIDOLONS.free(b.name)) say(b, first ? fresh1(W.lines.hello) : lineOf(b, ""));
-      return first;
-    }
-    b.path = b.then = null;
-    b.hold = 6;
-    if (b.act !== "sit") face(b, m);
-    if (b.guest) {
-      say(b, one(b.guest.say));
-      b.stay = Math.max(b.stay, 20);
-      return false;
-    }
-    const first = !(T - (b.greeted || -999) < 90);
-    b.greeted = T;
-    if (b.act !== "sit") pose(b, first ? "wave" : "think");
-    say(
-      b,
-      (m === A.st.me && ASIDE.of(b.name)) ||
-        (first && Math.random() < 0.5
-          ? fresh1(W.lines.hello)
-          : lineOf(b, b.act === "sit" && b.isle === HOME ? "fire" : "")),
-    );
-    return first;
-  };
-  // somebody who keeps a shop: as with a friend, words of their own
-  const chat = (b, words) => {
-    const box = g.says.find(s => s.b === b && s.box && s.t > 0);
-    if (box) {
-      if (UI.told(box.el)) return;
-      box.t = 0;
-      MOMENTS.done();
-      b.enough = T + 1.2;
-      return;
-    }
-    if (T < (b.enough || 0)) return;
-    const m = A.st.me;
-    m.look = Math.atan2(b.x - m.x, b.z - m.z);
-    MOMENTS.talk(b);
-    say(b, words());
-    A.strike(b, "wave");
-  };
-  const hello = b => {
-    const m = A.st.me,
-      box = g.says.find(s => s.b === b && s.box && s.t > 0);
-    // pressed again while it is being said: then it is said at once, and pressed once more, that was all. The next line is for whoever comes back to it
-    if (box) {
-      if (UI.told(box.el)) return;
-      box.t = 0;
-      MOMENTS.done();
-      b.enough = T + 1.2;
-      return;
-    }
-    if (T < (b.enough || 0) || g.says.some(s => s.b === b && s.t > 0.4)) return;
-    m.look = Math.atan2(b.x - m.x, b.z - m.z);
-    if (!g.aboard && !INDOORS.inside) MOMENTS.talk(b);
-    if (b.guest) met(b);
-    let first;
-    if (N.visiting()) {
-      N.hello(b);
-      first = !b.guest && !(T - (b.greeted || -999) < 90);
-      b.greeted = T;
-    } else if ((first = greet(b, m))) bond(m, b, 2);
-    if (b.held) setTimeout(N.talk); // (the words are yours to find; a moment later, or the key that began this would be the first of them)
-    if (first) {
-      A.strike(m, "wave");
-      g.waved = 2.2;
-    }
-  };
+  const { bond, chat, greet, hearts, hello, pairOf } = GREETING; // (greeting.js)
   // what a mouse, a finger, a look or a hand is on: aim.js
   const { over1, elsewhere, rounds, pointed } = AIM;
   let chatty = 0;
@@ -1356,20 +1271,14 @@ const ISLES = (() => {
     launch(BOOTME);
     launch(KEYS, { press, homeward, stir: () => (quiet = 0) });
     launch(GETABOUT);
+    launch(GREETING);
     launch(DRAWN);
     launch(PICTURE);
     launch(ISLENAMES);
     launch(EMBERS);
     launch(SAILING);
-    launch(BOARDING, {
-      bond,
-    });
-    launch(DAILY, {
-      bond,
-      hearts,
-      pairOf,
-      seat,
-    });
+    launch(BOARDING);
+    launch(DAILY, { seat });
     launch(VISITORS);
     launch(OFFERS, {
       hello,
@@ -1394,16 +1303,12 @@ const ISLES = (() => {
       homeIsle,
       due: () => (hourT = 0),
     });
-    launch(MEANWHILE, {
-      pairOf,
-    });
+    launch(MEANWHILE);
     launch(ICONS);
     launch(PAGES, {
       moveIn: MAKER.moveIn,
       HOUR,
-      hearts,
       over,
-      pairOf,
       set,
       stuck,
     });
