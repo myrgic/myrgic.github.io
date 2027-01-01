@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "a203f15"
+  "commit": "6d3a810"
  },
  "files": [
   {
@@ -177,13 +177,6 @@
    "mediaType": "image/webp",
    "bytes": 30696,
    "sha256": "acd2b3f94f687bb83b3da25cec98c74855069224968187e6a01532a7eb984fe8",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-handhold-an-island-for-your-own-hands/handhold-an-island-for-your-own-hands.webp",
-   "mediaType": "image/webp",
-   "bytes": 48726,
-   "sha256": "c7687e02492d2007b76ece79c90c381eb4db67336ad75d78c4f5a87b3f5107d3",
    "annotations": {}
   },
   {
@@ -352,6 +345,13 @@
    "mediaType": "image/webp",
    "bytes": 34592,
    "sha256": "1f07c2f0a64f38bd8a5cdafcd46b5a696daaedcf6071265f7420301f1e1e62c2",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-lefty-loosey/lefty-loosey.webp",
+   "mediaType": "image/webp",
+   "bytes": 52274,
+   "sha256": "aecb5ef09ccadd45c34b71cf6a27654aa8bdc93421a77e3e312bbd9469078b51",
    "annotations": {}
   },
   {
@@ -1565,8 +1565,8 @@
   {
    "path": "scripts/loose.js",
    "mediaType": "text/javascript",
-   "bytes": 37735,
-   "sha256": "0d57749d18a8b4f44f3d6256c01c0e98204653a3fffec455e95cec1109595f7f",
+   "bytes": 37671,
+   "sha256": "2e354e7d6ad873334dd07ac92dc1867839b724ee762aa4bacd3013b5124a89c5",
    "annotations": {
     "order": 177
    }
@@ -2600,8 +2600,8 @@
   {
    "path": "scripts/vigil.js",
    "mediaType": "text/javascript",
-   "bytes": 31142,
-   "sha256": "910c64f4f86302b05474c8b9b9de86d82411989f342838e68f339e51b3bca10d",
+   "bytes": 31169,
+   "sha256": "52055060e6a9b0ca0ccab9451c11ece6291f9cf517ccf9136a0f860dff1f3255",
    "annotations": {
     "order": 186
    }
@@ -2903,8 +2903,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 130046,
-   "sha256": "a8e0b7d79ae7e9f2e5c4fbc5031d3025b7b9d8f28e18f7cb4fd695d596271bc3",
+   "bytes": 130416,
+   "sha256": "1242137d099e5594007b7dbafc47176dba15a2d4671339d519bcc3f0b61d4634",
    "annotations": {}
   },
   {

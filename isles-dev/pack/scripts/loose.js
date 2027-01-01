@@ -1,6 +1,6 @@
 // Loose End, and who lives there: what Wingnut did to it, Rook's tower and his decks, and the third stool. The island itself, and where things stand on it, is builtin/loose/pack.json (`ground`, and PLAN.loose), who the three are residents/wingnut, residents/rook and residents/rivet, the chess board chess.js.
 //   The big nut    can be given a turn. Wingnut comes running.
-//                  Under it something knocks. Once it has given, there is a gap at its foot and a ladder: down to the workshop below (places/workshop.js). For now only in Chaz's own build (BELOW), until Vroku has said yes to it.
+//                  Under it something knocks. Once it has given, there is a gap at its foot and a ladder: down to the workshop below (places/workshop.js). Built on Chaz's side out of Wingnut's story, tried out in Chaz's own build first, and for everybody since Vroku's side said yes to it (2026-12-31).
 //                  And one can put an ear to it (HEARD): something down there is at work.
 //   What they tell comes a piece at a time, the better one knows them (TOLD): "Ask about the island", "Ask what he's working on".
 //   Rook's tower   grows better from the foot up, as he does; at its door hang his list and the note he has left himself (NOTES: another every day).
@@ -122,7 +122,7 @@ const LOOSE = (() => {
     T = 0,
     mixes = null, // the decks, while they play: {t, n: steps so far, from: the step at which this phrase began, tune, row, said}
     runs = null, // Wingnut, on their way: {b, t}
-    knocks = 4, // until something knocks again
+    knocks = 7, // until something knocks again
     crack = null, // the gap at the foot of the nut
     here = null; // where things are: worked out once an island lies where it lies
   const mine = () => {
@@ -539,11 +539,9 @@ const LOOSE = (() => {
   };
 
   // ---- what is under the nut
-  // The workshop below is being tried out in one build (what is said of trials in content/stack.js) and isn't in any other: no knocking, no gap, no way down. Once Vroku has said yes to it, this goes
-  const BELOW = () => globalThis.ISLES_ENV_STORAGE === "isles-chaz-dev:";
   // may one go down? Once it has given, for whoever stands at it, and not while Wingnut is still running
   const gap = () => {
-    const p = H && !AWAY.on && BELOW() && places();
+    const p = H && !AWAY.on && places();
     return !!p && !runs && mine().turned > 0 && Math.min(far(p.nut), far(p.gap)) < 17;
   };
   // where that is, for whoever points at it
@@ -553,12 +551,15 @@ const LOOSE = (() => {
   };
   const knocking = dt => {
     const p = places();
-    if (AWAY.on || INDOORS.inside || mixes || far(p.nut) > 55) return;
+    if (AWAY.on || INDOORS.inside || mixes || VIGIL.on || far(p.nut) > 55) return;
     const was = knocks;
     knocks -= dt;
-    // (three, and then a while of nothing)
-    for (const t of [0.9, 0.5, 0]) if (was > t && knocks <= t) SOUND.knock(0.9 * (1 - far(p.nut) / 70));
-    if (knocks <= 0) knocks = 8 + (T % 5);
+    // (six, nothing on the seventh, and one more, at 87 to the minute, as Rook has it on paper: vigil.js. And then a while of nothing)
+    for (const k of [0, 1, 2, 3, 4, 5, 7]) {
+      const t = ((7 - k) * 60) / 87;
+      if (was > t && knocks <= t) SOUND.knock((k === 7 ? 0.7 : 0.9) * (1 - far(p.nut) / 70));
+    }
+    if (knocks <= 0) knocks = 15 + (T % 7);
   };
   const cracked = () => {
     if (crack) return crack;
@@ -584,7 +585,7 @@ const LOOSE = (() => {
   const tick = dt => {
     T += dt;
     if (!places()) return;
-    if (BELOW()) knocking(dt);
+    knocking(dt);
     if (runs) (A.st.herd.includes(runs.b) && !runs.b.held) ? running(dt) : (runs = null); // prettier-ignore
     if (mixes) play(dt);
   };
@@ -666,7 +667,7 @@ const LOOSE = (() => {
     const w = T % 5.2,
       blink = w < 0.18 || (w > 0.36 && w < 0.54) ? 1.8 : 0.25;
     out.lamp([p.tower[0], B3_ISLES.h(...p.tower) + 92, p.tower[1]], 90, [0.4, 1.1, 1.4], blink);
-    if (BELOW() && mine().turned) {
+    if (mine().turned) {
       const [x, z] = p.gap,
         y = B3_ISLES.h(x, z);
       s.world = s.world.slice();
@@ -694,7 +695,7 @@ const LOOSE = (() => {
       };
     if (k === "rivet") {
       card("On the third stool", "For whoever finds it", LETTER, "Rivet");
-      if (BELOW() && WORKSHOP.known) p.append(el("p", "", "Somebody has topped up the oil in the lamp."));
+      if (WORKSHOP.known) p.append(el("p", "", "Somebody has topped up the oil in the lamp."));
     } else if (k === "night")
       card("Twenty-seven brass tags", "The long night", [
         "One for each thing Wingnut mended between midnight and seven in the evening, without once sitting down.",
