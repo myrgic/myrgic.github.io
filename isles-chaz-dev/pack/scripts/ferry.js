@@ -722,7 +722,7 @@ const FERRY = (() => {
     if (AWAY.on) return;
     if (!bill) {
       bill = A.being("bill", 0, 0, 17.5);
-      peep = A.being("peep", 0, 0, 5.5);
+      peep = A.being("chick", 0, 0, 5.5);
     }
     const m = A.st.me;
     if (!X) {
@@ -806,7 +806,7 @@ const FERRY = (() => {
     WAKE.hull(o, 28 * SIZE, 8.4 * SIZE);
     s.mons.push(H.thing("launch" + p.id, "launch", M));
     if (bill) s.mons.push(bicycle("bike" + p.id, rack(M)));
-    if (!p.crew) p.crew = [A.being("bill", b.x, b.z, 17.5), A.being("peep", b.x, b.z, 5.5)];
+    if (!p.crew) p.crew = [A.being("bill", b.x, b.z, 17.5), A.being("chick", b.x, b.z, 5.5)];
     p.crew.forEach((c, i) => {
       c.live = c.live || {};
       c.act = "bench";

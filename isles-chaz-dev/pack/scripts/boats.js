@@ -170,12 +170,12 @@ const BOATS = (() => {
         ["none", "Nothing", 0, null],
         ["ram", "Ram", 60, "f_ram"],
         ["swan", "Swan", 120, "f_swan"],
-        ["cat", "Ship's cat", 140, "f_cat"],
+        ["cat", "Ship's cat", 140, "fig_cat"],
         ["narwhal", "Narwhal", 180, "f_narwhal"],
-        ["horse", "Horse, mostly", 220, "f_horse"],
-        ["duck", "The admiral", 160, "f_duck", "He only goes on a winner. Win a rowing race first.", () => ((H.S.rowed || {}).won || 0) > 0], // prettier-ignore
+        ["horse", "Horse, mostly", 220, "fig_horse"],
+        ["duck", "The admiral", 160, "fig_duck", "He only goes on a winner. Win a rowing race first.", () => ((H.S.rowed || {}).won || 0) > 0], // prettier-ignore
         ["dragon", "Dragon", 380, "f_dragon", "I carve what I've been told about. Fly a dragon through the rings, and tell me.", () => ((H.S.sky || {}).best || 0) > 0], // prettier-ignore
-        ["angler", "Something with a lamp", 420, "f_angler", "You'd have to have been all the way down. I haven't. I won't.", () => !!H.S.below], // prettier-ignore
+        ["angler", "Something with a lamp", 420, "fig_angler", "You'd have to have been all the way down. I haven't. I won't.", () => !!H.S.below], // prettier-ignore
         ["seraph", "It looks back", 480, "f_seraph", "There's a light on Pinewood that goes up. Go up, then we'll talk.", () => !!H.S.above], // prettier-ignore
       ],
     },

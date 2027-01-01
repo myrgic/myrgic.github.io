@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "803826d"
+  "commit": "8baccbe"
  },
  "files": [
   {
@@ -49,8 +49,8 @@
   {
    "path": "models/boats.json",
    "mediaType": "application/json",
-   "bytes": 401558,
-   "sha256": "bda29ff09f0674de6cb318d041861a500ccfe376471baa5da0956f4b33c04e40",
+   "bytes": 401566,
+   "sha256": "d0d3e69e9d1c976b336e817e1391db5d93f7bf6003c49c153d5d1a68cde368bb",
    "annotations": {}
   },
   {
@@ -105,8 +105,8 @@
   {
    "path": "models/locals.json",
    "mediaType": "application/json",
-   "bytes": 800611,
-   "sha256": "94289cd5e3054da59d5bd2c74e0503b3be19c2a706a53acbd6c3abf113a77829",
+   "bytes": 800612,
+   "sha256": "94a7b6d12942d1beea6261e15681a4da82d4955840671cb8ce1727d727c564cb",
    "annotations": {}
   },
   {
@@ -135,13 +135,6 @@
    "mediaType": "application/json",
    "bytes": 466721,
    "sha256": "bfbf4fa9c3b7bf2fe35204d07ae5582e94882c653028d7b080f1b58a91579f68",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-27-storm-round/storm-round.webp",
-   "mediaType": "image/webp",
-   "bytes": 24446,
-   "sha256": "801e9e5a8d9626c4ce674d6e9607f973b75e70a57df4245e8489838d546ebdce",
    "annotations": {}
   },
   {
@@ -233,13 +226,6 @@
    "mediaType": "image/webp",
    "bytes": 62382,
    "sha256": "feec6a5c21cdfd24cb05d475ab1f2806f67549c5b1cf75dce3d08f8073c83915",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-quicker-to-open/quicker-to-open.webp",
-   "mediaType": "image/webp",
-   "bytes": 55628,
-   "sha256": "d34e2aae2dd436a12913ec42afc18fb148ae7d68f57cc6de08a949421b9940df",
    "annotations": {}
   },
   {
@@ -481,6 +467,13 @@
    "annotations": {}
   },
   {
+   "path": "news/2027-01-01-peep-is-a-spider-again/peep-is-a-spider-again.webp",
+   "mediaType": "image/webp",
+   "bytes": 71408,
+   "sha256": "8540a7fd058ed7266b952a2f4a7bee469a195f21a9a6f5cdbb4622c6bdb5070f",
+   "annotations": {}
+  },
+  {
    "path": "news/2027-01-01-the-isles-on-a-tv/hearth-at-night.mp4",
    "mediaType": "video/mp4",
    "bytes": 1723614,
@@ -650,8 +643,8 @@
   {
    "path": "scripts/boats.js",
    "mediaType": "text/javascript",
-   "bytes": 41388,
-   "sha256": "b42a70fbfda2e4f1495f4178cbed90ec0f14ab8d24aa31d1dde36744c53827d4",
+   "bytes": 41396,
+   "sha256": "23a91c25bd071344f01fa2945fbc24fee8afa7da47a1e5468bf7de1e60835dd1",
    "annotations": {
     "order": 191
    }
@@ -704,8 +697,8 @@
   {
    "path": "scripts/cabin.js",
    "mediaType": "text/javascript",
-   "bytes": 16649,
-   "sha256": "b311a9873912bc96341b1887dc60fe146eb7311400eec4c4d260cbaae31fa354",
+   "bytes": 16653,
+   "sha256": "8448f63a162cee632388988f5b1947f066ae66de06db5c71a9b6a9bedab83cef",
    "annotations": {
     "order": 206
    }
@@ -1100,8 +1093,8 @@
   {
    "path": "scripts/ferry.js",
    "mediaType": "text/javascript",
-   "bytes": 37635,
-   "sha256": "9b1361e145b591d35901e4f13d545aab6381c54bafab0c0f446b3abb03205225",
+   "bytes": 37637,
+   "sha256": "c43eeb6e57b523580bc2dcae8ee0d757cdbc3b3b98880ead424a81fbdac8f867",
    "annotations": {
     "order": 198
    }
@@ -2942,8 +2935,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 131390,
-   "sha256": "19e4f4b3f0c753a450917ecc1194c93e93d14423bf38a679655987b01984fdb3",
+   "bytes": 131859,
+   "sha256": "0f6146b39c1d4c6710e0dcdad331dd8bf1135e7447b53afc66f28ced050320ae",
    "annotations": {}
   },
   {
