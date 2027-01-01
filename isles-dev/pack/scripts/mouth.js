@@ -720,7 +720,36 @@ const MOUTH = (function make() {
         t += l;
       }
     });
-    return { pcm: render(F, c, tuned ? 1 : 4), lead };
+    // high up an "oo" or "ee" has its note above where the mouth rings lowest, and is hardly heard. Singers open their mouths for it, until the one is on the other
+    let hz = 0;
+    for (const q of F) {
+      if (q.p !== undefined) hz = (c.f0 * 2 ** (q.p / 12)) / c.size;
+      if (q.v && hz * 1.04 > q.f[0]) q.f = [hz * 1.04, Math.max(q.f[1], hz * 1.9), Math.max(q.f[2], hz * 2.7)];
+    }
+    return { pcm: evened(render(F, c, tuned ? 1 : 4)), lead };
+  };
+  // one sound as loud as the next, nearly: what is quiet for some tenths of a second comes up, and what is loud down a little
+  const evened = o => {
+    const W = Math.round(RATE * 0.03),
+      n = Math.ceil(o.length / W),
+      e = new Float64Array(n);
+    for (let k = 0; k < n; k++) {
+      let s = 0;
+      for (let i = k * W; i < Math.min(o.length, (k + 1) * W); i++) s += o[i] * o[i];
+      e[k] = s / W;
+    }
+    const at = k => {
+        let s = 0;
+        for (let j = -4; j <= 4; j++) s += e[clamp(k + j, 0, n - 1)];
+        return Math.sqrt(s / 9);
+      },
+      G = Array.from({ length: n + 1 }, (_, k) => clamp((0.16 / Math.max(0.004, at(k))) ** 0.7, 0.5, 5));
+    for (let i = 0; i < o.length; i++) {
+      const u = i / W,
+        k = u | 0;
+      o[i] = Math.tanh(o[i] * (G[k] + (G[k + 1] - G[k]) * (u - k)));
+    }
+    return o;
   };
   // on the drums of a jam with nothing but a mouth. A note is the drum's number: 36 the deep one, 38 the bright one, all others brass
   const beatbox = (notes, who) => {
