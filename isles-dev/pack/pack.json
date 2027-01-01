@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "0e8a831"
+  "commit": "e22e7ce"
  },
  "files": [
   {
@@ -1298,8 +1298,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 115788,
-   "sha256": "06818faeb064d914c4c1e99053a9205de9053e36709237ddb41fc4d45f13baef",
+   "bytes": 116067,
+   "sha256": "19fa6c6733acdf1d0cef8015e77356cec49cde2d2d3ef22b814fc1f0de5f42b7",
    "annotations": {
     "order": 316
    }
@@ -1811,8 +1811,8 @@
   {
    "path": "scripts/photo.js",
    "mediaType": "text/javascript",
-   "bytes": 29929,
-   "sha256": "55c566869852945367bff37e7e6094ce2f6f94aa63f98fa03c7cf694298f0868",
+   "bytes": 39038,
+   "sha256": "291258492294c745957ad5610cdc95e82a27552bcfa3e9aa6f1794b06e282ce8",
    "annotations": {
     "order": 239
    }
@@ -1820,8 +1820,8 @@
   {
    "path": "scripts/picture.js",
    "mediaType": "text/javascript",
-   "bytes": 13351,
-   "sha256": "d8af599a71e4f123f81e828eab22f93569e1ea19ce4dcf1bc90eb71e260692f0",
+   "bytes": 13396,
+   "sha256": "7415dde587bc829a0da5d63a4064fad45ad432739b751d3a4cebbec224947fc2",
    "annotations": {
     "order": 312
    }

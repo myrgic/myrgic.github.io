@@ -323,6 +323,7 @@ const PICTURE = (() => {
       }
     }
     if (s.look && CARDTABLE.on) s.look.glow = Math.min(s.look.glow, 0.9);
+    if (PHOTO.on && !GAZE.on) PHOTO.wall(s);
   };
   return {
     start(h) {

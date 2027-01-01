@@ -495,10 +495,17 @@ const ISLES = (() => {
     if (!g.shot) g.shot = { c, t: 0.9 };
   };
   // dev: how the picture is made out of what is on the screen (photo.js); then: who is to have it
-  const snap = (c, dev, then) => {
+  const snap = (c, dev, then, large) => {
     SOUND.shutter();
     A.again(); // (a phone doesn't keep what is on the screen: it is drawn once more, and read at once)
+    // (large: how large it is to be instead, if more than what the screen has)
+    const q = large && large(A.cv.width, A.cv.height);
+    if (q) {
+      [A.cv.width, A.cv.height] = q;
+      A.frame(...q);
+    }
     const u = dev ? dev(A.cv, c) : A.cv.toDataURL("image/png");
+    if (q) A.again();
     S.album.push([u, c, Date.now()]);
     if (then) then(u);
     // (in its drawer there is room for more than in the save)
@@ -613,9 +620,9 @@ const ISLES = (() => {
   const MEASURED = new WeakMap();
   const after = () => {
     if (g.shot && (g.shot.t -= 0.017) <= 0) {
-      const { c, dev, then } = g.shot;
+      const { c, dev, then, large } = g.shot;
       g.shot = null;
-      snap(c, dev, then);
+      snap(c, dev, then, large);
     }
     CARDTABLE.lay();
     CHESS.words();
@@ -2183,10 +2190,11 @@ const ISLES = (() => {
                   !b.guest && free(b) && b.act !== "sleep" && Object.hasOwn(W.names, b.name) && dist(b, A.st.me) < 60,
               )
               .sort((a, b) => dist(a, A.st.me) - dist(b, A.st.me)),
-      snap: (dev, then) => {
+      snap: (dev, then, large) => {
         g.shot = {
           dev,
           then,
+          large,
           c: (g.aboard ? "At sea" : WYRM.up ? "In the air" : g.isle.name) + ", " + HOUR[g.tod],
           t: 0,
         };
