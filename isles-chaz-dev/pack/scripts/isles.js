@@ -47,7 +47,7 @@ const ISLES = (() => {
       letter: null,
       firsts: {},
       yard: { boats: ["rowboat"], own: {}, look: {} },
-      wide: 9,
+      wide: OLDSAVES.WIDE,
     });
   // (a save from before islands were moved or grew: oldsaves.js, where the next step for that belongs as well)
   /** @type {Save} */
@@ -1552,6 +1552,25 @@ const ISLES = (() => {
     launch(ROOMS);
     bootTrace?.end("isles.systems.start");
     bootTrace?.begin("isles.ui.save");
+    if (!WALLPAPER.on) {
+      launch(ALONG, {
+        openSlot,
+        wide: OLDSAVES.WIDE,
+        version: v.short,
+        reload: () => {
+          leaving = true;
+          location.reload();
+        },
+        clean: async id => {
+          await LOG.drop(id);
+          await ALBUM.give(id);
+        },
+      });
+      // (whoever shuts the page for isles from another device still has to say who they are)
+      $("book").addEventListener("close", () => {
+        if ($("page").dataset.tab === "along" && settling() && !leaving) show("first");
+      });
+    }
     // (who one is comes before what has happened, and before an invitation)
     if (WALLPAPER.on) {
       S.setup = 1; // (nobody is asked who they are)
@@ -1572,7 +1591,7 @@ const ISLES = (() => {
         $("page").replaceChildren(el("ul", "log", ...news.map(t => el("li", "", t))));
       };
       // (whoever comes on an invitation is on the way already)
-      if (SHARE.HASH.test(location.hash)) away();
+      if (SHARE.HASH.test(location.hash) || ALONG.due) away();
       else UI.title(away);
     }
     fresh2();
@@ -1583,6 +1602,7 @@ const ISLES = (() => {
     });
     keep();
     SLOTS.opened();
+    if (!WALLPAPER.on) ALONG.greet();
     launch(BENCHMARK, {
       version: v.short,
       dots: n => ($("dots").value = S.dots = n),

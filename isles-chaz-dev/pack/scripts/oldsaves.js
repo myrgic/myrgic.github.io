@@ -419,5 +419,6 @@ const OLDSAVES = (() => {
     q.yard = BOATS.clean(q.yard || { boats: ["sloop", "brigantine"] });
     return q;
   };
-  return { mend };
+  // (WIDE: how many steps there are, and so what a save made now says. A new step puts it up by one)
+  return { mend, WIDE: 9 };
 })();

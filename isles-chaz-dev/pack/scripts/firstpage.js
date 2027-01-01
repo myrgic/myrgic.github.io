@@ -110,6 +110,7 @@ const FIRST = (() => {
       l,
       n,
       L,
+      ...ALONG.part("I have isles on another device").map(b => el("p", "", b)),
       el(
         "div",
         "row last",

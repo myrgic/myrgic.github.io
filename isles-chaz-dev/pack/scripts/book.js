@@ -84,6 +84,7 @@ const BOOK = (() => {
     map: p => PAGES.map(p),
     errands: p => PAGES.errands(p),
     first: p => FIRST.page(p),
+    along: p => ALONG.page(p),
     fish: p => PAGES.fish(p),
     guests: p => PAGES.guests(p),
     friends: p => PAGES.friends(p),
@@ -251,7 +252,9 @@ const BOOK = (() => {
                                                       ? "Engram"
                                                       : t === "share"
                                                         ? SHARE.title()
-                                                        : "Settings";
+                                                        : t === "along"
+                                                          ? "Your other devices"
+                                                          : "Settings";
     tabs.replaceChildren(
       ...(BOOKS.some(q => q[t])
         ? Object.entries(BOOKS.find(q => q[t])).map(([k, word]) => {
