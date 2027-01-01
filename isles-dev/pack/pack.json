@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "be2248d"
+  "commit": "3dfe57f"
  },
  "files": [
   {
@@ -1369,8 +1369,8 @@
   {
    "path": "scripts/instruments.js",
    "mediaType": "text/javascript",
-   "bytes": 74247,
-   "sha256": "f3c9d2f7bf794641525cf65cf36d30716075e778742caa55b146feef16e51fdf",
+   "bytes": 74453,
+   "sha256": "c921c96d0a6845726eb60579c450899193bfff32643a99819040f8198cbac458",
    "annotations": {
     "order": 147
    }
@@ -1396,8 +1396,8 @@
   {
    "path": "scripts/jam.js",
    "mediaType": "text/javascript",
-   "bytes": 125137,
-   "sha256": "a990b47dcd905cc180ca5fea94839ff8d38bf27a28eb69f96bc64b7b7d6668ac",
+   "bytes": 125581,
+   "sha256": "a652471d852253fc47398f007371b6c55ab6f55e2377ff81c6ac2fb3ab3dcfd2",
    "annotations": {
     "order": 148
    }

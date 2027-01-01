@@ -1155,7 +1155,8 @@ const JAM = (() => {
     const L = sat().slice(0, 3);
     if (!L.length) return;
     // (the one for four voices isn't for the fire)
-    const b = know(one(TUNES.filter(t => know(t).songs[0].parts[0].on !== "voice"))),
+    // (half of the time something that comes to them as they sit there: slow ones, and never twice the same)
+    const b = know(Math.random() < 0.5 ? TAKES.mood(one(["sunny", "wistful", "dreamy", "blues"])) : one(TUNES.filter(t => !/^T:Low Tide/m.test(t) && know(t).songs[0].parts[0].on !== "voice"))), // prettier-ignore
       song = b.songs[0],
       Q = { id: Math.random().toString(36).slice(2, 10) + "eve", by: me(), n: 1, h: b.h, w: 0, song, speed: 0.72, loop: false, ready: true, soft: true, crew: new Map(), at: [0, 0], fire: true, t0: clock() + 1.5, clicked: 99, rounds: 0, call: 1e9 }; // prettier-ignore
     JAMS.set(Q.id, Q);
@@ -1885,6 +1886,8 @@ const JAM = (() => {
     karaoke(null);
   };
 
+  // (right before one's own eyes, with a headset on, the glow of each note would be a fog)
+  const veil = out => ({ ...out, dot: (p, r, c, a, o) => out.dot(p, r * 0.3, c, a * 0.5, o) });
   const scene = (s, out, mine) => {
     const few = H.few();
     let own = null; // (what stands in the world is handed on from picture to picture: it is added to in a copy)
@@ -1905,7 +1908,7 @@ const JAM = (() => {
         if (d > 230) continue;
         if (!own) s.world = own = s.world.slice();
         const quiet = (c.lev ?? 1) < 0.08,
-          r = INSTR.draw(b, m, c.on, trackOf(J, c), quiet ? Object.assign({}, c.now, { pos: -9 }) : c.now, (mesh, M) => s.world.push({ m: mesh, M, own: c.id === me() || !!J.scene }), out, d < (few ? 45 : 85)); // prettier-ignore
+          r = INSTR.draw(b, m, c.on, trackOf(J, c), quiet ? Object.assign({}, c.now, { pos: -9 }) : c.now, (mesh, M) => s.world.push({ m: mesh, M, own: c.id === me() || !!J.scene }), mine ? veil(out) : out, d < (few ? 45 : 85)); // prettier-ignore
         if (mine) c.near = touch(c, r);
         // (whoever sings is seen to)
         if (c.on === "voice") {
