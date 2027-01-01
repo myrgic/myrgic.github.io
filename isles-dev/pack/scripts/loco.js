@@ -33,9 +33,11 @@ const LOCO = (() => {
   // what there is to know of a body once
   const KNOWN = new Map(),
     known = name => {
-      if (KNOWN.has(name)) return KNOWN.get(name);
       const M = monModel(name),
-        I = M && b3Limbs(name);
+        was = KNOWN.get(name);
+      // (somebody who was drawn anew has other legs)
+      if (was && was.M === M) return was.o;
+      const I = M && b3Limbs(name);
       let o = null;
       if (M && I.legs.length === 2 && I.bends && I.head >= 0) {
         const R = M.D.rig,
@@ -62,7 +64,7 @@ const LOCO = (() => {
         const e = WEAR.eye(name) || [0, neck[1] + 4, 2];
         o = { I, neck, hip, T, S, a: l.ankle[1], eye: e, seat: clamp(Math.max(hip[1] - low, thick * 0.8), T * 0.12, T * 0.6), back: clamp(back, T * 0.1, T), front: clamp(front, T * 0.1, T), thick: clamp(thick, T * 0.1, T * 0.5) }; // prettier-ignore
       }
-      KNOWN.set(name, o);
+      KNOWN.set(name, { M, o });
       return o;
     };
   // a pose all the way down: {hip, lean, look, feet: {side: {p, f, knee}}}
@@ -128,7 +130,18 @@ const LOCO = (() => {
     return { hip: go(hip), lean, look: P.look || 0, feet };
   };
   const upright = o => ({ hip: o.hip, lean: 0, look: 0, feet: Object.fromEntries(o.I.legs.map(l => [l.side, { p: l.ankle, f: [0, 0, 1], knee: [0, 0, 1] }])) }); // prettier-ignore
-  const solve = (name, id, half = 1) => {
+  // (asked several times for one picture, and for somebody who sits still the same again in the next: the last few are kept)
+  const KEPT = new Map(),
+    solve = (name, id, half = 1) => {
+      const o = known(name),
+        k = name + "|" + id + "|" + half;
+      let q = KEPT.get(k);
+      if (q && q.of === o) return q.q;
+      if (KEPT.size > 11) KEPT.clear();
+      KEPT.set(k, (q = { of: o, q: work(name, id, half) }));
+      return q.q;
+    };
+  const work = (name, id, half) => {
     const o = known(name),
       P = POSES[id];
     if (!o || !P) return null;

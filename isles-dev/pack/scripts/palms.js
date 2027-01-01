@@ -52,7 +52,7 @@ const PALMS = (() => {
       if (!p.b || !TOGETHER.here(p)) continue;
       const q = HEADSET.hands(p.b),
         r = HEADSET.hands(p.b, true);
-      for (const s in q) put(i + s, q[s].p, q[s].fist, i, s > 0 ? "left" : "right", undefined, r[s].p);
+      for (const s of [1, -1]) if (q[s]) put(i + s, q[s].p, q[s].fist, i, s > 0 ? "left" : "right", undefined, r[s].p);
     }
     return L;
   };
@@ -145,7 +145,7 @@ const PALMS = (() => {
     const m = A.st.me,
       y = HEADSET.yaw;
     return H.folk()
-      .filter(b => b !== m && !b.guest && b.K && b.K.acts && b.act !== "sleep" && !b.deck === !m.deck)
+      .filter(b => b !== m && !b.guest && b.K && b.K.acts && b.act !== "sleep" && !b.inn && !b.deck === !m.deck)
       .map(b => ({ b, d: Math.hypot(b.x - m.x, b.z - m.z), a: Math.abs(A.turn(Math.atan2(b.x - m.x, b.z - m.z) - y)) }))
       .filter(q => q.d < far && q.a < 0.8)
       .sort((a, b) => a.d - b.d)[0];
@@ -165,8 +165,10 @@ const PALMS = (() => {
       // (their hand comes up to where mine is, opposite it, as far as their arm goes with its elbow bent)
       const I = b3Limbs(b.name),
         s = up.side === "left" ? -1 : 1,
-        arm = I.arms[s] || I.arms[-s],
-        z = b.size / I.hi,
+        arm = I.arms[s] || I.arms[-s];
+      // (nobody who has none is asked for one)
+      if (!arm) return void (up = null);
+      const z = b.size / I.hi,
         [c, n] = [Math.cos(b.yaw), Math.sin(b.yaw)],
         S = [b.x + (c * arm.S[0] + n * arm.S[2]) * z, b.y + arm.S[1] * z, b.z + (c * arm.S[2] - n * arm.S[0]) * z],
         far = (arm.E ? len(sub(arm.E, arm.S)) + len(sub(arm.H, arm.E)) : len(sub(arm.H, arm.S))) * z * 0.8,

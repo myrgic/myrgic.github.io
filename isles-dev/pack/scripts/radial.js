@@ -53,7 +53,7 @@ const RADIAL = (() => {
   };
   const pick = i => {
     const q = top();
-    if (!q || i === q.sel || i < 0 || i >= q.L.length) return;
+    if (!q || i === q.sel || !(i >= 0 && i < q.L.length)) return;
     q.sel = i;
     H.click();
   };
@@ -314,8 +314,10 @@ const RADIAL = (() => {
       }
       g.font = font(32);
       g.fillText(Math.round(k * 100) + "%", c, c - 6);
-      g.font = font(14, 700);
       g.fillStyle = "#55707f";
+      let f = 14;
+      do g.font = font(f, 700);
+      while (g.measureText(dial.name).width > 92 && --f > 9);
       g.fillText(dial.name, c, c + 21);
     } else {
       const q = L[s],
@@ -368,14 +370,29 @@ const RADIAL = (() => {
         const r = cv.getBoundingClientRect();
         return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
       };
-      box.addEventListener("pointermove", e => (point(...at(e)), paint()));
+      // (what a stick or a wheel turns, a finger or the mouse turns by going round, and it doesn't leap over the top)
+      let turns = false;
+      const round = (x, y, first) => {
+        const k = ((Math.atan2(x * N - N / 2, N / 2 - y * TALL) + TAU) % TAU) / TAU,
+          d = k - dial.get();
+        dial.set(first || Math.abs(d) < 0.5 ? k : d > 0 ? 0 : 1);
+      };
+      box.addEventListener("pointermove", e => {
+        if (!dial) point(...at(e));
+        else if (turns) round(...at(e), false);
+        paint();
+      });
+      for (const n of ["pointerup", "pointercancel"]) box.addEventListener(n, () => (turns = false));
       box.addEventListener("pointerdown", e => {
         e.preventDefault();
         e.stopPropagation();
         if (e.button === 2) return back();
-        const [x, y] = at(e);
+        const [x, y] = at(e),
+          out = Math.hypot(x * N - N / 2, y * TALL - N / 2);
+        if (dial && out > IN - 40 && out < OUT + 14) return ((turns = true), round(x, y, true), paint());
+        if (dial) return (take(), show());
         if (!point(x, y)) return shut();
-        if (Math.hypot(x * N - N / 2, y * TALL - N / 2) > IN || dial) take();
+        if (out > IN) take();
         else back();
         show();
       });

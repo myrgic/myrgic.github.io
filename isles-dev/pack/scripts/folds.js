@@ -137,8 +137,11 @@ const FOLDS = (() => {
       if (GLASS.may) tile("Spyglass", H.drawing("Spyglass"), GLASS.open, "V", "wide");
       tile("Change the view", H.drawing("Change the view"), VIEW.next, "Q", "wide");
     }
+    // (the wheel, for whoever has no key and no stick to press for it)
+    const sits = LOCO.may() && !H.away();
+    if (sits) tile("Poses", figure(), () => RADIAL.open(KEYS.wheel), "R", "wide");
     // (and out of wherever one is stuck)
-    if (!H.away()) tile("Take me home", H.drawing("Take me home"), H.home, "", calls ? "wide" : "wide all");
+    if (!H.away()) tile("Take me home", H.drawing("Take me home"), H.home, "", calls !== sits ? "wide" : "wide all");
     for (const m of document.querySelectorAll("#moods [data-mood]"))
       tile(
         m.childNodes[1].textContent,
@@ -147,6 +150,14 @@ const FOLDS = (() => {
         m.querySelector("kbd") && m.querySelector("kbd").textContent,
       );
     sack.replaceChildren(el("h3", "", "You can always"), b);
+  };
+  // somebody who sits on the ground, out of the pose itself
+  const figure = () => {
+    const f = LOCO.figure("cross"),
+      n = v => v.map(x => x.toFixed(1)).join(" "),
+      e = document.createElement("span");
+    e.innerHTML = `<svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="${f.lines.map(l => "M" + l.map(n).join("L")).join("")}"/><circle cx="${f.head[0].toFixed(1)}" cy="${f.head[1].toFixed(1)}" r="${f.head[2].toFixed(1)}" fill="currentColor"/></svg>`; // prettier-ignore
+    return e.firstChild;
   };
   const shut = () => {
     if (!sack || sack.hidden) return;

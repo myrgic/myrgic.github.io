@@ -1,6 +1,7 @@
 // What fits in a hand, and whose hand it is in. A thing is taken by a fist, goes wherever that hand goes, is thrown, put down or taken out of it by somebody else, and everybody who is over sees the same: nobody is sent where it is, only whose hand it is in and how it lies there, so it sits still in that hand on every screen. What flies is worked out by each page for itself, and whoever threw it says where it came to lie.
 //   HELD.kind(name, {r, mesh: () => a mesh, or draw(q, M, s), scale, home(q): {p, R} where it belongs, grip: true if it is held one way only (its y along the thumb), reach, life: seconds it lies about,
-//                    step(q, old, dt), landed(q), floor(q): what it comes to lie on, glow, mine: is this page the one to put it back})
+//                    step(q, old, dt), landed(q), floor(q): what it comes to lie on, glow,
+//                    is(id): is there one of that name? (a friend could say anything)})
 //   HELD.make(kind, id)       one that has its place somewhere, there for everybody under that id
 //   HELD.give(kind)           one out of nowhere into my hand; HELD.away() puts it back there
 //   HELD.takes(side, p), drops by itself when the fist opens, HELD.holds(side), HELD.of(side)
@@ -47,12 +48,17 @@ const HELD = (() => {
     const x = norm(cross(t, f));
     return { p, B: [...x, ...t, ...norm(cross(x, t))] };
   };
+  // (a friend who is in another world just now has it with them there)
+  const whose = i => {
+    const p = TOGETHER.people.get(i);
+    return p && p.b && TOGETHER.here(p) ? p.b : null;
+  };
   const hand = (i, side) => {
     if (i === me() && HEADSET.on) {
       const q = HEADSET.fist(NAME[side]);
       return q && frame(q.at, q.f, q.t);
     }
-    const b = i === me() ? A.st.me : (TOGETHER.people.get(i) || {}).b;
+    const b = i === me() ? A.st.me : whose(i);
     if (!b) return null;
     const q = HEADSET.hands(b)[side];
     if (q) return frame(q.p, q.f, q.t);
@@ -84,6 +90,8 @@ const HELD = (() => {
         o = L.get(q[0]);
       if (!st || (o && (q[2] < o.n || (q[2] === o.n && i > o.own)))) continue;
       if (o && o.kind !== q[1]) continue;
+      // (one that has its place here is one of those there are: a name that isn't is nobody's)
+      if (KIND.get(q[1]).is && !KIND.get(q[1]).is(q[0])) continue;
       if (st === "x") {
         if (o && !K(o).home) L.delete(q[0]);
         continue;
@@ -103,9 +111,12 @@ const HELD = (() => {
           t.own = me();
           t.n++;
           t.given = 1;
-          if (of(NAME[t.side], t)) t.side = -t.side;
+          if (of(NAME[t.side], t) && !of(NAME[-t.side], t)) t.side = -t.side;
           say(t);
-          H.toast("", (TOGETHER.people.get(i) || {}).who ? TOGETHER.people.get(i).who + " hands you something" : "Something for you"); // prettier-ignore
+          H.toast(
+            "It's in your hand.",
+            ((TOGETHER.people.get(i) || {}).who || "A friend") + " gives you a " + K(t).name,
+          );
         }
       } else if (st !== "home" && !(same && st === "free")) {
         [t.p, t.R, t.v, t.w] = [q[4], q[5], q[6], q[7]];
@@ -155,8 +166,21 @@ const HELD = (() => {
     q.n++;
     if (TOGETHER.on()) TOGETHER.send({ t: "held", L: [[q.id, q.kind, q.n, "x"]] });
   };
+  // On other isles than a moment ago, a friend's or my own again: what lay about stays where it was, and whatever belongs there is in its place. (And my number is another: what was mine under the old one would be somebody else's)
+  let where = null;
+  const moved = () => {
+    const w = (TOGETHER.visiting() ? "over:" : "home:") + me();
+    if (where === w) return;
+    if (where !== null)
+      for (const q of [...L.values()])
+        if (K(q).home)
+          Object.assign(q, { st: "home", n: 0, own: me(), given: 0, t: 0, on: "", v: [0, 0, 0], w: [0, 0, 0] });
+        else L.delete(q.id);
+    where = w;
+  };
   const tick = dt => {
     T += dt;
+    moved();
     if (AWAY.on) return;
     for (const q of [...L.values()]) {
       const k = K(q);
@@ -234,7 +258,7 @@ const HELD = (() => {
     if (AWAY.on) return;
     const e = s.cam.eye;
     for (const q of L.values()) {
-      if (q.st === "held") lies(q);
+      if (q.st === "held" && !lies(q)) continue;
       if (!q.p || Math.hypot(q.p[0] - e[0], q.p[2] - e[2]) > 420) continue;
       const k = K(q);
       // (no hands free: whatever it is stays in the pocket meanwhile)
@@ -309,7 +333,7 @@ const HELD = (() => {
     if (was) put(was);
     // (each has six of them about at most)
     if (O.length > 5) gone(O.sort((a, b) => b.t - a.t)[0]);
-    const q = make(kind, "m" + me() + "." + (T * 100 | 0).toString(36) + (n1++).toString(36), { st: "new" }); // prettier-ignore
+    const q = make(kind, "m" + me() + "." + ((T * 100) | 0).toString(36) + (n1++).toString(36), { st: "new" }); // prettier-ignore
     into(q, SIDE[side]);
     q.given = 1;
     SOUND.tap();

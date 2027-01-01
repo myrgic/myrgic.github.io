@@ -49,7 +49,8 @@ const OSC = (() => {
     if (address === "/isles/reset") return (b.dry || forget(b), "");
     if (address === "/chatbox/input") return typeof L[0] === "string" ? (H.say(b, L[0].slice(0, 144)), "") : "it takes a text"; // prettier-ignore
     const q = ALL.get(b) || fresh(),
-      keep = () => (b.dry ? "" : ((q.till = T + clamp(+secs || 60, 0.2, 600)), ALL.set(b, q), ""));
+      // (still: nothing was said of them, they only sit. Now something is)
+      keep = () => (b.dry ? "" : ((q.still = false), (q.till = T + clamp(+secs || 60, 0.2, 600)), ALL.set(b, q), ""));
     if (a[0] === "avatar" && a[1] === "parameters") {
       const v = typeof L[0] === "boolean" ? +L[0] : L[0],
         m = /^Gesture(Left|Right)(Weight)?$/.exec(last);

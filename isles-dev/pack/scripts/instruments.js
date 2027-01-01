@@ -287,10 +287,11 @@ const INSTR = (() => {
   const WHO = new Map();
   const short = (a, belly) => (a.E ? len(sub(a.E, a.S)) + len(sub(a.H, a.E)) : len(sub(a.H, a.S))) < belly - a.S[2];
   const who = name => {
+    const I = b3Limbs(name);
     let g = WHO.get(name);
-    if (g) return g;
-    const I = b3Limbs(name),
-      M = monModel(name),
+    // (b3Limbs hands out others once somebody was drawn anew)
+    if (g && g.of === I) return g;
+    const M = monModel(name),
       R = I.R,
       a = I.arms[1] && I.arms[-1] ? I.arms : null,
       body = a ? Math.max(0, R[a[1].i][1]) : 0,
@@ -351,6 +352,7 @@ const INSTR = (() => {
       g.u = clamp(0.36 * (g.L / 8.7) + 0.68 * (g.mouth[1] / 20), 0.55, 1.45);
       g.at = {};
     }
+    g.of = I;
     WHO.set(name, g);
     return g;
   };

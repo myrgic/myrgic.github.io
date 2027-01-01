@@ -1164,6 +1164,8 @@ const JAM = (() => {
       W = INSTR.belong(A.st.me, c.on),
       REACH1 = HEADSET.unit * 0.19,
       quick = h => (h ? clamp(len(h.v) / 0.9) : 0),
+      // (by the clock, however many pictures a second there are)
+      fade = Math.exp(-Math.max(0, T - (c.airT ?? T)) * 2.5),
       off = (h, q) => {
         if (!h || !r.P) return 99;
         const a = b3.at(r.P, q[0]),
@@ -1171,6 +1173,7 @@ const JAM = (() => {
           t = clamp(b3.dot(sub(h.at, a), v) / Math.max(1e-6, b3.dot(v, v)));
         return len(sub(h.at, add(a, mul(v, t))));
       };
+    c.airT = T;
     // (hands that hang have nothing to do with it, however short the body is that they hang on)
     const low = HEADSET.eyes()[1] - HEADSET.head() * 0.47,
       hangs = h => !h || h.at[1] - HEADSET.short(h === L ? "left" : "right")[1] < low;
@@ -1178,7 +1181,7 @@ const JAM = (() => {
       // (held up before one, and pumped: no air, no sound)
       if (hangs(L) || hangs(R) || len(sub(L.at, R.at)) > HEADSET.unit) return { k: 0 };
       const pull = b3.dot(sub(L.v, R.v), b3.norm(sub(L.at, R.at)));
-      c.air = Math.max(clamp(Math.abs(pull) / 0.45), (c.air || 0) * 0.965);
+      c.air = Math.max(clamp(Math.abs(pull) / 0.45), (c.air || 0) * fade);
       return { k: c.air > 0.12 ? 0.35 + 0.75 * c.air : 0 };
     }
     if (c.on === "drums" || c.on === "chimes") return { k: 1 }; // (the sticks find their own way)
@@ -1192,7 +1195,7 @@ const JAM = (() => {
       a = !hangs(L) && off(L, W[0]) < REACH1 * more,
       b = !hangs(R) && off(R, W[1]) < REACH1 * more;
     // (a strum is over in a moment, and what it was lasts a little)
-    c.air = Math.max(quick(R), (c.air || 0) * 0.965);
+    c.air = Math.max(quick(R), (c.air || 0) * fade);
     return { k: a && b ? (c.on === "fiddle" ? 0.3 : 0.55) + (c.on === "fiddle" ? 0.8 : 0.55) * c.air : 0 };
   };
   // (bare: a cane is put away as long as he plays)

@@ -190,7 +190,7 @@ const VIGIL = (() => {
   };
 
   // ---- what there is to read
-  const card = (p, small, title, L, { by, dark, who } = {}) => {
+  const card = (p, small, title, L, { by = "", dark = false, who = "" } = {}) => {
     const el = H.el,
       c = el("div", "memory kept" + (dark ? " night" : ""), el("small", "", small));
     if (who) {
@@ -320,14 +320,17 @@ const VIGIL = (() => {
         A.settle(b, 0);
       };
     L.forEach((b, k) => {
-      b.path = b.then = b.job = null;
+      // (out of bed, out of doors and off whatever they sat on)
+      b.path = b.then = b.job = b.inn = b.cushion = b.talk = null;
+      b.fishing = null;
       b.act = "";
-      b.up = 0;
+      b.actK = 0;
+      b.up = b.air = 0;
       put(b, k < mid ? k : k + 1);
     });
     put(m, mid);
     A.st.yaw = m.yaw + Math.PI;
-    X = { ph: "gather", t: 0, k: 0, B: L, hits: [], was: -9, x, z, row: 0, spark: 0, face };
+    X = { ph: "gather", t: 0, k: 0, B: L, hits: [], was: -9, x, z, row: 0, spark: 0, face, lean: 0, eyed: T };
     document.body.classList.add("vigil");
   };
   // (whoever came goes home once nobody looks)
@@ -610,14 +613,17 @@ const VIGIL = (() => {
   // From beside the nut, so that one sees it and all of the faces that look at it; nearer, slowly, as it gets quiet, and at the seventh a little nearer yet
   const eye = () => {
     if (!X || HEADSET.on) return null;
-    const tall = innerWidth < innerHeight,
+    // (the narrower the picture, the further back and the higher up: everybody is to be in it, and seen over the nut)
+    const thin = clamp((1.5 - innerWidth / Math.max(1, innerHeight)) / 1),
       y = B3_ISLES.h(X.x, X.z),
       to = X.ph === "play" ? 0.5 + 0.5 * clamp(X.t / (6 * BEAT)) : X.ph === "after" ? 1.25 : 0;
-    X.lean = (X.lean || 0) + (to - (X.lean || 0)) * 0.03;
+    // (as fast on every screen, however many pictures it has)
+    X.lean += (to - X.lean) * (1 - Math.exp(-Math.min(0.1, T - X.eyed) * 1.8));
+    X.eyed = T;
     const a = X.face + 3.3 + 0.05 * Math.sin(T * 0.15) - 0.08 * X.lean,
-      r = (tall ? 60 : 38) - 5 * X.lean,
+      r = 38 + 22 * thin - 5 * X.lean,
       f = [Math.sin(X.face), Math.cos(X.face)];
-    return { eye: [X.x + Math.sin(a) * r, y + 43 - 5 * X.lean, X.z + Math.cos(a) * r], to: [X.x + f[0] * 11, y + 7, X.z + f[1] * 11], fov: 0.76, focus: r }; // prettier-ignore
+    return { eye: [X.x + Math.sin(a) * r, y + 43 + 31 * thin - 5 * X.lean, X.z + Math.cos(a) * r], to: [X.x + f[0] * 11, y + 7, X.z + f[1] * 11], fov: 0.76 + 0.3 * thin, focus: r + 20 * thin }; // prettier-ignore
   };
   return {
     start: h => {

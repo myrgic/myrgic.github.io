@@ -61,7 +61,7 @@ const KEYS = (() => {
       LOCO.on && { name: "How low", sign: "M12 3.500v17M8 7.500l4-4 4 4M8 16.500l4 4 4-4", dial: { name: "of the way down", get: () => LOCO.half, set: v => (LOCO.half = v) } }, // prettier-ignore
       LOCO.on && { name: "Stay put", sign: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2", on: () => LOCO.lock, run: () => (LOCO.lock = !LOCO.lock) }, // prettier-ignore
       LOCO.on && HEADSET.on && { name: "By my head", sign: "M12 4a5 5 0 1 0 .01 0M4 21c1-4.500 4-6 8-6s7 1.500 8 6", on: () => !!H.S.locoHead, run: () => ((H.S.locoHead = H.S.locoHead ? 0 : 1), keep()) }, // prettier-ignore
-      !HEADSET.on && { name: "Moods", sign: "=[data-mood=wave]", more: () => ["wave", "cheer", "dance", "laugh", "flex", "think", "sleep"].map(mood) }, // prettier-ignore
+      !HEADSET.on && !LOCO.on && { name: "Moods", sign: "=[data-mood=wave]", more: () => ["wave", "cheer", "dance", "laugh", "flex", "think", "sleep"].map(mood) }, // prettier-ignore
       { name: "Hold", sign: "M7 11.500V7.300a1.300 1.300 0 0 1 2.600 0V11M9.600 7V5.300a1.300 1.300 0 0 1 2.600 0V11M12.200 6.300a1.300 1.300 0 0 1 2.600 0V11M14.800 8a1.300 1.300 0 0 1 2.600 0v6c0 4-2.200 6.500-5.500 6.500-3 0-4.400-1.500-5.700-4L4 12.800c-.7-1.600 1.300-2.600 2.200-1.200l.8 1.200", more: held }, // prettier-ignore
       !LOCO.on && { name: "Photo", sign: "=#photo", run: () => $("photo").click() },
       HEADSET.on && !LOCO.on && { name: "Mirror", sign: "M12 3.500c4 0 6 3 6 6.500s-2 6.500-6 6.500S6 13.500 6 10s2-6.500 6-6.500M12 16.500v4M8.500 20.500h7M9.500 10.500l3-3.500", run: () => HEADSET.mirror() }, // prettier-ignore

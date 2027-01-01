@@ -34,9 +34,11 @@ const WEAR = (() => {
   };
   // what there is to know of a model once
   const known = name => {
-    if (KNOWN.has(name)) return KNOWN.get(name);
-    const M = monModel(name);
+    const M = monModel(name),
+      was = KNOWN.get(name);
     if (!M) return null;
+    // (somebody who was drawn anew has other bones)
+    if (was && was.M === M) return was;
     const D = M.D,
       R = D.rig,
       I = b3Limbs(name),
@@ -60,6 +62,7 @@ const WEAR = (() => {
       kin[i] = k || (r[1] >= 0 ? kin[r[1]] : "");
     });
     const o = { D, R, I, neck, eye: look, wrists, digits: b3Digits(M), kin, body: monPose(name, { ph: 0, amp: 0, run: 0, t: 36, id: 0, still: 1, yaw: 0, air: 0 }).L[0] }; // prettier-ignore
+    o.M = M;
     KNOWN.set(name, o);
     return o;
   };
@@ -121,7 +124,11 @@ const WEAR = (() => {
     const old = keep["p" + s] && beside(keep["p" + s], u, v);
     if (old) {
       const w = Math.acos(clamp(dot(old, v), -1, 1)),
-        k = w > 1e-4 ? Math.min(w * 0.3, 0.13) / w : 1;
+        // (by the clock: as fast with 72 pictures a second as with 120, and no faster for a mirror that has him drawn twice)
+        now = performance.now() / 1000,
+        dt = clamp(now - (keep["t" + s] ?? now - 0.011), 0, 0.05),
+        k = w > 1e-4 ? Math.min(w * (1 - Math.exp(-dt * 32)), dt * 11.7) / w : 1;
+      keep["t" + s] = now;
       v = beside(add(mul(old, 1 - k), mul(v, k)), u, old);
     }
     keep["p" + s] = v;
