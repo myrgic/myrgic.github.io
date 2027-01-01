@@ -102,6 +102,7 @@ const PICTURE = (() => {
     GRIP.scene(s, out);
     // (whoever is over comes before whatever they hold: an instrument looks for the hands it is in, and finds none otherwise)
     const lines = TOGETHER.scene(s, out);
+    TONGUE.scene(s);
     VOICE.scene(out, s);
     JAM.scene(s, out);
     HELD.scene(s, out);

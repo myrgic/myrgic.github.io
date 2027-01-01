@@ -69,7 +69,7 @@ const TONGUE = (() => {
     for (const o of heard) if (o.b === q.b) o.play.stop();
     const play = SOUND.utter(pcm, MOUTH.RATE, where(q.b));
     if (!play) return;
-    heard.push({ b: q.b, play, goes: q.goes, till: performance.now() / 1000 + play.secs });
+    heard.push({ b: q.b, play, goes: q.goes, lips: pcm.lips, from: performance.now() / 1000, till: performance.now() / 1000 + play.secs }); // prettier-ignore
     q.lasts(play.secs);
   };
   const make = (id, kind, text, who) =>
@@ -87,11 +87,12 @@ const TONGUE = (() => {
   const worker = () => {
     if (W !== null) return W;
     try {
-      const src = `"use strict";const M=(${MOUTH.make.toString()})();onmessage=e=>{const q=e.data;if(q.list)return M.teach(q.list);let o,lead;try{o=q.notes?M[q.kind](q.notes,q.who):M[q.kind](q.text,q.who);if(o.pcm){lead=o.lead;o=o.pcm}}catch(x){o=new Float32Array(0)}postMessage({id:q.id,o,lead},[o.buffer])}`,
+      const src = `"use strict";const M=(${MOUTH.make.toString()})();onmessage=e=>{const q=e.data;if(q.list)return M.teach(q.list);let o,lead;try{o=q.notes?M[q.kind](q.notes,q.who):M[q.kind](q.text,q.who);if(o.pcm){lead=o.lead;o=o.pcm}}catch(x){o=new Float32Array(0)}postMessage({id:q.id,o,lead,lips:o.lips},[o.buffer])}`,
         at = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
       W = new Worker(at);
       URL.revokeObjectURL(at);
       W.onmessage = e => {
+        if (e.data.lips) e.data.o.lips = e.data.lips;
         const s = sung.get(e.data.id);
         if (!s) return came(e.data.id, e.data.o);
         sung.delete(e.data.id);
@@ -139,7 +140,9 @@ const TONGUE = (() => {
       whole = t.replace(/[^\p{L}]/gu, ""),
       // (in brackets it is whispered, and IN CAPITALS it is shouted)
       hush = /^\(.*\)[.!?]?$/s.test(t),
-      shout = !hush && whole.length > 3 && /\p{Lu}/u.test(whole) && whole === whole.toUpperCase();
+      // (Bobobson writes like that and means nothing by it: whoever lives here shouts with a ! and not without)
+      loud = b === A.st.me || b.held || TOGETHER.isPerson(b) || /!/.test(t),
+      shout = !hush && loud && whole.length > 3 && /\p{Lu}/u.test(whole) && whole === whole.toUpperCase();
     const w0 = of(b),
       who = hush ? { ...w0, air: 1, speed: (w0.speed || 1) * 0.94 } : shout ? { ...w0, f0: (w0.f0 || 128) * 1.26, range: (w0.range || 1) * 1.4, breath: 0.02, rough: (w0.rough || 0) + 0.02 } : w0; // prettier-ignore
     b.loud = hush ? 0.55 : shout ? 1.5 : 1;
@@ -187,6 +190,23 @@ const TONGUE = (() => {
       else o.play.at(where(o.b));
     }
   };
+  // mouths open as what is said has it, and a head goes with it a little
+  const LOOK = ["", "mumble", "talk", "wow"];
+  const scene = s => {
+    const now = performance.now() / 1000;
+    for (const o of heard) {
+      if (!o.lips || o.play.over || !HD_MONS[o.b.name]) continue;
+      const m = s.mons.find(q => q.who === o.b.id && q.name === o.b.name),
+        l = o.lips[Math.floor((now - o.from) * 20)] || 0;
+      if (!m || !m.pose || m.pose.look === "sleep") continue;
+      if (l) m.pose = Object.assign({}, m.pose, { look: LOOK[l] });
+      const I = b3Limbs(o.b.name);
+      o.up = (o.up || 0) + ((l > 1 ? 0.22 : 0) - (o.up || 0)) * 0.35;
+      if (I.head < 0 || !m.pose.L || o.up < 0.01) continue;
+      m.pose = Object.assign({}, m.pose, { L: m.pose.L.slice() });
+      for (const j of [I.head, ...I.kids[I.head]]) m.pose.L[j] = Object.assign({}, m.pose.L[j], { o: [m.pose.L[j].o[0], m.pose.L[j].o[1] + o.up, m.pose.L[j].o[2]] }); // prettier-ignore
+    }
+  };
   return {
     KINDS,
     VOICES,
@@ -217,6 +237,7 @@ const TONGUE = (() => {
     say,
     song,
     tick,
+    scene,
     get state() {
       return { heard, asked, how: how(), worker: W };
     },

@@ -48,7 +48,7 @@ const MOUTH = (function make() {
     SH: { f: [320, 1900, 2700], v: 0, hiss: [2300, 6000, 0.36], ms: 110 },
     ZH: { f: [300, 1900, 2700], v: 0.3, hiss: [2300, 6000, 0.2], ms: 75 }, // prettier-ignore
     F: { f: [340, 1100, 2200], v: 0, hiss: [900, 9000, 0.13], ms: 95 },
-    V: { f: [300, 1100, 2200], v: 0.28, hiss: [1200, 9000, 0.05], ms: 60 },
+    V: { f: [300, 1100, 2200], v: 0.2, hiss: [1200, 9000, 0.1], ms: 80 },
     TH: { f: [340, 1350, 2600], v: 0, hiss: [2600, 9500, 0.055], ms: 88 },
     DH: { f: [300, 1350, 2600], v: 0.18, hiss: [1600, 9500, 0.09], ms: 50 },
     HH: { f: null, v: 0, a: 0.5, ms: 90 }, // prettier-ignore
@@ -71,10 +71,10 @@ const MOUTH = (function make() {
     out: 55,
     box: -4,
     edge: 4,
-    top: 8,
-    sheen: 0.05,
-    hiss: 2.6,
-    air: 1.6,
+    top: 5,
+    sheen: 0.012,
+    hiss: 1.7,
+    air: 1.2,
     hums: 1.6,
   };
   // and the other way round: how much of what comes next is in a vowel by its end
@@ -486,7 +486,7 @@ const MOUTH = (function make() {
         return;
       }
       const f = own || next;
-      put(s.ms * s.k, t => ({ f, v: s.trill ? s.v * (0.55 + 0.45 * Math.cos(t * 2 * Math.PI * 2)) : s.v, a: s.a || 0, hiss: s.hiss, nose: s.nose })); // prettier-ignore
+      put(s.ms * s.k, t => ({ f, v: s.trill ? s.v * (0.55 + 0.45 * Math.cos(t * 2 * Math.PI * 2)) : s.v, a: s.a || 0, hiss: s.hiss && [s.hiss[0], s.hiss[1], s.hiss[2] * (0.5 + 0.6 * Math.sin(Math.PI * clamp(t * 1.06, 0, 1)))], nose: s.nose })); // prettier-ignore
       was = f;
       M.to = F.length;
     });
@@ -572,7 +572,7 @@ const MOUTH = (function make() {
       LO = F[0].loud === undefined ? null : smooth(i => (F[i].loud === undefined ? 1 : F[i].loud), 2),
       // (the nose opens and shuts at once)
       NM = smooth(i => (F[i].nose ? 1 : 0), 1),
-      HI = smooth(i => (F[i].hiss ? F[i].hiss[2] : 0), 1),
+      HI = smooth(i => (F[i].hiss ? F[i].hiss[2] : 0), F[0].loud === undefined ? 3 : 2),
       out = new Float32Array(Math.round(N * STEP)),
       R = [0, 1, 2, 3, 4].map(resonance),
       nose = resonance(),
@@ -656,12 +656,25 @@ const MOUTH = (function make() {
     for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * by);
     return out;
   };
+  // what is seen of it, twenty times a second: 0 shut, 1 a little open, 2 open, 3 round. It goes along with the sound, as `lips`
+  // (between two syllables it only closes, and doesn't go back to whatever face they had)
+  const lips = F => lips1(F).map((x, i, L) => x || (L[i - 1] && (L[i + 1] || L[i + 2]) ? 1 : 0));
+  const lips1 = F =>
+    Uint8Array.from({ length: Math.ceil(F.length / 10) }, (_, i) => {
+      let open = 0,
+        n = 0,
+        f2 = 0;
+      for (const q of F.slice(i * 10, i * 10 + 10)) if (q.v > 0.5) ((open += q.f[0]), (f2 += q.f[1]), n++);
+      if (n < 4) return F[i * 10].hiss ? 1 : 0;
+      return f2 / n < 1130 && open / n < 640 ? 3 : open / n > 500 ? 2 : 1;
+    });
   const words = (text, who) => {
     const c = Object.assign({}, USUAL, who),
       F = moves(phones(text), c);
     // (whispered: what the voice does, air does)
+    const seen = lips(F);
     if (c.air) for (const q of F) ((q.a = Math.max(q.a, q.v * 0.62)), (q.v = 0));
-    return render(F, c);
+    return Object.assign(render(F, c), { lips: seen });
   };
   // a voice that came in a file, over the line or off a slider: what is in it, within what can be heard, and nothing else. Null if it is none
   const clean = q => {
@@ -706,7 +719,8 @@ const MOUTH = (function make() {
       }
       if (p.length) W.push({ w: "", p, weak: false });
     }
-    return render(moves(W, c), c);
+    const F = moves(W, c);
+    return Object.assign(render(F, c), { lips: lips(F) });
   };
   // ---- singing
   // A word cut up as it is sung, "drunk-en": its sounds shared out among the pieces, a vowel to each, and what stands between two vowels goes with the second as far as one can begin a word with it
@@ -942,7 +956,7 @@ const MOUTH = (function make() {
       if (q.p !== undefined) hz = (c.f0 * 2 ** (q.p / 12)) / c.size;
       if (q.v && hz * 1.04 > q.f[0]) q.f = [hz * 1.04, Math.max(q.f[1], hz * 1.9), Math.max(q.f[2], hz * 2.7)];
     }
-    return { pcm: evened(render(F, c, tuned ? 1 : 4)), lead };
+    return { pcm: Object.assign(evened(render(F, c, tuned ? 1 : 4)), { lips: lips(F) }), lead };
   };
   // one sound as loud as the next, nearly: what is quiet for some tenths of a second comes up, and what is loud down a little
   const evened = o => {
