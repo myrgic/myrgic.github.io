@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "616e005"
+  "commit": "9681d58"
  },
  "files": [
   {
@@ -1421,8 +1421,8 @@
   {
    "path": "scripts/keys.js",
    "mediaType": "text/javascript",
-   "bytes": 18020,
-   "sha256": "81fe58ebc3f82e3a329582d934bde32ae81585e9a0f340d62b8f28f89e9b5cb2",
+   "bytes": 17863,
+   "sha256": "1e2ca93ebc4f4c80019c2e56e0da9abef120380d86b64f748f2483014cace5ba",
    "annotations": {
     "order": 289
    }
@@ -1880,8 +1880,8 @@
   {
    "path": "scripts/photo.js",
    "mediaType": "text/javascript",
-   "bytes": 29523,
-   "sha256": "0a66dedfd62687d318fc9b056ca59adb9829471fe0e879a17d72d707a3d8d870",
+   "bytes": 29929,
+   "sha256": "55c566869852945367bff37e7e6094ce2f6f94aa63f98fa03c7cf694298f0868",
    "annotations": {
     "order": 232
    }

@@ -303,6 +303,8 @@ const PHOTO = (() => {
     // round to oneself and back, as on any camera one holds; and the rest of it behind one button
     X.flip = b("side", "Turn it round, or put it on a stand", () => turns(Z.mode + 1), line("M4.500 11a7.500 7.500 0 0 1 13-4.500L20 9M20 4.500V9h-4.500M19.500 13a7.500 7.500 0 0 1-13 4.500L4 15M4 19.500V15h4.500")); // prettier-ignore
     X.more = b("side", "Settings", () => ((open = !open || !!tab), (tab = ""), shows()), line("M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5")); // prettier-ignore
+    // (which button of a controller that is: page.html writes it there)
+    for (const [e, k] of [[X.fire, "a"], [X.flip, "n"], [X.more, "w"]]) e.dataset.pad = k; // prettier-ignore
     X.spy = el("div", "spy");
     X.spy.hidden = true;
     X.spy.setAttribute("role", "status");
@@ -700,7 +702,10 @@ const PHOTO = (() => {
       } else if ((k === "left" || k === "right") && tab) {
         sets(tab, Z[tab] + (k === "left" ? -1 : 1));
         X.tray.children[Z[tab]].scrollIntoView({ inline: "center", block: "nearest" });
-      } else return false;
+        // (the two other buttons: round to oneself and onto the stand, and what can be set. Neither could be got at with a controller)
+      } else if (k === "n") turns(Z.mode + 1);
+      else if (k === "w") X.more.click();
+      else return false;
       return true;
     },
   };

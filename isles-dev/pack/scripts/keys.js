@@ -89,8 +89,6 @@ const KEYS = (() => {
       if (k === "a") return ["KeyE"];
       if (k === "b") return ["Escape"];
       if (PHOTO.on && PHOTO.pad(k)) return ["None"];
-      // (the two others: the next pose, the next colour)
-      if (PHOTO.on && (k === "y" || k === "x" || k === "n")) return [k === "y" ? "KeyF" : "KeyR"];
       if (way && !PHOTO.on) return way;
       return ["None"];
     }
