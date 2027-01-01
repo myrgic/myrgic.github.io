@@ -1,7 +1,7 @@
 // The isles as a picture on the wall: ?wallpaper in the address. Nothing lies over it, no key plays, nothing is heard, and the round of the picture (tour.js) goes on at half its pace for as long as the page is open, at the hour it is outside. It goes on by itself for days: it keeps the screen on, every few hours it begins afresh between two shots, and so it does if the picture is lost.
 //   ?wallpaper             in any browser. Enter, the right arrow or a click: the next shot. F or a double click: the whole screen
 //   ?wallpaper&numbers     how many pictures a second, and what draws them, in the corner
-//   ?tv                    the same on a television: page.html has the little page round it that keeps it going (television.js puts it there)
+//   ?tv=live               the same on a television (?tv is a film): page.html has the little page round it that keeps it going (television.js puts it there)
 // Whatever happens here is kept nowhere: area/benchmark.js gives the page a copy of the isles in this browser, or new ones, and `keep` in isles.js does nothing.
 // For isles.js: WALLPAPER.on; .start(h) in place of the title; .tick(dt); .may() whether the round may have the lens just now.
 "use strict";

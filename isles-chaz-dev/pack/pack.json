@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "44fa3e0"
+  "commit": "0d2b762"
  },
  "files": [
   {
@@ -138,6 +138,13 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-27-better-map/better-map.webp",
+   "mediaType": "image/webp",
+   "bytes": 18892,
+   "sha256": "569b8d4128ba59cd654d2aa0bfd335b4d5443b4acdc93a45da0a59634f98defc",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-30-a-hat-on-your-drawing/a-hat-on-your-drawing.webp",
    "mediaType": "image/webp",
    "bytes": 61152,
@@ -233,20 +240,6 @@
    "mediaType": "image/webp",
    "bytes": 27936,
    "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-your-own-sound-system/your-own-sound-system-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 33696,
-   "sha256": "ac21fa2fed8e9b6c5b46ceabb218b592ec0d133be5609b67ab3b8d220729a239",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-your-own-sound-system/your-own-sound-system.webp",
-   "mediaType": "image/webp",
-   "bytes": 46098,
-   "sha256": "be78f7799bc34989d1f37fb20d4b736624bd2483dfc7c9fc5c671e2541029193",
    "annotations": {}
   },
   {
@@ -450,6 +443,20 @@
    "mediaType": "image/webp",
    "bytes": 140982,
    "sha256": "70088c0115399ee68abafe26b3a4eb2337a23b75de01d5c383805e7159c8c4e7",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-the-isles-on-a-tv/hearth-at-night.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 1723614,
+   "sha256": "64f1987adbdaa6a060457c021248c8f9f55d513db7a34b6c20e37e19a0b45d2f",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-the-isles-on-a-tv/hearth-at-night.webp",
+   "mediaType": "image/webp",
+   "bytes": 62694,
+   "sha256": "1a4a325ad7014d9e7a11c83eda2cd07875940af3fc81c9203e22c12965fb799b",
    "annotations": {}
   },
   {
@@ -2444,8 +2451,8 @@
   {
    "path": "scripts/television.js",
    "mediaType": "text/javascript",
-   "bytes": 3887,
-   "sha256": "8cb0449553784f0b137f9dde963c63bf61a955466cf79f41aa174c72e24e2b11",
+   "bytes": 3807,
+   "sha256": "ba3948bb494f2f1f923c3ef382eb3b8e1693ee874f31621785880cde37f92909",
    "annotations": {
     "order": 262
    }
@@ -2606,8 +2613,8 @@
   {
    "path": "scripts/wallpaper.js",
    "mediaType": "text/javascript",
-   "bytes": 6130,
-   "sha256": "b1d645b4b67627902bc4887d774513ec724a6aa015063217da8bdaf4f4c28d9c",
+   "bytes": 6146,
+   "sha256": "c9946e9cca0328628700371b87e12e52e6b04ef87e2114ff4894d9a2de7c4969",
    "annotations": {
     "order": 261
    }
@@ -2873,8 +2880,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 129328,
-   "sha256": "5f7455483a0a1ee6a4f6fa26e42c331bdcf00dd16a8c5d64efd79a4643884926",
+   "bytes": 129917,
+   "sha256": "31f856ed3a66fdd173c2fb5e867c7e27f36bdad1b7dad2f366680e68330050a0",
    "annotations": {}
   },
   {
