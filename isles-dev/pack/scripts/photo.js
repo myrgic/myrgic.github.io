@@ -363,6 +363,7 @@ const PHOTO = (() => {
       m = st.me;
     X.u = 0;
     X.off = [0, 0];
+    X.seek = Z.mode === 2;
     st.zoom = 1;
     st.pitch = Z.mode ? 0.16 : LEVEL;
     // (whoever sits or lies stays as they are, and the camera stands before them)
@@ -606,12 +607,26 @@ const PHOTO = (() => {
             Math.tan(0.3)) /
           Math.tan(fov / 2),
         to = [q[0] + X.off[0], q[1] + h * 0.56, q[2] + X.off[1]],
-        eye = [
-          to[0] + Math.sin(st.yaw) * Math.cos(st.pitch) * d,
-          to[1] + Math.sin(st.pitch) * d,
-          to[2] + Math.cos(st.yaw) * Math.cos(st.pitch) * d,
-        ];
-      eye[1] = Math.max(eye[1], A.high(eye[0], eye[2]) + 1.6);
+        from = (yaw, k = 1) => {
+          const e = [
+            to[0] + Math.sin(yaw) * Math.cos(st.pitch) * d * k,
+            to[1] + Math.sin(st.pitch) * d * k,
+            to[2] + Math.cos(yaw) * Math.cos(st.pitch) * d * k,
+          ];
+          e[1] = Math.max(e[1], A.high(e[0], e[2]) + 1.6);
+          return e;
+        };
+      // (it was put down behind a bush, on a phone above all, where it stands a long way off: so it goes round as far as it has to for one to be seen, in a wood nearer as well, and where there is no such place it stays)
+      if (X.seek) {
+        X.seek = false;
+        const but = [m, ...X.L],
+          S = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2],
+          [s, n] = [...S.map(s => [s, 1]), ...S.map(s => [s, 0.65])].find(([s, n]) => MOMENTS.clear(from(st.yaw + s, n), to, but)) || [0, 1]; // prettier-ignore
+        st.zoom *= n;
+        st.yaw += s;
+        if (s && !LOCO.on) m.look = st.yaw;
+      }
+      const eye = from(st.yaw);
       const k = X.u * X.u * (3 - 2 * X.u);
       X.cam.eye = mix(X.cam.eye, eye, X.u < 1 ? k : 0.3);
       X.cam.to = mix(X.cam.to, to, X.u < 1 ? k : 0.3);

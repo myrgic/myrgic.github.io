@@ -38,6 +38,14 @@ const MOMENTS = (() => {
           return false;
       // (no leaves before the lens)
       for (const [x, z] of H.isles.trees) if (Math.hypot(e[0] - x, e[2] - z) < 11 || near(x, z, 6)) return false;
+      // (and no crown or bush on the way: how high whatever grows there is, in squares of 4.5)
+      if (A.st.foot && A.st.foot.top)
+        for (let t = 0; t < 0.85; t += Math.min(0.2, 4 / l))
+          if (
+            A.st.foot.top.get(Math.round((e[0] + d[0] * t) / 4.5), Math.round((e[2] + d[2] * t) / 4.5)) >
+            e[1] + d[1] * t + 2
+          )
+            return false;
       for (const [x, z, r] of H.hulls()) if (near(x, z, r)) return false;
       // (nor anybody who stands about)
       for (const b of A.st.herd) if (!but.includes(b) && !b.deck && near(b.x, b.z, b.size * 0.3 + 2.5)) return false;
@@ -187,6 +195,8 @@ const MOMENTS = (() => {
     return L.shotSide ? make(L.shotSide) : null;
   };
   return {
+    // (e, to, but): is there nothing in between, and room for a camera at e? but: bodies that don't count
+    clear,
     start: h => {
       H = h;
       A = h.api;

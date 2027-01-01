@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "b035581"
+  "commit": "0cdbac2"
  },
  "files": [
   {
@@ -1718,8 +1718,8 @@
   {
    "path": "scripts/moments.js",
    "mediaType": "text/javascript",
-   "bytes": 14376,
-   "sha256": "1f8d6cd18042f9a4b04184311992402b81bfd02e765ebd3fdb063a0e2f2f8b47",
+   "bytes": 14880,
+   "sha256": "33b09a433078b9e1affd9ca2b3c057db0f572cebf4eb1a0de5d5cc10bb9bbe8b",
    "annotations": {
     "order": 249
    }
@@ -1880,8 +1880,8 @@
   {
    "path": "scripts/photo.js",
    "mediaType": "text/javascript",
-   "bytes": 28767,
-   "sha256": "a1435f2e74307bc4669be07517f70a9efed5a82c3af8a4bbf26ef44d62bd8dec",
+   "bytes": 29523,
+   "sha256": "0a66dedfd62687d318fc9b056ca59adb9829471fe0e879a17d72d707a3d8d870",
    "annotations": {
     "order": 232
    }
