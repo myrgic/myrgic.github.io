@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "9681d58"
+  "commit": "571ae75"
  },
  "files": [
   {
@@ -1421,8 +1421,8 @@
   {
    "path": "scripts/keys.js",
    "mediaType": "text/javascript",
-   "bytes": 17863,
-   "sha256": "1e2ca93ebc4f4c80019c2e56e0da9abef120380d86b64f748f2483014cace5ba",
+   "bytes": 18169,
+   "sha256": "6c94c9ae018827f815118c890b373919f1fb3114882267329961f39941eb5ba3",
    "annotations": {
     "order": 289
    }
@@ -2015,8 +2015,8 @@
   {
    "path": "scripts/regatta.js",
    "mediaType": "text/javascript",
-   "bytes": 21445,
-   "sha256": "5618bfea5f228da952797e29e1ebfb9c822240fdc19816dfbd605355734d73a0",
+   "bytes": 21465,
+   "sha256": "66653d3cb867b97fafa26bf52a2c398b080e4b25a94f914b40e70f9e678b01a1",
    "annotations": {
     "order": 140
    }

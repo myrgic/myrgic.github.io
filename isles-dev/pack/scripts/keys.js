@@ -94,6 +94,8 @@ const KEYS = (() => {
     }
     if (REGATTA.on) return k === "plus" ? ["Escape"] : null;
     if (!$("gh").hidden) return k === "n" ? ["KeyR"] : null;
+    // (with an eye to a telescope there is nothing else to go back from)
+    if (k === "b" && USES.on && USES.state.how === "scope") return (USES.up(), ["None"]);
     if (FOLDS.pad(k)) return ["None"];
     const there = id => !$(id).hidden && !!$(id).offsetParent;
     if (k === "r3" || k === "l3") return (RADIAL.open(wheel), ["None"]);
@@ -105,6 +107,8 @@ const KEYS = (() => {
       if (k === jump) return ["Space"];
       if (k === "b" || k === "n") {
         if (LOCO.on && !LOCO.up) LOCO.take("");
+        // (a hammock, a swing: whoever has jumped off one comes down first)
+        else if (USES.on) USES.state.how !== "air" && USES.up();
         else if (seated()) $("getup").click();
         else if (/^(sit|sleep|dance|flex|think)/.test(A.st.me.act || "")) A.strike(A.st.me, "");
         return ["None"];
