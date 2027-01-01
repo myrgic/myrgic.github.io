@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "b631716"
+  "commit": "be2248d"
  },
  "files": [
   {
@@ -174,17 +174,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-storm-round/storm-round.webp",
+   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
    "mediaType": "image/webp",
-   "bytes": 24446,
-   "sha256": "801e9e5a8d9626c4ce674d6e9607f973b75e70a57df4245e8489838d546ebdce",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-a-hat-on-your-drawing/a-hat-on-your-drawing.webp",
-   "mediaType": "image/webp",
-   "bytes": 61152,
-   "sha256": "2fd6aadb131311b95fd3810153db09630cdacb4fa902adf2bfcaed6cdada28d2",
+   "bytes": 13888,
+   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
    "annotations": {}
   },
   {
@@ -192,20 +185,6 @@
    "mediaType": "image/webp",
    "bytes": 45976,
    "sha256": "a2683262457d540757a946ee5c13026952eece8f8e032d97b3e8585a8e9c4452",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-dry-decks/dry-decks.webp",
-   "mediaType": "image/webp",
-   "bytes": 62304,
-   "sha256": "78838a938bf70f5bca5465770f17278e6b56a9540e574724abe87f4ec9845b56",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-hands-that-do-it/hands-that-do-it.webp",
-   "mediaType": "image/webp",
-   "bytes": 67526,
-   "sha256": "a5fdd8d3860c77727c3dfcfd26bd59324637afd1db9660a5b9e8df091581346e",
    "annotations": {}
   },
   {
@@ -230,87 +209,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-31-new-buttons-for-controllers/new-buttons-for-controllers.webp",
-   "mediaType": "image/webp",
-   "bytes": 101454,
-   "sha256": "71a920900e19d227fabe3133cb6a2f405d9d0aed3f73cbab77817bc9075c15dc",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-31-one-tag-too-many/one-tag-too-many.webp",
    "mediaType": "image/webp",
    "bytes": 56706,
    "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-rivet-is-back/rivet-is-back.webp",
-   "mediaType": "image/webp",
-   "bytes": 74144,
-   "sha256": "966f1864f1326de2758c086d24aedd36dc9773f642377eb1fd2da4fc764a6488",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-settings-in-six-tabs-and-h-for-help/settings-in-six-tabs-and-h-for-help-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 30502,
-   "sha256": "6cc9b26994dc6084a0649221ecc4bd3c98a79f601952e487f75f39c278112137",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-settings-in-six-tabs-and-h-for-help/settings-in-six-tabs-and-h-for-help.webp",
-   "mediaType": "image/webp",
-   "bytes": 30542,
-   "sha256": "a1a56cf006f58a2d03e3bd9a0841d2c862e9a43ee9689eefbe1a03d518b0bb0e",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-show-of-hands/show-of-hands.webp",
-   "mediaType": "image/webp",
-   "bytes": 97674,
-   "sha256": "5debe09aacd5c12c52cd123284044fb1288bd105c6b6e64feba1d85a99731ac9",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-sit-where-you-like/sit-where-you-like.webp",
-   "mediaType": "image/webp",
-   "bytes": 51370,
-   "sha256": "cfaf0cab29953be417ffd4c99e89ef93761889022e989127b7f364a6df96a00c",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-something-under-loose-end/something-under-loose-end.webp",
-   "mediaType": "image/webp",
-   "bytes": 95630,
-   "sha256": "58fc5e04bf9c0caf256706586ec7347a2f623407f44a39bd121e636cca1b37a6",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-the-isles-on-your-wall/the-isles-on-your-wall-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 66300,
-   "sha256": "498792fd6b271ba11d14753b08ec20b9b35688a7dc43a2382bce5948abf647a7",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-the-isles-on-your-wall/the-isles-on-your-wall.webp",
-   "mediaType": "image/webp",
-   "bytes": 88970,
-   "sha256": "40a4746765c92429bc69cd00af2adbe1940e308a6af58e6f51c2db2085133207",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-the-newspaper-has-a-front-page/the-newspaper-has-a-front-page-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 25218,
-   "sha256": "f5aa7cced0b6bf997e080858f0a1d93fc21db6feb148cfbb69b805384222ec44",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-the-newspaper-has-a-front-page/the-newspaper-has-a-front-page.webp",
-   "mediaType": "image/webp",
-   "bytes": 103766,
-   "sha256": "53a3dafe082f6a49fb6e5fc89d6c7d3cc3de58e4c2830578c6f92fc7ba6b073f",
    "annotations": {}
   },
   {
@@ -321,17 +223,17 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-31-who-chose-that-move/who-chose-that-move-2.webp",
-   "mediaType": "image/webp",
-   "bytes": 70596,
-   "sha256": "b742905ca0d5a904cfc315f87715a69708f3d681c2171b1b1fcf609f91512d34",
+   "path": "news/2027-01-01-a-band-of-your-own/a-band-of-your-own.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 1349437,
+   "sha256": "128f94449fc14ba06432f495730daf5c72b4d60420c643dd08ca9de3d024f6a8",
    "annotations": {}
   },
   {
-   "path": "news/2026-12-31-who-chose-that-move/who-chose-that-move.webp",
+   "path": "news/2027-01-01-a-band-of-your-own/a-band-of-your-own.webp",
    "mediaType": "image/webp",
-   "bytes": 36976,
-   "sha256": "2b30e68e60c7834bd449dc2835d65d397caeb41acd11233e09598c42a25a8792",
+   "bytes": 30276,
+   "sha256": "3970c0733f77e1705bfdf841a8ab80eea9640ffd11a8d7fc6b499aff4c3ac422",
    "annotations": {}
   },
   {
@@ -374,27 +276,6 @@
    "mediaType": "image/webp",
    "bytes": 28474,
    "sha256": "d3b6408962bd4aeea6ff876d2b3b2f815ec3d93919a842764a564b47aee79125",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-happy-2027/happy-2027-before.webp",
-   "mediaType": "image/webp",
-   "bytes": 70650,
-   "sha256": "59570511255112c189d82ca6008227063b48324112469eaf6cec50a0f79d1565",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-happy-2027/happy-2027-shore.webp",
-   "mediaType": "image/webp",
-   "bytes": 91778,
-   "sha256": "cd29be1dbe6d262e1f3fd93c066a7d755c6822cf965344bb6b590b6e82a1f5d4",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-happy-2027/happy-2027.webp",
-   "mediaType": "image/webp",
-   "bytes": 140982,
-   "sha256": "70088c0115399ee68abafe26b3a4eb2337a23b75de01d5c383805e7159c8c4e7",
    "annotations": {}
   },
   {
@@ -3114,8 +2995,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 132395,
-   "sha256": "35c1cc72a06c1eb486fa8e07e2bc236b2c8cbac70323df4506ed58a32b05cf4d",
+   "bytes": 130085,
+   "sha256": "447802dfd64dbdc4baf13230d5c797b48f19b45ce7169785fffd34a7ad60b1b9",
    "annotations": {}
   },
   {
