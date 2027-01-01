@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "e756bff"
+  "commit": "2ea873d"
  },
  "files": [
   {
@@ -1658,8 +1658,8 @@
   {
    "path": "scripts/mouth.js",
    "mediaType": "text/javascript",
-   "bytes": 52531,
-   "sha256": "2346284578caecdf357ad7de988edf2982be165ed9d5753d6e251708ff4ced9d",
+   "bytes": 53486,
+   "sha256": "dc3946ae96a07a6f1bc4e0642c2bae007837198dbe6e72bb312f02f3860a1d04",
    "annotations": {
     "order": 134
    }

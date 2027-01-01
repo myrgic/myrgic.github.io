@@ -42,7 +42,7 @@ const MOUTH = (function make() {
     L: { f: [340, 1050, 2850], v: 0.55, ms: 65 }, // prettier-ignore
     M: { f: [260, 950, 2200], v: 0.42, ms: 70, nose: 1 },
     N: { f: [260, 1650, 2600], v: 0.42, ms: 65, nose: 1 },
-    NG: { f: [260, 2050, 2800], v: 0.42, ms: 75, nose: 1 }, // prettier-ignore
+    NG: { f: [260, 2300, 2650], v: 0.42, ms: 75, nose: 1 }, // prettier-ignore
     S: { f: [320, 1700, 2600], v: 0, hiss: [4600, 8800, 0.34], ms: 105 },
     Z: { f: [300, 1700, 2600], v: 0.3, hiss: [4600, 8800, 0.2], ms: 80 },
     SH: { f: [320, 1900, 2700], v: 0, hiss: [2300, 6000, 0.36], ms: 110 },
@@ -61,7 +61,7 @@ const MOUTH = (function make() {
     CH: { f: [320, 1850, 2700], stop: 50, burst: [2300, 6000, 0.4], open: 65 },
     JH: { f: [260, 1850, 2700], stop: 45, burst: [2300, 6000, 0.28], open: 45, bar: 0.14 }, // prettier-ignore
   };
-  // how all of them go together: glide, how many steps of five thousandths of a second either way the mouth takes to get somewhere (on the whole, and for how loud the cords are); hum, hush: what the nose gives of an M, and what it takes from the mouth; unroll, out: an R, a W and a Y have no end, and a B is told from a D by how the vowel leaves it: how much of what was before is still in a vowel as it begins (and by which sound: ROLL), and for how many thousandths of a second; hiss, air, hums: how loud all that hisses is, all breath, and all M and N, beside the vowels; touch: how long the tongue lies on the teeth before a word with a "th" in front, pop: and how it comes away
+  // how all of them go together: glide, how many steps of five thousandths of a second either way the mouth takes to get somewhere (on the whole, and for how loud the cords are); hum, hush: what the nose gives of an M, and what it takes from the mouth; unroll, out: an R, a W and a Y have no end, and a B is told from a D by how the vowel leaves it: how much of what was before is still in a vowel as it begins (and by which sound: ROLL), and for how many thousandths of a second; box, edge, top: what is taken out at 600 hertz and put in at 2600 and 4200, in decibels, for a throat is no row of five bells; sheen: the breath that is in every vowel, far up; hiss, air, hums: how loud all that hisses is, all breath, and all M and N, beside the vowels; touch: how long the tongue lies on the teeth before a word with a "th" in front, pop: and how it comes away
   const WAY = {
     glide: 4,
     cords: 2,
@@ -71,10 +71,16 @@ const MOUTH = (function make() {
     pop: 0.14,
     unroll: 0.55,
     out: 55,
+    box: -4,
+    edge: 4,
+    top: 8,
+    sheen: 0.05,
     hiss: 2.6,
     air: 1.6,
     hums: 1.6,
   };
+  // and the other way round: how much of what comes next is in a vowel by its end
+  const AHEAD = { NG: 0.8 };
   const ROLL = { R: 1, RR: 0.7, W: 0.9, Y: 0.8, B: 0.7, D: 0.7, G: 0.7, M: 0.4, N: 0.4, P: 0.2, T: 0.2, K: 0.2 };
   // ---- where somebody is from: other vowels; r: an R is said though no vowel follows; flap: a T between two vowels is a soft D; bath: "can't" and "last" have the long a
   const FROM = {
@@ -443,13 +449,16 @@ const MOUTH = (function make() {
       if (s.rest) return put(s.ms, () => ({ f: was, v: 0, a: 0 }));
       if (M.from < 0) M.from = t0;
       if (s.vowel) {
-        const roll = i && ROLL[S[i - 1].n];
+        const roll = i && ROLL[S[i - 1].n],
+          ahead = S[i + 1] && S[i + 1].f && AHEAD[S[i + 1].n];
         // (one that turns into another goes late and quickly if it is short, and takes its time if it is long)
         put(s.ms, t => {
           const q = s.turns ? clamp((t - 0.22) / 0.62, 0, 1) : t;
           const f = s.a.map((x, j) => x + (s.b[j] - x) * q),
             r = roll ? WAY.unroll * clamp(1 - (t * s.ms) / (WAY.out * roll), 0, 1) ** 1.3 : 0;
-          return { f: r ? f.map((x, j) => x + (was[j] - x) * r) : f, v: s.v, a: c.breath * (s.final ? 1 + t : 1) };
+          const e = ahead ? ahead * clamp(1 - ((1 - t) * s.ms) / 60, 0, 1) : 0,
+            f2 = e ? f.map((x, j) => x + (S[i + 1].f[j] - x) * e) : f;
+          return { f: r ? f2.map((x, j) => x + (was[j] - x) * r) : f2, v: s.v, a: c.breath * (s.final ? 1 + t : 1) };
         });
         was = s.b;
         M.L.push({ a: t0, b: F.length, s });
@@ -574,6 +583,12 @@ const MOUTH = (function make() {
       out = new Float32Array(Math.round(N * STEP)),
       R = [0, 1, 2, 3, 4].map(resonance),
       nose = resonance(),
+      tone = [
+        filter("peak", 600 * c.size, 0.8, WAY.box),
+        filter("peak", 2600 * c.size, 0.9, WAY.edge),
+        filter("peak", 4200 * Math.sqrt(c.size), 0.8, WAY.top),
+      ],
+      fine = filter("high", 3800, 0.7),
       B = [filter("band", 3000, 1), filter("band", 3000, 1)],
       z = c.size,
       tail = [];
@@ -627,6 +642,9 @@ const MOUTH = (function make() {
         hum = nose.run(x);
       for (const r of R) x = r.run(x);
       if (n1 > 0.001) x = (x * (1 - WAY.hush * n1) + hum * WAY.hum * n1) * (1 + (WAY.hums - 1) * n1);
+      for (const f of tone) x = f.run(x);
+      // (it comes and goes with the cords)
+      x += fine.run(rnd()) * L(AV) * WAY.sheen * (turn < 0.62 ? 1 : 0.35);
       const y = x * 1.1 + B[1].run(B[0].run(rnd())) * L(HI) * 2.2 * WAY.hiss;
       hy = 0.985 * (hy + y - hx);
       hx = y;
