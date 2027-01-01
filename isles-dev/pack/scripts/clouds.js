@@ -120,7 +120,8 @@ const CLOUDS = (() => {
       wet = damp(t),
       // (what there is of everything: before a shower it gathers and climbs, after one it is torn up and there is blue between)
       much = 0.16 + 0.62 * wet + 0.34 * brew + 0.35 * cloud - 0.16 * gone + WATERS.now.clouds,
-      lean = 0.12 + 0.35 * brew + 0.5 * cloud;
+      // (the wind takes the top of them along. A little: it goes by how high up, so at a half or more a tall one lies on its side)
+      lean = 0.1 + 0.08 * brew + 0.07 * cloud;
     for (let n = 0; n < L.length; n++) {
       const [x0, z0, w0, soon, long, from, always] = L[n],
         // which one it is that lives there now, and how far on it is
@@ -180,7 +181,7 @@ const CLOUDS = (() => {
         form,
         clamp(0.42 * brew + 0.45 * cloud + 0.62 * ring + 0.7 * close + WATERS.now.dirty),
         clamp(torn + 0.4 * gone + (1 - there) * 0.5),
-        lean + 0.6 * ring,
+        lean + 0.1 * ring,
       ]);
     }
     // One stands over every island while the sun warms the land, a little down the wind: that is how sailors have found islands for as long as there were any

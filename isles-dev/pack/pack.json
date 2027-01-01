@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "808a36d"
+  "commit": "cf45359"
  },
  "files": [
   {
@@ -722,8 +722,8 @@
   {
    "path": "scripts/clouds.js",
    "mediaType": "text/javascript",
-   "bytes": 13270,
-   "sha256": "8c6e1a4295715bd9c16439f08625fea5e2276e11dd22c147d233bb948510189c",
+   "bytes": 13402,
+   "sha256": "359aa2805d0b572a588582b6650119ca160bb1fa20e5247f5a4530551379b8d3",
    "annotations": {
     "order": 164
    }
@@ -1262,8 +1262,8 @@
   {
    "path": "scripts/icons.js",
    "mediaType": "text/javascript",
-   "bytes": 3905,
-   "sha256": "ed32c1242cef3fd5fb8f85f88adb9010d7fcc74ff87183deddd19ea83474f5be",
+   "bytes": 5324,
+   "sha256": "db2e34f373707ee882acbeebda2be5fba130e339ac100e73989d50d761a2b626",
    "annotations": {
     "order": 289
    }
