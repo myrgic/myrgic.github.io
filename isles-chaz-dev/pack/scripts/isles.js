@@ -327,7 +327,7 @@ const ISLES = (() => {
   const { hands, thing, vessel } = DRAWN; // (drawn.js)
   const { ringed, ripple } = PICTURE; // (what is in a picture, and in which order: picture.js)
   // home, or to an isle one has been to, at once: homeward.js
-  const { go: homeward, over, shutIn, stuck } = HOMEWARD;
+  const { over, shutIn, stuck } = HOMEWARD;
   const MEASURED = new WeakMap();
   const after = () => {
     if (g.shot && (g.shot.t -= 0.017) <= 0) {
@@ -754,7 +754,6 @@ const ISLES = (() => {
   const { show, fresh: fresh2, el, inTurn, found, oneOf } = BOOK;
   // S.setup is 0 until whoever is new has said who they are (firstpage.js); a save from before there was this has none, and is not asked
   const settling = () => S.setup === 0;
-  const { settled } = FIRST; // (the first page, and what comes after it: firstpage.js)
   // over to others of my isles: these are kept, and the page opens again on those
   const openSlot = id => {
     if (leaving) return;
@@ -1170,142 +1169,13 @@ const ISLES = (() => {
     g.isle = I.at(m.x, m.z, 1.8) || HOME;
     spot();
     where();
-    $("act").onclick = () => {
-      press("act");
-      A.cv.focus();
-    };
-    // a jump, as high as it is held
-    for (const [e, on] of [
-      ["pointerdown", 1],
-      ["pointerup", 0],
-      ["pointercancel", 0],
-      ["lostpointercapture", 0],
-    ])
-      // prettier-ignore
-      $("hop").addEventListener(e, q => {
-        q.preventDefault();
-        if (on) $("hop").setPointerCapture(q.pointerId);
-        A.st.hop = !!on;
-        QUIET.stir();
-      });
-    for (const b of document.querySelectorAll("[data-mood]"))
-      b.onclick = () => {
-        QUIET.stir();
-        const m = A.st.me;
-        // (who sits already gets up again; by the fire one turns to it)
-        if (b.dataset.mood !== "sit" || (m.act === "sit" && !m.stop) || !EIGENFORM.sit(m)) A.strike(m, b.dataset.mood);
-        A.cv.focus();
-      };
-    FOLDS.start({
-      now: () => OFFERS.now,
-      take: q => (QUIET.stir(), takeUp(q)),
-      where: () => A.st.me,
-      away: () => AWAY.on,
-      music: () => show("music"),
-      home: homeward,
-      // (a page that has just been opened keeps the keys)
-      back: () => (QUIET.stir(), $("book").open || A.cv.focus()),
-      across: A.across,
-      drawing: UI.drawing,
-      sound: SOUND.ui,
-    });
-    $("deck").onclick = () => {
-      press("deck");
-      A.cv.focus();
-    };
-    $("call").onclick = () => {
-      QUIET.stir();
-      WYRM.call();
-      buttons();
-      A.cv.focus();
-    };
-    for (const [i, v] of [
-      ["climb", 1],
-      ["dive", -1],
-    ]) {
-      const e = $(i);
-      e.addEventListener("pointerdown", q => {
-        e.setPointerCapture(q.pointerId);
-        WYRM.lift(v);
-        SWIM.lift(v);
-      });
-      for (const k of ["pointerup", "pointercancel"])
-        e.addEventListener(k, () => {
-          WYRM.lift(0);
-          SWIM.lift(0);
-        });
-    }
-    $("fish").onclick = () => {
-      press("fish");
-      A.cv.focus();
-    };
-    $("photo").onclick = () => {
-      QUIET.stir();
-      if (PHOTO.on) PHOTO.shut();
-      else if (SWIM.on) {
-        // (nowhere to stand with it: it is taken from where one looks)
-        g.shot = { c: (SWIM.under ? "Under the sea" : "In the water") + ", " + HOUR[g.tod], t: 0 };
-        toast("It's in the album.", null, "Click");
-      } else if (!DOING.is("table", "jam")) PHOTO.open();
-      A.cv.focus();
-    };
-    for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => show(b.dataset.tab);
-    $("shut").onclick = () => $("book").close();
-    $("book").addEventListener("close", () => {
-      if ($("page").dataset.tab === "first") settled();
-      if ($("book").open) return;
-      SHARE.closeKey();
-      if (!PANEL.on) A.cv.focus(); // (its line has been given the keys already)
-    });
-    // the arrows go from tab to tab, and Home and End to the first and the last
-    $("tabs").addEventListener("keydown", e => {
-      const L = [...$("tabs").children],
-        i = L.indexOf(e.target),
-        to = { ArrowRight: i + 1, ArrowLeft: i - 1 + L.length, Home: 0, End: L.length - 1 }[e.key];
-      // (up and down are for the page under them, which has the keyboard from then on)
-      if (i >= 0 && /^(ArrowDown|ArrowUp|PageDown|PageUp)$/.test(e.key)) {
-        const p = $("page");
-        e.preventDefault();
-        p.focus({ preventScroll: true });
-        p.scrollBy(0, (/Down/.test(e.key) ? 1 : -1) * (/^Page/.test(e.key) ? p.clientHeight * 0.85 : 60));
-        return;
-      }
-      if (i < 0 || to === undefined) return;
-      e.preventDefault();
-      L[to % L.length].click();
-    });
-    $("book").addEventListener("click", e => {
-      if (e.target === $("book")) $("book").close();
-    });
+    launch(BUTTONS);
+    BOOK.handles();
     addEventListener("pagehide", keep);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) keep();
     });
-    addEventListener("pointerdown", QUIET.stir);
-    // (a mouse that is moved wants the buttons back; one that trembles doesn't)
-    addEventListener("pointermove", e => {
-      if (e.pointerType === "mouse" && Math.hypot(e.movementX, e.movementY) > 2) QUIET.stir();
-    });
-    // (somebody zooms who is there)
-    addEventListener("wheel", QUIET.stir, { passive: true });
-    // a click on whoever or whatever a button is about does what the button does, and one on anything else goes there (stroll.js). One that has moved meanwhile is no click. (a finger: `tap` below)
-    let down = null;
-    A.cv.addEventListener("pointerdown", e => {
-      down = e.pointerType === "mouse" && e.button === 0 ? [e.clientX, e.clientY] : null;
-    });
-    A.cv.addEventListener("pointerup", e => {
-      const d = down;
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      down = null;
-      if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) < 6) {
-        const q = pointed(e);
-        if (q) takeUp(q);
-        else STROLL.press(e);
-      }
-    });
-    A.cv.addEventListener("pointermove", e => {
-      if (e.pointerType === "mouse") A.cv.classList.toggle("over", !!pointed(e));
-    });
+    BUTTONS.picture();
     launch(DEALER);
     const done = t => ($("getup").firstChild.textContent = t);
     launch(CARDTABLE, {

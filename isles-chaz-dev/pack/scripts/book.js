@@ -9,7 +9,7 @@
 //   BOOK.sight(place)            a small picture of a place
 //   BOOK.isl(L), .toAgents()     islands in words; a button to the agents
 // A new page: a line in PAGE that calls the script it is about, its title in `show`, and if it has a tab, a line in one of the lists of tabs and its sign (ui.js).
-// For isles.js: BOOK.start({api, S, settling}). S is asked for each time.
+// For isles.js: BOOK.start({api, S, settling}), and handles() once the page is there: its tabs and the way out can be pressed. S is asked for each time.
 "use strict";
 const BOOK = (() => {
   const $ = i => document.getElementById(i),
@@ -295,12 +295,44 @@ const BOOK = (() => {
     } else if (!was) p.focus();
   };
 
+  // what the book itself can be pressed on: its tabs, the way out, and beside it. (before ui.js, whose sounds come after)
+  const handles = () => {
+    for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => show(b.dataset.tab);
+    $("shut").onclick = () => $("book").close();
+    $("book").addEventListener("close", () => {
+      if ($("page").dataset.tab === "first") FIRST.settled();
+      if ($("book").open) return;
+      SHARE.closeKey();
+      if (!PANEL.on) A.cv.focus(); // (its line has been given the keys already)
+    });
+    // the arrows go from tab to tab, and Home and End to the first and the last
+    $("tabs").addEventListener("keydown", e => {
+      const L = [...$("tabs").children],
+        i = L.indexOf(e.target),
+        to = { ArrowRight: i + 1, ArrowLeft: i - 1 + L.length, Home: 0, End: L.length - 1 }[e.key];
+      // (up and down are for the page under them, which has the keyboard from then on)
+      if (i >= 0 && /^(ArrowDown|ArrowUp|PageDown|PageUp)$/.test(e.key)) {
+        const p = $("page");
+        e.preventDefault();
+        p.focus({ preventScroll: true });
+        p.scrollBy(0, (/Down/.test(e.key) ? 1 : -1) * (/^Page/.test(e.key) ? p.clientHeight * 0.85 : 60));
+        return;
+      }
+      if (i < 0 || to === undefined) return;
+      e.preventDefault();
+      L[to % L.length].click();
+    });
+    $("book").addEventListener("click", e => {
+      if (e.target === $("book")) $("book").close();
+    });
+  };
   return {
     start(h) {
       H = h;
       A = h.api;
     },
     at: () => ($("book").open ? $("page").dataset.tab : ""),
+    handles,
     show,
     fresh,
     el,
