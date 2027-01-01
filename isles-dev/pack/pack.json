@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "aad99a3"
+  "commit": "ab66f30"
  },
  "files": [
   {
@@ -138,13 +138,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
-   "mediaType": "image/webp",
-   "bytes": 13888,
-   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-30-a-hat-on-your-drawing/a-hat-on-your-drawing.webp",
    "mediaType": "image/webp",
    "bytes": 61152,
@@ -152,10 +145,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-31-a-proper-body-in-vr/a-proper-body-in-vr.webp",
+   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
    "mediaType": "image/webp",
-   "bytes": 199066,
-   "sha256": "55cca1d5fa56774167006709781fe61c29282c3dc9fc624562be3924c705af87",
+   "bytes": 27936,
+   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
    "annotations": {}
   },
   {
@@ -357,15 +350,15 @@
   {
    "path": "news/2027-01-01-out-loud/out-loud.mp4",
    "mediaType": "video/mp4",
-   "bytes": 1356361,
-   "sha256": "4487e2b6ad85aaa97716de081e176ff652674e997cfaee89c18136b391bbd7f7",
+   "bytes": 1541746,
+   "sha256": "3eeeed05b1b2b915854cd9e3c7d9171f3df4af6c08e0f1cfe552f65d1dd1eeb5",
    "annotations": {}
   },
   {
    "path": "news/2027-01-01-out-loud/out-loud.webp",
    "mediaType": "image/webp",
-   "bytes": 30594,
-   "sha256": "fa19bed684de890506db6717247e4de185cd8bc2187e258cd19f3804d731b07a",
+   "bytes": 31148,
+   "sha256": "5d951aff0fe194d5ccdfc828450f75dd1adb4053aaf055bff55e0eedede31363",
    "annotations": {}
   },
   {
@@ -2852,8 +2845,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 128826,
-   "sha256": "77636ed07b83c70c2f61aeb62c1bcc685d629c4a1b695cde408b8cd6620a9a5b",
+   "bytes": 128621,
+   "sha256": "e70c7385b3a9f768f48b024e3baaa18d1cda5222f62458be16d327e7ddf3b726",
    "annotations": {}
   },
   {
