@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "90a770a"
+  "commit": "8b49794"
  },
  "files": [
   {
@@ -1304,8 +1304,8 @@
   {
    "path": "scripts/headset.js",
    "mediaType": "text/javascript",
-   "bytes": 54370,
-   "sha256": "dbd4cea7da8ca6fef37828907138469a25a944026a7997bc38bd78abb059e49e",
+   "bytes": 55330,
+   "sha256": "2437f691c877b324fbb3e1550a3a5b12f27fb359ee8324a5a4b20fad140f1c22",
    "annotations": {
     "order": 248
    }

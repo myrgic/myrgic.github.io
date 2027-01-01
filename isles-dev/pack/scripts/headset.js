@@ -113,7 +113,10 @@ const HEADSET = (() => {
       return (e ? e[1] * m.k : (m.size || 16) * 0.8) * large();
     };
   // Every controller has its sticks and buttons where the browser's common order puts them, or hasn't got them. Vive's have a round pad and no stick: the pad under a thumb is the stick there, and pressed it is a button. Those with no A and B (Vive, Windows headsets) have them on that pad: its upper half A or X, its lower half B or Y. On the left of a Vive, where the pad is for walking, pressed is running, and the pages are on the menu over that hand
-  const clicks = {};
+  const clicks = {},
+    // a worn stick: whether its controller tells when a thumb is on it, where it lies when none is, and since when it has lain there
+    thumbed = {},
+    middle = {};
   const hold = (g, side) => {
     const on = i => !!(g.buttons[i] && g.buttons[i].pressed),
       ax = g.axes,
@@ -122,6 +125,18 @@ const HEADSET = (() => {
       few = g.buttons.length < 5;
     let x = (stick ? ax[2] : 0) || 0,
       y = (stick ? ax[3] : 0) || 0;
+    // (what a stick says that nobody touches is only where it has come to lie: nobody walks off for that, and it is the middle from then on. A hard push is believed without a touch as well, for that may be worn out, too)
+    if (stick && g.buttons[3]) {
+      const t = g.buttons[3],
+        q = middle[side] || (middle[side] = { x: 0, y: 0, at: [x, y], since: 0 }),
+        now = performance.now();
+      if (t.touched) thumbed[side] = true;
+      if (Math.hypot(x - q.at[0], y - q.at[1]) > 0.02) ((q.at = [x, y]), (q.since = now));
+      if (thumbed[side] && !t.touched && !t.pressed && Math.hypot(x, y) < 0.5) {
+        if (now - q.since > 250) [q.x, q.y] = [x, y];
+        if (now - q.since > 250 || Math.hypot(x, y) < 0.3) x = y = 0;
+      } else [x, y] = A.fromMiddle(x, y, q);
+    }
     if (!stick && pad && (pad.touched || pad.pressed)) [x, y] = [ax[0] || 0, ax[1] || 0];
     const walks = !stick && side === "left";
     if (few && on(2) && !walks) clicks[side] = clicks[side] || ((ax[1] || 0) < 0 ? 4 : 5);
