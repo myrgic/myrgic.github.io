@@ -7,7 +7,7 @@ const SETTINGS = (() => {
     $ = id => document.getElementById(id);
   const { padKind } = KEYS;
   const { everybody, myName } = FIRST;
-  let H, A, be, cap, el, homeward, keep, moreIsles, name, openSlot, pick, show, version; // prettier-ignore
+  let H, A, be, cap, el, keep, moreIsles, name, openSlot, pick, show, version; // prettier-ignore
   let heard = null; // (who tells what a button of the controller is for)
   const part = (t, ...k) => el("section", "", el("h3", "", t), ...k),
     rows = (...k) => el("div", "set", ...k.flat());
@@ -600,7 +600,7 @@ const SETTINGS = (() => {
       pad = buttons(),
       padded = document.body.classList.contains("padded");
     writes.onclick = () => show("feedback");
-    home.onclick = () => ($("book").close(), homeward());
+    home.onclick = () => ($("book").close(), HOMEWARD.go());
     p.append(
       part(
         "Stuck?",
@@ -676,7 +676,7 @@ const SETTINGS = (() => {
   return {
     start(h) {
       H = h;
-      ({ A, be, cap, el, homeward, keep, moreIsles, name, openSlot, pick, show, version } = h); // prettier-ignore
+      ({ A, be, cap, el, keep, moreIsles, name, openSlot, pick, show, version } = h); // prettier-ignore
     },
     TABS,
     PAGE,
