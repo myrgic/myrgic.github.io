@@ -346,7 +346,7 @@ const BOATS = (() => {
     let P = PAINT.get(k);
     if (P) return P;
     const own = A.kindOf(n).pal,
-      D = HD_MONS[n];
+      D = MODELS.of(n);
     P = own.map((r, i) => {
       const c = C[D.mk[i]];
       return c && Array.isArray(r) ? tones(c).map((v, j) => (typeof r[j] === "number" ? v : r[j])) : r;
@@ -395,7 +395,7 @@ const BOATS = (() => {
       (o.way || 0) +
       (clamp((o.tr || 0) * 0.42 + (shown ? 0 : RIG.brace(o)), -0.55, 0.55) * Math.min(1, v / 20) - (o.way || 0)) *
         (1 - Math.exp(-dt * 2.2));
-    HD_MONS[o.kind].rig.forEach((r, i) => {
+    MODELS.of(o.kind).rig.forEach((r, i) => {
       if (!CLOTH.test(r[0])) return;
       const jib = r[0] === "jib",
         // (one after another, the foremost first, and it comes down with a little too much)
@@ -504,7 +504,7 @@ const BOATS = (() => {
     )[4];
   // a part of her, as it is just now
   const held = (t, part) => {
-    const i = HD_MONS[t.name].rig.findIndex(r => r[0] === part),
+    const i = MODELS.of(t.name).rig.findIndex(r => r[0] === part),
       { m, o } = t.pose.L[Math.max(0, i)];
     return A.b3.mm(t.M, [m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, o[0], o[1], o[2], 1]);
   };

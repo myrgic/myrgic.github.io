@@ -662,9 +662,9 @@ const PACKS = (() => {
     I = h.isles;
     ours = {
       isles: I.L.map(i => i.id),
-      fish: W.fish.map(f => f.id).filter(n => HD_MONS[n]),
-      visitors: W.guests.filter(g => !g.lives && HD_MONS[g.id]).map(g => g.id),
-      critters: Object.keys(BUGDATA.bugs).filter(k => HD_MONS[k]),
+      fish: W.fish.map(f => f.id).filter(n => MODELS.has(n)),
+      visitors: W.guests.filter(g => !g.lives && MODELS.has(g.id)).map(g => g.id),
+      critters: Object.keys(BUGDATA.bugs).filter(k => MODELS.has(k)),
     };
     // (what came of others' since the last time is put in place now, and never under anybody's feet)
     const { L, moved } = COURIER.settle(kept(), MOST);
@@ -783,9 +783,9 @@ const PACKS = (() => {
         MODELS.wanted(n);
         MODELS.wanted(n + "_shiny");
         if (!own) MADE.guise(n, { like, colours, model });
-        else if (!has(HD_MONS, n)) MESHES.put(n, own);
+        else if (!MODELS.has(n)) MESHES.put(n, own);
       }
-      const there = (p.critters || []).map(q => q.id).filter(w => has(HD_MONS, as.get(p.id + ":" + w))),
+      const there = (p.critters || []).map(q => q.id).filter(w => MODELS.has(as.get(p.id + ":" + w))),
         bad = CRITTERS.add(p.id, bookOf(p, own).book, bugs, there);
       if (bad.length) LOG.write("pack", "The critters of " + p.name + " stay out: " + bad[0], { id: p.id });
       else {

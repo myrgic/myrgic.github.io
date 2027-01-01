@@ -74,7 +74,7 @@ const DRAWN = (() => {
     hands = (m, side) => {
       let H = GRASPS.get(m.name);
       if (!H) {
-        const D = HD_MONS[m.name],
+        const D = MODELS.of(m.name),
           P = monModel(m.name).parts;
         GRASPS.set(
           m.name,

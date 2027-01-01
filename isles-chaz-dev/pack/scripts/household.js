@@ -1,5 +1,6 @@
 // The household: who is at home on my islands, and what becomes of them and of what stands there while I am over at a friend's.
 //   HOUSEHOLD.gather(looks)    everybody who lives here is there, but for me, whoever is out in the boat, and those a friend who is over walks as (looks)
+//   HOUSEHOLD.company()        their names: who is at home on Hearth Isle and could join a game, the nearest to the fire first
 //   HOUSEHOLD.drop(b)          somebody goes from the picture. HOUSEHOLD.hush(b): what they are saying goes
 //   HOUSEHOLD.leaveHome()      my things and my company are put by. HOUSEHOLD.lay(L): what a friend has out is laid down here, again whenever it changes
 //   HOUSEHOLD.comeHome()       and all of mine is back
@@ -112,11 +113,28 @@ const HOUSEHOLD = (() => {
       gather();
       keep();
     };
+  // who is at home on Hearth Isle and has nothing better to do, the nearest to the fire first
+  const company = () =>
+    TOGETHER.visiting()
+      ? []
+      : A.st.herd
+          .filter(
+            b =>
+              !b.guest &&
+              Object.hasOwn(W.names, b.name) &&
+              b.isle === H.HOME &&
+              !b.talk &&
+              !b.held &&
+              H.dist(b, { x: 0, z: 0 }) < 170,
+          )
+          .sort((a, b) => H.dist(a, { x: 0, z: 0 }) - H.dist(b, { x: 0, z: 0 }))
+          .map(b => b.name);
   return {
     start(h) {
       H = h;
       ({ A, g, rnd, homeOf, homeIsle, stow, keep } = h);
     },
+    company,
     hush,
     drop,
     unseat,

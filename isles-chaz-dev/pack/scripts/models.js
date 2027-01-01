@@ -1,4 +1,6 @@
 // Models the engine can draw, by name. Whoever brings some says so here, and then they are known everywhere: to the engine, with the face and the way of standing that go with them.
+//   MODELS.has(name), .of(name)        is there one of that name, and what it is: {rig, pal, gait, face, ...} as tools/blender writes it, or undefined. Only ask: whoever changes one goes by what follows
+//   MODELS.names()                     all there are
 //   MODELS.add(HD_BOATS)               a whole file of them, as tools/blender writes it
 //   MODELS.like(to, from, {pal})       the same shape under another name, with what is given in place of its own
 //   MODELS.built(name, G, D)           one put together in the game (shape.js, forms.js). D: how it is drawn, if not as G has it
@@ -12,6 +14,8 @@
 // It runs beside the page too, where the land is made (NEEDS in stream.js). Shapes out of a pack have more to them, and say so themselves (meshes.js).
 "use strict";
 const MODELS = (() => {
+  const has = name => Object.hasOwn(HD_MONS, name),
+    of = name => (has(name) ? HD_MONS[name] : undefined);
   const add = list => {
     Object.assign(HD_MONS, list);
     for (const n in list) {
@@ -70,13 +74,16 @@ const MODELS = (() => {
       }
   };
   return {
+    has,
+    of,
+    names: () => Object.keys(HD_MONS),
     add,
     like,
     built,
     drop,
     forget,
     forgets: f => void cares.push(f),
-    leave: name => void (Object.hasOwn(HD_MONS, name) && left.set(name, 0)),
+    leave: name => void (has(name) && left.set(name, 0)),
     wanted: name => void left.delete(name),
     get leaving() {
       return [...left.keys()];

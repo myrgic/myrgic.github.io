@@ -44,7 +44,7 @@ const FIGURE = (() => {
   };
   const known = n => {
     try {
-      return Object.hasOwn(HD_MONS, n) && !!A.kindOf(n);
+      return MODELS.has(n) && !!A.kindOf(n);
     } catch (e) {
       return false;
     }

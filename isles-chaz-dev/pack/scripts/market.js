@@ -109,7 +109,7 @@ const MARKET = (() => {
   };
   // what stands for it in a picture: the first of them that is still about (a friend's pack may have gone home), by the name it is drawn by
   const pictured = () => {
-    const f = H.words.fish.find(f => Object.hasOwn(mine().creel, f.id) && Object.hasOwn(HD_MONS, f.as || f.id));
+    const f = H.words.fish.find(f => Object.hasOwn(mine().creel, f.id) && MODELS.has(f.as || f.id));
     return f ? f.as || f.id : "f_koi";
   };
   const catches = () => Object.values(mine().creel).reduce((a, q) => [a[0] + q.n, a[1] + q.v], [0, 0]);

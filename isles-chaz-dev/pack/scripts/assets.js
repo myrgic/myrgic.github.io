@@ -51,7 +51,7 @@ const ASSETS = (() => {
           // (as a file has it, or as the game has read it)
           [body, head, own] =
             b && typeof b === "object" ? [b.body, b.head, b.by !== "ours"] : [b, c.head, !!(c.model || c.mesh)];
-        entry("character", c.id, { id, name: has(HD_MONS, id) ? id : "", uses: own ? [] : [...new Set([body, head])].filter(Boolean), own }); // prettier-ignore
+        entry("character", c.id, { id, name: MODELS.has(id) ? id : "", uses: own ? [] : [...new Set([body, head])].filter(Boolean), own }); // prettier-ignore
       }
       for (const q of p.parts || []) entry("part", q.id, { id: p.id + ":" + q.id, name: "" });
       for (const i of p.islands || []) entry("island", i.id, { id: p.id + ":" + i.id, name: "" });
@@ -62,15 +62,15 @@ const ASSETS = (() => {
   const left = () => MODELS.leaving.filter(n => plain(n) === n);
   // (one that was put together in the game has nothing packed: it is known by what it was opened to)
   const content = n => {
-    const D = has(HD_MONS, n) && HD_MONS[n],
+    const D = MODELS.of(n),
       M = has(MON_M, n) && MON_M[n];
     return (M && M.parts && M.parts[0] && M.parts[0].p) || (D && D.z) || null;
   };
   const alike = () => {
     const by = new Map(),
       packed = new Map();
-    for (const n of Object.keys(HD_MONS)) {
-      const z = HD_MONS[n].z,
+    for (const n of MODELS.names()) {
+      const z = MODELS.of(n).z,
         k = content(n);
       if (!k || plain(n) !== n || n.startsWith("draft_")) continue;
       // (a model that is open and another that is still packed may be the same)
@@ -116,7 +116,7 @@ const ASSETS = (() => {
           : ", not in the game");
   const all = () => {
     const L = list(),
-      names = Object.keys(HD_MONS),
+      names = MODELS.names(),
       seen = new Set(),
       open = names.filter(n => opened(n)),
       bytes = open.reduce((s, n) => s + opened(n, seen), 0),
@@ -150,12 +150,12 @@ const ASSETS = (() => {
       if (own.length || packs().some(q => q[1].id === what))
         return [
           ...(own.length ? own.map(line) : ["Nothing that is seen."]),
-          ...(has(HD_MONS, what) ? ["There is a model of that name too: " + what + ", " + state(what) + "."] : []),
+          ...(MODELS.has(what) ? ["There is a model of that name too: " + what + ", " + state(what) + "."] : []),
         ];
-      if (!by.length && !has(HD_MONS, what)) throw new Error("There is no pack and no model " + what + ".");
+      if (!by.length && !MODELS.has(what)) throw new Error("There is no pack and no model " + what + ".");
       return [
         ...by.map(q => q.pack + ": " + line(q)),
-        ...(by.some(q => q.name === what) || !has(HD_MONS, what) ? [] : [what + ", " + state(what)]),
+        ...(by.some(q => q.name === what) || !MODELS.has(what) ? [] : [what + ", " + state(what)]),
         ...(has(U, what) ? ["Used by " + U[what].map(q => q.pack + " (" + q.kind + " " + q.word + ")").join(", ") + "."] : []), // prettier-ignore
       ];
     },

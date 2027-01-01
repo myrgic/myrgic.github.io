@@ -470,7 +470,7 @@ const MADE = (() => {
     lookOf = q => JSON.stringify([q.body, q.head, q.pal, q.model, q.mesh, q.tall]);
   const know = (q, again) => {
     MODELS.wanted(q.id);
-    if (Object.hasOwn(HD_MONS, q.id)) {
+    if (MODELS.has(q.id)) {
       // (a friend's pack has them in another look than the last time)
       if (!again && (!looks.has(q.id) || looks.get(q.id) === lookOf(q))) return;
       if (!again) MODELS.forget(q.id);
@@ -493,7 +493,7 @@ const MADE = (() => {
       if (sketch) A.forget(sketch);
       sketch = name;
     }
-    if (!Object.hasOwn(HD_MONS, name)) MODELS.built(name, G);
+    if (!MODELS.has(name)) MODELS.built(name, G);
     const at = e => {
       const f = i => rgb(D.pal[i]),
         c = Array.isArray(e) ? f(e[0]).map((v, i) => v + (f(e[1])[i] - v) * e[2]) : f(e);
@@ -533,7 +533,7 @@ const MADE = (() => {
     const had = who(q.id);
     if (had) return had;
     // (nobody is called what a model of the game's own is called: a chess piece)
-    if (Object.hasOwn(HD_MONS, q.id) && !looks.has(q.id)) return null;
+    if (MODELS.has(q.id) && !looks.has(q.id)) return null;
     if (strange.size >= MOST.strange) return null;
     // (their model comes in a message of its own: whoever is known is never changed, so they are waited for)
     if (q.m === 1 && !q.model) return null;
@@ -555,7 +555,7 @@ const MADE = (() => {
   // one of ours in other colours, or a shape of somebody's own, under another name: for what comes with a pack. colours: the one that is most seen first. False if there is no such thing
   const guise = (id, { like, colours = [], model, tall }) => {
     MODELS.wanted(id);
-    if (Object.hasOwn(HD_MONS, id)) return true;
+    if (MODELS.has(id)) return true;
     if (!model && !monModel(like)) return false;
     const q = { body: like, head: like, model, tall, pal: {} };
     paintsOf(shapeOf(q)).forEach((c, i) => {

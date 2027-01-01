@@ -58,7 +58,7 @@ const RIG = (() => {
     const Q = state(o),
       L = t.pose.L,
       B = t.pose.B || (t.pose.B = new Float32Array(L.length * 8)),
-      rig = HD_MONS[o.kind].rig,
+      rig = MODELS.of(o.kind).rig,
       dt = clamp(T - Q.t, 0, 0.1),
       k = shown ? 0.95 : wind(o.x, o.z),
       [c, s] = shown ? [1, 0] : from(o),
@@ -133,7 +133,7 @@ const RIG = (() => {
   // what is painted on a sail goes with it: the same bend, in the measure of the picture (20 by 20)
   const cloth = (o, i) => {
     const Q = o.rg,
-      n = HD_MONS[o.kind].rig.findIndex(r => r[0] === "sail" + i);
+      n = MODELS.of(o.kind).rig.findIndex(r => r[0] === "sail" + i);
     return Q && [20, 0, 20, -1, Q.f, Q.luff * (still.matches ? 0.3 : 1), Q.ph + n * 1.9, 20];
   };
   // the light of a lantern sways with it. q: where it hangs, in her measure

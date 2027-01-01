@@ -80,7 +80,7 @@ const FERRY = (() => {
   // the bicycle at M, its wheels rolled by a. They turn about their own hubs, and the pedals stay level
   const bicycle = (who, M, a = 0) => {
     const t = H.thing(who, "bike", M),
-      R = HD_MONS.bike.rig,
+      R = MODELS.of("bike").rig,
       w = a / WHEEL,
       u = a * TURNS,
       about = (q, [y, z]) => {

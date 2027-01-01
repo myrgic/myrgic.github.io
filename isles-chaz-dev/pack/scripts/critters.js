@@ -280,18 +280,21 @@ const CRITTERS = (() => {
       if (q.deep !== undefined && !whole(q.deep, 0, 999)) no(at, "deep: a step of the stair");
       if (q.turn !== undefined && !real(q.turn, 0, 360)) no(at, "turn: 0 to 360");
       if (q.model === undefined) {
-        if (!shapes.includes(w) && !has(HD_MONS, pack + ":" + w)) no(at, "model: one of ours, or a shape of its own");
+        if (!shapes.includes(w) && !MODELS.has(pack + ":" + w)) no(at, "model: one of ours, or a shape of its own");
         if (q.pal !== undefined) no(at, "pal: goes with a model of ours. A shape of its own has its own colours");
-      } else if (!has(HD_MONS, q.model)) no(at, "model: a shape that is there, such as one of our own kinds");
+      } else if (!MODELS.has(q.model)) no(at, "model: a shape that is there, such as one of our own kinds");
       else if (
         q.pal !== undefined &&
         !(
           Array.isArray(q.pal) &&
-          q.pal.length === (HD_MONS[q.model].pal || []).length &&
+          q.pal.length === (MODELS.of(q.model).pal || []).length &&
           q.pal.every(c => /^#[0-9a-f]{6}$/i.test(c))
         )
       )
-        no(at, "pal: " + (HD_MONS[q.model].pal || []).length + " colours, as #rrggbb, in the order of the model's own");
+        no(
+          at,
+          "pal: " + (MODELS.of(q.model).pal || []).length + " colours, as #rrggbb, in the order of the model's own",
+        );
     }
     const wild = book.wild === undefined ? {} : book.wild;
     if (!obj(wild)) no("wild", "{place: [from level, to level]}");

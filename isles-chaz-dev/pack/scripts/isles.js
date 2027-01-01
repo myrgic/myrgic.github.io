@@ -328,7 +328,6 @@ const ISLES = (() => {
   const { ringed, ripple } = PICTURE; // (what is in a picture, and in which order: picture.js)
   // home, or to an isle one has been to, at once: homeward.js
   const { over, shutIn, stuck } = HOMEWARD;
-  const MEASURED = new WeakMap();
   const after = () => {
     if (g.shot && (g.shot.t -= 0.017) <= 0) {
       const { c, dev, then } = g.shot;
@@ -343,91 +342,7 @@ const ISLES = (() => {
     SAILRACE.lay(PICTURE.cam);
     SEEK.lay(PICTURE.cam);
 
-    // the words, over the heads of whoever says them
-    const E = PICTURE.cam;
-    if (!E) return;
-    const V = A.b3,
-      f = V.norm(V.sub(E.to, E.eye)),
-      r = V.norm(V.cross(f, [0, 1, 0])),
-      u = V.cross(r, f),
-      t = Math.tan(E.fov / 2),
-      w = innerWidth,
-      h = innerHeight;
-    // (words that would lie over somebody else's go above them)
-    const said = [],
-      full = UI.taken();
-    for (const s of [
-      ...g.says,
-      ...N.tags(),
-      ...SEAT.tags(),
-      ...ISLENAMES.now(),
-      ...AWAY.tags(),
-      ...MARKET.tags(),
-      ...GREEN.tags(),
-      ...PATCH.tags(),
-    ]) {
-      if (s.box) continue;
-
-      const b = s.b,
-        // (a friend on their dragon is where she is, on her back)
-        up = N.on() && !b.deck && [...N.people.values()].find(p => p.b === b && p.wyrm && p.wyrm.rider),
-        on1 = up ? [up.wyrm.x, up.wyrm.y + (s.tag ? 0 : up.wyrm.size * 0.62), up.wyrm.z] : b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + b.up, b.z], // prettier-ignore
-        y =
-          on1[1] +
-          (b.size || 0) *
-            (s.tag
-              ? -0.12
-              : b.K && !b.K.legs
-                ? 1.04
-                : b.act === "sit"
-                  ? 0.68
-                  : b.act === "bench" || b.act === "table"
-                    ? 0.84
-                    : b.act === "sleep"
-                      ? 0.4
-                      : 1.04),
-        d = V.sub([on1[0], y, on1[2]], E.eye),
-        z = V.dot(d, f),
-        x0 = (0.5 + V.dot(d, r) / ((z * t * w) / h) / 2) * w,
-        q0 = (0.5 - V.dot(d, u) / (z * t) / 2) * h,
-        // what a friend typed is never lost: from far off, from behind or from out of the picture it stands at its edge, on the side they are on, with their name
-        pin = !!s.who && !(z > 3 && z < 190 && x0 > -40 && x0 < w + 40 && q0 > 20 && q0 < h),
-        [x, q] = !pin ? [x0, q0] : z > 3 ? [Math.max(0, Math.min(w, x0)), Math.max(90, Math.min(h * 0.5, q0))] : [V.dot(d, r) > 0 ? w : 0, h * 0.4], // prettier-ignore
-        // (an island's name stands back where the page says which one this is)
-        on =
-          pin ||
-          (z > 3 && z < (s.far || 190) && x > -40 && x < w + 40 && q > 20 && q < h && !(s.i && x < 210 && q < 125));
-      s.el.style.visibility = on ? "" : "hidden";
-      if (s.who && s.pin !== pin) s.el.classList.toggle("far", (s.pin = pin));
-      if (on) {
-        // (measured when what it says is new: to measure it is to have the whole page laid out)
-        const said1 = s.el.textContent + w + pin,
-          M = MEASURED.get(s.el),
-          size = M && M[0] === said1 && M[1] ? M : [said1, s.el.offsetWidth, s.el.offsetHeight];
-        if (size !== M) MEASURED.set(s.el, size);
-        const e = size[1] / 2,
-          tall = size[2],
-          cx = Math.round(Math.max(e + 8, Math.min(w - e - 8, x)));
-        let cy = Math.round(s.tag ? q + tall : Math.max(tall + 58, q - 10));
-        if (!s.tag && !s.i) {
-          for (let n = 0; n < 4; n++) {
-            const o = said.find(
-              o => Math.abs(o[0] - cx) < o[2] + e + 4 && cy > o[1] - o[3] - 2 && cy - tall < o[1] + 2,
-            );
-            if (!o || o[1] - o[3] - 4 < tall + 4) break;
-            cy = o[1] - o[3] - 4;
-          }
-          said.push([cx, cy, e, tall]);
-        }
-        // (a sign's name or a price doesn't lie on a button: there it isn't shown)
-        if (
-          s.i !== undefined &&
-          full.some(o => cx + e > o.left && cx - e < o.right && cy > o.top && cy - tall < o.bottom)
-        )
-          s.el.style.visibility = "hidden";
-        s.el.style.transform = "translate(-50%,-100%) translate(" + cx + "px," + cy + "px)";
-      }
-    }
+    CAPTIONS.lay();
   };
   // ---- a moment
   let saveT = 20,
@@ -563,22 +478,7 @@ const ISLES = (() => {
           friend(b, dt);
         }
       }
-    if (!N.visiting() && (g.next -= dt) < 0) {
-      g.next = rnd(16, 34) / g.quick;
-      for (const i of I.L)
-        if (
-          !i.old &&
-          (Math.hypot(i.x - m.x, i.z - m.z) < i.r + 130 || N.near(i.x, i.z, i.r + 130)) &&
-          g.guests.filter(b => b.isle === i).length < 2
-        ) {
-          const L = W.guests.filter(q => may(q, i, g.tod) && !g.guests.some(b => b.guest === q));
-          if (L.length && Math.random() < 0.55) {
-            const N = L.filter(q => !S.met[q.id]);
-            come(one(N.length && Math.random() < 0.6 ? N : L), i);
-            break;
-          }
-        }
-    }
+    VISITORS.tick(dt);
     PICTURE.tick(dt);
 
     CLOUDS.tick(dt, st.me);
@@ -788,23 +688,6 @@ const ISLES = (() => {
   const set = t => CARRY.take(t.id, t.k);
   const { be } = BECOME; // (somebody else of those who live here, or back: become.js)
   // ---- the card table: where it stands and who comes over to deal: dealer.js
-  // near enough to the fire, and somebody to play with
-  // who is at home on Hearth Isle and has nothing better to do, the nearest to the fire first
-  const company = () =>
-    N.visiting()
-      ? []
-      : A.st.herd
-          .filter(
-            b =>
-              !b.guest &&
-              Object.hasOwn(W.names, b.name) &&
-              b.isle === HOME &&
-              !b.talk &&
-              !b.held &&
-              dist(b, { x: 0, z: 0 }) < 170,
-          )
-          .sort((a, b) => dist(a, { x: 0, z: 0 }) - dist(b, { x: 0, z: 0 }))
-          .map(b => b.name);
   const { crowd } = N; // (whoever is over, and where I am)
   // somewhere within so many steps of a place
   const { TABLE } = DEALER;
@@ -892,6 +775,7 @@ const ISLES = (() => {
     launch(DOORS);
     launch(AHEAD);
     launch(PUTDOWN);
+    launch(CAPTIONS);
     launch(HOMEWARD, { homeIsle });
     launch(DRAWN);
     launch(PICTURE);
@@ -1332,7 +1216,7 @@ const ISLES = (() => {
       seat: SHIPS.rowboat.helm,
       cam: () => PICTURE.cam,
       me: () => A.st.me.name,
-      company: () => company(),
+      company: HOUSEHOLD.company,
       locals: () =>
         A.st.herd
           .filter(b => !b.guest && !b.held && Object.hasOwn(W.names, b.name) && !RESIDENTS.leaves(b.name, "row"))
@@ -1810,7 +1694,7 @@ const ISLES = (() => {
     MARKET.start(more);
     more.portrait = (d, px, turn, now, near) => portrait(d.name, px, turn, d.pal ? d : undefined, now, near);
     more.hands = hands;
-    more.company = () => company();
+    more.company = HOUSEHOLD.company;
     GREEN.start(more);
     launch(GUESTS);
     PATCH.start(
