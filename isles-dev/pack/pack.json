@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "0cdbac2"
+  "commit": "de106df"
  },
  "files": [
   {
@@ -1394,8 +1394,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 115707,
-   "sha256": "f190de47ff52d5cc383ae07351b81bc50153420ce12165b61460ccd4d1625cdd",
+   "bytes": 115768,
+   "sha256": "c56bc74f32ab82e45b78390b76116e2eb601e3e8132a0724ced77bef8ba53279",
    "annotations": {
     "order": 309
    }
@@ -1529,8 +1529,8 @@
   {
    "path": "scripts/loco.js",
    "mediaType": "text/javascript",
-   "bytes": 24809,
-   "sha256": "696bcaa2c067107ebb719bc233076351f7e027e12acf231389a542830e15a9c1",
+   "bytes": 24772,
+   "sha256": "7a540e19ed9aa0f2e4914f0a47cbc6acfe8bda9b2256dc8f056aa4a4bae25e02",
    "annotations": {
     "order": 238
    }
@@ -1718,8 +1718,8 @@
   {
    "path": "scripts/moments.js",
    "mediaType": "text/javascript",
-   "bytes": 14880,
-   "sha256": "33b09a433078b9e1affd9ca2b3c057db0f572cebf4eb1a0de5d5cc10bb9bbe8b",
+   "bytes": 14996,
+   "sha256": "e36c784b89016a77b950515ba5c6e6cf75bcf1a20fbae5e7af0cb7f942511044",
    "annotations": {
     "order": 249
    }

@@ -126,7 +126,9 @@ const MOMENTS = (() => {
       e = l - apart(m, f);
     if (Math.abs(e) < 0.4) return;
     const v = (Math.sign(e) * Math.min(Math.abs(e), 15 * dt)) / l,
-      both = !f.act && !f.fishing ? 0.5 : 0;
+      // (whoever sits stays where they sit, and the other one comes)
+      both = f.act || f.fishing ? 0 : LOCO.on ? 1 : 0.5;
+    if (LOCO.on && !both) return;
     for (const [b, k] of [
       [m, 1 - both],
       [f, -both],

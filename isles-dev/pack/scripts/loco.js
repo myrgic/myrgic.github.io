@@ -352,8 +352,8 @@ const LOCO = (() => {
     // (with the camera up the stick moves that)
     if (moved && !lock && !off && !PHOTO.on && !idle()) take("");
     ground(dt);
-    // (to wave, dance or nap one gets up first, and then does it)
-    if (!off && /^(wave|cheer|dance|laugh|flex|think|sleep|sit)$/.test(me().act)) take("");
+    // (to wave, dance, sow or nap one gets up first, and then does it)
+    if (!off && me().act && !me().stop) take("");
     if (going) {
       half += (0.45 - half) * (1 - Math.exp(-dt * 9));
       if (Math.abs(half - 0.45) < 0.06) ((on = going), (going = ""));
