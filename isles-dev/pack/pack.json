@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "d26ce57"
+  "commit": "b4b6379"
  },
  "files": [
   {
@@ -1422,7 +1422,7 @@
    "path": "scripts/keys.js",
    "mediaType": "text/javascript",
    "bytes": 17696,
-   "sha256": "0dda39ddb197e827a219cdead24d44be0b62ff765c4e9e32cb31c9f13d5eba06",
+   "sha256": "cfd36132eccdfb70978bbf56fe81dc1ae19bc0fafd2a8f892b7de1dfa0fd0ada",
    "annotations": {
     "order": 289
    }
@@ -1529,8 +1529,8 @@
   {
    "path": "scripts/loco.js",
    "mediaType": "text/javascript",
-   "bytes": 23654,
-   "sha256": "ad80b67d7726239fb238e64efd2ffce6365f8be879fe1ab93d9697151899994d",
+   "bytes": 24309,
+   "sha256": "f4b22dcc5a8f424df3199d9e664d4d430e45b7e950ddb505d56dc61017ed660a",
    "annotations": {
     "order": 238
    }
@@ -1971,7 +1971,7 @@
    "path": "scripts/radial.js",
    "mediaType": "text/javascript",
    "bytes": 18687,
-   "sha256": "082033712d1b4d3f016aafb1a18e37e0bde96b21e4cda9d60da93f017a6d50a8",
+   "sha256": "948051600f9c7e1c7c3612fcf3fe2f061183eaf7714d063430aefa31e5f5d8da",
    "annotations": {
     "order": 239
    }
@@ -2903,8 +2903,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 130416,
-   "sha256": "1242137d099e5594007b7dbafc47176dba15a2d4671339d519bcc3f0b61d4634",
+   "bytes": 130457,
+   "sha256": "0128f0387a09f0c5643a2b2e06d67f269477fc2bb9183dae016c1b3de5a03bda",
    "annotations": {}
   },
   {

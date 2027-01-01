@@ -133,17 +133,18 @@ const LOCO = (() => {
   // (asked several times for one picture, and for somebody who sits still the same again in the next: the last few are kept)
   const FLAT = [0, 0],
     KEPT = new Map(),
-    solve = (name, id, half = 1, lie = FLAT) => {
+    solve = (name, id, half = 1, lie = FLAT, full = 0) => {
       const o = known(name),
-        k = [name, id, half, ...lie].join("|");
+        k = [name, id, half, ...lie, full].join("|");
       let q = KEPT.get(k);
       if (q && q.of === o) return q.q;
       if (KEPT.size > 11) KEPT.clear();
-      KEPT.set(k, (q = { of: o, q: work(name, id, half, lie) }));
+      KEPT.set(k, (q = { of: o, q: work(name, id, half, lie, full) }));
       return q.q;
     };
   // lie: how the ground lies there, how much higher it is a unit to his left and a unit ahead
-  const work = (name, id, half, lie = FLAT) => {
+  // full: which hand has something in it, 1 the left, -1 the right, 0 neither
+  const work = (name, id, half, lie = FLAT, full = 0) => {
     const o = known(name),
       P = POSES[id];
     if (!o || !P) return null;
@@ -177,13 +178,17 @@ const LOCO = (() => {
       knees[s] = add(J, add(mul(u, x), mul(norm(len(n) > 1e-3 ? n : [0, 0, 1]), Math.sqrt(Math.max(0, o.T * o.T - x * x))))); // prettier-ignore
     }
     // (short arms: one bends to one's knees, as far as it takes, and doesn't get longer)
-    let bent = finish(o, P, B, name, k, lean, hip, feet, knees, rise, lies);
-    if (/knee|over|thigh/.test(P.hands[0]))
-      for (let i = 1; i <= 9 && bent.short > 1.01; i++)
-        bent = finish(o, P, B, name, k, lean - i * 4 * k, hip, feet, knees, rise, lies);
+    const at = i => finish(o, P, B, name, k, lean - i * 4 * k, hip, feet, knees, rise, lies, full);
+    let bent = at(0);
+    if (/knee|over|thigh/.test(P.hands[0]) && bent.short > 1.01) {
+      let i = 1;
+      for (; i <= 9; i++) if ((bent = at(i)).short <= 1.01) break;
+      // (and if they don't get there even so he sits up, rather than hunch over for nothing)
+      if (i > 9) bent = at(2);
+    }
     return bent;
   };
-  const finish = (o, P, B, name, k, lean, hip, feet, knees, rise, lies) => {
+  const finish = (o, P, B, name, k, lean, hip, feet, knees, rise, lies, full) => {
     let short = 0; // (how much further it is than an arm goes)
     const turn = v => tip(v, lean),
       neck = sub(hip, turn(sub(o.hip, o.neck))),
@@ -192,7 +197,8 @@ const LOCO = (() => {
       hands = {};
     for (const s of [1, -1]) {
       const a = o.I.arms[s],
-        w = P.hands[s > 0 ? 0 : 1];
+        // (what is in it is held up before him, and not laid on a knee; whoever lies keeps it as it is)
+        w = s === full && !/back|front/.test(P.hip) ? "up" : P.hands[s > 0 ? 0 : 1];
       if (!a || a.e < 0 || k < 0.35) continue;
       const S = add(hip, turn(sub(a.S, o.hip))),
         reach = len(sub(a.E, a.S)) + len(sub(a.H, a.E)),
@@ -203,7 +209,8 @@ const LOCO = (() => {
         t = [-s, 0, 0];
       let q;
       // (the forearm lies over the knee, the hand hangs before it)
-      if (w === "over") q = { p: add(add(knees[s], [-s * o.T * 0.1, 0, 0]), add(mul(th, o.T * 0.2), mul(shin, o.T * 0.16))), f: norm(add(mul(shin, 1), [-s * 0.3, 0, 0.35])), t: norm([-s, 0.2, 0.2]) }; // prettier-ignore
+      if (w === "up") q = { p: add(S, [s * reach * 0.06, -reach * 0.5, reach * 0.54]), f: norm([-s * 0.2, 0, 1]), t: [0, 1, 0] };
+      else if (w === "over") q = { p: add(add(knees[s], [-s * o.T * 0.1, 0, 0]), add(mul(th, o.T * 0.2), mul(shin, o.T * 0.16))), f: norm(add(mul(shin, 1), [-s * 0.3, 0, 0.35])), t: norm([-s, 0.2, 0.2]) }; // prettier-ignore
       else if (w === "knee") q = { p: add(add(knees[s], mul(th, o.T * 0.1)), mul(norm(add(over, mul(shin, -0.4))), o.thick * 0.95)), f: norm(add(mul(th, 0.8), mul(shin, 0.75))), t }; // prettier-ignore
       else if (w === "thigh") q = { p: add(mix3(J, knees[s], 0.66), mul(over, o.thick * 0.95)), f: norm(add(th, [-s * 0.35, 0, 0])), t: [-s, 0, -0.35] }; // prettier-ignore
       else if (w === "behind") {
@@ -319,6 +326,7 @@ const LOCO = (() => {
     off = lock = false;
     OSC.forget(me());
   };
+  const hand = () => (HEADSET.on ? 0 : HELD.holds("right") ? -1 : HELD.holds("left") ? 1 : 0);
   const ground = dt => {
     const m = me(),
       c = Math.cos(turn),
@@ -363,7 +371,7 @@ const LOCO = (() => {
   // for whoever has no headset: the bundle that osc.js draws and friends are told (place in headset.js), in heights of the body
   const bundle = q0 => {
     const m = me(),
-      q = solve(m.name, on, half, lie),
+      q = solve(m.name, on, half, lie, hand()),
       k = m.k / (m.size || 16),
       at = v => v.map(x => x * k),
       a = q.look * RAD,
@@ -398,7 +406,7 @@ const LOCO = (() => {
   // with a headset: hips and feet as if there were trackers on them. The feet stay where they were put, and the back goes from the hips to wherever one's own head is
   const steps = (eye, out, foot) => {
     const m = me(),
-      q = solve(m.name, on, half, lie),
+      q = solve(m.name, on, half, lie, hand()),
       k = m.k * HEADSET.size,
       c = Math.cos(turn),
       n = Math.sin(turn),

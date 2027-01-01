@@ -248,12 +248,12 @@ const RADIAL = (() => {
         x = c + Math.cos(a) * 172,
         y = c + Math.sin(a) * 172,
         on = q.on && q.on();
-      draw(g, q.sign, x, y - 10, at ? 56 : 48, (!at && q.hue) || c1);
-      let f = 15;
+      draw(g, q.sign, x, y - 12, at ? 58 : 52, (!at && q.hue) || c1);
+      let f = 20;
       g.fillStyle = c1;
       do g.font = font(f, 700);
-      while (g.measureText(q.name).width > Math.min(118, w * 150) && --f > 11);
-      g.fillText(q.name, x, y + 30);
+      while (g.measureText(q.name).width > Math.min(126, w * 158) && --f > 13);
+      g.fillText(q.name, x, y + 32);
       // (what is so already: a green light at the rim; another wheel behind it: three dots there)
       const rx = c + Math.cos(a) * (OUT - 2),
         ry = c + Math.sin(a) * (OUT - 2);

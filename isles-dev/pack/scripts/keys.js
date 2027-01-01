@@ -111,11 +111,11 @@ const KEYS = (() => {
       }
       if (k === "zl") return ((swung = 1), ["None"]);
       if (k === "zr") return there("fish") ? ["KeyF"] : ["None"];
-      if (k === "w") return there("fish") ? ["KeyF"] : there("call") ? ["KeyG"] : ["KeyB"];
+      if (k === "w") return there("fish") ? ["KeyF"] : there("call") ? ["KeyG"] : ["KeyI"];
     }
     if (k === "n") return there("deck") ? ["KeyR"] : ["Space"];
     // (in the water the second button takes one down, as the trigger does: there is no bag to look into there)
-    if (k === "w") return there("fish") ? ["KeyF"] : SWIM.on ? ["KeyC"] : there("call") ? ["KeyG"] : ["KeyB"];
+    if (k === "w") return there("fish") ? ["KeyF"] : SWIM.on ? ["KeyC"] : there("call") ? ["KeyG"] : ["KeyI"];
     return null;
   };
   // on one's own feet, and nothing going on that has buttons of its own
