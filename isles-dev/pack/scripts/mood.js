@@ -24,6 +24,9 @@ const MOOD = (() => {
       fish: "fishing",
       cast: "fishing",
       reel: "fishing",
+      swim: "swimming",
+      surf: "surfing",
+      sled: "on a sledge",
     },
     FAR = 45,
     ASIDE = 0.6, // (as far off to the side as one still means somebody)
@@ -47,6 +50,8 @@ const MOOD = (() => {
       h = e ? (v[8][1] * (b.size || 16)) / (e[1] * b.k) : 1;
     return h < 0.46 ? "lying down" : h < (v && v.feet ? 0.91 : 0.72) ? "sitting" : "";
   };
+  // (a friend's dragon is hers and not theirs: dragon.js, `follow`)
+  const flies = b => !!b.astride || [...TOGETHER.people.values()].some(p => p.b === b && p.wyrm && p.wyrm.rider);
   const when = (b, o) => (last.has(b) && last.get(b).get(o)) || -REPLY;
   return {
     ALL,
@@ -56,15 +61,20 @@ const MOOD = (() => {
         ? "fishing"
         : USES.what(b)
           ? USES.what(b)
-          : b.deck && b.act !== "swing"
-            ? "in a boat"
-            : b.act && !b.stop
-              ? SEEN[b.act] || b.act
-              : low(b)
-                ? low(b)
-                : b.amp > 0.4
-                  ? "walking"
-                  : "standing",
+          : flies(b)
+            ? "on the dragon"
+            : b.deck && b.act !== "swing"
+              ? // (what carries somebody isn't always a boat)
+                /^(swim|surf|sled)$/.test(b.act)
+                ? SEEN[b.act]
+                : "in a boat"
+              : b.act && !b.stop
+                ? SEEN[b.act] || b.act
+                : low(b)
+                  ? low(b)
+                  : b.amp > 0.4
+                    ? "walking"
+                    : "standing",
     // the same, and what they have in a hand
     seen: b => MOOD.doing(b) + (HELD.by(b) ? ", with a " + HELD.by(b) + " in one hand" : ""),
     wave: b => {

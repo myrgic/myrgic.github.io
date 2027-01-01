@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "dfabe89"
+  "commit": "2a341a0"
  },
  "files": [
   {
@@ -1061,8 +1061,8 @@
   {
    "path": "scripts/feet.js",
    "mediaType": "text/javascript",
-   "bytes": 53692,
-   "sha256": "90c41f43270fd863c407fe998b3ec2cf6a0beb1826c0e82ded140cd77c788579",
+   "bytes": 53715,
+   "sha256": "ca6ce840ac7fc11336921c6e1d826de95440669f3298a190bf6c027cc0ec2a0d",
    "annotations": {
     "order": 270
    }
@@ -1727,8 +1727,8 @@
   {
    "path": "scripts/mood.js",
    "mediaType": "text/javascript",
-   "bytes": 4657,
-   "sha256": "e2a813573479afb4a52ac65418d48f480b4a1bfb41574f37521a1add924e4da2",
+   "bytes": 5127,
+   "sha256": "20e317a49f33f6617c6b20001526d62d128fbec39a8a2b6540ba9a78ee7b24ab",
    "annotations": {
     "order": 264
    }

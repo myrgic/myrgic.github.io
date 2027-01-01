@@ -819,7 +819,7 @@ const FEET = (() => {
             : "You have the helm: go to an island or a place, and you steer there.",
         );
       // (how one is oneself: standing goes without saying, and of a boat, a rod and the like it is said already)
-      if (!g.aboard && !g.line && !/^(standing|walking|fishing)$/.test(MOOD.doing(m)))
+      if (!g.aboard && !g.line && !/^(standing|walking|fishing|swimming|on the dragon)$/.test(MOOD.doing(m)))
         o.push("You are " + MOOD.seen(m) + ".");
       else if (HELD.by(m)) o.push("You have a " + HELD.by(m) + " in one hand.");
       if (trip) o.push((trip.follow ? "You are following " : "You are on the way to ") + q(trip.name) + ".");
