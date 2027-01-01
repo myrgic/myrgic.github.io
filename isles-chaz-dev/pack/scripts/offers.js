@@ -46,6 +46,12 @@ const OFFERS = (() => {
       }
       // (a friend who is in there as well, if there is nothing else to be done)
       if (o.act === undefined && !AWAY.shows && FRIENDS.near()) o.act = FRIENDS.near();
+      // (what is in one's hand, or lies there, comes after all that the place has)
+      if (AWAY.bodily && o.act !== null) {
+        const q = {};
+        HELD.offer(q);
+        for (const k of ["act", "fish"]) if (q[k]) for (const at of [k, "deck", "fish"]) if (o[at] === undefined) { o[at] = q[k]; break; } // prettier-ignore
+      }
       return o;
     }
     const m = A.st.me,
@@ -179,6 +185,8 @@ const OFFERS = (() => {
         USES.offer(o);
         return o;
       }
+      // (somebody has something on their mind: that comes before a chat)
+      if (free) ask(VIGIL);
       // (Rook stands by his board: who is right beside him can talk to him first)
       const chess = {},
         rook = CHESS.rook(),
@@ -253,7 +261,6 @@ const OFFERS = (() => {
           acts.push(b.guest ? about(b, ["Say hello to " + b.guest.name, q[1]]) : q);
         }
         ask(YARD);
-        ask(HELD);
         ask(MORE);
         ask(GRIP);
         if (DEALER.near()) fish.unshift(["Bug battle", BUGS.choose]);
@@ -274,6 +281,8 @@ const OFFERS = (() => {
           else if (MARKET.byFire()) deck.push(["Cook something", () => show("kitchen")]);
         }
       }
+      // (what one has in one's hand can wait: whatever there is to do here goes first)
+      if (!g.line) ask(HELD);
       // (two may offer the same: once is enough)
       const said = new Set(),
         once = q => q && !said.has(q[0]) && said.add(q[0]);

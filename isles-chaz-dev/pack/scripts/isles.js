@@ -284,10 +284,17 @@ const ISLES = (() => {
     if (!g.shot) g.shot = { c, t: 0.9 };
   };
   // dev: how the picture is made out of what is on the screen (photo.js); then: who is to have it
-  const snap = (c, dev, then) => {
+  const snap = (c, dev, then, large) => {
     SOUND.shutter();
     A.again(); // (a phone doesn't keep what is on the screen: it is drawn once more, and read at once)
+    // (large: how large it is to be instead, if more than what the screen has)
+    const q = large && large(A.cv.width, A.cv.height);
+    if (q) {
+      [A.cv.width, A.cv.height] = q;
+      A.frame(...q);
+    }
     const u = dev ? dev(A.cv, c) : A.cv.toDataURL("image/png");
+    if (q) A.again();
     S.album.push([u, c, Date.now()]);
     if (then) then(u);
     // (in its drawer there is room for more than in the save)
@@ -302,9 +309,9 @@ const ISLES = (() => {
   const { over, shutIn, stuck } = HOMEWARD;
   const after = () => {
     if (g.shot && (g.shot.t -= 0.017) <= 0) {
-      const { c, dev, then } = g.shot;
+      const { c, dev, then, large } = g.shot;
       g.shot = null;
-      snap(c, dev, then);
+      snap(c, dev, then, large);
     }
     CARDTABLE.lay();
     CHESS.words();
@@ -391,7 +398,7 @@ const ISLES = (() => {
     CARRY.tick(dt, moved);
     // (before the hands: they go where the instrument has them in this same picture)
     JAM.tick(dt, moved);
-    N.limbs();
+    N.limbs(dt);
     PURR.tick(dt, moved);
     RADIAL.tick(dt);
     KEYS.tick(dt);
@@ -482,6 +489,14 @@ const ISLES = (() => {
     MOMENTS.tick(dt, moved);
     AHEAD.tick(dt, moved);
     AWAY.tick(dt, moved);
+    // (one's own body is the same there: what it holds, how it sits, and the ring to choose that from)
+    HELD.tick(dt);
+    PALMS.tick(dt);
+    RADIAL.tick(dt);
+    KEYS.tick(dt);
+    LOCO.tick(dt, moved);
+    OSC.tick(dt);
+    if (AWAY.bodily) GRIP.tick(dt, moved);
     DAYTIME.tick(dt, true);
     BUGS.tick(dt);
     always(dt);
@@ -1064,18 +1079,30 @@ const ISLES = (() => {
       say: t => toast(t),
       // (said by hand how low: then it goes by one's own head no longer)
       byHand: () => S.locoHead && ((S.locoHead = 0), keep()),
+      // (does the ground lie as it likes here? A floor doesn't)
+      ground: () => !INDOORS.inside,
       // (on: is it still so?)
       may: on =>
         !(
-          DOING.is("table game aboard swim dragon carry uses photo title", "jam board") ||
+          DOING.is("table game aboard swim dragon carry uses title", "jam board") ||
+          (AWAY.on && !AWAY.bodily) ||
+          (PHOTO.on && !(on && PHOTO.still)) ||
           (JAM.on && !HEADSET.on) ||
           g.line
         ) &&
         (on || !A.st.me.up),
     });
     launch(OSC, { crew: () => g.crew });
-    // (full: whoever has their hands full holds nothing else)
-    launch(HELD, { hands: (m, side) => hands(m, side), full: () => !!g.line || DOING.is("jam carry archery photo swim") }); // prettier-ignore
+    // (full: whoever has their hands full, of an oar, a wheel or a dragon say, holds nothing else)
+    launch(HELD, {
+      hands: (m, side) => hands(m, side),
+      full: () =>
+        DOING.is("jam carry archery dragon swim") ||
+        (PHOTO.on && !PHOTO.still) ||
+        (g.aboard && (!DECK.at || !!DECK.at.climb)) ||
+        g.riding !== null ||
+        !!g.line,
+    });
     launch(PALMS, {
       folk: () => [...A.st.herd, ...LOCALS.bodies.values()],
       liked: b => bond(A.st.me, b, 1),
@@ -1125,8 +1152,10 @@ const ISLES = (() => {
           ...["toast", "words"]
             .map($)
             .filter(e => e && !e.hidden && e.checkVisibility && e.checkVisibility({ opacityProperty: true }))
-            .map(e => e.innerText.replace(/\s+/g, " ").trim()),
-          ...g.says.slice(-2).map(s => s.el.textContent),
+            // (a title and what is under it are two sentences)
+            .map(e => e.innerText.trim().replace(/([^.!?…:])\s*\n+/g, "$1. ").replace(/\s+/g, " ")), // prettier-ignore
+          // (who says it, for there is nobody's name beside it here; all of it at once, and not letter by letter)
+          ...g.says.slice(-2).map(s => (s.text ? cap(name(s.b.name)) + ": " + s.text : s.el.textContent)),
         ].filter(Boolean),
       takeUp,
       press,
@@ -1171,10 +1200,11 @@ const ISLES = (() => {
                   !b.guest && free(b) && b.act !== "sleep" && Object.hasOwn(W.names, b.name) && dist(b, A.st.me) < 60,
               )
               .sort((a, b) => dist(a, A.st.me) - dist(b, A.st.me)),
-      snap: (dev, then) => {
+      snap: (dev, then, large) => {
         g.shot = {
           dev,
           then,
+          large,
           c: (g.aboard ? "At sea" : WYRM.up ? "In the air" : g.isle.name) + ", " + HOUR[g.tod],
           t: 0,
         };
@@ -1281,6 +1311,7 @@ const ISLES = (() => {
     launch(SOUND, {
       home: homeIsle,
     });
+    launch(TONGUE);
     launch(KNOBS, { touch: HANDS.phone, }); // prettier-ignore
     launch(GRIP, {
       crowd: () => crowd().map(p => p.b),
@@ -1474,6 +1505,8 @@ const ISLES = (() => {
       wide: () => I.charted,
       thunder: v => !DOING.hidden() && SOUND.thunder(v),
       view: () => [A.camera().eye, A.st.yaw],
+      // is whoever plays on the way somewhere?
+      moves: () => A.st.me.amp > 0.05 || (g.aboard && Math.abs(boat.v || 0) > 3),
       // their head, from the front
       head: (n, px) => {
         const K = A.kindOf(n);

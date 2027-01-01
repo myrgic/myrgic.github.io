@@ -53,7 +53,7 @@ const RADIAL = (() => {
   };
   const pick = i => {
     const q = top();
-    if (!q || i === q.sel || i < 0 || i >= q.L.length) return;
+    if (!q || i === q.sel || !(i >= 0 && i < q.L.length)) return;
     q.sel = i;
     H.click();
   };
@@ -125,7 +125,7 @@ const RADIAL = (() => {
     calm = matchMedia("(prefers-reduced-motion: reduce)"),
     look = { a: 0, on: 0, up: 0, deep: 0, s: -1 }, // where the light is, how bright, how far the wheel has come up
     SIGNS = new Map();
-  // a sign: "pose:chair" is somebody in that pose, out of the pose itself; "=#photo" the icon of that button of the page; anything else a path, 24 by 24
+  // a sign: "pose:chair" is somebody in that pose, out of the pose itself; "=#photo" the icon of that button of the page; "~Sit down" the one the game has for those words; anything else a path, 24 by 24
   const sign = q => {
     if (SIGNS.has(q)) return SIGNS.get(q);
     const P = new Path2D();
@@ -135,8 +135,8 @@ const RADIAL = (() => {
       if (!f) return null;
       for (const l of f.lines) l.forEach((v, i) => (i ? P.lineTo(...v) : P.moveTo(...v)));
       ((fill = new Path2D()), fill.arc(...f.head, 0, TAU));
-    } else if (q[0] === "=") {
-      const e = document.querySelector(q.slice(1) + " svg");
+    } else if (/^[=~]/.test(q)) {
+      const e = q[0] === "~" ? UI.drawing(q.slice(1)) : document.querySelector(q.slice(1) + " svg");
       if (!e) return null;
       for (const c of e.querySelectorAll("path,circle,rect")) {
         const n = k => +c.getAttribute(k) || 0;
@@ -209,8 +209,9 @@ const RADIAL = (() => {
     g.textBaseline = "middle";
     // the glass
     const glass = g.createRadialGradient(c, c, IN, c, c, OUT);
-    glass.addColorStop(0, "#0e2a3fe6");
-    glass.addColorStop(1, "#153a54cc");
+    // (while something is turned one looks at what comes of it, and that is often right behind)
+    glass.addColorStop(0, dial ? "#0e2a3f55" : "#0e2a3fe6");
+    glass.addColorStop(1, dial ? "#153a5422" : "#153a54cc");
     g.beginPath();
     g.arc(c, c, OUT, 0, TAU);
     g.arc(c, c, IN, TAU, 0, true);
@@ -239,20 +240,20 @@ const RADIAL = (() => {
       g.stroke();
       g.restore();
     }
-    L.forEach((q, i) => {
+    (dial ? [] : L).forEach((q, i) => {
       const a = i * w - TAU / 4,
-        at = i === s && !dial,
+        at = i === s,
         // (dark as the light gets there, and not before)
-        c1 = at && Math.abs(turned(look.a - i * w)) < w * 0.4 ? INK : dial ? "#ffffff60" : "#fff",
+        c1 = at && Math.abs(turned(look.a - i * w)) < w * 0.4 ? INK : "#fff",
         x = c + Math.cos(a) * 172,
         y = c + Math.sin(a) * 172,
         on = q.on && q.on();
-      draw(g, q.sign, x, y - 10, at ? 56 : 48, (!at && !dial && q.hue) || c1);
-      let f = 15;
+      draw(g, q.sign, x, y - 12, at ? 58 : 52, (!at && q.hue) || c1);
+      let f = 20;
       g.fillStyle = c1;
       do g.font = font(f, 700);
-      while (g.measureText(q.name).width > Math.min(118, w * 150) && --f > 11);
-      g.fillText(q.name, x, y + 30);
+      while (g.measureText(q.name).width > Math.min(126, w * 158) && --f > 13);
+      g.fillText(q.name, x, y + 32);
       // (what is so already: a green light at the rim; another wheel behind it: three dots there)
       const rx = c + Math.cos(a) * (OUT - 2),
         ry = c + Math.sin(a) * (OUT - 2);
@@ -314,8 +315,10 @@ const RADIAL = (() => {
       }
       g.font = font(32);
       g.fillText(Math.round(k * 100) + "%", c, c - 6);
-      g.font = font(14, 700);
       g.fillStyle = "#55707f";
+      let f = 14;
+      do g.font = font(f, 700);
+      while (g.measureText(dial.name).width > 92 && --f > 9);
       g.fillText(dial.name, c, c + 21);
     } else {
       const q = L[s],
@@ -368,14 +371,29 @@ const RADIAL = (() => {
         const r = cv.getBoundingClientRect();
         return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
       };
-      box.addEventListener("pointermove", e => (point(...at(e)), paint()));
+      // (what a stick or a wheel turns, a finger or the mouse turns by going round, and it doesn't leap over the top)
+      let turns = false;
+      const round = (x, y, first) => {
+        const k = ((Math.atan2(x * N - N / 2, N / 2 - y * TALL) + TAU) % TAU) / TAU,
+          d = k - dial.get();
+        dial.set(first || Math.abs(d) < 0.5 ? k : d > 0 ? 0 : 1);
+      };
+      box.addEventListener("pointermove", e => {
+        if (!dial) point(...at(e));
+        else if (turns) round(...at(e), false);
+        paint();
+      });
+      for (const n of ["pointerup", "pointercancel"]) box.addEventListener(n, () => (turns = false));
       box.addEventListener("pointerdown", e => {
         e.preventDefault();
         e.stopPropagation();
         if (e.button === 2) return back();
-        const [x, y] = at(e);
+        const [x, y] = at(e),
+          out = Math.hypot(x * N - N / 2, y * TALL - N / 2);
+        if (dial && out > IN - 40 && out < OUT + 14) return ((turns = true), round(x, y, true), paint());
+        if (dial) return (take(), show());
         if (!point(x, y)) return shut();
-        if (Math.hypot(x * N - N / 2, y * TALL - N / 2) > IN || dial) take();
+        if (out > IN) take();
         else back();
         show();
       });
@@ -390,6 +408,11 @@ const RADIAL = (() => {
   };
   return {
     start: h => (H = h),
+    // for what else is painted in this way: (on, sign, x, y, how large, colour), and the letters (headset.js)
+    draw,
+    font,
+    INK,
+    SUN,
     open,
     shut,
     take,

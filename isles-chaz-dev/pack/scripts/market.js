@@ -558,6 +558,7 @@ const MARKET = (() => {
     } else if (l > 80) her.hi = 0;
   };
   const scene = (s, out) => {
+    if (VIGIL.on) return; // (nobody wants anything just now: vigil.js)
     if (!here() || !her) return;
     const V = A.b3,
       eye = s.cam.eye,

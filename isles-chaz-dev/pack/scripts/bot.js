@@ -3,6 +3,7 @@
 //   WebMCP                      the same tools given to the browser (document.modelContext), for an agent the browser itself brings. Few browsers have it yet
 // Without `who`, or with the current character ID, they use the player's own body. With another `who` they think for somebody of the player's, by that one's seat, and only as far as is ticked there.
 // Who may: whoever can run a script in this page, and the agent the player's browser brings; nobody else. Nothing that comes from a friend, a pack, a link or a chat may be handed to `call`. The player sees a sign for as long as somebody plays like this, "Stop" on it shuts all of it, the links it has asked for as well, until they allow it again under Connect, Agents; friends see "(agent)" after the name while it moves the player's own body. Nothing here deletes anything.
+//   BOT.people()     who can be played (plain.js)
 //   BOT.start(h), .tick(dt), .steer(busy), .badge(name), .acting, .part(pick)     isles.js, area.js, together.js
 // With #bot in the address, or "draw": "seldom", the picture is made only now and then and the isles go on in between: for a computer without a graphics card, where a page that draws all the time answers no click. Author: Cog.
 "use strict";
@@ -657,6 +658,7 @@ const BOT = (() => {
     tick: dt => FEET.made && FEET.made.tick(dt),
     steer,
     badge,
+    people,
     // the player has typed something: these words are nobody else's
     hands: () => {
       mine(false);

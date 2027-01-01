@@ -961,7 +961,8 @@ const B3_MORE = (() => {
     const post = H(0x7a5638),
       glow = lit ? [1.5, 1.15, 0.55] : [1.1, 0.98, 0.76];
     // (a stone is stepped on, and a post brushed past: nothing here stops anybody, however high the ground it is on)
-    const kept = M.stands.length;
+    const kept = M.stands.length,
+      laid = [];
     let n = 0;
     for (const L of lines(i)) {
       let left = 0;
@@ -979,7 +980,12 @@ const B3_MORE = (() => {
           if (y < 0.2) continue;
           if (STONES[i.id]) {
             const s = 1.55 + r() * 0.5,
-              q = H(STONES[i.id][n % 2]);
+              q = H(STONES[i.id][n % 2]),
+              c = mul(q, 0.9 + r() * 0.16),
+              turn = r() * 6;
+            // (where two ways meet one of them has put a stone there already)
+            if (laid.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + s - 0.35)) continue;
+            laid.push([x, z, s]);
             M.lathe(
               x,
               z,
@@ -990,8 +996,8 @@ const B3_MORE = (() => {
                 [0.1, y + 0.27],
               ],
               7,
-              mul(q, 0.9 + r() * 0.16),
-              { flat: true, turn: r() * 6 },
+              c,
+              { flat: true, turn },
             );
           }
         }

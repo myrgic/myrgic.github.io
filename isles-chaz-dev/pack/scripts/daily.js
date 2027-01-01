@@ -255,6 +255,9 @@ const DAILY = (() => {
     if (b.act !== "sit") face(b, a);
   };
   const chatter = (c, dt) => {
+    // (whoever can be heard is answered half a breath after they have finished, and nobody is cut short)
+    const left = c.k && TONGUE.left(c.k % 2 ? c.a : c.b);
+    if (left > 0) c.t = left + c.gap;
     c.t -= dt;
     if (c.t > 0) return;
     const L = c.L;
@@ -262,6 +265,8 @@ const DAILY = (() => {
       const w = c.k % 2 ? c.b : c.a;
       say(w, L[c.k]);
       c.t = 2.4 + L[c.k].length * 0.045;
+      // (after a question a little sooner, and before three dots one thinks)
+      c.gap = /^(\.\.\.|…)/.test(L[c.k + 1] || "") ? 1.3 : /\?$/.test(L[c.k]) ? 0.3 : 0.5;
       c.k++;
       return;
     }

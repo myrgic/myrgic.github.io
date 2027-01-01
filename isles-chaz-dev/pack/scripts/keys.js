@@ -52,26 +52,28 @@ const KEYS = (() => {
     const pose = ([k, q]) => ({ name: q.name, sign: "pose:" + k, on: () => LOCO.on === k && !LOCO.up, run: () => LOCO.take(k) }), // prettier-ignore
       page = (name, p, sign) => ({ name, sign: sign || "=[data-tab=" + p + "]", run: () => show(p) }),
       mood = n => ({ name: H.cap(n), sign: "=[data-mood=" + n + "]", run: () => A.strike(A.st.me, n) }),
+      body = !AWAY.on || AWAY.bodily,
       last = LOCO.POSES[H.S.locoLast] ? H.S.locoLast : "chair";
     return [
-      LOCO.on
-        ? { name: "Get up", sign: "M12 20V5M5.500 11.500L12 5l6.500 6.500", run: () => LOCO.take("") }
+      LOCO.on || !body
+        ? LOCO.on && { name: "Get up", sign: "M12 20V5M5.500 11.500L12 5l6.500 6.500", run: () => LOCO.take("") }
         : { name: LOCO.POSES[last].name, sign: "pose:" + last, run: () => LOCO.take(last) },
-      { name: "Poses", sign: "pose:cross", more: () => Object.entries(LOCO.POSES).map(pose) },
+      body && { name: "Poses", sign: "pose:cross", more: () => Object.entries(LOCO.POSES).map(pose) },
       LOCO.on && { name: "How low", sign: "M12 3.500v17M8 7.500l4-4 4 4M8 16.500l4 4 4-4", dial: { name: "of the way down", get: () => LOCO.half, set: v => (LOCO.half = v) } }, // prettier-ignore
       LOCO.on && { name: "Stay put", sign: "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2", on: () => LOCO.lock, run: () => (LOCO.lock = !LOCO.lock) }, // prettier-ignore
       LOCO.on && HEADSET.on && { name: "By my head", sign: "M12 4a5 5 0 1 0 .01 0M4 21c1-4.500 4-6 8-6s7 1.500 8 6", on: () => !!H.S.locoHead, run: () => ((H.S.locoHead = H.S.locoHead ? 0 : 1), keep()) }, // prettier-ignore
-      !HEADSET.on && { name: "Moods", sign: "=[data-mood=wave]", more: () => ["wave", "cheer", "dance", "laugh", "flex", "think", "sleep"].map(mood) }, // prettier-ignore
-      { name: "Hold", sign: "M7 11.500V7.300a1.300 1.300 0 0 1 2.600 0V11M9.600 7V5.300a1.300 1.300 0 0 1 2.600 0V11M12.200 6.300a1.300 1.300 0 0 1 2.600 0V11M14.800 8a1.300 1.300 0 0 1 2.600 0v6c0 4-2.200 6.500-5.500 6.500-3 0-4.400-1.500-5.700-4L4 12.800c-.7-1.600 1.300-2.600 2.200-1.200l.8 1.200", more: held }, // prettier-ignore
-      !LOCO.on && { name: "Photo", sign: "=#photo", run: () => $("photo").click() },
+      !HEADSET.on && !LOCO.on && { name: "Moods", sign: "=[data-mood=wave]", more: () => ["wave", "cheer", "dance", "laugh", "flex", "think", "sleep"].map(mood) }, // prettier-ignore
+      body && { name: "Hold", sign: "M7 11.500V7.300a1.300 1.300 0 0 1 2.600 0V11M9.600 7V5.300a1.300 1.300 0 0 1 2.600 0V11M12.200 6.300a1.300 1.300 0 0 1 2.600 0V11M14.800 8a1.300 1.300 0 0 1 2.600 0v6c0 4-2.200 6.500-5.500 6.500-3 0-4.400-1.500-5.700-4L4 12.800c-.7-1.600 1.300-2.600 2.200-1.200l.8 1.200", more: held }, // prettier-ignore
+      !(HEADSET.on && LOCO.on) && { name: "Photo", sign: "=#photo", run: () => $("photo").click() },
       HEADSET.on && !LOCO.on && { name: "Mirror", sign: "M12 3.500c4 0 6 3 6 6.500s-2 6.500-6 6.500S6 13.500 6 10s2-6.500 6-6.500M12 16.500v4M8.500 20.500h7M9.500 10.500l3-3.500", run: () => HEADSET.mirror() }, // prettier-ignore
-      { name: "Music", sign: "M9 17.500V5.500l10-2v12M9 17.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0M19 15.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0", more: () => [JAM.on ? { name: "Put it down", sign: "M6 6l12 12M18 6L6 18", run: () => JAM.quit() } : page("Tunes", "music", "M9 17.500V5.500l10-2v12M9 17.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0M19 15.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0"), ...["whistle", "horn", "lute", "banjo", "fiddle", "squeezebox", "gurdy"].map(k => ({ name: INSTR.NAME[k], sign: INSTR.icon(k), on: () => JAM.playing === k, shuts: true, run: () => JAM.pickUp(k) }))] }, // prettier-ignore
+      { name: "Music", sign: "M9 17.500V5.500l10-2v12M9 17.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0M19 15.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0", more: () => [JAM.on ? { name: "Put it down", sign: "M6 6l12 12M18 6L6 18", run: () => JAM.quit() } : page("Tunes", "music", "M9 17.500V5.500l10-2v12M9 17.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0M19 15.500a2.800 2.300 0 1 1-5.600 0 2.800 2.300 0 0 1 5.600 0"), ...["voice", "whistle", "horn", "lute", "banjo", "fiddle", "squeezebox"].map(k => ({ name: INSTR.NAME[k], sign: INSTR.icon(k), on: () => JAM.playing === k, shuts: true, run: () => JAM.pickUp(k) }))] }, // prettier-ignore
       !AWAY.on && !(HEADSET.on && !LOCO.on) && { name: "More", sign: "M5.500 12h.01M12 12h.01M18.500 12h.01", more: () => [!HEADSET.on && !$("call").hidden && { name: "Dragon", sign: "M3.500 13c3.500-6 6-7.500 8.500-7.500S17 7 20.500 13c-2-1-3.500-1-5 .5-1-1-2.300-1.500-3.500-1.500s-2.500.5-3.500 1.500C7 12 5.500 12 3.500 13zM12 12v6.500", run: () => $("call").click() }, !HEADSET.on && { name: "My view", sign: "M12 4a5 5 0 1 0 .01 0M4 21c1-4.500 4-6 8-6s7 1.500 8 6", run: () => VIEW.next() }, GLASS.may && { name: "Spyglass", sign: "M4 14.500l11-6 3 5.500-11 6zM15 8.500l3-1.500 3 5.500-3 1.500", run: () => GLASS.open() }, { name: "Go home", sign: "M4 11.500L12 5l8 6.500M6.500 10v9h11v-9M10.500 19v-5h3v5", run: () => HOMEWARD.go() }] }, // prettier-ignore
-      { name: "Book", sign: "M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20", more: () => [page("Map", "map", "M3.500 6.500l5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2zM9 4.500v13M15 6.500v13"), page("Bag", "things"), page("Journal", "fish", "=[data-tab=journal]"), page("Who I am", "team", "M12 4a4.200 4.200 0 1 0 .01 0M4 20.500c1-5 4-6.500 8-6.500s7 1.500 8 6.500"), page("Settings", "set")] }, // prettier-ignore
+      { name: "Book", sign: "M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zM12 6.500V20", more: () => [page("Map", "map", "M3.500 6.500l5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2zM9 4.500v13M15 6.500v13"), page("Bag", "team", "M5.500 8.500h13l1 12h-15zM9 11V7a3 3 0 0 1 6 0v4"), page("Create", "things"), page("Journal", "fish", "=[data-tab=journal]"), page("Settings", "set")] }, // prettier-ignore
       HEADSET.on && !LOCO.on && { name: "Measure me", sign: "M3.500 8.500h17v7h-17zM7.500 8.500V12M12 8.500v4.500M16.500 8.500V12", run: () => HEADSET.measure() }, // prettier-ignore
     ];
   };
-  const padKind = () => H.S.pad || (/28de|valve/i.test(padId) ? "xbox" : "nintendo");
+  // (an Xbox's by its name is often a Nintendo one that only says so, to get on with a PC: those are told in Settings. A PlayStation's never is)
+  const padKind = () => H.S.pad || (/28de|valve/i.test(padId) ? "xbox" : /054c|dualsense|dualshock|playstation/i.test(padId) ? "ps" : "nintendo"); // prettier-ignore
   const choosing = () => DOING.is("table boats", "jam race");
   const pad = k => {
     QUIET.stir();
@@ -82,18 +84,20 @@ const KEYS = (() => {
     if (ARRIVAL.on) return /^(b|plus)$/.test(k) ? ["Escape"] : ["KeyE"];
     if (CARDTABLE.on) return (padCards(k), ["None"]);
     const way = { up: ["ArrowUp"], down: ["ArrowDown"], left: ["ArrowLeft"], right: ["ArrowRight"] }[k];
+    // (eight notes under two thumbs: the cross, and the four buttons, each from the left one round)
+    if (JAM.on && JAM.pad(k)) return ["Digit" + JAM.pad(k)];
     if (GLASS.on) return { a: ["KeyE"], up: ["KeyE"], y: ["KeyF"], w: ["KeyF"], down: ["KeyF"], b: ["Escape"], n: ["Escape"] }[k] || ["None"]; // prettier-ignore
     if (choosing() || PHOTO.on || COUNTER.on) {
       if (k === "a") return ["KeyE"];
       if (k === "b") return ["Escape"];
       if (PHOTO.on && PHOTO.pad(k)) return ["None"];
-      // (the two others: the next pose, the next colour)
-      if (PHOTO.on && (k === "y" || k === "x" || k === "n")) return [k === "y" ? "KeyF" : "KeyR"];
       if (way && !PHOTO.on) return way;
       return ["None"];
     }
     if (REGATTA.on) return k === "plus" ? ["Escape"] : null;
     if (!$("gh").hidden) return k === "n" ? ["KeyR"] : null;
+    // (with an eye to a telescope there is nothing else to go back from)
+    if (k === "b" && USES.on && USES.state.how === "scope") return (USES.up(), ["None"]);
     if (FOLDS.pad(k)) return ["None"];
     const there = id => !$(id).hidden && !!$(id).offsetParent;
     if (k === "r3" || k === "l3") return (RADIAL.open(wheel), ["None"]);
@@ -105,17 +109,19 @@ const KEYS = (() => {
       if (k === jump) return ["Space"];
       if (k === "b" || k === "n") {
         if (LOCO.on && !LOCO.up) LOCO.take("");
+        // (a hammock, a swing: whoever has jumped off one comes down first)
+        else if (USES.on) USES.state.how !== "air" && USES.up();
         else if (seated()) $("getup").click();
         else if (/^(sit|sleep|dance|flex|think)/.test(A.st.me.act || "")) A.strike(A.st.me, "");
         return ["None"];
       }
       if (k === "zl") return ((swung = 1), ["None"]);
       if (k === "zr") return there("fish") ? ["KeyF"] : ["None"];
-      if (k === "w") return there("fish") ? ["KeyF"] : there("call") ? ["KeyG"] : ["KeyB"];
+      if (k === "w") return there("fish") ? ["KeyF"] : there("call") ? ["KeyG"] : ["KeyI"];
     }
     if (k === "n") return there("deck") ? ["KeyR"] : ["Space"];
     // (in the water the second button takes one down, as the trigger does: there is no bag to look into there)
-    if (k === "w") return there("fish") ? ["KeyF"] : SWIM.on ? ["KeyC"] : there("call") ? ["KeyG"] : ["KeyB"];
+    if (k === "w") return there("fish") ? ["KeyF"] : SWIM.on ? ["KeyC"] : there("call") ? ["KeyG"] : ["KeyI"];
     return null;
   };
   // on one's own feet, and nothing going on that has buttons of its own
@@ -229,6 +235,7 @@ const KEYS = (() => {
     }
     if (BUGS.key(e) || CHESS.key(e) || REGATTA.key(e) || BOARD.key(e)) return true;
     if (PHOTO.on && PHOTO.key(e)) return true;
+    if (JAM.on && JAM.key(e)) return true;
     if (GLASS.key(e)) return true;
     if (PHOTO.on && k === "Escape") {
       PHOTO.shut();
@@ -275,9 +282,9 @@ const KEYS = (() => {
     if (H.S.pad || !SAVE.first("pad")) return;
     keep();
     toast(
-      (padKind() === "xbox" ? "With its own buttons: " : "With Nintendo's buttons: ") +
+      (padKind() === "nintendo" ? "With Nintendo's buttons: " : "With its own buttons: ") +
         A.padName("a") +
-        (padKind() === "xbox" ? " says yes, " : " is on the right, and says yes, ") +
+        (padKind() === "nintendo" ? " is on the right, and says yes, " : " says yes, ") +
         A.padName("b") +
         " goes back. For another kind, look under Controls in Settings.",
       "A controller",

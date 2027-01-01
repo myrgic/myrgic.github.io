@@ -130,9 +130,14 @@ const LOOMS = (() => {
     z1.drawImage(few, 0, 0, 60, 60);
     return { face: soft, own, shape: B3CloudShapes.heap(B, -0.05) };
   };
+  let next = 5;
   const kit = who => {
     let q = KIT.get(who);
     if (q) return q.ready ? q : null;
+    // (a picture of them has to be taken for it, and everything waits for that: so never in the first moments, when there is most to do, and one at a time. They are a long way off, and come up slowly in any case)
+    // (and when nobody is on the move, who would feel it; but after eight seconds all the same, or whoever sails would never see one)
+    if (!shown && (T < next || (H.moves() && T < next + 8))) return null;
+    next = T + 1.5;
     KIT.set(who, (q = { ready: false, id: who }));
     const u = H.known(who) && H.head(who, PX);
     if (!u) return null;

@@ -141,6 +141,25 @@ const PAPER = (() => {
           soon.observe(v);
         }
         a.append(v);
+        if (m.sound) {
+          const b = el("button", "listen", "Play it with sound");
+          b.onclick = () => {
+            v.muted = false;
+            v.volume = Math.min(1, H.S.sound || 1);
+            v.currentTime = 0;
+            v.play().catch(() => {});
+          };
+          // (the isles are quiet as long as it is heard)
+          let loud = false;
+          const quiet = on => {
+            if (on !== loud) SOUND.hush((loud = on));
+          };
+          v.addEventListener("play", () => quiet(!v.muted));
+          v.addEventListener("volumechange", () => quiet(!v.paused && !v.muted));
+          v.addEventListener("pause", () => quiet(false));
+          v.addEventListener("emptied", () => quiet(false));
+          a.append(b);
+        }
       }
       a.append(...n.text.map(part));
       if (folded) fold(a, true);

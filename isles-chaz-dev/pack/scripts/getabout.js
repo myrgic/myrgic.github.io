@@ -14,8 +14,12 @@ const GETABOUT = (() => {
     one = L => L[(Math.random() * L.length) | 0];
   let A;
   const land = (x, z) => A.high(x, z),
-    open = (b, x, z) =>
-      !A.blocked(Object.assign({}, b, { x: 1e6, z: 1e6, y: undefined }), x, z) && I.h(x, z) > SEA + 0.4;
+    // (as if they came from far away: `blocked` lets whoever is in something out of it. The lawn asks this for every small square while it is sown, so no more of them is copied than is looked at: how wide they are, and how deep they wade. Indoors more is)
+    from = b =>
+      b.inn
+        ? Object.assign({}, b, { x: 1e6, z: 1e6, y: undefined })
+        : { r: b.r, low: b.low, x: 1e6, z: 1e6, y: undefined },
+    open = (b, x, z) => I.h(x, z) > SEA + 0.4 && !A.blocked(from(b), x, z);
   const onDock = (i, x, z) => {
       const u = (x - i.x) * i.dx + (z - i.z) * i.dz,
         v = (x - i.x) * i.dz - (z - i.z) * i.dx;

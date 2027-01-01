@@ -224,7 +224,7 @@ const REGATTA = (() => {
     X.me = X.all[mine];
     SEE.line(0);
     X.cam = { eye: X.want.eye, to: X.want.to, fov: 0.62 };
-    document.body.classList.add("atfire");
+    document.body.classList.add("atfire", "rowing");
     H.done("Leave");
     W3.show(true);
     H.veil();
@@ -325,7 +325,7 @@ const REGATTA = (() => {
     if (!X) return;
     X = null;
     W3.show(false);
-    document.body.classList.remove("atfire");
+    document.body.classList.remove("atfire", "rowing");
     A.cv.focus();
   };
 

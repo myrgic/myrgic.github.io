@@ -113,7 +113,11 @@ const HEADSET = (() => {
       return (e ? e[1] * m.k : (m.size || 16) * 0.8) * large();
     };
   // Every controller has its sticks and buttons where the browser's common order puts them, or hasn't got them. Vive's have a round pad and no stick: the pad under a thumb is the stick there, and pressed it is a button. Those with no A and B (Vive, Windows headsets) have them on that pad: its upper half A or X, its lower half B or Y. On the left of a Vive, where the pad is for walking, pressed is running, and the pages are on the menu over that hand
-  const clicks = {};
+  const clicks = {},
+    gone = {},
+    // a worn stick: whether its controller tells when a thumb is on it, where it lies when none is, and since when it has lain there
+    thumbed = {},
+    middle = {};
   const hold = (g, side) => {
     const on = i => !!(g.buttons[i] && g.buttons[i].pressed),
       ax = g.axes,
@@ -122,6 +126,18 @@ const HEADSET = (() => {
       few = g.buttons.length < 5;
     let x = (stick ? ax[2] : 0) || 0,
       y = (stick ? ax[3] : 0) || 0;
+    // (what a stick says that nobody touches is only where it has come to lie: nobody walks off for that, and it is the middle from then on. A hard push is believed without a touch as well, for that may be worn out, too)
+    if (stick && g.buttons[3]) {
+      const t = g.buttons[3],
+        q = middle[side] || (middle[side] = { x: 0, y: 0, at: [x, y], since: 0 }),
+        now = performance.now();
+      if (t.touched) thumbed[side] = true;
+      if (Math.hypot(x - q.at[0], y - q.at[1]) > 0.02) ((q.at = [x, y]), (q.since = now));
+      if (thumbed[side] && !t.touched && !t.pressed && Math.hypot(x, y) < 0.5) {
+        if (now - q.since > 250) [q.x, q.y] = [x, y];
+        if (now - q.since > 250 || Math.hypot(x, y) < 0.3) x = y = 0;
+      } else [x, y] = A.fromMiddle(x, y, q);
+    }
     if (!stick && pad && (pad.touched || pad.pressed)) [x, y] = [ax[0] || 0, ax[1] || 0];
     const walks = !stick && side === "left";
     if (few && on(2) && !walks) clicks[side] = clicks[side] || ((ax[1] || 0) < 0 ? 4 : 5);
@@ -176,8 +192,11 @@ const HEADSET = (() => {
         else if (!open) rig -= by;
       }
       for (const b in KEYS[side]) {
-        const on = c.press(+b),
-          n = side + b;
+        const n = side + b,
+          is = c.press(+b);
+        // (a worn button lets go for an instant while it is held: less than three hundredths of a second of that is none)
+        gone[n] = is || !held.has(n) ? 0 : gone[n] + dt;
+        const on = is || (held.has(n) && gone[n] < 0.03);
         if (on === held.has(n)) continue;
         // (in the water B goes down, as A comes up. What was pressed is what is let go)
         const does = on ? (SWIM.on && KEYS[side][b] === "KeyF" && !open ? "KeyC" : KEYS[side][b]) : held.get(n);
@@ -189,6 +208,11 @@ const HEADSET = (() => {
         } else if (RADIAL.on && side === "right") on && RADIAL.back();
         else if (does === "pull") on && pull(side);
         else if (does === "grab") on && grab(side);
+        // (at chess, in a rowing race, at the cards and behind the camera the way out is a sign on the screen, and nobody sees that with a headset on: this does what it says)
+        else if (does === "book" && !open && /\b(attable|atfire|shooting)\b/.test(document.body.className))
+          on && document.getElementById("getup").click();
+        // (and B leaves a telescope, as it does everything else)
+        else if (does === "KeyF" && !open && USES.on && USES.state.how === "scope") on && USES.up();
         else if (does === "book") on && (open ? H.shut() : (RADIAL.shut(), H.show("map")));
         // (over a page B goes back, and the rest is let be)
         else if (open) on && does === "KeyF" && H.shut();
@@ -214,12 +238,20 @@ const HEADSET = (() => {
     steps = null; // {lean, feet}: what my body does for them, on the isles
   // what my fingers do, as they are on the controller
   const bent = {},
+    made = {},
     fingers = (side, g) => {
       const q = i => (g && g.buttons[i]) || {},
         // (the thumb rests on the stick, on A or B, or on the plate beside them)
         thumb = [2, 3, 4, 5, 6].some(i => q(i).touched || q(i).pressed),
-        G = GESTURE.of({ grip: q(1).value || 0, trigger: q(0).value || 0, on: q(0).touched || q(0).pressed, thumb }),
+        G = GESTURE.of({
+          grip: q(1).value || 0,
+          trigger: q(0).value || 0,
+          on: q(0).touched || q(0).pressed,
+          thumb,
+          was: made[side],
+        }),
         holds = !!g && (q(1).value || 0) > 0.35 && full(side);
+      made[side] = G.id;
       bent[side] = GESTURE.ease(bent[side], GESTURE.curl(G.id, G.w, holds), gapNow);
       return { curl: bent[side], gesture: holds ? 0 : G.id };
     },
@@ -399,58 +431,91 @@ const HEADSET = (() => {
         r = V.norm(V.cross([0, 1, 0], n));
       return { r, u: V.cross(n, r) };
     };
-  // the menu on the left hand: what is being said, what can be done here, and the pages of the book
-  const PAGES = [["Map", "map"], ["Bag", "things"], ["Journal", "journal"], ["Who I am", "team"], ["Settings", "set"], ["Mirror", ""]]; // prettier-ignore
-  const wrist = { cv: null, v: 0, t: "", rows: [], over: -1 };
-  const fold = t => (t.length > 150 ? t.slice(0, 148) + "…" : t).match(/.{1,34}(\s|$)|\S{34}/g) || [];
+  // the menu on the left hand: what is being said, what can be done here, and the pages of the book. It is painted as the wheel is (radial.js): dark glass, the pale cards of the game on it, what goes first in yellow
+  const PAGES = [["Map", "map"], ["Bag", "team"], ["Create", "things"], ["Journal", "journal"], ["Settings", "set"], ["Mirror", ""]]; // prettier-ignore
+  const SIGN = {
+    map: "M3.500 6.500l5.500-2 6 2 5.500-2v13l-5.500 2-6-2-5.500 2zM9 4.500v13M15 6.500v13",
+    things: "=[data-tab=things]",
+    journal: "=[data-tab=journal]",
+    team: "M5.500 8.500h13l1 12h-15zM9 11V7a3 3 0 0 1 6 0v4",
+    set: "=[data-tab=set]",
+    "": "M12 3.500c4 0 6 3 6 6.500s-2 6.500-6 6.500S6 13.500 6 10s2-6.500 6-6.500M12 16.500v4M8.500 20.500h7M9.500 10.500l4-4",
+  };
+  const wrist = { cv: null, v: 0, t: "", rows: [], over: -1, rate: 0, at: -9 };
+  const fold = t => (t.length > 150 ? t.slice(0, 148) + "…" : t).match(/.{1,38}(\s|$)|\S{38}/g) || [];
   const list = () => {
+    // (how many pictures: every two seconds, or all of this would be painted again with each of them)
+    const now = performance.now() / 1000;
+    if (now - wrist.at > 2) ((wrist.at = now), (wrist.rate = Math.round(1 / pace)));
     const say = H.heard().flatMap(fold).slice(-5),
       can = H.offers(),
-      key = JSON.stringify([say, can.map(q => q[0]), wrist.over, Math.round(1 / pace), fine, A.R.rich]);
+      key = JSON.stringify([say, can.map(q => q[0]), wrist.over, wrist.rate, fine, A.R.rich]);
     if (key === wrist.t) return;
     wrist.t = key;
     if (!wrist.cv) wrist.cv = document.createElement("canvas");
     const cv = wrist.cv,
-      ROW = 44,
-      W = 440;
+      { draw, font, INK, SUN } = RADIAL,
+      ROW = 48,
+      W = 440,
+      Q = 1.5; // (so many dots to each of these)
     wrist.rows = [];
-    const lines = say.length ? say.length * 26 + 18 : 0,
-      tall1 = 12 + lines + can.length * ROW + 58 + 26;
-    cv.width = W;
-    cv.height = tall1;
+    const lines = say.length ? say.length * 25 + 30 : 0,
+      tall1 = 12 + lines + can.length * ROW + 74 + 22;
+    cv.width = W * Q;
+    cv.height = tall1 * Q;
     const g = cv.getContext("2d");
-    g.fillStyle = "#12324af2";
-    g.beginPath();
-    g.roundRect(0, 0, W, tall1, 22);
-    g.fill();
+    g.scale(Q, Q);
     g.textBaseline = "middle";
-    let y = 12;
-    g.fillStyle = "#fff";
-    g.font = "500 20px sans-serif";
-    say.forEach((l, i) => g.fillText(l, 18, y + 18 + i * 26, W - 36));
-    y += lines;
-    const row = (x, y, w, h, t, f, main) => {
-      const n = wrist.rows.length;
-      wrist.rows.push([x / W, y / tall1, (x + w) / W, (y + h) / tall1, f]);
-      g.fillStyle = n === wrist.over ? "#ffc62e" : main ? "#fff" : "#2c5672";
+    const card = (x, y, w, h, r, c, line) => {
       g.beginPath();
-      g.roundRect(x, y + 3, w, h - 6, 16);
+      g.roundRect(x, y, w, h, r);
+      g.fillStyle = c;
       g.fill();
-      g.fillStyle = n === wrist.over || main ? "#12324a" : "#fff";
-      g.fillText(t, x + 14, y + h / 2 + 1, w - 28);
+      if (line) ((g.strokeStyle = line), (g.lineWidth = 4), g.stroke());
     };
-    g.font = "700 22px sans-serif";
-    for (const [t, f] of can) (row(10, y, W - 20, ROW, t, f, true), (y += ROW));
-    g.font = "700 14px sans-serif";
-    PAGES.forEach(([t, p], i) => row(6 + i * 72, y + 6, 71, 46, t, () => (p ? H.show(p) : glass1()), false));
-    g.fillStyle = "#a9c4d4";
-    g.font = "500 14px sans-serif";
+    const glass = g.createLinearGradient(0, 0, 0, tall1);
+    glass.addColorStop(0, "#153a54ee");
+    glass.addColorStop(1, "#0e2a3ff2");
+    card(1, 1, W - 2, tall1 - 2, 30, glass);
+    g.strokeStyle = "#ffffff38";
+    g.lineWidth = 2;
+    g.stroke();
+    let y = 12;
+    if (say.length) {
+      card(12, y, W - 24, lines - 8, 20, "#fffdf7");
+      g.fillStyle = INK;
+      g.font = font(19, 600);
+      say.forEach((l, i) => g.fillText(l, 28, y + 24 + i * 25, W - 56));
+      y += lines;
+    }
+    // (one that is pressed: where, and whether a hand points at it)
+    const row = (x, y, w, h, f) =>
+      wrist.rows.push([x / W, y / tall1, (x + w) / W, (y + h) / tall1, f]) - 1 === wrist.over;
+    can.forEach(([t, f], i) => {
+      const at = row(12, y, W - 24, ROW, f);
+      card(12, y + 3, W - 24, ROW - 7, 20, at || !i ? SUN : "#fffdf7", at ? "#fff" : "");
+      draw(g, "~" + t, 38, y + ROW / 2, 24, INK);
+      g.fillStyle = INK;
+      g.font = font(20);
+      g.fillText(t, 62, y + ROW / 2 + 1, W - 24 - 62);
+      y += ROW;
+    });
+    const w = (W - 20) / PAGES.length;
+    g.textAlign = "center";
+    PAGES.forEach(([t, p], i) => {
+      const x = 10 + i * w,
+        at = row(x, y, w, 74, () => (p ? H.show(p) : glass1()));
+      if (at) card(x + 3, y + 6, w - 6, 62, 18, SUN);
+      draw(g, SIGN[p], x + w / 2, y + 28, 28, at ? INK : "#fff");
+      g.fillStyle = at ? INK : "#fff";
+      g.font = font(13, 700);
+      g.fillText(t, x + w / 2, y + 55, w - 8);
+    });
+    g.textAlign = "left";
+    g.fillStyle = "#a9c4d4a0";
+    g.font = font(12, 600);
     // (if it says 100% and looks bad, it is the way to the headset that is too narrow, and not us)
-    g.fillText(
-      Math.round(1 / pace) + " pictures a second, drawn at " + Math.round(sharp() * 100) + "%, extras " + A.R.rich,
-      18,
-      tall1 - 14,
-    );
+    g.fillText(wrist.rate + " pictures a second, drawn at " + Math.round(sharp() * 100) + "%, extras " + A.R.rich, 24, tall1 - 15); // prettier-ignore
     wrist.v++;
   };
   const glass1 = () => {
@@ -529,6 +594,8 @@ const HEADSET = (() => {
     for (const side in L) {
       const l = L[side];
       let hit = null;
+      // (the hand with a menu over it, or beside the wheel, points at nothing: its line went right across what one reads)
+      const own = side === "left" && (panes.includes(wrist) || panes.includes(wheel));
       for (const q of panes) {
         if (q === wrist && side === "left") continue;
         const m = meets(q, l);
@@ -561,7 +628,7 @@ const HEADSET = (() => {
       const is = hit ? hit.word || (hit.q !== wrist && hit.q.rows ? "m" + hit.q.over : hit.q === wrist ? "w" + wrist.rows.findIndex(r => hit.x >= r[0] && hit.x <= r[2] && hit.y >= r[1] && hit.y <= r[3]) : hit.q === book && book.mark ? "b" + book.mark.textContent : "") : ""; // prettier-ignore
       if (is && !/^[wm]-1$/.test(is) && is !== felt[side]) buzz(side);
       felt[side] = is;
-      dots[side] = Object.assign(hit || { t: 3, idle: true }, { l, live: !!is && !/^[wm]-1$/.test(is) });
+      dots[side] = Object.assign(hit || { t: 3, idle: true, own }, { l, live: !!is && !/^[wm]-1$/.test(is) });
     }
     wrist.over = row;
   };
@@ -642,7 +709,7 @@ const HEADSET = (() => {
         far = V.add(l.o, V.mul(l.d, t)),
         c = V.add(l.o, V.mul(l.d, t / 2)),
         r = V.norm(V.cross(l.d, V.sub([e.x, e.y, e.z], c)));
-      if (!dots[side].idle || points(side, l.d)) L.push({ cv: dots[side].live ? LIVE : FAINT, v: 1, M: flat(c, r, l.d, 0.005, t) }); // prettier-ignore
+      if (!dots[side].idle || (points(side, l.d) && !dots[side].own)) L.push({ cv: dots[side].live ? LIVE : FAINT, v: 1, M: flat(c, r, l.d, 0.005, t) }); // prettier-ignore
       if (dots[side].idle) continue;
       const q = faces(far, [e.x, e.y, e.z]);
       L.push({ cv: LINE, v: 1, M: flat(far, q.r, q.u, 0.007 + 0.007 * t, 0.007 + 0.007 * t) });
@@ -1026,13 +1093,16 @@ const HEADSET = (() => {
       }
       if (steps) TRACKERS.stand(m, steps);
     },
-    pose: (b, q) => {
+    pose: (b, q, dt = 1 / 60) => {
       if (!q) return void (b.sees = b.vrAt = null);
       // (ten times a second it comes, and in between it is on its way)
       const w = b.vrAt || (b.vrAt = [q[0], q[1], q[2] && q[2].slice(), q[3] && q[3].slice()]),
-        k = 0.25,
+        // (a quarter of the way with each of sixty pictures a second, and as fast with any other number)
+        k = 1 - Math.exp(-dt * 17.3),
         s = b.size || 16,
         f = b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + (b.up || 0), b.z];
+      // (are their feet put somewhere? mood.js)
+      w.feet = !!(q[5] || q[6]);
       w[0] += turned(q[0] - w[0]) * k;
       w[1] += (q[1] - w[1]) * k;
       const a = b.yaw + clamp(turned(w[0]), -1.05, 1.05);

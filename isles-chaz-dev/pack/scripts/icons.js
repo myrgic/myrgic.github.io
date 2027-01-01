@@ -7,7 +7,8 @@
 "use strict";
 const ICONS = (() => {
   let H = null,
-    env = null;
+    env = null,
+    SIDE = null;
   const EMPTY = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
     ICON = new Map(),
     forget = n => {
@@ -20,14 +21,45 @@ const ICONS = (() => {
       if (!u) ICON.set(k, (u = portrait(n, px)));
       return u;
     },
+    // A small picture of its own on the card, and what is in it, as a canvas. (Never on the canvas of the game: a canvas is wiped when its size is set, and until the next picture of the game came the whole of it was black)
+    aside = px => {
+      if (SIDE && SIDE.px === px) return SIDE;
+      const g = H.api.cv.getContext("webgl2");
+      // (a page that draws nothing, such as the one in words, has no card: whoever is asked for there is left blank)
+      if (!g)
+        return { f: null, read: () => Object.assign(document.createElement("canvas"), { width: px, height: px }) };
+      if (SIDE) {
+        g.deleteFramebuffer(SIDE.f);
+        g.deleteTexture(SIDE.t);
+      }
+      const t = g.createTexture(),
+        f = g.createFramebuffer(),
+        p = new Uint8Array(px * px * 4);
+      g.activeTexture(g.TEXTURE0);
+      g.bindTexture(g.TEXTURE_2D, t);
+      g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA8, px, px);
+      g.bindFramebuffer(g.FRAMEBUFFER, f);
+      g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0);
+      const read = () => {
+        g.bindFramebuffer(g.FRAMEBUFFER, f);
+        g.readPixels(0, 0, px, px, g.RGBA, g.UNSIGNED_BYTE, p);
+        g.bindFramebuffer(g.FRAMEBUFFER, null);
+        const c = document.createElement("canvas"),
+          x = ((c.width = c.height = px), c.getContext("2d")),
+          q = x.createImageData(px, px);
+        // (the card counts its rows from below)
+        for (let j = 0; j < px; j++) q.data.set(p.subarray(j * px * 4, (j + 1) * px * 4), (px - 1 - j) * px * 4);
+        for (let i = 3; i < q.data.length; i += 4) q.data[i] = 255;
+        x.putImageData(q, 0, 0);
+        return c;
+      };
+      return (SIDE = { px, t, f, read });
+    },
     // as: colours of its own {pal, key}, for somebody who is still being made. near: a part of them only, [how high its middle is, how wide], as the model is measured
     portrait = (n, px, turn, as, now, near) => {
       if (globalThis.UNPAINTED === "without icons") return EMPTY; // (tests/unpainted.js: a picture that nobody paints needs no working out either)
       if (MODELS.soon(n)) return EMPTY;
       const K = H.api.kindOf(n),
-        cv = H.api.cv,
-        w = cv.width,
-        h = cv.height,
         wd = near ? near[1] : Math.max(K.hi + K.up, (K.fr - K.bk) * 1.02, K.wd * 2),
         fish = /^f_/.test(n) && !/boot|bottle|moon/.test(n),
         yaw = turn !== undefined ? turn : fish ? -1.15 : -0.5,
@@ -35,11 +67,11 @@ const ICONS = (() => {
         to = near
           ? [0, near[0], 0]
           : [(Math.sin(yaw) * (K.fr + K.bk)) / 2, K.hi / 2 + K.up, (Math.cos(yaw) * (K.fr + K.bk)) / 2];
-      cv.width = cv.height = px;
+      const into = aside(px);
       if (!env) env = b3Arena("plain", { tod: "day" }).env;
       H.api.R.draw(
         {
-          cam: { eye: [to[0], to[1] + d * 0.2, to[2] + d], to, fov: 0.2 },
+          cam: { eye: [to[0], to[1] + d * 0.2, to[2] + d], to, fov: 0.2, into: { f: into.f, at: [0, 0, px, px] } },
           env: Object.assign({}, env, { fog: [9e3, 9.9e3, 0, 0] }),
           time: 0,
           world: [],
@@ -61,10 +93,7 @@ const ICONS = (() => {
         4,
         1,
       );
-      const u = clear(cv, px);
-      cv.width = w;
-      cv.height = h;
-      return u;
+      return clear(into.read(), px);
     };
   // (the sky behind it taken away: whatever has the colour of the corners, from the edges in)
   const clear = (cv, n = 64) => {

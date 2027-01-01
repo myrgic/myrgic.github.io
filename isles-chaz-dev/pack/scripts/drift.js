@@ -92,7 +92,8 @@ const DRIFT = (() => {
       say("+" + n);
     }
     if (!n && !f) say("Boards");
-    SOUND.splash ? SOUND.splash(0.5) : SOUND.pop();
+    // (up out of the water, right beside whoever takes it)
+    SOUND.plop(o.x, o.z, 1.5);
     H.keep();
   };
   const tick = dt => {

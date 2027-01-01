@@ -52,7 +52,8 @@ const PALMS = (() => {
       if (!p.b || !TOGETHER.here(p)) continue;
       const q = HEADSET.hands(p.b),
         r = HEADSET.hands(p.b, true);
-      for (const s in q) put(i + s, q[s].p, q[s].fist, i, s > 0 ? "left" : "right", undefined, r[s].p);
+      for (const s of [1, -1])
+        if (q[s]) put(i + ":" + s, q[s].p, q[s].fist, i, s > 0 ? "left" : "right", undefined, r[s].p);
     }
     return L;
   };
@@ -76,13 +77,15 @@ const PALMS = (() => {
   const does = (what, p, v = 1, told) => {
     if (told && T - lately < 0.6) return;
     lately = T;
-    if (what === "five") (SOUND.clap(), SOUND.slap(v), burst(p, [1, 0.85, 0.35], 9));
+    if (what === "five") (SOUND.clap(), SOUND.thump(0.35 * v), burst(p, [1, 0.85, 0.35], 9));
     else if (what === "fist") (SOUND.thump(0.9), burst(p, [1, 1, 1], 6, 0.45));
     else (SOUND.clink(1), burst(p, [0.5, 0.3, 0.18], 7, 0.32));
     if (!told && TOGETHER.on()) TOGETHER.send({ t: "held", L: [], q: [what, ...p.map(x => Math.round(x * 10) / 10)] });
   };
   const heard = (i, q) => {
-    const b = (TOGETHER.people.get(i) || {}).b,
+    // (what hands do in another place is neither seen nor heard here)
+    const who = TOGETHER.people.get(i),
+      b = who && TOGETHER.here(who) ? who.b : null,
       m = A.st.me;
     if (!b || !Array.isArray(q) || !/^(five|fist|mugs)$/.test(q[0]) || ![1, 2, 3].every(k => Number.isFinite(q[k]))) return; // prettier-ignore
     if (Math.hypot(q[1] - b.x, q[3] - b.z) > 40 || Math.abs(q[2] - b.y) > 60) return;
@@ -145,7 +148,7 @@ const PALMS = (() => {
     const m = A.st.me,
       y = HEADSET.yaw;
     return H.folk()
-      .filter(b => b !== m && !b.guest && b.K && b.K.acts && b.act !== "sleep" && !b.deck === !m.deck)
+      .filter(b => b !== m && !b.guest && b.K && b.K.acts && b.act !== "sleep" && !b.inn && !b.deck === !m.deck)
       .map(b => ({ b, d: Math.hypot(b.x - m.x, b.z - m.z), a: Math.abs(A.turn(Math.atan2(b.x - m.x, b.z - m.z) - y)) }))
       .filter(q => q.d < far && q.a < 0.8)
       .sort((a, b) => a.d - b.d)[0];
@@ -165,8 +168,10 @@ const PALMS = (() => {
       // (their hand comes up to where mine is, opposite it, as far as their arm goes with its elbow bent)
       const I = b3Limbs(b.name),
         s = up.side === "left" ? -1 : 1,
-        arm = I.arms[s] || I.arms[-s],
-        z = b.size / I.hi,
+        arm = I.arms[s] || I.arms[-s];
+      // (nobody who has none is asked for one)
+      if (!arm) return void (up = null);
+      const z = b.size / I.hi,
         [c, n] = [Math.cos(b.yaw), Math.sin(b.yaw)],
         S = [b.x + (c * arm.S[0] + n * arm.S[2]) * z, b.y + arm.S[1] * z, b.z + (c * arm.S[2] - n * arm.S[0]) * z],
         far = (arm.E ? len(sub(arm.E, arm.S)) + len(sub(arm.H, arm.E)) : len(sub(arm.H, arm.S))) * z * 0.8,
@@ -180,7 +185,7 @@ const PALMS = (() => {
       if (!up.hit && h && up.k > 0.6 && len(h.v) > 7 && len(sub(h.p, up.at)) < 3.4) {
         up.hit = T;
         SOUND.clap();
-        SOUND.slap(clamp(len(h.v) / 25, 0.4, 1));
+        SOUND.thump(0.35 * clamp(len(h.v) / 25, 0.4, 1));
         burst(up.at, [1, 0.85, 0.35], 10);
         HEADSET.buzz(up.side, 1, 50);
         H.liked(b);
@@ -227,11 +232,12 @@ const PALMS = (() => {
       b.p = add(b.p, mul(b.v, dt));
     }
     bits = bits.filter(b => b.t < b.l);
-    if (AWAY.on || (!HEADSET.on && !TOGETHER.on())) return;
+    if ((AWAY.on && !AWAY.bodily) || (!HEADSET.on && !TOGETHER.on())) return;
     const L = hands(dt);
     meet(L);
     mugs(dt);
-    if (HEADSET.on) {
+    // (who lives in other places has other manners)
+    if (HEADSET.on && !AWAY.on) {
       five(dt, L);
       wave(L);
     } else up = null;

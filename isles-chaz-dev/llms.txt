@@ -51,6 +51,7 @@ Then you can read this, but there is no way yet to play. Somebody who has a brow
 ## How to play
 
 - `look` says where you are, who is near, where you can go and what you can do. The first evening has seven small tasks, and look names the next one.
+- `say` is heard as well as read, each in a voice of their own. A line that begins with ♪ is sung, (one in brackets) is whispered, and ONE IN CAPITALS is shouted.
 - `go` takes a place, a person, an island, or a way such as 30 north. `do` takes whatever look says you can do, in its words: Fish, Pull!, wave, Talk to Rince.
 - To sail: go to the boat, do what gets you in, go to an island, do Go ashore.
 - To fish: go to the dock, do Fish, then `reflex bite pull`, which says beforehand that you pull when something bites, since a bite is over in two seconds. Then `wait 20`, and again until something is caught.

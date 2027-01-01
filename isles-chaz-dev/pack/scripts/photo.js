@@ -20,6 +20,8 @@ const PHOTO = (() => {
     // frames: how wide for how high, and what is left white round it (as a part of its width: at the sides, below)
     FRAMES = [
       ["Whole", 0, 0, 0],
+      ["Across", 16 / 9, 0, 0],
+      ["Upright", 9 / 16, 0, 0],
       ["Square", 1, 0, 0],
       ["Tall", 0.8, 0, 0],
       ["Wide", 2.2, 0, 0],
@@ -31,31 +33,53 @@ const PHOTO = (() => {
       pose: ["Pose", "M12 4.500a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5 5l4 5h6l4-5M10 10v5l-2 5M14 10v5l2 5", ["Mixed", "Cheer", "Wave", "Dance", "Laugh", "Flex", "Sit", "Think", "Nap", "Stand"]], // prettier-ignore
       who: ["Who", "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.500 19c.4-3.600 2.500-5 5.500-5s5.100 1.400 5.500 5M16 5.500a3 3 0 0 1 0 5.500M17 14c2.200.4 3.300 2 3.500 5", ["Everybody", "Just me", "Without me", "Nobody"]], // prettier-ignore
       eyes: ["Eyes", "M2.500 12c3-4.500 6-6.500 9.500-6.500s6.500 2 9.500 6.500c-3 4.500-6 6.500-9.500 6.500S5.500 16.500 2.500 12zM12 9.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z", ["At the camera", "At each other", "Far away"]], // prettier-ignore
-      lens: ["Lens", "M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8.500a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7z", ["Normal", "Wide", "Portrait", "Far"]], // prettier-ignore
-      tilt: ["Tilt", "M5 8.500l12-3.500 3 10.500-12 3.500zM3 21h18", ["Level", "Left", "Right"]],
-      blur: [
-        "Blur",
+      zoom: ["Zoom", "M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8.500a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7z", []],
+      tilt: ["Tilt", "M5 8.500l12-3.500 3 10.500-12 3.500zM3 21h18", []],
+      focus: [
+        "Focus",
         "M12 3.500c4 4.500 6 7.500 6 10.500a6 6 0 0 1-12 0c0-3 2-6 6-10.500z",
-        ["A little", "A lot", "None"],
+        ["Off", "By itself", "Aperture", "By hand"],
+      ],
+      light: [
+        "Exposure",
+        "M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800",
+        [],
       ],
       colour: ["Colour", "M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 2-1 1.500-2.200-.6-1.600.4-2.800 2-2.800h2c2 0 3-1.500 3-3.500 0-5-3.800-8.500-8.500-8.500zM7.500 12h.1M9.500 8h.1M14.500 8h.1", COLOURS.map(c => c[0])], // prettier-ignore
       frame: ["Frame", "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4", FRAMES.map(f => f[0])],
-      timer: ["Timer", "M12 6a7.500 7.500 0 1 1 0 15 7.500 7.500 0 0 1 0-15zM12 9.500v4l2.500 1.500M9.500 3h5", ["Off", "3 seconds", "10 seconds"]], // prettier-ignore
+      timer: ["Timer", "M12 6a7.500 7.500 0 1 1 0 15 7.500 7.500 0 0 1 0-15zM12 9.500v4l2.500 1.500M9.500 3h5", ["Off", "3 seconds", "5 seconds", "10 seconds"]], // prettier-ignore
+      behind: ["Behind", "M3 19l6-8 4 5 3-4 5 7zM16 5.500a2 2 0 1 1 0 4 2 2 0 0 1 0-4z", ["The isles", "Green", "Blue", "White", "Black"]], // prettier-ignore
+      follow: ["Follow", "M12 7.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zM12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3", ["Look freely", "Look at me"]], // prettier-ignore
+      grid: ["Grid", "M4 4h16v16H4zM9.300 4v16M14.700 4v16M4 9.300h16M4 14.700h16", ["Off", "Thirds"]],
+      size: ["Size", "M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6", ["As seen", "HD", ...(HANDS.phone ? [] : ["4K"])]],
     },
     KEYS = Object.keys(TABS),
-    // the three ways to have it, and what there is to set in each: nothing that does nothing
-    MODES = ["In my hands", "Selfie", "On a stand"],
-    HAS = [["lens", "blur", "colour", "frame", "tilt"], ["lens", "blur", "colour", "frame", "who", "eyes", "tilt", "timer"], KEYS], // prettier-ignore
-    ACTS = [["cheer", "wave", "flex", "laugh", "dance", "sit", "think", ""], ["cheer"], ["wave"], ["dance"], ["laugh"], ["flex"], ["sit"], ["think"], ["sleep"], [""]], // prettier-ignore
-    BLURS = [
-      [0.02, 0.016],
-      [0.05, 0.032],
-      [0, 0],
+    // what is set by a slider: [from, to, as it comes, a step, what it says]. Angles in degrees; the aperture as on any lens, the smaller the less is sharp; how far off it is sharp, in metres (somebody is 17 of ours and 1.7 of those)
+    SLIDES = {
+      fov: [20, 120, 45, 1, v => Math.round(v) + "\u00b0"],
+      ev: [-4, 4, 0, 0.25, v => (v > 0 ? "+" : "") + v.toFixed(2).replace(/\.?0+$/, "")],
+      roll: [-45, 45, 0, 1, v => Math.round(v) + "\u00b0"],
+      f: [1.4, 32, 15, 0.1, v => "f/" + (v < 10 ? v.toFixed(1) : Math.round(v))],
+      at: [0.3, 40, 4, 0.1, v => v.toFixed(1) + " m"],
+    },
+    slides = k =>
+      ({ zoom: ["fov"], light: ["ev"], tilt: ["roll"], focus: [[], [], ["f"], ["f", "at"]][Z.focus] })[k] || [],
+    // the four ways to have it, and what there is to set in each: nothing that does nothing
+    MODES = ["In my hands", "Selfie", "On a stand", "Drone"],
+    HAS = [
+      ["zoom", "focus", "light", "colour", "frame", "tilt", "timer", "behind", "grid", "size"],
+      ["zoom", "focus", "light", "colour", "frame", "who", "eyes", "tilt", "timer", "behind", "grid", "size"],
+      KEYS.filter(k => k !== "follow"),
+      ["zoom", "focus", "light", "colour", "frame", "tilt", "follow", "timer", "who", "behind", "grid", "size"],
     ],
-    LENSES = [0.6, 1.02, 0.36, 0.2],
+    ACTS = [["cheer", "wave", "flex", "laugh", "dance", "sit", "think", ""], ["cheer"], ["wave"], ["dance"], ["laugh"], ["flex"], ["sit"], ["think"], ["sleep"], [""]], // prettier-ignore
+    // (what is laid behind everybody, to cut them out by)
+    WALLS = [null, [0, 0.72, 0.1], [0.02, 0.1, 0.85], [1, 1, 1], [0, 0, 0]],
+    HIGH = [0, 1080, 2160],
+    FLY = 42, // how fast the drone goes, and how far off it may
+    LEASH = 320,
     // (how far down one looks when the camera on foot is level: that one can't look up)
     LEVEL = 0.42,
-    TILTS = [0, 0.15, -0.15],
     MOST = 6;
   let H = null,
     A = null,
@@ -66,7 +90,13 @@ const PHOTO = (() => {
     open = false, // (are the settings out? They lie over the picture)
     last = "";
   // what is set: a number for each of TABS. It stays so until the page is loaded again
-  const Z = Object.assign({ mode: 0 }, Object.fromEntries(KEYS.map(k => [k, 0])));
+  const Z = Object.assign(
+    { mode: 0 },
+    Object.fromEntries(KEYS.map(k => [k, 0])),
+    Object.fromEntries(Object.entries(SLIDES).map(([k, v]) => [k, v[2]])),
+  );
+  const rad = v => (v * Math.PI) / 180,
+    crowd = () => Z.mode === 1 || Z.mode === 2; // (the two that people line up for)
   const $ = id => document.getElementById(id),
     el = (t, c, ...k) => {
       const e = document.createElement(t);
@@ -147,7 +177,7 @@ const PHOTO = (() => {
       b.hold = 0.5;
     }
   };
-  const all = () => Z.mode > 0 && (Z.who === 0 || Z.who === 2);
+  const all = () => crowd() && (Z.who === 0 || Z.who === 2);
   const gather = () => {
     // (whoever is small stands in front)
     X.L = H.near()
@@ -167,16 +197,24 @@ const PHOTO = (() => {
   // ---- the frame, and the picture as it is kept
   // the part of a picture so wide and so high that is in the frame
   const cut = (w, h) => {
-    const r = FRAMES[Z.frame][1];
+    const [, r, side, low] = FRAMES[Z.frame];
     if (!r) return [0, 0, w, h];
-    const W = Math.min(w, h * r),
+    // (a card with its white edge as well, or one would only guess at that)
+    const W = Math.min(w / (1 + 2 * side), h / (1 / r + side + low)),
       Hh = W / r;
-    return [(w - W) / 2, (h - Hh) / 2, W, Hh];
+    return [(w - W) / 2, (h - Hh - W * (side + low)) / 2 + W * side, W, Hh];
+  };
+  // the colours with the exposure in them
+  const tones = () => {
+    const M = COLOURS[Z.colour][1],
+      k = 2 ** Z.ev;
+    return k === 1 ? M : M.map((v, i) => (i % 4 < 3 ? v * k : v));
   };
   const develop = (cv, words) => {
     const [x, y, w, h] = cut(cv.width, cv.height).map(Math.round),
       [, , side, low] = FRAMES[Z.frame],
-      [, M, dark] = COLOURS[Z.colour],
+      [, , dark] = COLOURS[Z.colour],
+      M = tones(),
       a = Math.round(w * side),
       c = document.createElement("canvas"),
       g = c.getContext("2d");
@@ -217,7 +255,17 @@ const PHOTO = (() => {
       g.textBaseline = "middle";
       g.fillText(words, c.width / 2, a + h + (w * low) / 2, w);
     }
-    return c.toDataURL("image/png");
+    if (!HIGH[Z.size]) return c.toDataURL("image/png");
+    // (a large one goes to whoever took it, as a file. The album has room for a smaller one)
+    const raw = Uint8Array.from(atob(c.toDataURL("image/png").split(",")[1]), v => v.charCodeAt(0)),
+      name = "isles-" + new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-") + ".png";
+    PRESS.save(new Blob([raw], { type: "image/png" }), name);
+    const k = Math.min(1, 1280 / Math.max(c.width, c.height)),
+      q = document.createElement("canvas");
+    q.width = Math.round(c.width * k);
+    q.height = Math.round(c.height * k);
+    q.getContext("2d").drawImage(c, 0, 0, q.width, q.height);
+    return q.toDataURL("image/png");
   };
   // what the camera sees just now, and what came of the last picture
   const say = (name, s, tag, won) => {
@@ -260,7 +308,7 @@ const PHOTO = (() => {
       last = u;
       // (it is to be seen for a while, and then out of the way)
       if (X) ((X.fresh = 4), shows());
-    });
+    }, (w, h) => HIGH[Z.size] && [w, h].map(v => 2 * Math.round((v * HIGH[Z.size]) / Math.min(w, h) / 2))); // prettier-ignore
     const f = X.box;
     f.classList.remove("flash");
     void f.offsetWidth;
@@ -273,7 +321,7 @@ const PHOTO = (() => {
       return shows();
     }
     if (!Z.timer) return take();
-    X.count = [0, 3, 10][Z.timer];
+    X.count = [0, 3, 5, 10][Z.timer];
     shows();
   };
 
@@ -287,7 +335,7 @@ const PHOTO = (() => {
         e.onclick = () => (f(), document.body.classList.contains("padded") || A.cv.focus());
         return e;
       };
-    X.frame = el("div", "frame");
+    X.frame = el("div", "frame", el("i", "thirds"));
     X.tray = el("div", "tray");
     X.tray.setAttribute("role", "group");
     X.tabs = el("div", "tabs");
@@ -303,6 +351,8 @@ const PHOTO = (() => {
     // round to oneself and back, as on any camera one holds; and the rest of it behind one button
     X.flip = b("side", "Turn it round, or put it on a stand", () => turns(Z.mode + 1), line("M4.500 11a7.500 7.500 0 0 1 13-4.500L20 9M20 4.500V9h-4.500M19.500 13a7.500 7.500 0 0 1-13 4.500L4 15M4 19.500V15h4.500")); // prettier-ignore
     X.more = b("side", "Settings", () => ((open = !open || !!tab), (tab = ""), shows()), line("M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5")); // prettier-ignore
+    // (which button of a controller that is: page.html writes it there)
+    for (const [e, k] of [[X.fire, "a"], [X.flip, "n"], [X.more, "w"]]) e.dataset.pad = k; // prettier-ignore
     X.spy = el("div", "spy");
     X.spy.hidden = true;
     X.spy.setAttribute("role", "status");
@@ -323,8 +373,12 @@ const PHOTO = (() => {
       e.hidden = !HAS[Z.mode].includes(k);
       e.setAttribute("aria-expanded", k === tab);
       // (whatever isn't as it comes has a mark)
-      e.classList.toggle("has", Z[k] > 0);
-      e.title = TABS[k][2][Z[k]];
+      e.classList.toggle("has", Z[k] > 0 || slides(k).some(v => Z[v] !== SLIDES[v][2]));
+      e.title =
+        TABS[k][2][Z[k]] ||
+        slides(k)
+          .map(v => SLIDES[v][4](Z[v]))
+          .join();
     }
     // (one row and never two: what there is to set, or what there is to choose)
     X.tabs.hidden = !open || !!tab;
@@ -350,12 +404,43 @@ const PHOTO = (() => {
           e.onclick = () => (sets(tab, i), document.body.classList.contains("padded") || A.cv.focus());
           return e;
         }),
+        ...slides(tab).map(slider),
       );
       X.tray.scrollLeft = was;
+      // (what is chosen is to be seen)
+      if (TABS[tab][2].length) X.tray.children[Z[tab]].scrollIntoView({ inline: "nearest", block: "nearest" });
     }
     X.shot.hidden = !last || !(X.fresh > 0);
     if (last) X.shot.style.backgroundImage = "url(" + last + ")";
     X.fire.classList.toggle("waits", X.count > 0);
+  };
+  // one slider, and what it says: a press on that puts it back
+  const slider = v => {
+    const [lo, hi, , step, f] = SLIDES[v],
+      name = { fov: "Zoom", ev: "Exposure", roll: "Tilt", f: "Aperture", at: "Sharp at" }[v],
+      // (the aperture and how far off: each step a part of what there is, and not so much)
+      log = v === "f" || v === "at",
+      to = x => (log ? Math.log(x) : x),
+      of = x => clamp(log ? Math.round(Math.exp(x) / step) * step : +x, lo, hi),
+      r = el("input", ""),
+      b = el("button", "val", f(Z[v]));
+    Object.assign(r, { type: "range", min: to(lo), max: to(hi), step: log ? 0.01 : step, value: to(Z[v]) });
+    r.setAttribute("aria-label", name);
+    b.type = "button";
+    b.title = "As it was";
+    r.dataset.v = v;
+    r.oninput = () => slid(v, of(r.value));
+    r.onchange = () => document.body.classList.contains("padded") || A.cv.focus();
+    b.onclick = () => (slid(v, SLIDES[v][2]), H.click());
+    return el("label", "slip", el("span", "", name), r, b);
+  };
+  const slid = (v, x) => {
+    Z[v] = clamp(x, SLIDES[v][0], SLIDES[v][1]);
+    const r = X.tray.querySelector('[data-v="' + v + '"]');
+    if (!r) return;
+    const log = v === "f" || v === "at";
+    r.value = log ? Math.log(Z[v]) : Z[v];
+    r.nextSibling.textContent = SLIDES[v][4](Z[v]);
   };
   // from one way of having it to another
   const begins = () => {
@@ -363,13 +448,21 @@ const PHOTO = (() => {
       m = st.me;
     X.u = 0;
     X.off = [0, 0];
+    X.seek = Z.mode === 2;
     st.zoom = 1;
-    st.pitch = Z.mode ? 0.16 : LEVEL;
+    st.pitch = crowd() ? 0.16 : LEVEL;
+    // (the drone goes up from where the camera is, and a little back)
+    X.fly = [X.cam.eye[0], Math.max(X.cam.eye[1], m.y + m.size * 1.2), X.cam.eye[2]];
+    X.go = [0, 0, 0];
+    if (Z.mode === 3) return void (m.act && GETABOUT.rest(m));
+    // (whoever sits or lies stays as they are, and the camera stands before them)
+    if (LOCO.on) return void (st.yaw = m.yaw);
     if (m.act) GETABOUT.rest(m);
     if (Z.mode) m.look = st.yaw;
   };
   const sets = (k, i) => {
     const n = TABS[k][2].length;
+    if (!n) return;
     Z[k] = ((i % n) + n) % n;
     if (k === "who") {
       goes();
@@ -381,6 +474,8 @@ const PHOTO = (() => {
   };
   const turns = i => {
     Z.mode = i % MODES.length;
+    // (neither holds one up who sits or lies there: loco.js)
+    if (Z.mode < 2) LOCO.done();
     tab = "";
     begins();
     goes();
@@ -395,18 +490,24 @@ const PHOTO = (() => {
     // (as large as the picture is on the screen)
     const w = innerWidth,
       h = innerHeight,
-      k = [w, h, Z.frame, Z.colour].join();
+      k = [w, h, Z.frame, Z.colour, Z.ev, Z.grid].join();
     if (X.lay === k) return;
     X.lay = k;
     const [x, y, W, Hh] = cut(w, h),
       s = X.frame.style,
-      [, M, dark] = COLOURS[Z.colour];
+      [, , side, low] = FRAMES[Z.frame],
+      [, , dark] = COLOURS[Z.colour],
+      M = tones();
     s.left = x + "px";
     s.top = y + "px";
     s.width = W + "px";
     s.height = Hh + "px";
     X.frame.classList.toggle("cut", Z.frame > 0);
-    X.frame.classList.toggle("card", FRAMES[Z.frame][2] > 0);
+    // (the white of a card as wide as it will be)
+    s.setProperty("--a", W * side + "px");
+    s.setProperty("--b", W * low + "px");
+    X.frame.classList.toggle("white", side > 0);
+    X.frame.firstChild.hidden = !Z.grid;
     s.background = dark ? `radial-gradient(closest-side,#140c1800 78%,rgba(20,12,24,${dark * 0.5}) 130%)` : "";
     let f = $("photocolour");
     if (!f) {
@@ -419,6 +520,32 @@ const PHOTO = (() => {
     f.firstChild.setAttribute("values", v);
     A.cv.style.filter = M === PLAIN ? "" : "url(#photocolour)";
   };
+
+  // the drone: where one looks is forward, up and down as well. It has some weight, keeps off the ground, and stays within sight of whoever flies it
+  const flies = dt => {
+    const st = A.st,
+      m = st.me,
+      [dx, dz] = X.push || [0, 0],
+      [s, c] = [Math.sin(st.yaw), Math.cos(st.yaw)],
+      p = Z.follow ? 0 : tipped(),
+      on = -(dx * s + dz * c),
+      side = dx * c - dz * s,
+      K = A.keys,
+      up = (K.has("KeyQ") ? 1 : 0) - (K.has("KeyZ") ? 1 : 0),
+      to = [-s * Math.cos(p) * on + c * side, -Math.sin(p) * on + up, -c * Math.cos(p) * on - s * side],
+      k = 1 - Math.exp(-dt * 3.5),
+      v = FLY * (K.has("ShiftLeft") || K.has("ShiftRight") ? 2.2 : 1);
+    X.push = null;
+    for (let i = 0; i < 3; i++) {
+      X.go[i] += (to[i] * v - X.go[i]) * k;
+      X.fly[i] += X.go[i] * dt;
+    }
+    const d = sub(X.fly, [m.x, m.y, m.z]),
+      l = len(d);
+    if (l > LEASH) X.fly = [0, 1, 2].map(i => [m.x, m.y, m.z][i] + (d[i] / l) * LEASH);
+    X.fly[1] = Math.max(X.fly[1], A.high(X.fly[0], X.fly[2]) + 2, 1);
+  };
+  const tipped = () => clamp((A.st.pitch - LEVEL) * 1.35, -1.35, 1.35);
 
   return {
     start: h => {
@@ -444,8 +571,11 @@ const PHOTO = (() => {
         spyT: 0,
         far: 0,
         box: $("shoot"),
+        mode: Z.mode,
       };
+      if (LOCO.on) Z.mode = 2;
       begins();
+      X.yaw = st.yaw;
       if (all()) gather();
       document.body.classList.add("shooting");
       build();
@@ -458,6 +588,8 @@ const PHOTO = (() => {
       goes();
       if (A.st.me.act) GETABOUT.rest(A.st.me);
       [A.st.pitch, A.st.zoom] = X.was;
+      // (the way one had it last, and not the one that somebody who sat needed)
+      if (LOCO.on) Z.mode = X.mode;
       X.box.hidden = true;
       X = null;
       A.cv.style.filter = "";
@@ -467,12 +599,17 @@ const PHOTO = (() => {
     get on() {
       return !!X;
     },
+    // does it stand there by itself, and has one one's hands and one's seat to oneself?
+    get still() {
+      return !!X && Z.mode > 1;
+    },
     // does one walk about with it?
     get walks() {
       return !!X && Z.mode === 0 && H.canWalk();
     },
     // the stick, across and nearer, in the picture's own directions
     pan: (dx, dz, dt) => {
+      if (Z.mode === 3) return void (X.push = [dx, dz]);
       const l = Math.hypot(X.off[0] + dx * dt * 14, X.off[1] + dz * dt * 14);
       if (l < 22) X.off = [X.off[0] + dx * dt * 14, X.off[1] + dz * dt * 14];
     },
@@ -481,7 +618,13 @@ const PHOTO = (() => {
       if (!X) return;
       if (H.busy()) return PHOTO.shut();
       X.u = Math.min(1, X.u + dt * 1.6);
-      roll += (TILTS[Z.tilt] - roll) * (1 - Math.exp(-dt * 9));
+      roll += (rad(Z.roll) - roll) * (1 - Math.exp(-dt * 9));
+      // (nearer, with a wheel or two fingers, is what the lens does wherever one's feet stay where they are)
+      if ((Z.mode === 0 || Z.mode === 3) && A.st.zoom !== 1) {
+        slid("fov", Z.fov * A.st.zoom);
+        A.st.zoom = 1;
+      }
+      if (Z.mode === 3) flies(dt);
       lays();
       if (X.count > 0) {
         const was = Math.ceil(X.count);
@@ -495,6 +638,8 @@ const PHOTO = (() => {
       if (X.fresh > 0 && (X.fresh -= dt) <= 0) shows();
       const m = A.st.me,
         e = X.cam.eye;
+      // (whoever flies it stands there and looks after it)
+      if (Z.mode === 3) return void (m.amp *= Math.exp(-dt * 9));
       if (Z.mode === 0) {
         // (up before his eyes whenever he stands)
         const w = A.st.yaw + Math.PI;
@@ -505,7 +650,7 @@ const PHOTO = (() => {
         }
         return;
       }
-      if (!A.st.me.deck) {
+      if (!A.st.me.deck && !LOCO.on) {
         // (nobody walks while it is open, so what walking looks after is looked after here)
         m.yaw += A.turn(Math.atan2(e[0] - m.x, e[2] - m.z) - m.yaw) * Math.min(1, dt * 8);
         m.want = m.yaw;
@@ -539,7 +684,7 @@ const PHOTO = (() => {
     },
     // where they look. After grip.js, which would have them look at me
     gaze: () => {
-      if (!X || Z.mode === 0) return;
+      if (!X || !crowd()) return;
       const L = [A.st.me, ...X.L.filter(b => b.photo)],
         head = b => [b.x, b.y + b.size * 0.8, b.z],
         e = X.cam.eye;
@@ -574,15 +719,26 @@ const PHOTO = (() => {
         const p = clamp((st.pitch - LEVEL) * 1.35, -0.62, 1.2),
           eye = [q[0], q[1] + m.size * 0.84, q[2]];
         // (nearer is what the lens does, not one's feet)
-        return own(eye, sub(eye, [Math.sin(st.yaw) * Math.cos(p) * 40, Math.sin(p) * 40, Math.cos(st.yaw) * Math.cos(p) * 40]), clamp(LENSES[Z.lens] * 1.5 * st.zoom, 0.09, 1.35)); // prettier-ignore
+        return own(eye, sub(eye, [Math.sin(st.yaw) * Math.cos(p) * 40, Math.sin(p) * 40, Math.cos(st.yaw) * Math.cos(p) * 40]), rad(Z.fov)); // prettier-ignore
+      }
+      if (Z.mode === 3) {
+        const e = X.fly.slice(),
+          o = [q[0], q[1] + h * 0.7, q[2]];
+        if (Z.follow) {
+          // (forward stays toward whoever is looked at)
+          st.yaw = Math.atan2(e[0] - o[0], e[2] - o[2]);
+          return own(e, o, rad(Z.fov));
+        }
+        const p = tipped();
+        return own(e, sub(e, [Math.sin(st.yaw) * Math.cos(p) * 40, Math.sin(p) * 40, Math.cos(st.yaw) * Math.cos(p) * 40]), rad(Z.fov)); // prettier-ignore
       }
       if (Z.mode === 1) {
         // (as far off as an arm is long, and a little above)
         const l = h * (0.7 + 0.26 * st.zoom),
           y = q[1] + h * (0.84 + 0.6 * (st.pitch - 0.1));
-        return own([q[0] + Math.sin(st.yaw) * l + Math.cos(st.yaw) * h * 0.12 + X.off[0], Math.max(y, A.high(q[0], q[2]) + 2), q[2] + Math.cos(st.yaw) * l - Math.sin(st.yaw) * h * 0.12 + X.off[1]], [q[0] + X.off[0] * 0.5, q[1] + h * 0.62, q[2] + X.off[1] * 0.5], [1.02, 1.3, 0.8, 0.62][Z.lens]); // prettier-ignore
+        return own([q[0] + Math.sin(st.yaw) * l + Math.cos(st.yaw) * h * 0.12 + X.off[0], Math.max(y, A.high(q[0], q[2]) + 2), q[2] + Math.cos(st.yaw) * l - Math.sin(st.yaw) * h * 0.12 + X.off[1]], [q[0] + X.off[0] * 0.5, q[1] + h * 0.62, q[2] + X.off[1] * 0.5], rad(Z.fov + 13)); // prettier-ignore
       }
-      const fov = LENSES[Z.lens],
+      const fov = rad(Z.fov),
         // (as many as came, that wide. A longer lens stands further off, and a frame that is lower than the picture is filled too)
         wide = Math.min(4, X.L.filter(b => b.photo).length),
         d =
@@ -593,12 +749,26 @@ const PHOTO = (() => {
             Math.tan(0.3)) /
           Math.tan(fov / 2),
         to = [q[0] + X.off[0], q[1] + h * 0.56, q[2] + X.off[1]],
-        eye = [
-          to[0] + Math.sin(st.yaw) * Math.cos(st.pitch) * d,
-          to[1] + Math.sin(st.pitch) * d,
-          to[2] + Math.cos(st.yaw) * Math.cos(st.pitch) * d,
-        ];
-      eye[1] = Math.max(eye[1], A.high(eye[0], eye[2]) + 1.6);
+        from = (yaw, k = 1) => {
+          const e = [
+            to[0] + Math.sin(yaw) * Math.cos(st.pitch) * d * k,
+            to[1] + Math.sin(st.pitch) * d * k,
+            to[2] + Math.cos(yaw) * Math.cos(st.pitch) * d * k,
+          ];
+          e[1] = Math.max(e[1], A.high(e[0], e[2]) + 1.6);
+          return e;
+        };
+      // (it was put down behind a bush, on a phone above all, where it stands a long way off: so it goes round as far as it has to for one to be seen, in a wood nearer as well, and where there is no such place it stays)
+      if (X.seek) {
+        X.seek = false;
+        const but = [m, ...X.L],
+          S = [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2],
+          [s, n] = [...S.map(s => [s, 1]), ...S.map(s => [s, 0.65])].find(([s, n]) => MOMENTS.clear(from(st.yaw + s, n), to, but)) || [0, 1]; // prettier-ignore
+        st.zoom *= n;
+        st.yaw += s;
+        if (s && !LOCO.on) m.look = st.yaw;
+      }
+      const eye = from(st.yaw);
       const k = X.u * X.u * (3 - 2 * X.u);
       X.cam.eye = mix(X.cam.eye, eye, X.u < 1 ? k : 0.3);
       X.cam.to = mix(X.cam.to, to, X.u < 1 ? k : 0.3);
@@ -608,19 +778,38 @@ const PHOTO = (() => {
     },
     scene: s => {
       if (!X) return;
-      const [wide, most] = BLURS[Z.blur],
-        m = A.st.me,
-        at = Z.mode ? len(sub([m.deck ? m.deck[12] : m.x, X.cam.to[1], m.deck ? m.deck[14] : m.z], X.cam.eye)) : X.far || 40; // prettier-ignore
-      s.lens = wide ? { at, wide, most, deep: Z.mode ? 7 : 7 + at * 0.2 } : null;
+      const m = A.st.me,
+        mine = [m.deck ? m.deck[12] : m.x, X.cam.to[1], m.deck ? m.deck[14] : m.z],
+        // (by itself it is sharp where what is in the picture stands, or whoever it is turned to)
+        at =
+          Z.focus === 3 ? Z.at * 10 : crowd() || (Z.mode === 3 && Z.follow) ? len(sub(mine, X.cam.eye)) : X.far || 40,
+        f = Z.focus === 1 ? 8 : Z.f;
+      s.lens = Z.focus ? { at, wide: 0.3 / f, most: Math.min(0.07, 0.016 * (15 / f) ** 0.75), deep: (Z.mode ? 7 : 7 + at * 0.2) * Math.min(1, f / 8) } : null; // prettier-ignore
       // (one doesn't see oneself through it)
       if (s.cam && Math.abs(roll) > 0.001) s.cam = Object.assign({}, s.cam, { roll });
       // (one doesn't see oneself through it)
-      if (Z.who > 1 || !Z.mode) {
+      if (Z.mode === 0 || Z.who > 1) {
         // (in my hands there is no such choice: what was chosen for the stand waits till it is back there)
         const no = Z.who === 2 || !Z.mode ? [m] : [m, ...H.bodies()],
           is = new Set(no.map(b => b.id + b.name));
         s.mons = s.mons.filter(q => !is.has(q.who + q.name));
       }
+    },
+    // Everybody, and what they hold, with one colour behind them: nothing of the land, no haze, no clouds. Last of all that is done to a picture (`pour` in picture.js)
+    wall: s => {
+      if (!X || !WALLS[Z.behind]) return;
+      // (whoever lives, and not a well or a house, which are in the picture in the same way)
+      const on = new Set([A.st.me, ...H.bodies()].map(b => b.id + b.name)),
+        is = q => on.has(q.who + q.name),
+        P = s.mons.filter(is);
+      s.mons = s.mons.filter(q => is(q) || P.some(b => Math.hypot(b.M[12] - q.M[12], b.M[14] - q.M[14]) < 9 && q.M[13] > b.M[13] + 3.5)); // prettier-ignore
+      s.world = s.world.filter(q => q.own);
+      s.props = [];
+      s.bare = true;
+      s.clouds = s.sprites = s.screens = s.swell = s.wake = s.rip = null;
+      s.env = Object.assign({}, s.env, { fogC: WALLS[Z.behind], fog: [9e3, 9.9e3, 0, 0], isles: null });
+      s.fx = s.look = null;
+      s.post = { bloom: 0, vig: 0, dof: 0, sat: 1, fade: [0, 0, 0, 0] };
     },
     // the camera itself, in the hands of whoever has one up: me, and friends who are over
     held: s => {
@@ -641,7 +830,7 @@ const PHOTO = (() => {
       X
         ? {
             act: ["Take it", press],
-            fish: ["Pose: " + TABS.pose[2][Z.pose].toLowerCase(), () => sets("pose", Z.pose + 1)],
+            fish: Z.mode === 2 ? ["Pose: " + TABS.pose[2][Z.pose].toLowerCase(), () => sets("pose", Z.pose + 1)] : ["Focus: " + TABS.focus[2][Z.focus].toLowerCase(), () => sets("focus", Z.focus + 1)], // prettier-ignore
             deck: ["Colour: " + COLOURS[Z.colour][0].toLowerCase(), () => sets("colour", Z.colour + 1)],
           }
         : null,
@@ -658,6 +847,8 @@ const PHOTO = (() => {
       }
       if (k === "KeyC") return (e.repeat || turns(Z.mode + 1), true);
       if (k === "Space") return (e.repeat || press(), true);
+      // (the drone, straight up and down)
+      if (Z.mode === 3 && (k === "KeyQ" || k === "KeyZ")) return true;
       return false;
     },
     // a controller: up and down for what to set, left and right for which
@@ -670,9 +861,17 @@ const PHOTO = (() => {
         H.click();
         shows();
       } else if ((k === "left" || k === "right") && tab) {
+        const v = TABS[tab][2].length ? null : slides(tab)[0];
+        if (v) {
+          slid(v, Z[v] + (k === "left" ? -1 : 1) * SLIDES[v][3] * (v === "ev" ? 1 : 3));
+          return true;
+        }
         sets(tab, Z[tab] + (k === "left" ? -1 : 1));
         X.tray.children[Z[tab]].scrollIntoView({ inline: "center", block: "nearest" });
-      } else return false;
+        // (the two other buttons: round to oneself and onto the stand, and what can be set. Neither could be got at with a controller)
+      } else if (k === "n") turns(Z.mode + 1);
+      else if (k === "w") X.more.click();
+      else return false;
       return true;
     },
   };

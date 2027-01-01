@@ -729,7 +729,8 @@ const LOCALS = (() => {
       ];
   };
   const strike = () => {
-    if (!X || X.kind !== "forge") return;
+    // (a button that gives two presses for one isn't a second blow)
+    if (!X || X.kind !== "forge" || (X.n && X.t < 0.2)) return;
     const off = Math.abs(X.t - 1),
       hit = off < 0.1 ? 2 : off < 0.24 ? 1 : 0,
       p = [X.b.x + X.b.work[0], ground(X.b.x + X.b.work[0], X.b.z + X.b.work[1]) + 8.2, X.b.z + X.b.work[1]];
@@ -915,12 +916,15 @@ const LOCALS = (() => {
   // The hammer, for whoever has hands: it is swung, and what counts is that its head comes down on the iron fast enough, and when
   const HAMMER = {
     name: "hammer",
+    is: id => id === "hammer.0",
     r: 1,
     reach: 2.8,
     grip: true,
     hang: [0, 0.6, 0],
     life: 5,
     quiet: true, // (without a headset there is a button for it)
+    // (where it was before is nothing to do with how fast it comes down now)
+    taken: q => ((q.head = null), (lifted = 0)),
     home: () => smithy && { p: smithy.rest, R: [0, 1, 0, Math.sin(smithy.a), 0, Math.cos(smithy.a), Math.cos(smithy.a), 0, -Math.sin(smithy.a)] }, // prettier-ignore
     mesh: M => {
       M.lathe(0, 0, [[0.26, -1.6], [0.22, 2.6], [0.24, 3.9]], 8, b3.hex(0x9a6a3c), { sides: 2 }); // prettier-ignore

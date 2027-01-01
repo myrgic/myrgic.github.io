@@ -222,6 +222,10 @@ const AWAY = (() => {
     get kept() {
       return kept;
     },
+    // has one a body of one's own there, to sit down with and to hold things? (In the city everybody is a sprite, on Greenhorn Isle a figure, and in a film nobody is asked)
+    get bodily() {
+      return !!here && here.id !== "city" && here.id !== "greenhorn" && !this.shows;
+    },
     get shows() {
       return !!here && !!here.showing;
     },

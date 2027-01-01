@@ -1,5 +1,5 @@
 // Somebody out of the studio's parts (forms.js) in a few letters: short enough for a link, and for the QR code of it (share.js). Node can run it too.
-//   LOOKCODE.write({name, tall, quirk, look})   about 150 letters: A to Z, a to z, 0 to 9, - and _
+//   LOOKCODE.write({name, tall, quirk, look, voice})   about 150 letters: A to Z, a to z, 0 to 9, - and _
 //   LOOKCODE.read(text)                         the same again, or {problem: in words}. Whoever reads it still puts it through the game's own check: anybody can write a code
 //   LOOKCODE.find(text)                         the code in a link, or in a message with a link in it, or null
 // A part is a number: its place in the lists here. So ADD ONLY AT THE END, and take nothing out: a code that somebody printed has to mean the same next year (tests/isles-share.js holds that). A part that isn't in the lists, one out of a pack or a new one of ours, goes by its name, which only makes the code longer. A size is how far it is from the number here, whatever is usual in the game by then.
@@ -96,7 +96,10 @@ const LOOKCODE = (() => {
     return b;
   };
 
-  const write = ({ name = "", tall = 15, quirk = "", look }) => {
+  // a voice, if they have one of their own, behind all the rest: an older game doesn't look there. [its name in mouth.js, the least, the most], a byte to each. Grows at the end like the other lists
+  const ACCENTS = ["uk", "us", "au", "sc"],
+    TONE = [["f0", 45, 400], ["size", 0.65, 1.6], ["range", 0, 2.5], ["speed", 0.5, 1.6], ["breath", 0, 0.6], ["rough", 0, 0.16], ["flat", 0, 4], ["chest", 0, 1], ["tin", 0, 1]]; // prettier-ignore
+  const write = ({ name = "", tall = 15, quirk = "", look, voice }) => {
     const b = [VERSION],
       // (a small number either way is one byte, and any other two)
       step = n => (n > -64 && n < 64 ? b.push(n + 64) : b.push(128 | ((n + 16384) >> 8), (n + 16384) & 255)),
@@ -121,6 +124,10 @@ const LOOKCODE = (() => {
     for (const k of COLOURS) for (const i of [1, 3, 5]) b.push(parseInt(look.colour[k].slice(i, i + 2), 16));
     const w = WALKS.indexOf(look.walk);
     b.push(w < 0 ? 0 : w);
+    if (voice) {
+      b.push(TONE.length, Math.max(0, ACCENTS.indexOf(voice.from)));
+      for (const [k, lo, hi] of TONE) b.push(Math.round((Math.max(0, Math.min(1, ((voice[k] ?? lo) - lo) / (hi - lo))) || 0) * 255)); // prettier-ignore
+    }
     const c = sum(b);
     // (a letter last: a message that makes a link of it may leave out a - or _ at the end)
     return letters([...b, c >> 8, c & 255]) + END;
@@ -161,7 +168,12 @@ const LOOKCODE = (() => {
     const w = next();
     if (w >= WALKS.length) return { problem: "That character comes from a newer version of the game." };
     look.walk = WALKS[w];
-    return { name, tall, quirk, look };
+    const t1 = Math.min(next(), TONE.length);
+    if (!t1) return { name, tall, quirk, look };
+    const voice = { from: ACCENTS[next()] || "uk" };
+    for (const [k, lo, hi] of TONE.slice(0, t1)) voice[k] = lo + ((hi - lo) * next()) / 255;
+    voice.flat = Math.round(voice.flat);
+    return { name, tall, quirk, look, voice };
   };
   const find = t => {
     const m = /#look=([\w-]+)/.exec(String(t).slice(0, 2e4));

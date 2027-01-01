@@ -3,6 +3,7 @@
 //   STROLL.press(e)     a press on the picture that was about nothing else: true if somebody goes there now
 //   STROLL.to(x, z)     the same for a place, such as one on a map: true if somebody goes there now
 //   STROLL.steer(hands) [dx, dz, run] while there is a way to go, or null (`steer` of the game, area/area.js)
+//   STROLL.wanted        does whoever plays want that at all? Settings, Controls (S.stroll: "off"). A click on somebody near, a boat or a thing does what it always did
 //   STROLL.runs(shift)  does whoever plays run just now? Running is on unless Settings say otherwise (S.run: "walk"), and Shift is the other of the two
 "use strict";
 const STROLL = (() => {
@@ -16,6 +17,7 @@ const STROLL = (() => {
     clock = 0,
     tapped = null; // the last tap: [x, y, when]
   const shift = () => A.keys.has("ShiftLeft") || A.keys.has("ShiftRight"),
+    wanted = () => H.S.stroll !== "off",
     runs = other => (H.S.run === "walk") === !!other;
   const stop = () => {
     way = null;
@@ -78,7 +80,7 @@ const STROLL = (() => {
     return p;
   };
   const press = e => {
-    if (!may()) return false;
+    if (!wanted() || !may()) return false;
     // (somebody who was pressed, and not somebody far behind the ground that was)
     const p = ground(e.clientX, e.clientY),
       [eye] = AIM.ray(e.clientX, e.clientY) || [[0, 0, 0]],
@@ -124,11 +126,16 @@ const STROLL = (() => {
       H = h;
       A = h.api;
     },
+    get wanted() {
+      return wanted();
+    },
     runs,
     to,
     press,
     // a finger: once goes there, and twice in the same place is a jump, with no less of the way for that. true: nobody is to jump
     tap: e => {
+      // (whoever doesn't want it jumps with a tap, at once)
+      if (!wanted()) return false;
       const t = performance.now(),
         again = tapped && t - tapped[2] < TWICE && Math.hypot(e.clientX - tapped[0], e.clientY - tapped[1]) < 30;
       tapped = again ? null : [e.clientX, e.clientY, t];

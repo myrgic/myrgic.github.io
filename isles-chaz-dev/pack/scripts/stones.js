@@ -232,7 +232,7 @@ const STONES = (() => {
                 vr: -s.side * rnd(1.5, 4),
               };
             }
-          SOUND.rattle(X.x, X.z);
+          SOUND.rattle(7);
         } else {
           X.n = n - 1;
           const q = X.L[n - 1],

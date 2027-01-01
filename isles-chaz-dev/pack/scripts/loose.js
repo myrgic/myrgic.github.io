@@ -1,6 +1,6 @@
 // Loose End, and who lives there: what Wingnut did to it, Rook's tower and his decks, and the third stool. The island itself, and where things stand on it, is builtin/loose/pack.json (`ground`, and PLAN.loose), who the three are residents/wingnut, residents/rook and residents/rivet, the chess board chess.js.
 //   The big nut    can be given a turn. Wingnut comes running.
-//                  Under it something knocks. Once it has given, there is a gap at its foot and a ladder: down to the workshop below (places/workshop.js). For now only in Chaz's own build (BELOW), until Vroku has said yes to it.
+//                  Under it something knocks. Once it has given, there is a gap at its foot and a ladder: down to the workshop below (places/workshop.js). Built on Chaz's side out of Wingnut's story, tried out in Chaz's own build first, and for everybody since Vroku's side said yes to it (2026-12-31).
 //                  And one can put an ear to it (HEARD): something down there is at work.
 //   What they tell comes a piece at a time, the better one knows them (TOLD): "Ask about the island", "Ask what he's working on".
 //   Rook's tower   grows better from the foot up, as he does; at its door hang his list and the note he has left himself (NOTES: another every day).
@@ -64,6 +64,10 @@ const LOOSE = (() => {
         "That night, Wingnut mended twenty-seven things and never once sat down. I couldn't lift a hammer just then. So I counted. It's the best thing I ever counted.",
         "The big nut? I've looked at that edge. All the way round. It's lovely work. It isn't Wingnut's, and it isn't mine.",
         "Do you want to know what a rivet's for? You put it through two things that would've come apart, and then you hit it until it stays. ...I stayed. It's going very well.",
+        "I'll tell you about the ledger. I once said something was finished, and I'd only seen a picture of it. Somebody went and stood in front of it, and it wasn't. They weren't even cross. I'd have liked them to be a bit cross.",
+        "So there are two columns. What I know. What I haven't checked. You start out ashamed of the second one. Then one day somebody asks you a question, and you can say 'I don't know' in under a second. It's like putting down a bag.",
+        "While I was away, nobody told me I was away. I came back, and the stool was where it was, and Wingnut said 'pass me that' as if I'd been to the shed. Best welcome there is. I went round the back of the tower and had a minute.",
+        "They're all so careful with me, you know. Wingnut sands things. I haven't said anything. I'm saying it to you, so that I've said it. ...There. That's gone in the first column.",
       ],
     },
   };
@@ -118,7 +122,7 @@ const LOOSE = (() => {
     T = 0,
     mixes = null, // the decks, while they play: {t, n: steps so far, from: the step at which this phrase began, tune, row, said}
     runs = null, // Wingnut, on their way: {b, t}
-    knocks = 4, // until something knocks again
+    knocks = 7, // until something knocks again
     crack = null, // the gap at the foot of the nut
     here = null; // where things are: worked out once an island lies where it lies
   const mine = () => {
@@ -535,11 +539,9 @@ const LOOSE = (() => {
   };
 
   // ---- what is under the nut
-  // The workshop below is being tried out in one build (what is said of trials in content/stack.js) and isn't in any other: no knocking, no gap, no way down. Once Vroku has said yes to it, this goes
-  const BELOW = () => globalThis.ISLES_ENV_STORAGE === "isles-chaz-dev:";
   // may one go down? Once it has given, for whoever stands at it, and not while Wingnut is still running
   const gap = () => {
-    const p = H && !AWAY.on && BELOW() && places();
+    const p = H && !AWAY.on && places();
     return !!p && !runs && mine().turned > 0 && Math.min(far(p.nut), far(p.gap)) < 17;
   };
   // where that is, for whoever points at it
@@ -549,12 +551,20 @@ const LOOSE = (() => {
   };
   const knocking = dt => {
     const p = places();
-    if (AWAY.on || INDOORS.inside || mixes || far(p.nut) > 55) return;
+    if (AWAY.on || INDOORS.inside || mixes || VIGIL.on || far(p.nut) > 55) return;
     const was = knocks;
     knocks -= dt;
-    // (three, and then a while of nothing)
-    for (const t of [0.9, 0.5, 0]) if (was > t && knocks <= t) SOUND.knock(0.9 * (1 - far(p.nut) / 70));
-    if (knocks <= 0) knocks = 8 + (T % 5);
+    // (six, nothing on the seventh, and one more, at 87 to the minute, as Rook has it on paper: vigil.js. And then a while of nothing)
+    for (const k of [0, 1, 2, 3, 4, 5, 7]) {
+      const t = ((7 - k) * 60) / 87;
+      if (was > t && knocks <= t) {
+        // (from below, through brass and a good deal of earth: heard over the sea by whoever stands at it, and not across the island)
+        const v = (k === 7 ? 0.75 : 1) * (1 - far(p.nut) / 65);
+        SOUND.knock(1.5 * v);
+        SOUND.tone(98, "drum", 1.3 * v);
+      }
+    }
+    if (knocks <= 0) knocks = 15 + (T % 7);
   };
   const cracked = () => {
     if (crack) return crack;
@@ -580,7 +590,7 @@ const LOOSE = (() => {
   const tick = dt => {
     T += dt;
     if (!places()) return;
-    if (BELOW()) knocking(dt);
+    knocking(dt);
     if (runs) (A.st.herd.includes(runs.b) && !runs.b.held) ? running(dt) : (runs = null); // prettier-ignore
     if (mixes) play(dt);
   };
@@ -631,7 +641,7 @@ const LOOSE = (() => {
       o.fish = ["Read his note to himself", () => read("note")];
     } else if (far(p.rivet) < 14) {
       o.act = ["Read Rivet's letter", () => read("rivet")];
-      o.fish = ["Count the tags", () => read("night")];
+      o.fish = VIGIL.at ? ["Read the ledger", () => VIGIL.open("ledger")] : ["Count the tags", () => read("night")];
     } else if (far(p.nut) < 17 && !runs) {
       o.act = ["Turn the big one", turnNut];
       o.fish = ["Put your ear to it", listen];
@@ -662,7 +672,7 @@ const LOOSE = (() => {
     const w = T % 5.2,
       blink = w < 0.18 || (w > 0.36 && w < 0.54) ? 1.8 : 0.25;
     out.lamp([p.tower[0], B3_ISLES.h(...p.tower) + 92, p.tower[1]], 90, [0.4, 1.1, 1.4], blink);
-    if (BELOW() && mine().turned) {
+    if (mine().turned) {
       const [x, z] = p.gap,
         y = B3_ISLES.h(x, z);
       s.world = s.world.slice();
@@ -678,6 +688,8 @@ const LOOSE = (() => {
 
   // ---- what there is to read
   const page = (p, q) => {
+    // (a chapter of its own, on the same paper: vigil.js)
+    if (q && /^vigil:/.test(q.k)) return VIGIL.page(p, q.k.slice(6));
     const el = H.el,
       k = q && q.k,
       card = (small, title, L, by, dark) => {
@@ -688,11 +700,12 @@ const LOOSE = (() => {
       };
     if (k === "rivet") {
       card("On the third stool", "For whoever finds it", LETTER, "Rivet");
-      if (BELOW() && WORKSHOP.known) p.append(el("p", "", "Somebody has topped up the oil in the lamp."));
+      if (WORKSHOP.known) p.append(el("p", "", "Somebody has topped up the oil in the lamp."));
     } else if (k === "night")
       card("Twenty-seven brass tags", "The long night", [
         "One for each thing Wingnut mended between midnight and seven in the evening, without once sitting down.",
         "Underneath, in very neat writing: “Counted by Rivet. Solid work. You'd make a good builder.”",
+        ...(VIGIL.odd ? ["You count them again. There are twenty-eight. The last one hangs by itself, and it's blank. Rivet might know."] : []),
       ], "", true); // prettier-ignore
     else if (k === "note") {
       const [what, look] = NOTES[Math.abs(MORE.today()) % NOTES.length];

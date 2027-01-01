@@ -396,6 +396,20 @@ const SETTINGS = (() => {
           ),
         ),
         el("p", "dim", APP.touch ? "Off, a firm push of the stick runs." : "Hold Shift for the other of the two."),
+        rows(
+          pick(APP.touch ? "Tap to go there" : "Click to go there", [["", "On"], ["off", "Off"]], H.S.stroll || "", v => {
+            H.S.stroll = v;
+            STROLL.stop();
+            keep();
+          }), // prettier-ignore
+        ),
+        el(
+          "p",
+          "dim",
+          APP.touch
+            ? "Off, a tap on the ground jumps."
+            : "Off, a click on the ground does nothing. People, boats and things can still be clicked.",
+        ),
       ),
       part(
         "From where you see",
@@ -533,7 +547,12 @@ const SETTINGS = (() => {
       el("p", "dim", "The isles as a picture to leave on, with nothing over it. They go round by themselves, at the hour it is where you are."),
       rows(...TELEVISION.rows(el)),
     ); // prettier-ignore
-  const sound = p => p.append(part("Sound", KNOBS.sound(pick, rows)), VOICE.settings(part, rows, pick));
+  const sound = p =>
+    p.append(
+      part("Sound", KNOBS.sound(pick, rows)),
+      part("Your voice", KNOBS.voice(), KNOBS.hint()),
+      VOICE.settings(part, rows, pick),
+    );
   const world = p =>
     p.append(
       part(
@@ -599,6 +618,20 @@ const SETTINGS = (() => {
     const writes = el("button", "", "Write to us"),
       home = el("button", "", "Take me home"),
       pad = buttons(),
+      // (what each does: KEYS and input in headset.js)
+      visor = how("Headset", "keys", [
+        ["Left stick", "Walk. All the way, run"],
+        ["Right stick", "Turn. Over a page, roll it"],
+        ["Either, pressed", "A menu in a ring: poses, things to hold, music, the mirror"],
+        ["Left hand, held up", "What you can do here, and the pages of the book. Point at it with the other"],
+        ["Trigger", "What that hand points at. At nothing: what there is to do"],
+        ["Grip", "Take hold, and let go or throw"],
+        ["A", "Jump. In the water, up"],
+        ["B", "The second thing there is to do. Over a page, back. In the water, down"],
+        ["X", "The third"],
+        ["Y", "The map, and away with it. At chess, at cards, in a rowing race and behind the camera: leave"],
+        ["Open hand, held up", "Somebody who stands before you puts theirs up to it. To and fro, it is a wave"],
+      ]),
       padded = document.body.classList.contains("padded");
     writes.onclick = () => show("feedback");
     home.onclick = () => ($("book").close(), HOMEWARD.go());
@@ -608,21 +641,31 @@ const SETTINGS = (() => {
         el("p", "", "If there's no way out of where you are, go home from here. It's in the smiley menu too."),
         home,
       ),
+      ...(HEADSET.on ? [visor] : []),
       ...(padded ? [pad] : []),
       how("Touch", "touches", [
-        ["Tap", "Go there, or do what there is to do with whom you touch"],
-        ["Tap twice", "Jump"],
+        [
+          "Tap",
+          STROLL.wanted
+            ? "Go there, or do what there is to do with whom you touch"
+            : "Jump, or do what there is to do with whom you touch",
+        ],
+        ...(STROLL.wanted ? [["Tap twice", "Jump"]] : []),
         ["Stick", "Go and steer. A small push walks"],
         ["Drag", "Look round"],
         ["Pinch", "Nearer and further"],
+        ["The smile", "What you can always do: wave, sit or lie down, a photo, music, go home"],
         ["▲  ▼", "In the water: come up and dive. Wade in deep to swim"],
       ]),
       how("Keys", "keys", [
-        ["Click", "Go there. On somebody near, a boat or the dragon: what their button says"],
+        [
+          "Click",
+          (STROLL.wanted ? "Go there. On" : "On") + " somebody near, a boat or the dragon: what their button says",
+        ],
         ["W A S D", "Go and steer, or the arrows"],
         ["Shift", "Walk instead of running. At sea and on the dragon: hurry"],
         ["Space", "Jump"],
-        ["C", "What you can always do: wave, sit, a photo, music. In the water: dive"],
+        ["C", "What you can always do: wave, sit or lie down, a photo, music. In the water: dive"],
         ["Space", "In the water: come up. Wade in deep to swim"],
         ["E  F  R", "What the button with that letter says. It changes with where you are"],
         ["R", "Where no button has that letter, or held: a menu in a ring, with poses, moods, the camera and the book"],
@@ -651,6 +694,7 @@ const SETTINGS = (() => {
         ["Wheel", "Nearer and further"],
       ]),
       ...(padded ? [] : [pad]),
+      ...(HEADSET.there && !HEADSET.on ? [visor] : []),
       ...(FEEDBACK.open
         ? [
             part(

@@ -95,6 +95,20 @@ const KNOBS = (() => {
     ]; // prettier-ignore
   };
   // ---- the sound
+  const hint = () =>
+    el(
+      "p",
+      "dim",
+      "When you type something: begin with ~ and you sing it, (in brackets) you whisper, IN CAPITALS you shout.",
+    );
+  const voice = () =>
+    VOICEBOX.panel({
+      v: TONGUE.mine(),
+      usual: TONGUE.of(A.st.me),
+      b: A.st.me,
+      who: () => [TOGETHER.myName, A.st.me.name],
+      change: v => (TONGUE.mine(v), H.keep()),
+    });
   const heard = () => SOUND.set(H.S.sound, H.S.tune, M());
   const sound = (pick, rows) => {
     const one = (label, k, try1) =>
@@ -110,7 +124,8 @@ const KNOBS = (() => {
       slide("Music", { v: Math.round(H.S.tune * 100), says: v => (v ? v + "%" : "Off"), f: v => ((H.S.tune = v / 100), heard()) }),
       one("Sea and weather", "air"),
       one("Steps and things", "fx", () => SOUND.thud()),
-      one("Voices", "say", () => SOUND.talk(A.st.me, "Is this about right?")),
+      one("Voices", "say", () => TONGUE.say(A.st.me, "Is this about right?")),
+      pick("They talk", TONGUE.KINDS, M().how || "words", v => ((M().how = v), H.keep(), TONGUE.say(A.st.me, "Good morning. I'll talk like this, then."))),
       one("Buttons", "ui", () => SOUND.pop()),
       pick("Loud and quiet", [["0", "As it is"], ["1", "Evened out"]], M().even ? "1" : "0", v => ((M().even = +v), heard(), H.keep())),
       pick("In another window", [["1", "Goes on"], ["0", "Falls silent"]], M().back === 0 ? "0" : "1", v => ((M().back = +v), heard(), H.keep())),
@@ -146,6 +161,8 @@ const KNOBS = (() => {
     },
     picture,
     sound,
+    voice,
+    hint,
     slide,
     tick,
     clouds: () => G().clouds !== 0,

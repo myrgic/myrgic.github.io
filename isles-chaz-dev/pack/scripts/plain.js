@@ -6,6 +6,7 @@
 // Everything here goes through IslesBot.call, so what an agent may do is decided there (bot.js) and nowhere else.
 "use strict";
 const PLAIN = (() => {
+  const nameOf = k => H.cap(H.name(k));
   const HELP = `look                 where you are, who is near, where you can go, what you can do
 go dock              walk to a place, somebody, an island, a way such as 30 north, or x,z. run dock is faster, follow Cog stays with them
 say hello            aloud, 120 letters at most
@@ -231,7 +232,7 @@ A tool of IslesBot with more than one thing to say: go {"to": "dock", "run": tru
       Object.assign(as, { id: "plainas", required: true });
       as.append(
         Object.assign(el("option", "", "Choose one"), { value: "" }),
-        ...H.people().map(k => Object.assign(el("option", "", H.nameOf(k)), { value: k })),
+        ...BOT.people().map(k => Object.assign(el("option", "", nameOf(k)), { value: k })),
       );
       a.append(name);
       b.append(as);
@@ -254,8 +255,8 @@ A tool of IslesBot with more than one thing to say: go {"to": "dock", "run": tru
       el("p", "", "Somebody has played in this browser before. Go on with these isles only if they are yours. New ones lie beside them and change nothing there."), // prettier-ignore
       who,
       button("Begin new isles of my own", () => isles({ what: "new" })),
-      button("Go on as " + (mine.name || H.nameOf(mine.me || H.S.me)), () => go({})),
-      ...more.map(q => button("Open the isles of " + (q.name || H.nameOf(q.me) || "nobody yet") + ", number " + q.id, () => isles({ what: "open", id: q.id }))), // prettier-ignore
+      button("Go on as " + (mine.name || nameOf(mine.me || H.S.me)), () => go({})),
+      ...more.map(q => button("Open the isles of " + (q.name || nameOf(q.me) || "nobody yet") + ", number " + q.id, () => isles({ what: "open", id: q.id }))), // prettier-ignore
     );
   };
   return {

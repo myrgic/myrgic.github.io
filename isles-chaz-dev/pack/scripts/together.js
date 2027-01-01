@@ -478,7 +478,14 @@ const TOGETHER = (() => {
       if (on()) all(hi());
     };
   // who I am, and what I look like if I am somebody I made
-  const hi = () => ({ t: "hi", i: myId, n: myName(), l: ROOMS.line ? 1 : 0, c: MADE.of((cardWas = A.st.me.name)) });
+  const hi = () => ({
+    t: "hi",
+    i: myId,
+    n: myName(),
+    l: ROOMS.line ? 1 : 0,
+    c: MADE.of((cardWas = A.st.me.name)),
+    v: TONGUE.mine() || undefined,
+  });
   const person = (i, n) => {
     let p = people.get(i);
     if (!p) {
@@ -555,7 +562,8 @@ const TOGETHER = (() => {
       t: "welcome",
       id: l.id,
       n: myName(),
-      with: [...people.values()].map(p => [p.id, p.who, MADE.light(p.c)]),
+      with: [...people.values()].map(p => [p.id, p.who, MADE.light(p.c), p.v || undefined]),
+      v: TONGUE.mine() || undefined,
     });
     for (const p of people.values()) if (p.c && p.c.model) l.send({ t: "who", c: p.c });
     l.send(GUESTS.crop());
@@ -713,7 +721,8 @@ const TOGETHER = (() => {
           p = person(i, n);
         p.line = m.l === 1;
         p.c = MADE.meet(m.c);
-        all({ t: "hi", i, n, c: p.c }, false, l);
+        p.v = MOUTH.clean(m.v);
+        all({ t: "hi", i, n, c: p.c, v: p.v || undefined }, false, l);
         if (!is) H.toast("Walking up the dock now.", n + " is here");
         news();
       } else if (m.t === "board_host" && people.has(i)) {
@@ -831,18 +840,19 @@ const TOGETHER = (() => {
       if (m.t === "welcome") {
         myId = whole(m.id, 1, MOST) || 1;
         const n = text(m.n, 16) || "A friend";
-        person(0, n);
+        person(0, n).v = MOUTH.clean(m.v);
         if (Array.isArray(m.with))
           for (const q of m.with.slice(0, MOST))
             if (Array.isArray(q) && whole(q[0], 1, MOST) !== null && q[0] !== myId) {
               person(q[0], text(q[1], 16));
               MADE.meet(q[2]);
+              people.get(q[0]).v = MOUTH.clean(q[3]);
             }
         H.toast("Everything here is theirs, and you're welcome to all of it.", "On " + n + "'s isles");
         for (const q of FLEET.hello(l)) l.send(q);
         redraw();
       } else if (m.t === "hi" && whole(m.i, 0, MOST) !== null && m.i !== myId) {
-        person(m.i, text(m.n, 16) || "A friend");
+        person(m.i, text(m.n, 16) || "A friend").v = MOUTH.clean(m.v);
         MADE.meet(m.c);
         news();
       } else if (m.t === "board_confirm") {
@@ -1419,8 +1429,8 @@ const TOGETHER = (() => {
       peers: [...links.values()].filter(l => l.open && !l.over).map(l => l.c),
     }));
   // whoever has a headset on: their head turns and their hands go where they are over there (before GRIP.tick, which gives them to the body)
-  const limbs = () => {
-    for (const p of people.values()) if (p.b) HEADSET.pose(p.b, here(p) ? p.vr : null);
+  const limbs = dt => {
+    for (const p of people.values()) if (p.b) HEADSET.pose(p.b, here(p) ? p.vr : null, dt);
   };
   // what there is to draw of them: bodies, boats, and the lines they fish with
   const scene = (s, out) => {
@@ -2016,6 +2026,12 @@ const TOGETHER = (() => {
     callMe: named,
     // (an agent plays now, or no more: friends hear the name anew)
     again: () => on() && all(hi()),
+    // the voice a friend has chosen for themselves, whoever they are here (tongue.js)
+    isPerson: b => [...people.values()].some(p => p.b === b),
+    voiceOf: b => {
+      for (const p of people.values()) if (p.b === b) return p.v || null;
+      return null;
+    },
     // what a script says aloud, as if it had been typed
     speak: x => {
       script = true;

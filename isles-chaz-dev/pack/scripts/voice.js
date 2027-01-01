@@ -6,8 +6,8 @@ const VOICE = (() => {
   const NEAR = 20, // as far as this it is as loud as it gets
     FAR = 150, // and here it is gone
     clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
-    // ns: noise about me taken out ("", "on" or "strong"), echo: what comes out of my speakers taken out, even: quiet and loud brought together, from: how loud I have to be before a voice opens the microphone, device: which microphone
-    PLAIN = { mode: "push", all: 1, mine: 1, each: {}, ns: "on", echo: 1, even: 1, from: 0.02, device: "" },
+    // ns: noise about me taken out ("", "on" or "strong"), echo: what comes out of my speakers taken out, even: quiet and loud brought together, from: how loud I have to be before a voice opens the microphone, device: which microphone, room: the voices and the music of the isles make room for whoever talks
+    PLAIN = { mode: "push", all: 1, mine: 1, each: {}, ns: "on", echo: 1, even: 1, room: 1, from: 0.02, device: "" },
     HANG = 0.45; // so long it stays open after the last sound, or the ends of words would be gone
   let H = null,
     A = null,
@@ -24,6 +24,8 @@ const VOICE = (() => {
     opened = 0, // for how long the voice keeps it open yet
     names = [], // the microphones there are
     level = 0,
+    spoke = -1e9, // when somebody last talked, I or a friend
+    room1 = 0, // 0 to 1: how much room is made for them
     btn = null;
   const S = () => {
     const o = H.S.voice && typeof H.S.voice === "object" ? H.S.voice : (H.S.voice = {});
@@ -73,7 +75,9 @@ const VOICE = (() => {
   const ears = dt => {
     const v = loud(mic.meter);
     calm += (v - calm) * (v < calm ? 0.2 : 0.004);
-    opened = v > Math.max(S().from, calm * 2.6) ? HANG : opened - dt;
+    // (somebody of the isles who comes out of my speakers isn't me)
+    const by = TONGUE.sounds ? (S().echo ? 1.3 : 2) : 1;
+    opened = v > Math.max(S().from, calm * 2.6) * by ? HANG : opened - dt;
     level = level * 0.5 + v * 0.5;
   };
   // (what is asked of a microphone can only be asked anew)
@@ -215,6 +219,9 @@ const VOICE = (() => {
     else if (p === "position") n.setPosition(...v);
   };
   const tick = dt => {
+    // (quickly out of the way, and slowly back)
+    const full = performance.now() - spoke < 1100 && S().room ? 1 : 0;
+    room1 += (full - room1) * (1 - Math.exp(-dt * (full ? 9 : 1.6)));
     const W = TOGETHER.wire();
     if (!W) {
       if (room) {
@@ -276,6 +283,7 @@ const VOICE = (() => {
         k = Math.hypot(...at.map((v, i) => v - me[i])) || 1;
       put(q.pan, "position", d < k ? at.map((v, i) => me[i] + ((v - me[i]) * d) / k) : at);
     }
+    if ((live() && level > 0.006 && opened > 0) || [...heard.values()].some(q => q.talks)) spoke = performance.now();
     // (on the name over them: that I have muted them, or that they speak)
     for (const p of TOGETHER.people.values())
       if (p.el) (p.el.classList.toggle("muted", taste(p.who).mute), p.el.classList.toggle("speaks", talks(p.id)));
@@ -430,6 +438,7 @@ const VOICE = (() => {
           pick("Noise about me", [["", "Leave it"], ["on", "Take it out"], ["strong", "Only my voice"]], S().ns, v => (set("ns", v), again())), // prettier-ignore
           pick("Echo from speakers", [["1", "Take it out"], ["0", "Leave it"]], String(S().echo), v => (set("echo", +v), again())), // prettier-ignore
           pick("Quiet and loud", [["1", "Even them out"], ["0", "Leave them"]], String(S().even), v => (set("even", +v), again())), // prettier-ignore
+          pick("When somebody talks", [["1", "The isles make room"], ["0", "They go on"]], String(S().room), v => set("room", +v)), // prettier-ignore
           names.length > 1 ? pick("Which one", [["", "The usual"], ...names.slice(0, 5)], S().device, v => (set("device", v), again())) : [], // prettier-ignore
         ),
         sense(),
@@ -442,6 +451,13 @@ const VOICE = (() => {
     // for the menu on a hand: what to say there, and what it does; or null
     row: () => (TOGETHER.wire() ? [mic ? "Microphone is on: turn off" : "Microphone is off: turn on", toggle] : null),
     talks,
+    // real people talk: those who live here leave off, and what sounds steps back. room: how far it has, 0 to 1 (tongue.js, jam.js)
+    get busy() {
+      return performance.now() - spoke < 1100 && !!S().room;
+    },
+    get room() {
+      return room1;
+    },
     toggle,
     get state() {
       return { mic: !!mic, live: live(), level, calm, opened: opened > 0, peers: [...peers].map(([k, p]) => ({ k, id: p.id, sent: p.sent, open: p.open })), heard: [...heard].map(([k, q]) => ({ k, level: +q.level.toFixed(4), talks: !!q.talks, gain: +q.gain.gain.value.toFixed(2) })) }; // prettier-ignore

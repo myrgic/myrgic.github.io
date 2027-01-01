@@ -55,6 +55,11 @@ const PICTURE = (() => {
       // (in the city everybody is a sprite: city.js sees to them)
       if (AWAY.id !== "city") TOGETHER.scene(s, out);
       BUGS.scene(s, out);
+      if (AWAY.bodily) {
+        HELD.scene(s, out);
+        PALMS.scene(s, out);
+        OSC.scene(s);
+      }
       if (HEADSET.on && !GAZE.on) VIEW.scene(s, cam);
       return pour(s, out);
     }
@@ -98,6 +103,7 @@ const PICTURE = (() => {
     GRIP.scene(s, out);
     // (whoever is over comes before whatever they hold: an instrument looks for the hands it is in, and finds none otherwise)
     const lines = TOGETHER.scene(s, out);
+    TONGUE.scene(s);
     VOICE.scene(out, s);
     JAM.scene(s, out);
     HELD.scene(s, out);
@@ -330,6 +336,7 @@ const PICTURE = (() => {
       }
     }
     if (s.look && CARDTABLE.on) s.look.glow = Math.min(s.look.glow, 0.9);
+    if (PHOTO.on && !GAZE.on) PHOTO.wall(s);
   };
   // the picture is gone, and only loading the page again brings it back (area.js). It lies over everything, for behind it all goes on and looks as if it could be played. (No dialog: a browser shuts one at the second Escape, whatever the page says)
   const lost = () => {

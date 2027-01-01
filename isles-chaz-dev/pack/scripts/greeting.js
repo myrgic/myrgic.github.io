@@ -95,7 +95,8 @@ const GREETING = (() => {
       b.greeted = H.T;
     } else if ((first = greet(b, m))) bond(m, b, 2);
     if (b.held) setTimeout(N.talk); // (the words are yours to find; a moment later, or the key that began this would be the first of them)
-    if (first) {
+    // (nobody gets up off the lawn for a hello)
+    if (first && !LOCO.on) {
       A.strike(m, "wave");
       g.waved = 2.2;
     }

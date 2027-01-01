@@ -136,6 +136,7 @@ const YARD = (() => {
       A = h.api;
       HELD.kind("nut", {
         name: "coconut",
+        is: id => /^nut\.[0-5]$/.test(id),
         r: R,
         reach: 2.9,
         life: 7,

@@ -105,9 +105,14 @@ const SEAT = (() => {
       },
       ["what"],
     ),
-    tool("say", "Say something aloud, over your head. " + LONGEST + " letters at most.", { text: str("what to say") }, [
-      "text",
-    ]),
+    tool(
+      "say",
+      "Say something aloud, over your head. " +
+        LONGEST +
+        " letters at most. It is heard as well, in your own voice: begin with ♪ and you sing it, (in brackets) you whisper, IN CAPITALS you shout.",
+      { text: str("what to say") },
+      ["text"],
+    ),
     tool(
       "cards",
       'Blackjack for shells at the round table on Hearth Isle (go to "card table" first). Sit down, bet 2, 4 or 10, then hit, stand, double or split a pair when it is your turn; look says how things stand, up gets you up. Twenty-one or the nearest below it wins, the dealer stands on 17, and the first two cards at twenty-one pay three for two. It answers when there is something for you to decide, or how the round came out.',
@@ -667,7 +672,9 @@ const SEAT = (() => {
         for (const h of USES.hand(b)) o.push("A " + h.name + " is at hand: do " + h.act + " to use it.");
       if (X.trip) o.push((X.trip.follow ? "You are following " : "You are on the way to ") + q(X.trip.name) + ".");
       for (const p of players())
-        o.push(H.cap(whose(p)) + ", as " + q(H.cap(H.name(p.b.name))) + ": " + away(b, p.b) + ", " + doing(p.b) + ".");
+        o.push(
+          H.cap(whose(p)) + ", as " + q(H.cap(H.name(p.b.name))) + ": " + away(b, p.b) + ", " + MOOD.seen(p.b) + ".",
+        );
       if (L.length)
         o.push(
           "Others who live here or visit: " +

@@ -103,7 +103,7 @@ const CAIRN = (() => {
       if (half <= 0.05 || Math.abs(off) > half || Math.abs(e) > side) {
         const v = [ux * off - uz * e, uz * off + ux * e],
           n = Math.hypot(...v) || 1;
-        SOUND.rattle(q.p[0], q.p[2]);
+        SOUND.rattle(7);
         fall(q, v[0] / n, v[1] / n, 0, L);
         return true;
       }
@@ -123,6 +123,7 @@ const CAIRN = (() => {
   };
   const kind = {
     name: "stone",
+    is: id => /^st\.\d+$/.test(id) && +id.slice(3) < N,
     r: q => Math.min(size(q).w, size(q).d) * 0.7,
     reach: 2.2,
     life: 14,
@@ -177,7 +178,8 @@ const CAIRN = (() => {
   const by = () => place() && Math.hypot(A.st.me.x - P.build.x, A.st.me.z - P.build.z) < 260;
   const tick = dt => {
     if (AWAY.on || !by()) return;
-    if (!HELD.all("stone").length) for (let i = 0; i < N; i++) HELD.make("stone", "st." + i);
+    // (each by itself: a friend may have told of one of them before I came)
+    for (let i = 0; i < N; i++) if (!HELD.state.has("st." + i)) HELD.make("stone", "st." + i);
     // (where a friend put one is said, and what is under it seen)
     for (const q of lying()) if (q.st === "rest" && q.on === undefined) q.on = (b => (b.o === P.build ? "rock" : (b.o && b.o.id) || ""))(under(q)); // prettier-ignore
     if (!later || (later -= dt) > 0) return;
