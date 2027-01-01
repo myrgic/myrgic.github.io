@@ -1812,7 +1812,7 @@ const TOGETHER = (() => {
                 : here(o)
                   ? [b("Choose", () => FRIENDS.choose(o.id)), ...trust(o)]
                   : o.place && !AWAY.on
-                    ? [b("Go there too", () => H.follow(o.place))]
+                    ? [b("Go there too", () => DOORS.follow(o.place))]
                     : []),
             ),
           ),

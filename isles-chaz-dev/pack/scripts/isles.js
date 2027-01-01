@@ -195,7 +195,6 @@ const ISLES = (() => {
   };
   // ---- what is going on
   const { SHIPS, afloat, boat, fleet, fits, toHull, overBy, moor, cleared } = SHIPYARD; // (the boats there are: ships.js)
-  const RING = PLAN.ember.RING; // (on Ember Rock, from its middle: toward the water, across)
   const g = {
     aboard: false,
     riding: null,
@@ -304,27 +303,7 @@ const ISLES = (() => {
       title: () => UI.titled,
     },
   });
-  // the ring on Ember Rock (below.js): where it stands, whether I do too, and what it says to that
-  const ringAt = () => {
-      const i = I.L.find(i => i.id === "ember"),
-        [x, z] = I.from(i, RING);
-      return i && { x, z, y: I.h(x, z) - 0.6, yaw: Math.atan2(i.x - x, i.z - z) + 0.5 };
-    },
-    byRing = () => g.isle && g.isle.id === "ember" && dist(ringAt(), A.st.me) < 9,
-    // (p: a place that somebody offers to take me to, without standing at its door)
-    through = p => {
-      if (CARRY.on || SEEK.on || TOUR.on) return toast("Not with your hands full.");
-      const q = p ? [0, p] : AWAY.at();
-      if (q) ENGRAM.gate(q[1], () => AWAY.go(q[1]));
-    },
-    // to where a friend is, without the way to its door
-    follow = id => {
-      const q = AWAY.place(id);
-      if (!q || AWAY.on) return;
-      if (g.line || DOING.is("table seek tour carry indoors") || adrift())
-        return toast("Go ashore, or put down whatever you're doing, and you can follow them.");
-      ENGRAM.gate(q, () => AWAY.go(q));
-    };
+  const { ring: ringAt, atRing: byRing, through } = DOORS; // (the ways to the places away from the isles: doors.js)
   const { bond, chat, greet, hearts, hello, pairOf } = GREETING; // (greeting.js)
   // what a mouse, a finger, a look or a hand is on: aim.js
   const { over1, elsewhere, rounds, pointed } = AIM;
@@ -474,28 +453,6 @@ const ISLES = (() => {
       }
     }
   };
-  // ---- whoever may turn up on this island is made ready before he does, one at a time, and only while nobody would notice: a body takes a moment to make, and that would be a hitch in the middle of a step
-  let aheadT = 1,
-    readied = "";
-  const queue = [];
-  const ahead = (dt, moved) => {
-    if (g.isle && readied !== g.isle.id) {
-      readied = g.isle.id;
-      queue.length = 0;
-      const B = BUGDATA.bugs;
-      queue.push(
-        ...Object.keys(B)
-          .filter(k => B[k].where.includes(readied))
-          .map(k => B[k].as || k),
-        ...W.guests.filter(q => (q.at || []).includes(readied)).map(q => q.as || q.id),
-      );
-    }
-    aheadT = moved && !UI.titled ? 0.6 : aheadT - dt;
-    if (aheadT > 0 || !queue.length || BUGS.on || g.line) return;
-    aheadT = 0.35;
-    const k = queue.shift();
-    if (HD_MONS[k]) A.R.ready(k);
-  };
   // ---- a moment
   let saveT = 20,
     btnT = 0,
@@ -576,7 +533,7 @@ const ISLES = (() => {
     HELD.tick(dt);
     PALMS.tick(dt);
     UI.tick(dt);
-    ahead(dt, moved);
+    AHEAD.tick(dt, moved);
 
     PHOTO.tick(dt);
     GLASS.tick(dt);
@@ -716,7 +673,7 @@ const ISLES = (() => {
     GLASS.tick(dt);
     VIEW.tick(dt);
     MOMENTS.tick(dt, moved);
-    ahead(dt, moved);
+    AHEAD.tick(dt, moved);
     AWAY.tick(dt, moved);
     if ((hourT -= dt) < 0) {
       hourT = 1;
@@ -881,29 +838,6 @@ const ISLES = (() => {
   };
   // out of the bag and up over his head: where it goes is for him to say (carry.js)
   const set = t => CARRY.take(t.id, t.k);
-  // (straight down in front of him, without being asked: for a script)
-  const putDown = t => {
-    const m = A.st.me;
-    for (const d of [0, 0.5, -0.5, 1, -1, 1.8, -1.8, 3]) {
-      const p = A.place(t.id, m.x, m.z, t.k, m.yaw + Math.PI + d),
-        r = p.r + m.r + 2;
-      p.x = m.x + Math.sin(m.yaw + d) * r;
-      p.z = m.z + Math.cos(m.yaw + d) * r;
-      if (
-        I.h(p.x, p.z) > SEA + 0.5 &&
-        !FLEET.whose(p.x, p.z) &&
-        !onDock(g.isle, p.x, p.z) &&
-        !A.st.props.some(q => q !== p && dist(q, p) < (q.r + p.r) * 0.6)
-      ) {
-        A.replant();
-        g.next = Math.min(g.next, 14);
-        keep();
-        return;
-      }
-      A.st.props.pop();
-    }
-    toast(FLEET.whose(m.x, m.z) ? FLEET.whose(m.x, m.z) + " says what stands here." : "No room just here.");
-  };
   const { be } = BECOME; // (somebody else of those who live here, or back: become.js)
   // ---- the card table: where it stands and who comes over to deal: dealer.js
   // near enough to the fire, and somebody to play with
@@ -1007,6 +941,9 @@ const ISLES = (() => {
     launch(PORTRAIT);
     launch(PLACENAME);
     launch(BECOME);
+    launch(DOORS);
+    launch(AHEAD);
+    launch(PUTDOWN);
     launch(HOMEWARD, { homeIsle });
     launch(DRAWN);
     launch(PICTURE);
@@ -1813,7 +1750,6 @@ const ISLES = (() => {
         if (!AWAY.on) gather(L);
       },
       room: () => HOUSEHOLD.room(looks),
-      follow,
       through,
       tod: TOD,
       put: putOut,
@@ -2143,7 +2079,7 @@ const ISLES = (() => {
         g.shot = null;
         A.st.vis = 0;
         hourT = 0;
-        readied = "";
+        AHEAD.again();
         PLACENAME.forget();
         where();
         if (LAYING.owed && !AWAY.on) again();
@@ -2494,7 +2430,7 @@ const ISLES = (() => {
     fishing,
     come,
     met,
-    set: putDown,
+    set: PUTDOWN.here,
     carry: set,
     be,
     gift,
