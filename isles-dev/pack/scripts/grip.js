@@ -111,6 +111,7 @@ const GRIP = (() => {
     if (job || !onFoot(m)) return then();
     m.look = Math.atan2(at[0] - m.x, at[2] - m.z);
     A.strike(m, "dig");
+    LOCO.done();
     job = { how: "dig", t: 0, at, then, n: 0 };
   };
   // whose hand I could clap mine against: there, upright, with an arm to do it with
@@ -153,6 +154,8 @@ const GRIP = (() => {
         ...[m, b].filter(q => !b3Limbs(q.name).arms[-1].E).map(q => low(q) - reach(q) * 0.15),
       ),
       on = q => Math.sqrt(Math.max(0.2, 1 - ((high - low(q)) / reach(q)) ** 2)) * reach(q);
+    // (on one's feet for it: loco.js)
+    LOCO.done();
     job = {
       how: "five",
       t: 0,

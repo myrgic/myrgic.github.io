@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "97a2741"
+  "commit": "33afe38"
  },
  "files": [
   {
@@ -1250,8 +1250,8 @@
   {
    "path": "scripts/grip.js",
    "mediaType": "text/javascript",
-   "bytes": 20036,
-   "sha256": "9fad2f1dcb600784964bd9551d7a9c211eb3880acdc5c4293e67085a8f5a3c5a",
+   "bytes": 20109,
+   "sha256": "68717e8d769cbd934c756bb214cbb68d9d42f4d6c6d9e1558ccd2b810b4744bb",
    "annotations": {
     "order": 229
    }
@@ -1529,8 +1529,8 @@
   {
    "path": "scripts/loco.js",
    "mediaType": "text/javascript",
-   "bytes": 24550,
-   "sha256": "f9d51e6c2a13949374ac8b68a4ac5a2a9a02c791e71a014238ef659c02313f97",
+   "bytes": 24809,
+   "sha256": "696bcaa2c067107ebb719bc233076351f7e027e12acf231389a542830e15a9c1",
    "annotations": {
     "order": 238
    }

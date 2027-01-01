@@ -352,6 +352,8 @@ const LOCO = (() => {
     // (with the camera up the stick moves that)
     if (moved && !lock && !off && !PHOTO.on && !idle()) take("");
     ground(dt);
+    // (to wave, dance or nap one gets up first, and then does it)
+    if (!off && /^(wave|cheer|dance|laugh|flex|think|sleep|sit)$/.test(me().act)) take("");
     if (going) {
       half += (0.45 - half) * (1 - Math.exp(-dt * 9));
       if (Math.abs(half - 0.45) < 0.06) ((on = going), (going = ""));
@@ -442,7 +444,8 @@ const LOCO = (() => {
     may: () => may(),
     // is one to be walked about? Not while the pose holds
     get holds() {
-      return !!on && !off && (lock || idle());
+      // (and nobody is off before they are on their feet: they slid away on their seat)
+      return !!on && (off ? half > 0.3 : lock || idle());
     },
     get on() {
       return on;
