@@ -72,7 +72,8 @@ const KEYS = (() => {
       HEADSET.on && !LOCO.on && { name: "Measure me", sign: "M3.500 8.500h17v7h-17zM7.500 8.500V12M12 8.500v4.500M16.500 8.500V12", run: () => HEADSET.measure() }, // prettier-ignore
     ];
   };
-  const padKind = () => H.S.pad || (/28de|valve/i.test(padId) ? "xbox" : "nintendo");
+  // (an Xbox's by its name is often a Nintendo one that only says so, to get on with a PC: those are told in Settings. A PlayStation's never is)
+  const padKind = () => H.S.pad || (/28de|valve/i.test(padId) ? "xbox" : /054c|dualsense|dualshock|playstation/i.test(padId) ? "ps" : "nintendo"); // prettier-ignore
   const choosing = () => DOING.is("table boats", "jam race");
   const pad = k => {
     H.stir();
@@ -276,9 +277,9 @@ const KEYS = (() => {
     if (H.S.pad || !SAVE.first("pad")) return;
     keep();
     toast(
-      (padKind() === "xbox" ? "With its own buttons: " : "With Nintendo's buttons: ") +
+      (padKind() === "nintendo" ? "With Nintendo's buttons: " : "With its own buttons: ") +
         A.padName("a") +
-        (padKind() === "xbox" ? " says yes, " : " is on the right, and says yes, ") +
+        (padKind() === "nintendo" ? " is on the right, and says yes, " : " says yes, ") +
         A.padName("b") +
         " goes back. For another kind, look under Controls in Settings.",
       "A controller",
