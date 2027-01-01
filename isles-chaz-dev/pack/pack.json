@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "acd58c0"
+  "commit": "049bf0f"
  },
  "files": [
   {
@@ -236,24 +236,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-30-let-an-agent-in/let-an-agent-in.webp",
+   "path": "news/2026-12-30-sit-round-the-fire/sit-round-the-fire.webp",
    "mediaType": "image/webp",
-   "bytes": 62382,
-   "sha256": "feec6a5c21cdfd24cb05d475ab1f2806f67549c5b1cf75dce3d08f8073c83915",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-talk-to-whoever-is-near/mouths.webp",
-   "mediaType": "image/webp",
-   "bytes": 108216,
-   "sha256": "6055c122da6bd14da0c9ca3abff1ec96668c85f508932bdee54f73aadff9445f",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-talk-to-whoever-is-near/talk-to-whoever-is-near.webp",
-   "mediaType": "image/webp",
-   "bytes": 58270,
-   "sha256": "ae35278e4d2ff44ec7a618172fc21acbf18a7f7ed7f0346e50877f2b49d25303",
+   "bytes": 28688,
+   "sha256": "62fcf3508d00698e5607640a8201651f7e9d3502a24fc3e0d891376538d079fc",
    "annotations": {}
   },
   {
@@ -457,6 +443,20 @@
    "mediaType": "image/webp",
    "bytes": 36976,
    "sha256": "2b30e68e60c7834bd449dc2835d65d397caeb41acd11233e09598c42a25a8792",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-happy-2027/happy-2027-before.webp",
+   "mediaType": "image/webp",
+   "bytes": 70650,
+   "sha256": "59570511255112c189d82ca6008227063b48324112469eaf6cec50a0f79d1565",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-happy-2027/happy-2027.webp",
+   "mediaType": "image/webp",
+   "bytes": 140982,
+   "sha256": "70088c0115399ee68abafe26b3a4eb2337a23b75de01d5c383805e7159c8c4e7",
    "annotations": {}
   },
   {
@@ -2880,8 +2880,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 129080,
-   "sha256": "b1d7e284fba91b6d174c0a090e74585129af112fa23d9801eab8f01ee93a096e",
+   "bytes": 129459,
+   "sha256": "a13ebe77dc6d24f24cb3cc0d0b450e7ef7fc408a9d0eebc3fe13c979cb895fb7",
    "annotations": {}
   },
   {
