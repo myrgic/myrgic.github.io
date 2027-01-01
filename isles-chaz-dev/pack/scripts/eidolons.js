@@ -14,7 +14,6 @@ const EIDOLONS = (() => {
       land: "Change your islands: ways, plants, and the land of those you raised",
     };
   let H = null,
-    A = null,
     shown = "";
   const $ = i => document.getElementById(i),
     drivers = [],
@@ -570,7 +569,6 @@ const EIDOLONS = (() => {
   return {
     start: h => {
       H = h;
-      A = h.api;
       HARNESS.start({
         el: h.el,
         cap: h.cap,

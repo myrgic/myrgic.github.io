@@ -21,8 +21,7 @@ const MAKER = (() => {
     arrived = false; // (was I set down on the island that is home at a friend's?)
   // onto an island, and the boat I took last comes along
   const land1 = id => {
-    const i = I.L.find(i => i.id === id),
-      m = A.st.me;
+    const i = I.L.find(i => i.id === id);
     if (!i || adrift() || N.visiting()) return;
     setDown(i);
   };

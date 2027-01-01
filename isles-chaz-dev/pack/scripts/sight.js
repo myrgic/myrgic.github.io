@@ -93,8 +93,7 @@ const SIGHT = (() => {
     };
   // what comes first on the way from the eye to a place: null, or {what, name}
   const between = (e, q, L, own, from) => {
-    const A = ISLES.api,
-      dx = q[0] - e[0],
+    const dx = q[0] - e[0],
       dy = q[1] - e[1],
       dz = q[2] - e[2],
       d = Math.hypot(dx, dz);

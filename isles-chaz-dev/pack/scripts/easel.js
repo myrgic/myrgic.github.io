@@ -375,7 +375,7 @@ const EASEL = (() => {
   const draw = () => {
     const q = look(),
       d = q.drawn,
-      { act, icon, strip, slider, change, settle } = T(),
+      { act, icon, strip, slider, change } = T(),
       { el } = H;
     if (typeof E.on === "number" && !(d.more && d.more[E.on])) E.on = "chest";
     // (a shoulder is drawn only from in front, a foot only from the side)

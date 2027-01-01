@@ -14,8 +14,7 @@ const APP = (() => {
     // (only the site has this: a file by itself can't be put among the apps)
     site = () => !framed && !!document.querySelector("link[rel=manifest]");
   let H = null,
-    offer = self.OFFER || null, // what the browser hands over when the page may be installed: mostly before this is here (writeApp in area/pack.js)
-    fresh = null; // a newer version that waits
+    offer = self.OFFER || null; // what the browser hands over when the page may be installed: mostly before this is here (writeApp in area/pack.js)
   addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
     offer = e;
@@ -162,7 +161,6 @@ const APP = (() => {
         const has = w => {
           // (the first one is no newer than what is on, whoever else answers for this page)
           if (!w || !r.active || !navigator.serviceWorker.controller) return;
-          fresh = w;
           const e = $("renew");
           e.hidden = false;
           e.onclick = () => {

@@ -17,7 +17,6 @@ const ISLES = (() => {
   let gone = false,
     leaving = false, // (the page is about to load again: nothing is kept any more)
     A = null,
-    B = null,
     T = 0,
     quiet = 0,
     kept = true;
@@ -295,32 +294,25 @@ const ISLES = (() => {
       return [Math.sin(a) * 11, Math.cos(a) * 11];
     },
     free = b => !b.hold && !b.talk && !b.held && !g.crew.includes(b);
-  const { land, open, onDock, root, some, beside, send, walk, pose, rest, face, idle } = GETABOUT; // (getting about on foot: getabout.js)
-  const { chatter, friend, roam, roams, topic } = DAILY; // (what the friends do with a day: daily.js)
+  const { land, open, onDock, root, some, send, pose, rest, face, idle } = GETABOUT; // (getting about on foot: getabout.js)
+  const { friend, roam, roams } = DAILY; // (what the friends do with a day: daily.js)
   // not on foot: in a boat, on the dragon, or in the water
   // (away: under the isles, where nothing of theirs is)
   const adrift = () => DOING.is("ferry aboard dragon swim away");
   const { putOn, may, come, guest, met, gift } = VISITORS; // (visitors.js)
   // ---- the line in the water: what bites, a letter in a bottle, and how it is all drawn: fishing.js
-  const { water, cast, line, spot, dig, stow, fishing } = FISHING;
+  const { line, spot, stow, fishing } = FISHING;
   const { buttons } = OFFERS; // (what there is to do here)
   // ---- the boat goes where you point it
   // (how she lies in the water and sails: sailing.js. Who gets in and out, and the crew: boarding.js)
-  const { deep, ship, hull, stir, sailing, place, taker, sail, WHEELS } = SAILING;
+  const { ship, hull, stir, sailing, place, taker, sail, WHEELS } = SAILING;
   const {
-    near4,
     names,
     board,
     join,
     joined,
     joinGranted,
     ashore,
-    boatShore,
-    boatOffer,
-    boatAct,
-    lend,
-    embark,
-    bring,
     touchdown,
     leaveBoat,
     overboard,
@@ -464,7 +456,7 @@ const ISLES = (() => {
     }
   };
   // what a mouse, a finger, a look or a hand is on: aim.js
-  const { over1, elsewhere, rounds, aimed, ray, pointed } = AIM;
+  const { over1, elsewhere, rounds, pointed } = AIM;
   let chatty = 0;
   const { choosing, key, pad, padKind, padMet, padSteps } = KEYS; // (keys.js)
   const press = k => {
@@ -1152,7 +1144,7 @@ const ISLES = (() => {
   const { show, fresh: fresh2, el, inTurn, found, oneOf } = BOOK;
   // S.setup is 0 until whoever is new has said who they are (firstpage.js); a save from before there was this has none, and is not asked
   const settling = () => S.setup === 0;
-  const { everybody, myName, settled } = FIRST; // (the first page, and what comes after it: firstpage.js)
+  const { settled } = FIRST; // (the first page, and what comes after it: firstpage.js)
   // over to others of my isles: these are kept, and the page opens again on those
   const openSlot = id => {
     if (leaving) return;
@@ -1273,11 +1265,11 @@ const ISLES = (() => {
   // somewhere within so many steps of a place
   const { TABLE } = DEALER;
   // ---- the friends who live here, and going to see one of ours: household.js
-  const { hush, drop, gather, lay, leaveHome, comeHome } = HOUSEHOLD;
+  const { gather } = HOUSEHOLD;
   // looks: what friends who are over look like. Whoever lives here and looks the same steps aside for them, but not somebody an agent thinks for just now
   let looks = new Set();
   // ---- the land laid out anew while everything runs: laying.js. Whoever makes islands and people, and what becomes of them: maker.js
-  const { calm, houses, again, behind } = LAYING;
+  const { houses, again, behind } = LAYING;
   // what a place is called, for whoever only knows its short name
   const isleName = id =>
     ({
@@ -1440,7 +1432,6 @@ const ISLES = (() => {
     });
     launch(SETTINGS, {
       be,
-      fresh,
       homeward,
       moreIsles,
       openSlot,

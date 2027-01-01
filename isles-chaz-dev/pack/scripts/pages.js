@@ -6,7 +6,7 @@ const PAGES = (() => {
   const W = WORDS,
     I = B3_ISLES;
   const { boat, fleet } = SHIPYARD;
-  let H, el, name, cap, adrift, homeOf, moveIn, show, HOUR, g, keep, hearts, over, pairOf, set, stuck;
+  let H, el, name, cap, adrift, homeOf, moveIn, show, HOUR, g, hearts, over, pairOf, set, stuck;
   // the list on the map: anywhere one has been before
   const ferry = p => {
     if (TOGETHER.on() || AWAY.on) return;
@@ -32,7 +32,7 @@ const PAGES = (() => {
   return {
     start: q => {
       H = q;
-      ({ el, name, cap, adrift, homeOf, moveIn, show, HOUR, g, keep, hearts, over, pairOf, set, stuck } = q);
+      ({ el, name, cap, adrift, homeOf, moveIn, show, HOUR, g, hearts, over, pairOf, set, stuck } = q);
     },
     fish: p => {
       const n = W.fish.filter(f => H.S.fish[f.id]).length;

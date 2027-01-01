@@ -16,9 +16,6 @@ const FURNITURE = (() => {
   const legs = (q, w, d, high, t, col) => {
     for (const e of [-1, 1]) for (const f of [-1, 1]) q.box(e * (w / 2 - t), f * (d / 2 - t), 0, t, high, t, col);
   };
-  // a place to sit on it: u, v where, out: how far before it one stands to be asked
-  const seat = (q, k, u, v, out = 4.6, turn = 0, act = "bench") =>
-    k.thing(...q.P(u, v + out), 4.8, "Sit down", "sit", { seat: k.at(...q.P(u, v)), turn: k.yaw + q.turn + turn, act });
   // on a wall: a frame, and in it a picture in squares
   const framed = (q, k, w, t, up, frame, rows) => {
     const R = rows[0].length,

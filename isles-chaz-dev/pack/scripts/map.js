@@ -8,7 +8,6 @@
 // all of it for a square of N tiles. There are two of them, below
 const MAP_KIT = N => {
   const C = 5,
-    MID = (N - 1) / 2,
     ALL = N * N,
     STEP = 6, // how high a level is: more than anybody steps up
     BED = -3.6, // how deep a river is: too deep to wade, too shallow for a boat

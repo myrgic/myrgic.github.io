@@ -332,8 +332,7 @@ const SCULPT = (() => {
 
   // ---- what there is to melt, by what turns as one: the body, the head, each arm, each leg, and what swings by itself
   const gather = B => {
-    const J = B.J,
-      at = (m, L) => L.map(k => solid(B, k, m)),
+    const at = (m, L) => L.map(k => solid(B, k, m)),
       G = { core: at(1, ["chest", "hips", "neck", "shoulder"]), head: [solid(B, "head")], arm1: at(1, ARM), leg1: at(1, LEG), "arm-1": at(-1, ARM), "leg-1": at(-1, LEG), swing: [] }, // prettier-ignore
       { hs, hc } = headBox(B),
       W = (x, y, z) => [hc[0] + x * hs[0], hc[1] + y * hs[1], hc[2] + z * hs[2]],
