@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "ed47d54"
+  "commit": "cf29432"
  },
  "files": [
   {
@@ -814,8 +814,8 @@
   {
    "path": "scripts/choir.js",
    "mediaType": "text/javascript",
-   "bytes": 8565,
-   "sha256": "037557c9e4be33d4cfd8847c7b7d55855f5832fcb82f353154fab1aaa892fdc5",
+   "bytes": 9770,
+   "sha256": "68b86b3ef7187dfff478aab7c7ae1fef96b549be7fd8af216b9709c1b678a1b0",
    "annotations": {
     "order": 143
    }
@@ -1426,8 +1426,8 @@
   {
    "path": "scripts/jam.js",
    "mediaType": "text/javascript",
-   "bytes": 79044,
-   "sha256": "1218cf3f19e5c086665118cc5f120342c4848f003901258774c2b7bbc9405c6c",
+   "bytes": 80487,
+   "sha256": "c6167930126e85ac8ca8af33747e827cf8d4f31c60c7b5d18e26fd2263cc8afa",
    "annotations": {
     "order": 145
    }

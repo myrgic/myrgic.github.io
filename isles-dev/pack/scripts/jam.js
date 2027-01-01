@@ -1195,6 +1195,7 @@ const JAM = (() => {
     }
     bits = bits.filter(b => b.t < b.l);
     hud(q);
+    karaoke(q);
     if (pageT && (pageT -= dt) <= 0) {
       pageT = 0;
       if (H.pageOpen()) H.show();
@@ -1284,6 +1285,7 @@ const JAM = (() => {
     }
     if (heardOf > 0) SOUND.band((heardOf = 0));
     hud(null);
+    karaoke(null);
   };
 
   const scene = (s, out, mine) => {
@@ -1389,6 +1391,38 @@ const JAM = (() => {
     g2 = null,
     head = null,
     said = "";
+  // the words to sing along to: of whoever sings near me, and of what I play if it has any. What has been sung is lit
+  let lyric = null,
+    lit = "";
+  const karaoke = q => {
+    if (!strip) return;
+    if (!lyric) {
+      lyric = el("div");
+      lyric.id = "lyric";
+      lyric.setAttribute("aria-hidden", "true");
+      strip.after(lyric);
+    }
+    let J = q && q.J,
+      c = q && q.c;
+    const sings = J => [...J.crew.values()].find(c => c.on === "voice" && J.song.parts[c.part].notes.some(n => n.w) && folk(c.id)); // prettier-ignore
+    if (!J)
+      for (const o of JAMS.values()) {
+        const w = o.song && o.ready && sings(o),
+          b = w && folk(w.id);
+        if (b && Math.hypot(b.x - A.st.me.x, b.z - A.st.me.z) < 62) ((J = o), (c = w));
+      }
+    else if (c.on !== "voice") c = (J.song && sings(J)) || { part: 0 };
+    const p = J && J.song ? pos(J) : -9,
+      L = p < -0.7 || H.pageOpen() ? null : CHOIR.line(J, c.part, Math.max(p, 0) % J.song.secs, Math.max(0, Math.floor(p / J.song.secs))); // prettier-ignore
+    const k = L ? L.k + ":" + L.i : "";
+    if (k === lit) return;
+    const same1 = L && lit.startsWith(L.k + ":");
+    lit = k;
+    lyric.hidden = !L;
+    if (!L) return;
+    if (!same1) lyric.replaceChildren(...L.L.map(([w, space]) => el("span", "", (space ? " " : "") + w)));
+    [...lyric.children].forEach((o, i) => o.classList.toggle("sung", i < L.i));
+  };
   const hud = q => {
     if (!strip) return;
     const on = !!q && !!q.J.song && !H.pageOpen();

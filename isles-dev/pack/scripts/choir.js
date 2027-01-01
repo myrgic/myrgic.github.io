@@ -1,6 +1,7 @@
 // Singing in a jam: whoever has taken a part with nothing but their voice. The notes are the part's own, the words those under it (abc.js), and the voice is theirs (tongue.js). Every page works it out for itself, as it does with all that is played, so nothing of it goes over the line.
 //   CHOIR.sing(J, c, b, t)    once in every picture, for c who plays J with the body b: what is soon to be heard is worked out in a worker, and played when its time has come. t: {p0: where the tune is, when(p): the sound card's time for a place in it, ends: where it is over}
 //   CHOIR.now(J, c, pos)      {open: 0 to 1, round: 0 to 1} how far their mouth is open just now, and how round
+//   CHOIR.line(J, part, pos, round)   the words of the line that is being sung, and how far it has got
 //   CHOIR.stop(c)             they have left off
 // A part is cut into breaths. Without words it is sung to la, the bass goes dum, chords are a doo-wop, and the drums are a mouth too. Author: rivet.
 "use strict";
@@ -169,6 +170,30 @@ const CHOIR = (() => {
       v = g.say ? g.say.find(x => /\d/.test(x)).replace(/\d/, "") : /oo|ou|ow|o(?![nmlrst])|u$/i.test(w) ? "OW" : /ee|ea|i|y/i.test(w) ? "IH" : "AH"; // prettier-ignore
     return { open: OPEN[v] || 0.6, round: ROUND.has(v) ? 1 : 0 };
   };
+  // the words to sing along to, of a part of a tune by what is written: {k: which line it is, L: [word or piece, its own space before it], i: how many of them have begun}. Null where there are none just now
+  const LINES = new Map();
+  const line = (J, part, pos, round = 0) => {
+    const k = J.h + ":" + J.w + ":" + part;
+    if (!LINES.has(k)) {
+      if (LINES.size > 12) LINES.clear();
+      LINES.set(k, J.song.parts[part].notes.some(n => n.w) && J.song.parts[part].on !== "drums" ? cut(J.song, part, { f0: 120 }, 1) : []); // prettier-ignore
+    }
+    const B = LINES.get(k),
+      // (the next one is there a moment before it begins)
+      i = B.findLastIndex(b => b.from <= pos + 0.7);
+    if (i < 0 || pos > B[i].to + 1.2) return null;
+    const L = [];
+    let n = 0,
+      more = false;
+    for (const g of B[i].notes) {
+      const w = verse(g, round);
+      if (!w || w === "_") continue;
+      L.push([w.replace(/-$/, ""), !more]);
+      if (g.t <= pos + 0.03) n = L.length;
+      more = /-$/.test(w);
+    }
+    return L.length ? { k: k + i + ":" + round, L, i: n } : null;
+  };
   const stop = c => void (c.sung = null);
-  return { sing, now, stop };
+  return { sing, now, line, stop };
 })();
