@@ -951,8 +951,8 @@ const JAM = (() => {
         d = J.scene ? 6 : Math.hypot(b.x - m.x, b.z - m.z),
         v = d > EAR ? 0 : ((J.soft ? 0.42 : 0.86) * (b === m ? 1.1 : 1)) / (1 + (d / 46) ** 2.4),
         many = 1 / Math.sqrt(Math.max(1, J.crew.size * 0.55)),
-        // (whoever sings is over the band, and the band is a little softer for it; several who sing are as loud as one another)
-        over = c.on === "voice" ? (singers > 2 ? 1.15 : 1.65) : singers ? 0.7 : 1;
+        // (whoever sings is well over the whole band, by 7 decibels or so, and the band steps back for it: level with it, nobody hears a word. Several who sing are as loud as one another)
+        over = c.on === "voice" ? (singers > 2 ? 1.25 : Math.min(2.3, 1.6 / many)) : singers ? 0.42 : 1;
       loudest = Math.max(loudest, v);
       if (!BAND.ready || v < 0.004) {
         mute(c);
