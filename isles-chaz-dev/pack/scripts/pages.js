@@ -7,14 +7,15 @@ const PAGES = (() => {
     I = B3_ISLES;
   const { boat, fleet } = SHIPYARD;
   const { hearts, pairOf } = GREETING;
-  let H, el, name, cap, adrift, moveIn, show, HOUR, g, over, set, stuck;
+  const { HOUR } = DAYTIME;
+  let H, el, name, cap, adrift, show, g;
   // the list on the map: anywhere one has been before
   const ferry = p => {
     if (TOGETHER.on() || AWAY.on) return;
     const B = MORE.mine().been,
       L = I.L.filter(i => B[i.id] && i !== g.isle);
     if (!L.length) return;
-    const why = stuck();
+    const why = HOMEWARD.stuck();
     p.append(
       el("h3", "", "The ferry"),
       el("p", "dim", why || "It takes you anywhere you've been before, and tows your boat along."),
@@ -24,7 +25,7 @@ const PAGES = (() => {
         ...L.map(i => {
           const b = el("button", "", i.name);
           b.disabled = !!why;
-          b.onclick = () => over(i);
+          b.onclick = () => HOMEWARD.over(i);
           return b;
         }),
       ),
@@ -33,7 +34,7 @@ const PAGES = (() => {
   return {
     start: q => {
       H = q;
-      ({ el, name, cap, adrift, moveIn, show, HOUR, g, over, set, stuck } = q);
+      ({ el, name, cap, adrift, show, g } = q);
     },
     fish: p => {
       const n = W.fish.filter(f => H.S.fish[f.id]).length;
@@ -187,7 +188,7 @@ const PAGES = (() => {
                 );
               b.setAttribute("aria-pressed", here);
               b.onclick = () => {
-                moveIn(n, here ? null : i);
+                MAKER.moveIn(n, here ? null : i);
                 if (here) show("neighbour", i.id);
                 else document.getElementById("book").close();
               };
@@ -407,7 +408,7 @@ const PAGES = (() => {
               b.disabled = off;
               b.onclick = () => {
                 document.getElementById("book").close();
-                set(t);
+                CARRY.take(t.id, t.k);
               };
               return b;
             }),

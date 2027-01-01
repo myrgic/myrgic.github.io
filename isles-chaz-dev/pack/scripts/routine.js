@@ -816,7 +816,7 @@ const ROUTINE = (() => {
     return s ? s.routine : null;
   };
   const send = (id, plan) => {
-    if (H.N.visiting()) return { ok: false, text: "Not while you are out visiting." };
+    if (TOGETHER.visiting()) return { ok: false, text: "Not while you are out visiting." };
     if (id === H.S.me) return FEET.get().routine.answer({ what: "begin", plan });
     const fresh = !EIDOLONS.awake(id),
       seat = fresh ? EIDOLONS.wake(id, alone) : SEAT.get(id),
@@ -839,7 +839,7 @@ const ROUTINE = (() => {
           const r = f();
           if (r && !r.ok) H.toast(r.text);
           // (the watch view has shut the book, and it stays shut)
-          if (f !== watch) H.again(id);
+          if (f !== watch) H.show(id === H.S.me ? "agents" : "eidolon", id);
         };
         return b;
       },
@@ -878,7 +878,7 @@ const ROUTINE = (() => {
     due = 1;
     if (running.size) AJAR.come();
     // (what was under way when the page was left)
-    if (!woken && !H.settling() && !H.N.visiting() && !AWAY.on) {
+    if (!woken && !H.settling() && !TOGETHER.visiting() && !AWAY.on) {
       woken = true;
       for (const [id, o] of Object.entries(own(H.S.routines) ? H.S.routines : {})) {
         const now = own(o) && o.now;

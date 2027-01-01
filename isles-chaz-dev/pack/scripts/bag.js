@@ -994,7 +994,7 @@ const BAG = (() => {
           things.map(t => {
             const b = press(
               "it",
-              () => H.take(t),
+              () => (document.getElementById("book").close(), CARRY.take(t.id, t.k)),
               BOOK.pic(BOOK.sight(t.id)),
               el("b", "", t.name),
               el("small", "", LURES.says(t.id)),

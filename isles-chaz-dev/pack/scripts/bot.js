@@ -33,6 +33,8 @@ const BOT = (() => {
     lent = null, // what the browser was given: an AbortController
     sign = null;
 
+  const people = () => Object.keys(WORDS.names).filter(k => !WORDS.npc.includes(k)); // (whoever can be played)
+
   // ---- what there is
   const more = [
     {
@@ -404,12 +406,12 @@ const BOT = (() => {
   const own = {
     start: async a => {
       const n = a.name === undefined ? undefined : TOGETHER.clean(a.name, 16);
-      if (a.as !== undefined && !H.people().includes(a.as))
-        return no("There is no character " + JSON.stringify(a.as) + ". There are: " + H.people().join(", ") + ".");
+      if (a.as !== undefined && !people().includes(a.as))
+        return no("There is no character " + JSON.stringify(a.as) + ". There are: " + people().join(", ") + ".");
       if (H.settling()) {
         // (left out it would be whoever is first on the list, and nobody chose them)
-        if (a.as === undefined) return no("Choose a character first, with as: " + H.people().join(", ") + "."); // prettier-ignore
-        H.begin(n || "", a.as);
+        if (a.as === undefined) return no("Choose a character first, with as: " + people().join(", ") + "."); // prettier-ignore
+        FIRST.answer(n || "", a.as);
         if (H.settling()) return no("These were begun in another tab. The page loads again: wait, and call start.");
       } else {
         const b = $("book");

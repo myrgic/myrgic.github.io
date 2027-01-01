@@ -237,7 +237,6 @@ const ISLES = (() => {
   // (how she lies in the water and sails: sailing.js. Who gets in and out, and the crew: boarding.js)
   const { ship, hull, stir, sailing, taker, sail, WHEELS } = SAILING;
   const { names, board, join, ashore, touchdown, alight, ride, drift, crewed } = BOARDING;
-  let steered = -9; // (when the player last did so themselves)
   // ---- what one can be in the middle of (doing.js). Something new that takes whoever plays away from walking about signs in here, or with its own DOING.add
   DOING.add({
     table: {
@@ -557,7 +556,6 @@ const ISLES = (() => {
         HELM.steer(!about && on) ||
         (!about && CLASP.steer()) ||
         (about ? [0, 0] : [...VIEW.wheel(dx, dz, boat.yaw), run]);
-      if (!about && on) steered = T;
       sail(hx, hz, fast, dt);
       drift(dt, about && DECK.drive(dx, dz, run, dt));
       return true;
@@ -714,24 +712,8 @@ const ISLES = (() => {
     launch(HOUSEHOLD);
     launch(MEANWHILE);
     launch(ICONS);
-    launch(PAGES, {
-      moveIn: MAKER.moveIn,
-      HOUR,
-      over,
-      set,
-      stuck,
-    });
-    launch(PAPER, {
-      fresh: fresh2,
-      // somebody's picture, drawn when there is time for it
-      later: (n, px) => {
-        const i = new Image();
-        i.alt = "";
-        i.className = "face";
-        setTimeout(() => (i.src = ICONS.icon(n, px * 2)), 60);
-        return i;
-      },
-    });
+    launch(PAGES);
+    launch(PAPER);
     launch(FIRST, {
       be,
       home: HOME,
@@ -1272,7 +1254,7 @@ const ISLES = (() => {
     });
     launch(GAZE);
     // (what stands here for everybody to use: the camp fire so far)
-    launch(EIGENFORM, { inside: () => INDOORS.inside, away: () => AWAY.on }, STACK.packs("stock"));
+    launch(EIGENFORM, {}, STACK.packs("stock"));
     launch(SEAT, {
       N,
       table: TABLE,
@@ -1280,31 +1262,13 @@ const ISLES = (() => {
       visiting: N.visiting,
       changed: id => EIDOLONS.changed(id),
     });
-    launch(HELM, {
-      // (or why it can't stay out any longer)
-      stays: () =>
-        N.visiting()
-          ? "Whoever plays has gone to see somebody."
-          : N.people.size
-            ? "A friend has come over, and the boat is wanted."
-            : "",
-      captain: () => !N.visiting() && !AWAY.on && g.aboard && g.riding === null,
-      // (they have let go of it for a moment: whoever only comes round a corner keeps it)
-      hands: () => !DECK.at && T - steered < 3,
-      took: () => (steered = T),
-    });
+    launch(HELM);
     launch(ARRIVAL);
     launch(REEL);
     launch(EVENING);
     launch(STROLL);
     launch(BOT, {
       after,
-      people: () => Object.keys(W.names).filter(k => !W.npc.includes(k)),
-      nameOf: k => cap(name(k)),
-      // what is asked on the first page, answered
-      begin: (called, me) => {
-        FIRST.answer(called, me);
-      },
       open: openSlot,
       another: later => moreIsles(null, later),
     });
@@ -1438,12 +1402,7 @@ const ISLES = (() => {
       },
     });
     give(LEAGUE);
-    launch(BAG, {
-      take: t => {
-        $("book").close();
-        set(t);
-      },
-    });
+    launch(BAG);
     $("purse").onclick = () => show("team");
     launch(AWAY, {
       portrait,
@@ -1562,8 +1521,8 @@ const ISLES = (() => {
         }, 900);
       },
     });
-    launch(ROUTINE, { N, again: id => show(id === S.me ? "agents" : "eidolon", id) });
-    launch(WATCH, { N });
+    launch(ROUTINE);
+    launch(WATCH);
     launch(TOUR, { hull: toHull, fleet: () => [boat, ...fleet] });
     launch(WILD, {
       time: () => T,
