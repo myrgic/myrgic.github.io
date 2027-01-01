@@ -1246,7 +1246,7 @@ const JAM = (() => {
         if (d > 230) continue;
         if (!own) s.world = own = s.world.slice();
         const quiet = (c.lev ?? 1) < 0.08,
-          r = INSTR.draw(b, m, c.on, trackOf(J, c), quiet ? Object.assign({}, c.now, { pos: -9 }) : c.now, (mesh, M) => s.world.push({ m: mesh, M }), out, d < (few ? 45 : 85)); // prettier-ignore
+          r = INSTR.draw(b, m, c.on, trackOf(J, c), quiet ? Object.assign({}, c.now, { pos: -9 }) : c.now, (mesh, M) => s.world.push({ m: mesh, M, own: c.id === me() }), out, d < (few ? 45 : 85)); // prettier-ignore
         if (mine) c.near = touch(c, r);
         if (quiet) continue;
         const col = INSTR.hue(r.q.g.p);

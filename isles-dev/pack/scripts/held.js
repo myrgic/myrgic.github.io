@@ -53,7 +53,22 @@ const HELD = (() => {
     const p = TOGETHER.people.get(i);
     return p && p.b && TOGETHER.here(p) ? p.b : null;
   };
-  const hand = (i, side) => {
+  // Without a headset nobody says how it is held. So an arm that has nothing else to do bends, and has it before its owner and upright: a mug that hangs from a hand pours out. Where that is, or null
+  const lifts = (b, side) => {
+    if (b.deck || b.oscs || (b.act && !b.stop) || (b.vrAt && b.vrAt[7]) || !b.K || !b.K.acts) return null;
+    const I = b3Limbs(b.name),
+      a = I.arms[side];
+    if (!a || !a.E) return null;
+    const z = (b.size || 16) / I.hi,
+      far = len(sub(a.E, a.S)) + len(sub(a.H, a.E)),
+      // (further out on the run, when one leans into it, and out to the side)
+      go = Math.min(1, b.amp || 0),
+      [x, y, d] = [a.S[0] + side * far * (0.1 + 0.14 * go), a.S[1] - far * 0.55, a.S[2] + far * (0.52 + 0.14 * go)].map(v => v * z), // prettier-ignore
+      c = Math.cos(b.yaw),
+      s = Math.sin(b.yaw);
+    return [b.x + c * x + s * d, b.y + (b.up || 0) + y, b.z - s * x + c * d];
+  };
+  const hand = (i, side, lean = 0.12) => {
     if (i === me() && HEADSET.on) {
       const q = HEADSET.fist(NAME[side]);
       return q && frame(q.at, q.f, q.t);
@@ -66,10 +81,12 @@ const HELD = (() => {
     if (!m) return null;
     const c = Math.cos(b.yaw),
       s = Math.sin(b.yaw);
+    // (held up before them: as upright as it is meant to be)
+    if (lifts(b, side)) return frame(H.hands(m, side > 0 ? 0 : 1), [s, 0, c], [s * lean, Math.sqrt(1 - lean * lean), c * lean]); // prettier-ignore
     return frame(H.hands(m, side > 0 ? 0 : 1), [s * 0.5, -0.86, c * 0.5], [s * 0.86, 0.5, c * 0.86]);
   };
   const lies = q => {
-    const h = hand(q.i, q.side);
+    const h = hand(q.i, q.side, K(q).lean);
     if (!h) return false;
     q.R = mm(h.B, q.g);
     q.p = add(h.p, mv(h.B, q.o));
@@ -194,7 +211,10 @@ const HELD = (() => {
       // (whoever had it has gone: it falls where they stood)
       if (q.own !== me() && !TOGETHER.people.has(q.own)) ((q.own = me()), q.n++, q.st === "held" && ((q.st = "free"), (q.v = [0, 0, 0]), (q.w = [0, 0, 0]), (q.t = 0))); // prettier-ignore
       if (q.st === "held") {
-        const b = q.p;
+        const b = q.p,
+          who = q.i === me() ? (HEADSET.on || H.full() ? null : A.st.me) : whose(q.i),
+          to = who && lifts(who, q.side);
+        if (to) GRIP.hold(who, q.side, to, 0.25, Math.min(1, q.t * 5), true);
         if (!lies(q)) {
           if (!q.p) gone(q);
           continue;
@@ -266,7 +286,7 @@ const HELD = (() => {
       const z = k.scale || 1,
         M = new Float32Array([...mul(q.R.slice(0, 3), z), 0, ...mul(q.R.slice(3, 6), z), 0, ...mul(q.R.slice(6), z), 0, ...q.p, 1]); // prettier-ignore
       if (k.draw) k.draw(q, M, s);
-      else s.world = s.world.concat([{ m: k.m || (k.m = mesh(k.mesh)), M }]);
+      else s.world = s.world.concat([{ m: k.m || (k.m = mesh(k.mesh)), M, own: q.st === "held" && q.i === me() }]);
       if (k.glow) light.lamp(q.p, k.glow[3], k.glow.slice(0, 3), 0.8);
     }
   };
@@ -283,6 +303,7 @@ const HELD = (() => {
       r: 0.7,
       grip: true,
       hang: [0, 1.4, 0],
+      lean: 0.6,
       glow: [...c.map(v => v * 0.5), 16],
       mesh: m => {
         m.lathe(0, 0, [[0, -2.3], [0.26, -2.2], [0.26, -1.7]], 8, hx(0xf4f7fa), { sides: 2 }); // prettier-ignore
@@ -308,6 +329,7 @@ const HELD = (() => {
     r: 0.6,
     grip: true,
     hang: [0, 0.9, 0],
+    lean: 0.62,
     mesh: m => {
       m.lathe(
         0,
