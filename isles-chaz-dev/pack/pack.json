@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "eab05c9"
+  "commit": "44fa3e0"
  },
  "files": [
   {
@@ -2873,8 +2873,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 129236,
-   "sha256": "0361b823abb6179fe34b29ac2e9846009cdf493c24f47fb5103078f6933994fc",
+   "bytes": 129328,
+   "sha256": "5f7455483a0a1ee6a4f6fa26e42c331bdcf00dd16a8c5d64efd79a4643884926",
    "annotations": {}
   },
   {

@@ -2,6 +2,7 @@
 //   ?newyear            on a phone or a computer: the same, with buttons that send it to a TV
 //   ?newyear=tv         on the TV, with nothing over it
 //   (what is no TV is laid out by the shape of its screen: a phone upright, a fold open, a window)
+//   On those the game itself is behind the digits as soon as it runs, in a frame that keeps nothing (?wallpaper): who lives on the isles, together on the beach by the landing stage (live, below). Till then, and where it can't, it is the picture
 //   &from=20            a rehearsal: as if there were 20 seconds to go. After a minute and a half the real clock is back
 // It goes by the moment and not by where a device says it is, so that whatever opens it later shows what is true then. The little script in ui/page.html puts it in the page's place.
 "use strict";
@@ -39,7 +40,7 @@
     "#stage{position:absolute;left:50%;top:50%;width:100vw;height:56.25vw;max-width:177.78vh;max-height:100vh;transform:translate(-50%,-50%);overflow:hidden}" +
     "#stage>*{position:absolute;left:0;top:0;width:100%;height:100%}" +
     "#then{opacity:0;transition:opacity 1.2s}.over #then{opacity:1}#big{transition:opacity .5s}.over #big{opacity:0}" +
-    "#stage.any{left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;transform:none}.over #stage.any #big{opacity:1;animation:pop .7s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(.5);opacity:0}}" +
+    "#stage iframe{border:0;opacity:0;transition:opacity 1.5s;pointer-events:none}#stage iframe.on{opacity:1}#stage.any{left:0;top:0;width:100%;height:100%;max-width:none;max-height:none;transform:none}.over #stage.any #big{opacity:1;animation:pop .7s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(.5);opacity:0}}" +
     "#ask{position:absolute;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));max-width:calc(100% - 16px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;transition:opacity .5s;pointer-events:none}#ask.away{opacity:0}" +
     "#ask button{font:inherit;font-size:15px;min-height:44px;padding:6px 18px;border:0;border-radius:99px;background:#fff7e8;color:#43302b;pointer-events:auto}#ask.away button,#ask.soon button{pointer-events:none}#ask button:disabled{opacity:.5}#ask button.round{width:44px;padding:0;display:grid;place-items:center;background:#0a102cb0;color:#fff}#ask svg{width:24px;height:24px;fill:currentColor}" +
     "#more{display:flex;flex-direction:column;align-items:flex-end;gap:8px}[hidden]{display:none!important}#ask p{margin:0;padding:6px 14px;border-radius:16px;background:#0a102cd0;font-size:15px}#ask p:empty{display:none}";
@@ -176,7 +177,8 @@
     PH = 702,
     WHO = 930, // (how wide the two stand in the picture, and where their hats begin)
     HATS = 90,
-    room = null;
+    room = null,
+    live = null; // what the game behind it tells, once it is seen: {top: how far down their heads are, n: how many pictures so far}
   function place() {
     var k = Math.min(2, window.devicePixelRatio || 1),
       w = Math.max(1, Math.round(innerWidth * k)),
@@ -194,7 +196,12 @@
     F = [];
     LIT = {};
     shown = null;
-    room = { w: w, top: h * 0.035, bottom: y + HATS * s - h * 0.015 };
+    room = {
+      w: w,
+      top: h * 0.035,
+      bottom: live ? h * (live.top - 0.05) : y + HATS * s - h * 0.015,
+      for: live && live.top,
+    };
     o.fillStyle = "#151d48";
     o.fillRect(0, 0, w, h);
     if (now.complete && now.naturalWidth) {
@@ -384,7 +391,7 @@
     last = t;
     if (over !== was) {
       document.documentElement.className = over ? "over" : "";
-      if (over && was === false) {
+      if (over && was === false && !live) {
         // (only for whoever saw it turn)
         [
           [180, 130],
@@ -402,7 +409,9 @@
     }
     if (!TV) put(Math.max(0, Math.ceil(ms / 1000)));
     else if (!over) write(Math.ceil(ms / 1000));
-    next -= dt;
+    if (live && Math.abs(live.top - room.for) > 0.01) place();
+    // (the game has its own)
+    next = live ? 1 : next - dt;
     if (next <= 0) {
       rocket(side());
       // lively for ten minutes, and now and then after that; few before, so that the digits are what one sees
@@ -414,8 +423,318 @@
     place();
     addEventListener("resize", place);
     now.addEventListener("load", place);
+    setTimeout(play, 600);
   }
   requestAnimationFrame(frame);
+
+  // ---- the game itself behind it. It is only looked into and told who stands where, and nothing of it is changed for anybody else
+  function party(left) {
+    var a = -0.2,
+      r = 90,
+      volley = false,
+      A = ISLES.api,
+      I = B3_ISLES,
+      st = A.st,
+      T = 0,
+      over = false,
+      L = [];
+    var U = [Math.sin(a), Math.cos(a)],
+      S = [U[1], -U[0]],
+      O = [U[0] * r, U[1] * r];
+    // u: toward the lens, s: to the side
+    function at(s, u) {
+      return [O[0] + S[0] * s + U[0] * u, O[1] + S[1] * s + U[1] * u];
+    }
+    var FIRST = [
+      "wingnut",
+      "cog",
+      "rook",
+      "slowbrow",
+      "vroku",
+      "rince",
+      "bobobson",
+      "rivet",
+      "kullt",
+      "duke",
+      "storm",
+      "ornith",
+    ];
+    Date.prototype.getHours = function () {
+      return 22;
+    };
+    Date.prototype.getMinutes = function () {
+      return 20;
+    };
+    function cast() {
+      L = FIRST.filter(function (n) {
+        return WORDS.names[n];
+      })
+        .map(function (n) {
+          var b =
+            st.me.name === n
+              ? st.me
+              : st.herd.find(function (b) {
+                  return b.name === n;
+                });
+          if (!b) {
+            b = A.being(n, 0, 0);
+            if (b) {
+              b.isle = I.L[0];
+              st.herd.push(b);
+            }
+          }
+          return b;
+        })
+        .filter(Boolean);
+      if (L.indexOf(st.me) < 0) L.splice(2, 0, st.me);
+      L.forEach(function (b) {
+        b.party = b.party || { next: Math.random() * 3 };
+      });
+    }
+    var go = A.go,
+      strike = A.strike;
+    A.go = function (b) {
+      return b && b.party ? undefined : go.apply(A, arguments);
+    };
+    A.strike = function (b) {
+      return b && b.party ? false : strike.apply(A, arguments);
+    };
+    // (at once: left alone, the light goes round by way of the day)
+    HOURS.set(22 + 20 / 60);
+    WEATHER.force(0);
+    TOUR.tick = function () {};
+    cast();
+    document.getElementById("veil").classList.remove("on");
+    var cam = { top: 0.5, n: 0 };
+    function tick(dt) {
+      T += dt;
+      var q = innerWidth / innerHeight,
+        n = q < 0.95 ? 4 : q < 1.5 ? 5 : 6,
+        gap = 13.5,
+        ms = left(),
+        now = ms <= 0;
+      L.forEach(function (b, i) {
+        // (who is on a boat just now stays there, and comes as well)
+        if (b.deck && !b.party.anew) {
+          b.party = null;
+          b = L[i] = A.being(b.name, 0, 0);
+          b.party = { next: i * 0.2, anew: true };
+          b.isle = I.L[0];
+          st.herd.push(b);
+        }
+        var row = (i / n) | 0,
+          m = Math.min(n, L.length - row * n),
+          k = i % n,
+          // the first in the middle
+          c = (k % 2 ? 1 : -1) * Math.ceil(k / 2) + (m % 2 ? 0 : 0.5),
+          p = at(c * gap + (row % 2 && m === n ? gap / 2 : 0), -row * 12 - Math.abs(c) * -1.2);
+        b.x = p[0];
+        b.z = p[1];
+        b.y = I.h(p[0], p[1]);
+        b.up = 0;
+        b.uv = 0;
+        b.amp = 0;
+        b.run = 0;
+        b.deck = null;
+        b.inn = null;
+        b.fishing = null;
+        b.look = undefined;
+        b.head = undefined;
+        b.yaw = b.want = a - c * 0.06;
+        var P = b.party;
+        P.next -= dt;
+        if (now && !over) {
+          P.act = "cheer";
+          P.next = 3 + Math.random() * 2;
+        } else if (P.next < 0) {
+          P.act =
+            P.act && Math.random() < 0.55
+              ? ""
+              : (now ? ["cheer", "dance", "dance", "wave"] : ["wave", "dance", "dance", "laugh", "cheer"])[
+                  (Math.random() * (now ? 4 : 5)) | 0
+                ];
+          P.next = P.act ? 3 + Math.random() * 4 : 0.5 + Math.random() * (now ? 0.5 : 2);
+        }
+        if (b.act !== P.act && b.actK > 0) b.actK = Math.max(0, b.actK - dt * 4.5);
+        else if (P.act) {
+          b.act = P.act;
+          b.stop = false;
+          b.actK = Math.min(1, (b.actK || 0) + dt * 2.6);
+        }
+        if (!P.act && !b.actK) b.act = "";
+      });
+      over = now;
+      // the lens: as near as all of them fit, they low in the picture and the sky free over them
+      var F = Math.tan(0.4),
+        W = (n + 0.6) * gap,
+        d = Math.max(56, W / (2 * F * q)),
+        y = I.SEA + 13 + d * 0.06,
+        g = I.h(O[0], O[1]),
+        s = Math.sin(T * 0.13) * 0.09,
+        e = at(Math.sin(s) * d, Math.cos(s) * d),
+        f = Math.atan((y - g) / d),
+        p = f - Math.atan(0.84 * F);
+      st.free = { eye: [e[0], y, e[1]] };
+      st.yaw = a + s;
+      st.pitch = p;
+      var far = d + 24,
+        hi = Math.tan(Math.atan((y - g - 1 - 19) / far) - p) / F;
+      cam.top = (1 + hi) / 2;
+      cam.d = d;
+      cam.q = q;
+      // rockets
+      // (five of them go up in time to burst at midnight)
+      if (ms > 3000) volley = false;
+      if (ms < 1500 && !volley) {
+        volley = true;
+        for (var j = -2; j < 3; j++) send(j / 2.6);
+      }
+      rock -= dt;
+      if (rock < 0 && (now || ms > 4000)) {
+        rock = now ? 0.25 + Math.random() * 0.6 : 3 + Math.random() * 4;
+        send(Math.random() * 2 - 1);
+      }
+    }
+    function send(w) {
+      var v = 70 + Math.random() * 90,
+        D = cam.d + v,
+        o = at(w * D * Math.tan(0.4) * cam.q * 0.8, -v);
+      WILD.rockets.push({
+        x: o[0],
+        z: o[1],
+        y0: 4,
+        y: Math.max(48, D * (0.3 + Math.random() * 0.34)),
+        t: 0,
+        h: (Math.random() * 6) | 0,
+        n: 34 + ((Math.random() * 26) | 0),
+        k: 0.3 + Math.random() * 0.5,
+        dx: 0,
+        dz: 0,
+        s: Math.random() * 99,
+      });
+    }
+    var rock = 1,
+      wt = WALLPAPER.tick,
+      sc = WILD.scene;
+    WALLPAPER.tick = function (dt) {
+      wt(dt);
+      try {
+        tick(dt);
+      } catch (e) {
+        cam.bad = e;
+      }
+    };
+    WALLPAPER.may = function () {
+      return false;
+    };
+    // fountains of sparks in the sand before them
+    WILD.scene = function (s, out) {
+      sc(s, out);
+      for (var i = 0; i < 4; i++) {
+        var p = at((i - 1.5) * 16, 11 + (i % 3 ? 2 : 0)),
+          y = I.h(p[0], p[1]);
+        for (var k = 0; k < 16; k++) {
+          var t = (T * 1.5 + k * 0.618 + i * 0.37) % 1,
+            c = k * 2.4 + Math.floor(T * 1.5 + k * 0.618 + i * 0.37) * 1.7,
+            v = 3 * t;
+          out.dot(
+            [p[0] + Math.cos(c) * v, y + 1.5 + 17 * t - 15 * t * t, p[1] + Math.sin(c) * v],
+            1 * (1 - t * 0.6),
+            k % 3 ? [1, 0.82, 0.4] : [1, 0.97, 0.85],
+            0.95 * (1 - t * t),
+            { s: 0, add: 0.85 },
+          );
+        }
+        out.lamp([p[0], y + 5, p[1]], 42, [1, 0.75, 0.4], 0.8 + 0.15 * Math.sin(T * 23 + i * 2));
+      }
+      // (here, for this is asked when it is drawn)
+      cam.n++;
+    };
+    return cam;
+  }
+
+  function play() {
+    var f = null,
+      cam = null,
+      seen = 0,
+      still = 0,
+      since = 0, // (from when on pictures are counted, and how many there were)
+      had = 0,
+      poor = 0,
+      MARK = "newyear-live",
+      mark = function (v) {
+        try {
+          if (v) sessionStorage.setItem(MARK, v);
+          else sessionStorage.removeItem(MARK);
+        } catch (e) {}
+      },
+      began = 0;
+    // (if it took the whole page down with it the last time, not again at once)
+    try {
+      if (sessionStorage.getItem(MARK)) return mark("");
+    } catch (e) {}
+    function stop() {
+      clearInterval(ear);
+      mark("");
+      if (f) f.remove();
+      f = live = null;
+      place();
+    }
+    addEventListener("pagehide", function () {
+      mark("");
+    });
+    var ear = setInterval(function () {
+      var to = END - Date.now() - off,
+        W;
+      if (document.hidden) return void (since = 0);
+      // (what it needs to start would hold up the last seconds: then it comes after them)
+      if (!live && to > -5e3 && to < (f ? 25e3 : 90e3)) {
+        stop();
+        return void setTimeout(play, to + 6e3);
+      }
+      if (!f) {
+        mark("1");
+        f = document.createElement("iframe");
+        f.tabIndex = -1;
+        f.setAttribute("aria-hidden", "true");
+        f.src = AT + "?wallpaper";
+        stage.insertBefore(f, sky);
+        return;
+      }
+      began++;
+      try {
+        W = f.contentWindow;
+        if (!cam) {
+          if (began > 400) return stop();
+          if (W.eval("typeof WALLPAPER === 'object' && typeof ISLES === 'object' && !!ISLES.api && WALLPAPER.may()"))
+            cam = W.eval("(" + party + ")")(left);
+          return;
+        }
+        if (cam.bad) return stop();
+        // (a few pictures first: the first ones take long)
+        if (!live && cam.n > 8) {
+          live = cam;
+          f.className = "on";
+          place();
+        }
+        still = cam.n === seen ? still + 1 : 0;
+        seen = cam.n;
+        if (began > 400) mark("");
+        // (where it only stumbles, the picture is nicer. &slow: even then, to look at it without a graphics card)
+        var at = performance.now();
+        if (!live || !since) ((since = at), (had = cam.n));
+        else if (at - since > 8000) {
+          poor = (cam.n - had) * 1000 < 4 * (at - since) ? poor + 1 : 0;
+          since = at;
+          had = cam.n;
+          if (poor > 1 && !Q.has("slow")) return stop();
+        }
+        if (still > (live ? 50 : 150)) stop();
+      } catch (e) {
+        stop();
+      }
+    }, 200);
+  }
 
   // ---- is the clock here right? What sent this page says what time it has, to the second. A device that is off by more than that goes by it
   function ask() {
