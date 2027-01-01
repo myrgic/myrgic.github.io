@@ -83,7 +83,9 @@ const PALMS = (() => {
     if (!told && TOGETHER.on()) TOGETHER.send({ t: "held", L: [], q: [what, ...p.map(x => Math.round(x * 10) / 10)] });
   };
   const heard = (i, q) => {
-    const b = (TOGETHER.people.get(i) || {}).b,
+    // (what hands do in another place is neither seen nor heard here)
+    const who = TOGETHER.people.get(i),
+      b = who && TOGETHER.here(who) ? who.b : null,
       m = A.st.me;
     if (!b || !Array.isArray(q) || !/^(five|fist|mugs)$/.test(q[0]) || ![1, 2, 3].every(k => Number.isFinite(q[k]))) return; // prettier-ignore
     if (Math.hypot(q[1] - b.x, q[3] - b.z) > 40 || Math.abs(q[2] - b.y) > 60) return;

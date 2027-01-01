@@ -112,7 +112,8 @@ const HELD = (() => {
   };
   // ---- to the others
   const r3 = v => v.map(x => Math.round(x * 1000) / 1000),
-    row = q => [q.id, q.kind, q.n, { home: "0", held: "h", free: "f", rest: "r" }[q.st], ...(q.st === "held" ? [q.i, q.side, r3(q.o), r3(q.g)] : q.st === "home" ? [] : [r3(q.p), r3(q.R), r3(q.v), r3(q.w)])], // prettier-ignore
+    // (last of all the place it is in, if that isn't the isles: an older page doesn't look there)
+    row = q => [q.id, q.kind, q.n, { home: "0", held: "h", free: "f", rest: "r" }[q.st], ...(q.st === "held" ? [q.i, q.side, r3(q.o), r3(q.g)] : q.st === "home" ? [] : [r3(q.p), r3(q.R), r3(q.v), r3(q.w)]), ...(q.site && q.st !== "home" ? [q.site] : [])], // prettier-ignore
     say = (...Q) => TOGETHER.on() && Q.length && TOGETHER.send({ t: "held", L: Q.map(row) });
   const heard = (i, m) => {
     if (!H || i === me() || !Array.isArray(m.L)) return;
@@ -155,8 +156,8 @@ const HELD = (() => {
         }
       } else if (st !== "home" && !(same && st === "free")) {
         [t.p, t.R, t.v, t.w] = [q[4], q[5], q[6], q[7]];
-        // (it lies where whoever says so is)
-        t.site = whose(i) ? site() : TOGETHER.visiting() || !AWAY.on ? t.site : "?";
+        // (nothing said of it is the isles: a page that is too old to say could hold nothing anywhere else)
+        t.site = typeof q[8] === "string" && /^[a-z]{1,16}$/.test(q[8]) ? q[8] : "";
         if (!same) t.t = 0;
       }
     }
@@ -459,7 +460,7 @@ const HELD = (() => {
         o.fish = ["Throw the " + K(q).name, () => throwIt(q)];
         return;
       }
-      const n = near([m.x, m.y + 4, m.z], false) || [...L.values()].filter(q => q.p && q.st !== "held" && !K(q).quiet && Math.hypot(q.p[0] - m.x, q.p[2] - m.z) < 7 && Math.abs(q.p[1] - m.y) < 14)[0]; // prettier-ignore
+      const n = near([m.x, m.y + 4, m.z], false) || [...L.values()].filter(q => q.p && there(q) && q.st !== "held" && !K(q).quiet && Math.hypot(q.p[0] - m.x, q.p[2] - m.z) < 7 && Math.abs(q.p[1] - m.y) < 14)[0]; // prettier-ignore
       if (n && !K(n).quiet) o.act = Object.assign(["Pick up the " + K(n).name, () => into(n, -1)], on(n.p));
     },
     get state() {
