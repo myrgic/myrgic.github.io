@@ -14,21 +14,21 @@ const MOUTH = (function make() {
     clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // ---- sounds. A vowel: where its three lowest resonances are, where they go to, and how many thousandths of a second it takes
   const VOWELS = {
-    IY: [[300, 2150, 2960], 0, 110],
-    IH: [[410, 1850, 2570], 0, 80],
+    IY: [[300, 2150, 2960], 0, 130],
+    IH: [[410, 1850, 2570], 0, 70],
     EY: [[480, 1780, 2520], [340, 2080, 2650], 130],
     EH: [[550, 1720, 2500], 0, 95],
     AE: [[680, 1680, 2450], [650, 1560, 2430], 140], // prettier-ignore
     AA: [[720, 1180, 2600], 0, 135],
-    LOT: [[570, 880, 2450], 0, 95],
+    LOT: [[620, 960, 2450], 0, 82],
     AO: [[600, 950, 2570], 0, 135],
     OW: [[540, 1080, 2350], [420, 850, 2300], 135],
-    UH: [[450, 1100, 2350], 0, 85],
-    UW: [[340, 1150, 2250], [310, 880, 2200], 115], // prettier-ignore
+    UH: [[450, 1100, 2350], 0, 68],
+    UW: [[340, 1150, 2250], [310, 880, 2200], 150], // prettier-ignore
     AH: [[630, 1220, 2550], 0, 85],
     ER: [[470, 1270, 1580], 0, 125],
     AY: [[710, 1180, 2550], [400, 1950, 2550], 155],
-    AW: [[700, 1250, 2550], [420, 900, 2350], 155],
+    AW: [[780, 1350, 2550], [420, 900, 2350], 155],
     OY: [[550, 900, 2400], [370, 1850, 2500], 160],
     AX: [[500, 1400, 2500], 0, 55], // prettier-ignore
   };
@@ -47,28 +47,26 @@ const MOUTH = (function make() {
     Z: { f: [300, 1700, 2600], v: 0.3, hiss: [4600, 8800, 0.2], ms: 80 },
     SH: { f: [320, 1900, 2700], v: 0, hiss: [2300, 6000, 0.36], ms: 110 },
     ZH: { f: [300, 1900, 2700], v: 0.3, hiss: [2300, 6000, 0.2], ms: 75 }, // prettier-ignore
-    F: { f: [340, 1100, 2200], v: 0, hiss: [1200, 9000, 0.13], ms: 95 },
-    V: { f: [300, 1100, 2200], v: 0.38, hiss: [1200, 9000, 0.05], ms: 60 },
-    TH: { f: [340, 1350, 2600], v: 0, hiss: [1600, 9500, 0.1], ms: 90 },
-    DH: { f: [300, 1350, 2600], v: 0.42, hiss: [1600, 9500, 0.03], ms: 50 },
-    HH: { f: null, v: 0, a: 0.5, ms: 60 }, // prettier-ignore
-    P: { f: [300, 850, 2200], stop: 65, burst: [400, 1700, 0.55], ah: 48 },
-    B: { f: [220, 780, 2150], stop: 60, burst: [300, 1300, 0.55], bar: 0.16 },
-    T: { f: [320, 1750, 2650], stop: 55, burst: [3200, 8000, 0.45], ah: 45 },
+    F: { f: [340, 1100, 2200], v: 0, hiss: [900, 9000, 0.13], ms: 95 },
+    V: { f: [300, 1100, 2200], v: 0.28, hiss: [1200, 9000, 0.05], ms: 60 },
+    TH: { f: [340, 1350, 2600], v: 0, hiss: [2600, 9500, 0.055], ms: 88 },
+    DH: { f: [300, 1350, 2600], v: 0.18, hiss: [1600, 9500, 0.09], ms: 50 },
+    HH: { f: null, v: 0, a: 0.5, ms: 90 }, // prettier-ignore
+    P: { f: [300, 850, 2200], stop: 65, burst: [400, 1700, 0.55], ah: 64 },
+    B: { f: [220, 780, 2150], stop: 75, burst: [300, 1300, 0.55], bar: 0.09 },
+    T: { f: [320, 1750, 2650], stop: 55, burst: [3200, 8000, 0.45], ah: 60 },
     D: { f: [260, 1750, 2650], stop: 45, burst: [2600, 6500, 0.45], bar: 0.18 }, // prettier-ignore
-    K: { f: [320, 1900, 2450], stop: 60, burst: [1500, 3600, 0.7], ah: 50, back: 1 },
+    K: { f: [320, 1900, 2450], stop: 60, burst: [1500, 3600, 0.7], ah: 66, back: 1 },
     G: { f: [260, 1900, 2450], stop: 50, burst: [1400, 3200, 0.6], bar: 0.18, back: 1 },
     CH: { f: [320, 1850, 2700], stop: 50, burst: [2300, 6000, 0.4], open: 65 },
-    JH: { f: [260, 1850, 2700], stop: 45, burst: [2300, 6000, 0.28], open: 45, bar: 0.14 }, // prettier-ignore
+    JH: { f: [260, 1850, 2700], stop: 45, burst: [2300, 6000, 0.45], open: 62, bar: 0.14 }, // prettier-ignore
   };
-  // how all of them go together: glide, how many steps of five thousandths of a second either way the mouth takes to get somewhere (on the whole, and for how loud the cords are); hum, hush: what the nose gives of an M, and what it takes from the mouth; unroll, out: an R, a W and a Y have no end, and a B is told from a D by how the vowel leaves it: how much of what was before is still in a vowel as it begins (and by which sound: ROLL), and for how many thousandths of a second; box, edge, top: what is taken out at 600 hertz and put in at 2600 and 4200, in decibels, for a throat is no row of five bells; sheen: the breath that is in every vowel, far up; hiss, air, hums: how loud all that hisses is, all breath, and all M and N, beside the vowels; touch: how long the tongue lies on the teeth before a word with a "th" in front, pop: and how it comes away
+  // how all of them go together: glide, how many steps of five thousandths of a second either way the mouth takes to get somewhere (on the whole, and for how loud the cords are); hum, hush: what the nose gives of an M, and what it takes from the mouth; unroll, out: an R, a W and a Y have no end, and a B is told from a D by how the vowel leaves it: how much of what was before is still in a vowel as it begins (and by which sound: ROLL), and for how many thousandths of a second; box, edge, top: what is taken out at 600 hertz and put in at 2600 and 4200, in decibels, for a throat is no row of five bells; sheen: the breath that is in every vowel, far up; hiss, air, hums: how loud all that hisses is, all breath, and all M and N, beside the vowels
   const WAY = {
     glide: 4,
     cords: 2,
     hum: 0.8,
     hush: 0.6,
-    touch: 18,
-    pop: 0.14,
     unroll: 0.55,
     out: 55,
     box: -4,
@@ -85,7 +83,7 @@ const MOUTH = (function make() {
   // ---- where somebody is from: other vowels; r: an R is said though no vowel follows; flap: a T between two vowels is a soft D; bath: "can't" and "last" have the long a
   const FROM = {
     us: { r: 1, flap: 1, V: { AE: [[610, 1880, 2500], [650, 1650, 2430], 150], AO: [[680, 1050, 2550], 0, 140], OW: [[540, 1000, 2350], [410, 780, 2300], 140], AA: [[740, 1160, 2550], 0, 145] } }, // prettier-ignore
-    uk: { bath: 1, V: { AE: [[760, 1580, 2450], 0, 115], AA: [[680, 1060, 2550], 0, 165], AO: [[420, 720, 2550], 0, 155], OW: [[520, 1480, 2450], [390, 1020, 2350], 145], AH: [[690, 1260, 2550], 0, 80], ER: [[500, 1480, 2550], 0, 150], EY: [[540, 1850, 2550], [390, 2120, 2650], 135], UW: [[320, 1500, 2250], [300, 1250, 2200], 120], UH: [[400, 980, 2350], 0, 80], AY: [[740, 1260, 2550], [410, 1950, 2550], 160] } }, // prettier-ignore
+    uk: { bath: 1, V: { AE: [[760, 1580, 2450], 0, 115], AA: [[680, 1060, 2550], 0, 165], AO: [[420, 720, 2550], 0, 185], OW: [[520, 1480, 2450], [390, 1020, 2350], 145], AH: [[690, 1260, 2550], 0, 80], ER: [[500, 1480, 2550], 0, 150], EY: [[540, 1850, 2550], [390, 2120, 2650], 135], UW: [[320, 1500, 2250], [300, 1250, 2200], 150], UH: [[430, 1080, 2350], 0, 68], AY: [[740, 1260, 2550], [410, 1950, 2550], 160] } }, // prettier-ignore
     au: { bath: 1, V: { AE: [[640, 1800, 2500], 0, 125], LOT: [[600, 920, 2450], 0, 95], AA: [[760, 1420, 2550], 0, 165], AO: [[400, 700, 2550], 0, 155], OW: [[620, 1380, 2450], [400, 1400, 2350], 150], AH: [[740, 1380, 2550], 0, 80], ER: [[440, 1600, 2550], 0, 150], EY: [[650, 1560, 2500], [400, 2150, 2650], 150], IY: [[420, 1900, 2700], [300, 2300, 2950], 130], AY: [[680, 1000, 2500], [420, 1950, 2550], 170], UW: [[330, 1650, 2250], [310, 1750, 2200], 120], EH: [[460, 1900, 2600], 0, 95] } }, // prettier-ignore
     sc: { r: 1, roll: 1, V: { AE: [[740, 1420, 2500], 0, 110], AA: [[740, 1400, 2500], 0, 130], AO: [[560, 880, 2500], 0, 125], LOT: [[560, 900, 2500], 0, 100], OW: [[430, 820, 2350], 0, 130], EY: [[410, 2080, 2650], 0, 125], UW: [[330, 1650, 2250], 0, 95], UH: [[330, 1620, 2250], 0, 85], AH: [[620, 1180, 2500], 0, 80], ER: [[540, 1350, 2100], 0, 90], AY: [[600, 1350, 2500], [390, 2000, 2550], 135], AW: [[560, 1250, 2450], [360, 1450, 2300], 140], IH: [[480, 1700, 2500], 0, 75] } }, // prettier-ignore
   };
@@ -363,7 +361,7 @@ const MOUTH = (function make() {
     BUZZ = /^(V|DH|Z|ZH)$/,
     NASAL = /^(M|N|NG)$/,
     // where the second resonance sets out from behind a consonant: partly the consonant's own place, partly that of the vowel, for the mouth is on its way there already
-    FROM2 = { lips: [0.36, 430], tongue: [0.2, 1400], teeth: [0.25, 1050] },
+    FROM2 = { lips: [0.36, 430], tongue: [0.2, 1400], teeth: [0.3, 1120] },
     WHERE = { P: "lips", B: "lips", M: "lips", F: "lips", V: "lips", T: "tongue", D: "tongue", N: "tongue", S: "tongue", Z: "tongue", DX: "tongue", TH: "teeth", DH: "teeth" }; // prettier-ignore
   // ---- what the mouth does, step by step: [{f: resonances, v: voice, a: breath, hiss, p: how high, in half tones}]
   const moves = (W0, c) => {
@@ -488,11 +486,6 @@ const MOUTH = (function make() {
         return;
       }
       const f = own || next;
-      // (at the head of a word the tongue shuts against the teeth for a moment, and that is how it isn't an L)
-      if (s.n === "DH" && s.first && WAY.touch > 3) {
-        put(WAY.touch, () => ({ f, v: 0.12, a: 0 }));
-        put(8, () => ({ f, v: 0.15, a: 0.05, hiss: [1500, 7500, WAY.pop] }));
-      }
       put(s.ms * s.k, t => ({ f, v: s.trill ? s.v * (0.55 + 0.45 * Math.cos(t * 2 * Math.PI * 2)) : s.v, a: s.a || 0, hiss: s.hiss, nose: s.nose })); // prettier-ignore
       was = f;
       M.to = F.length;
