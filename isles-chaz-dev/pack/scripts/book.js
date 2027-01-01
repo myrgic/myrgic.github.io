@@ -9,7 +9,7 @@
 //   BOOK.sight(place)            a small picture of a place
 //   BOOK.isl(L), .toAgents()     islands in words; a button to the agents
 // A new page: a line in PAGE that calls the script it is about, its title in `show`, and if it has a tab, a line in one of the lists of tabs and its sign (ui.js).
-// For isles.js: BOOK.start({api, S, settling, stir}). S is asked for each time. stir(): somebody is there, so the tour waits.
+// For isles.js: BOOK.start({api, S, settling}). S is asked for each time.
 "use strict";
 const BOOK = (() => {
   const $ = i => document.getElementById(i),
@@ -190,7 +190,7 @@ const BOOK = (() => {
     if (!$("lost").hidden) return; // (a book would lie over the only button there is)
     // (the Journal opens where it was left)
     if (t === "journal") t = Object.hasOwn(TABS, H.S.leaf || "") ? H.S.leaf : "map";
-    H.stir();
+    QUIET.stir();
     const b = $("book"),
       tabs = $("tabs"),
       p = $("page");

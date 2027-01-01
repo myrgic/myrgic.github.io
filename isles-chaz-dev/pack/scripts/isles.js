@@ -18,7 +18,6 @@ const ISLES = (() => {
     leaving = false, // (the page is about to load again: nothing is kept any more)
     A = null,
     T = 0,
-    quiet = 0,
     kept = true;
   // ---- what is kept
   const KEY = SLOTS.at(SLOTS.KEY),
@@ -260,7 +259,7 @@ const ISLES = (() => {
   const { putOn, may, come, guest, met, gift } = VISITORS; // (visitors.js)
   // ---- the line in the water: what bites, a letter in a bottle, and how it is all drawn: fishing.js
   const { line, spot, stow, fishing } = FISHING;
-  const { buttons } = OFFERS; // (what there is to do here)
+  const { buttons, press, take: takeUp } = OFFERS; // (what there is to do here)
   // ---- the boat goes where you point it
   // (how she lies in the water and sails: sailing.js. Who gets in and out, and the crew: boarding.js)
   const { ship, hull, stir, sailing, place, taker, sail, WHEELS } = SAILING;
@@ -307,30 +306,7 @@ const ISLES = (() => {
   const { bond, chat, greet, hearts, hello, pairOf } = GREETING; // (greeting.js)
   // what a mouse, a finger, a look or a hand is on: aim.js
   const { over1, elsewhere, rounds, pointed } = AIM;
-  let chatty = 0;
   const { choosing, key, pad, padKind, padMet, padSteps } = KEYS; // (keys.js)
-  const press = k => {
-    quiet = 0;
-    takeUp(OFFERS.pressed(k));
-  };
-  const takeUp = q => {
-    if (q) {
-      // (whoever is still saying something is let finish)
-      if (
-        /^(Talk to|Say something)/.test(q[0]) &&
-        q[1].length === 0 &&
-        T < chatty &&
-        !g.says.some(s => s.box && s.t > 0)
-      )
-        return;
-      chatty = T + 1.6;
-      STROLL.stop();
-      SOUND.pop();
-      GRIP.press(q[0]);
-      q[1]();
-      buttons();
-    }
-  };
   // ---- pictures
   const wish = c => {
     if (!g.shot) g.shot = { c, t: 0.9 };
@@ -462,15 +438,14 @@ const ISLES = (() => {
     KNOBS.tick(dt);
     const st = A.st,
       m = st.me;
-    if (moved || DOING.is("table")) quiet = 0;
-    else quiet += dt;
-    if (T - A.touch() < 0.1 || ARRIVAL.on || BOT.acting) quiet = 0;
-    const away = quiet > 50 && !$("book").open && !HEADSET.on && !WALLPAPER.on;
+    QUIET.tick(dt, moved || DOING.is("table"));
+    if (T - A.touch() < 0.1 || ARRIVAL.on || BOT.acting) QUIET.stir();
+    const away = QUIET.long > 50 && !$("book").open && !HEADSET.on && !WALLPAPER.on;
     document.body.classList.toggle("idle", away);
     ROUTINE.tick(dt);
     WATCH.tick(dt, moved);
     WALLPAPER.tick(dt);
-    TOUR.tick(dt, WATCH.on || WALLPAPER.on ? 999 : quiet, WALLPAPER.on ? WALLPAPER.may() : WATCH.on ? WATCH.may() : away && !DOING.is("dragon swim away indoors") && !g.line && !WATCH.walks()); // prettier-ignore
+    TOUR.tick(dt, WATCH.on || WALLPAPER.on ? 999 : QUIET.long, WALLPAPER.on ? WALLPAPER.may() : WATCH.on ? WATCH.may() : away && !DOING.is("dragon swim away indoors") && !g.line && !WATCH.walks()); // prettier-ignore
     if (away && !g.aboard && !TOUR.on) st.yaw += dt * 0.018;
     if (UI.titled) PORTRAIT.tick(dt);
     BOT.tick(dt);
@@ -705,32 +680,6 @@ const ISLES = (() => {
       keep();
     }
   };
-  let eyeOf = "";
-  const EYES = [
-    ["studio", () => STUDIO.eye()],
-    ["decor", () => DECORATOR.eye()],
-    ["counter", () => COUNTER.eye()],
-    ["refit", () => BOATS.eye()],
-    ["old", () => LOST.eye()],
-    ["arrival", () => ARRIVAL.eye()],
-    ["cards", () => CARDTABLE.eye()],
-    ["chess", () => CHESS.eye()],
-    ["use", () => USES.eye()],
-    ...PLAYS.eyes(),
-    ["circle", () => GREEN.eye()],
-    ["ferry", () => FERRY.eye()],
-    ["storm", () => STORM.eye()],
-    ["regatta", () => REGATTA.eye()],
-    ["board", () => BOARD.eye()],
-    ["photo", () => PHOTO.eye()],
-    ["glass", () => GLASS.eye()],
-    ["jam", () => JAM.eye()],
-    ["swim", () => SWIM.eye()],
-    ["away", () => AWAY.on && AWAY.eye()],
-    ["view", () => VIEW.eye()],
-    // (pictures of a few dozen dots are not to be looked at closely)
-    ["moment", () => (AWAY.id === "city" ? null : MOMENTS.eye())],
-  ];
   const drive = (dx, dz, run, dt) => {
     const on = Math.hypot(dx, dz) > 0.12,
       m = A.st.me;
@@ -932,9 +881,9 @@ const ISLES = (() => {
       launch = (X, own = {}, ...more) => X.start(Object.setPrototypeOf(own, HOST), ...more);
     launch(SPEECH);
     launch(AIM);
-    launch(BOOK, { stir: () => (quiet = 0) });
+    launch(BOOK);
     launch(BOOTME);
-    launch(KEYS, { press, stir: () => (quiet = 0) });
+    launch(KEYS);
     launch(GETABOUT);
     launch(GREETING);
     launch(DAYTIME);
@@ -1237,11 +1186,11 @@ const ISLES = (() => {
         q.preventDefault();
         if (on) $("hop").setPointerCapture(q.pointerId);
         A.st.hop = !!on;
-        quiet = 0;
+        QUIET.stir();
       });
     for (const b of document.querySelectorAll("[data-mood]"))
       b.onclick = () => {
-        quiet = 0;
+        QUIET.stir();
         const m = A.st.me;
         // (who sits already gets up again; by the fire one turns to it)
         if (b.dataset.mood !== "sit" || (m.act === "sit" && !m.stop) || !EIGENFORM.sit(m)) A.strike(m, b.dataset.mood);
@@ -1249,13 +1198,13 @@ const ISLES = (() => {
       };
     FOLDS.start({
       now: () => OFFERS.now,
-      take: q => ((quiet = 0), takeUp(q)),
+      take: q => (QUIET.stir(), takeUp(q)),
       where: () => A.st.me,
       away: () => AWAY.on,
       music: () => show("music"),
       home: homeward,
       // (a page that has just been opened keeps the keys)
-      back: () => ((quiet = 0), $("book").open || A.cv.focus()),
+      back: () => (QUIET.stir(), $("book").open || A.cv.focus()),
       across: A.across,
       drawing: UI.drawing,
       sound: SOUND.ui,
@@ -1265,7 +1214,7 @@ const ISLES = (() => {
       A.cv.focus();
     };
     $("call").onclick = () => {
-      quiet = 0;
+      QUIET.stir();
       WYRM.call();
       buttons();
       A.cv.focus();
@@ -1291,7 +1240,7 @@ const ISLES = (() => {
       A.cv.focus();
     };
     $("photo").onclick = () => {
-      quiet = 0;
+      QUIET.stir();
       if (PHOTO.on) PHOTO.shut();
       else if (SWIM.on) {
         // (nowhere to stand with it: it is taken from where one looks)
@@ -1332,13 +1281,13 @@ const ISLES = (() => {
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) keep();
     });
-    addEventListener("pointerdown", () => (quiet = 0));
+    addEventListener("pointerdown", QUIET.stir);
     // (a mouse that is moved wants the buttons back; one that trembles doesn't)
     addEventListener("pointermove", e => {
-      if (e.pointerType === "mouse" && Math.hypot(e.movementX, e.movementY) > 2) quiet = 0;
+      if (e.pointerType === "mouse" && Math.hypot(e.movementX, e.movementY) > 2) QUIET.stir();
     });
     // (somebody zooms who is there)
-    addEventListener("wheel", () => (quiet = 0), { passive: true });
+    addEventListener("wheel", QUIET.stir, { passive: true });
     // a click on whoever or whatever a button is about does what the button does, and one on anything else goes there (stroll.js). One that has moved meanwhile is no click. (a finger: `tap` below)
     let down = null;
     A.cv.addEventListener("pointerdown", e => {
@@ -1619,7 +1568,7 @@ const ISLES = (() => {
       wheel: () => RADIAL.open(KEYS.wheel),
       line: () => g.line,
       rod: () => g.line && FISHING.rodIn(),
-      holds: () => eyeOf === "view",
+      holds: CAMERAS.own,
       busy: () => !!g.line || CARRY.on || (g.aboard && !DECK.at),
       say: t => toast(t, null, "Headset"),
       // what is being said, by the game and by whoever is there
@@ -1656,7 +1605,7 @@ const ISLES = (() => {
       busy: () => $("book").open || choosing() || UI.titled,
       // (is it for the player to see from where he likes just now?)
       can: () => HEADSET.on ? !(UI.titled || STUDIO.on) : !(DOING.is("title arrival tour dragon swim studio counter boats surf sled ferry") || elsewhere()), // prettier-ignore
-      holds: () => eyeOf === "view",
+      holds: CAMERAS.own,
       helm: () => (g.aboard && !DECK.at) || g.riding !== null,
       walks: () => !!DECK.at,
       indoors: () => !!INDOORS.inside,
@@ -1794,7 +1743,7 @@ const ISLES = (() => {
       home: () => (homeIsle() === HOME ? "" : homeIsle().name),
       out: () => (homeIsle() === HOME ? 0 : putOn(homeIsle())),
       open: k => {
-        quiet = 0;
+        QUIET.stir();
         if (k === "raise") MADE.newIsle(N.called && N.called.length < 14 ? N.called + "'s Isle" : "");
         else show(k === "things" ? "things" : "neighbour");
       },
@@ -2352,26 +2301,10 @@ const ISLES = (() => {
         : INDOORS.hollow(p, b, x, z),
     // is b in this house, or in a wall of it?
     within: (p, b) => !p.table && INDOORS.within(p, b.x, b.z),
-    // whose camera it is just now: the first that wants it. who() says which, for one goes over into the next (goOver, area/area.js)
-    eye: () => {
-      // (whoever has a headset on sees out of their own head, and no camera of ours takes that away: docs/VR_MARK2.md)
-      const own = HEADSET.on && VIEW.eye();
-      if (own) SWIM.eye();
-      if (own) {
-        eyeOf = "view";
-        return own;
-      }
-      for (const [n, f] of EYES) {
-        const e = f();
-        if (e) {
-          eyeOf = n;
-          return e;
-        }
-      }
-      return null;
-    },
-    who: () => eyeOf,
-    sees: () => VIEW.on && eyeOf === "view",
+    // whose camera it is just now: cameras.js
+    eye: CAMERAS.eye,
+    who: CAMERAS.who,
+    sees: () => VIEW.on && CAMERAS.own(),
     nearer: k => VIEW.nearer(k),
     stands: USES.stands,
     // (the isles, however many of them somebody has raised, have one land for every hour)

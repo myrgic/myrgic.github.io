@@ -2,6 +2,8 @@
 //   OFFERS.buttons()      works it out anew and writes it on the buttons
 //   OFFERS.now            what the three do: {act, fish, deck}, each an offer or nothing
 //   OFFERS.pressed(k)     what the button k is to do now that it was pressed: what it said when the finger came down, for people walk about and it may say something else by the time the finger is gone. null if there is no such thing to do any more
+//   OFFERS.press(k)       the button k was pressed: that is done
+//   OFFERS.take(q)        does the offer q, whichever way it was chosen: a button, a click on somebody, a finger, a hand. But whoever is still saying something is let finish
 //   OFFERS.every, .all    everything there is to do; and that of it which is about somebody or something one can point at (q.on)
 // An offer is [what the button says, what it does]. A system says what it has with an `offer` of its own; here is only who is asked when, and which goes first.
 // For isles.js: OFFERS.start({...}) before the first buttons(). HOME is the first island, TABLE the card table's place, both as isles.js has them.
@@ -358,6 +360,30 @@ const OFFERS = (() => {
     if (!p && !g.line) H.toast("That was over before you let go, so nothing was done.", h[0]);
     return p;
   };
+  // somebody does what is offered
+  let chatty = 0;
+  const take = q => {
+    if (q) {
+      // (whoever is still saying something is let finish)
+      if (
+        /^(Talk to|Say something)/.test(q[0]) &&
+        q[1].length === 0 &&
+        H.T < chatty &&
+        !g.says.some(s => s.box && s.t > 0)
+      )
+        return;
+      chatty = H.T + 1.6;
+      STROLL.stop();
+      SOUND.pop();
+      GRIP.press(q[0]);
+      q[1]();
+      buttons();
+    }
+  };
+  const press = k => {
+    QUIET.stir();
+    take(pressed(k));
+  };
   let now = {},
     all = [], // (what the buttons offer, those behind More too)
     every = []; // all there is to do just now
@@ -429,6 +455,8 @@ const OFFERS = (() => {
       hold();
     },
     pressed,
+    take,
+    press,
     buttons,
     get now() {
       return now;

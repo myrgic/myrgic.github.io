@@ -1,11 +1,11 @@
 // The keyboard and the controller: what each key does where one is just now, and which keys the buttons of a controller stand for there.
-// For isles.js: KEYS.start({press, stir}). key(e) -> true if that key was for something here; pad(k) -> the keys that button presses, ["None"] for nothing at all, null for what area.js would do with it; padSteps() -> whether the stick goes from one thing to the next; padMet(id) -> a controller has come; padKind() -> whose buttons it has; choosing() -> whether something is being chosen
+// For isles.js: KEYS.start({}). key(e) -> true if that key was for something here; pad(k) -> the keys that button presses, ["None"] for nothing at all, null for what area.js would do with it; padSteps() -> whether the stick goes from one thing to the next; padMet(id) -> a controller has come; padKind() -> whose buttons it has; choosing() -> whether something is being chosen
 // What a system wants with a key while it has the picture is its own: X.key(e) is asked first, in the order below.
 "use strict";
 const KEYS = (() => {
   const $ = id => document.getElementById(id),
     N = TOGETHER;
-  let H, A, g, adrift, keep, press, show, toast;
+  let H, A, g, adrift, keep, show, toast;
   // at the card table: E takes a card (or what is lit), F stands, R doubles, T splits, 1 to 3 stake, the arrows go from one thing to the next, and Escape gets up
   const atCards = e => {
     const L = [...document.querySelectorAll("#cardtags button.ct:not(:disabled)")],
@@ -74,7 +74,7 @@ const KEYS = (() => {
   const padKind = () => H.S.pad || (/28de|valve/i.test(padId) ? "xbox" : "nintendo");
   const choosing = () => DOING.is("table boats", "jam race");
   const pad = k => {
-    H.stir();
+    QUIET.stir();
     if (!$("lost").hidden) return ["KeyE"];
     if (UI.titled) return ["Enter"];
     if (PANEL.on && k === "b") return (PANEL.shut(), ["None"]);
@@ -188,7 +188,7 @@ const KEYS = (() => {
     if ($("book").open) {
       return true;
     }
-    H.stir();
+    QUIET.stir();
     if (RADIAL.on && !e.repeat && RADIAL.key(e)) return (e.preventDefault(), true);
     // R is for the radial menu. Where R does something already a short press does that, and it comes up if R is held
     if (
@@ -208,12 +208,12 @@ const KEYS = (() => {
       e.preventDefault();
       if (e.repeat) return true;
       if (!OFFERS.now.deck || g.line) return (RADIAL.open(wheel), true);
-      if (!e.isTrusted) return (press("deck"), true);
+      if (!e.isTrusted) return (OFFERS.press("deck"), true);
       const up = u => {
           if (u.code !== "KeyR") return;
           clearTimeout(late);
           removeEventListener("keyup", up);
-          if (OFFERS.now.deck) press("deck");
+          if (OFFERS.now.deck) OFFERS.press("deck");
         },
         late = setTimeout(() => (removeEventListener("keyup", up), RADIAL.open(wheel)), 330);
       addEventListener("keyup", up);
@@ -240,13 +240,13 @@ const KEYS = (() => {
       return true;
     }
     if (FOLDS.press(k, e.repeat)) {
-    } else if (k === "KeyE" && !e.repeat) press("act");
-    else if (k === "KeyF" && !e.repeat) press("fish");
+    } else if (k === "KeyE" && !e.repeat) OFFERS.press("act");
+    else if (k === "KeyF" && !e.repeat) OFFERS.press("fish");
     else if (k === "Space" && g.line) {
-      if (!e.repeat && /^(bite|tussle)$/.test(g.line.phase)) press("fish");
+      if (!e.repeat && /^(bite|tussle)$/.test(g.line.phase)) OFFERS.press("fish");
     } else if (k === "Space" && g.aboard) {
     } else if (k === "KeyR" && OFFERS.now.deck) {
-      if (!e.repeat) press("deck");
+      if (!e.repeat) OFFERS.press("deck");
     } else if (k === "KeyG" && !$("call").hidden) {
       if (!e.repeat) $("call").click();
     } else if (VOICE.key(e)) {
@@ -286,7 +286,7 @@ const KEYS = (() => {
   return {
     start: h => {
       H = h;
-      ({ A, g, adrift, keep, press, show, toast } = h);
+      ({ A, g, adrift, keep, show, toast } = h);
     },
     key,
     pad,
