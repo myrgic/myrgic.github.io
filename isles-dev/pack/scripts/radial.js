@@ -209,8 +209,9 @@ const RADIAL = (() => {
     g.textBaseline = "middle";
     // the glass
     const glass = g.createRadialGradient(c, c, IN, c, c, OUT);
-    glass.addColorStop(0, "#0e2a3fe6");
-    glass.addColorStop(1, "#153a54cc");
+    // (while something is turned one looks at what comes of it, and that is often right behind)
+    glass.addColorStop(0, dial ? "#0e2a3f55" : "#0e2a3fe6");
+    glass.addColorStop(1, dial ? "#153a5422" : "#153a54cc");
     g.beginPath();
     g.arc(c, c, OUT, 0, TAU);
     g.arc(c, c, IN, TAU, 0, true);
@@ -239,15 +240,15 @@ const RADIAL = (() => {
       g.stroke();
       g.restore();
     }
-    L.forEach((q, i) => {
+    (dial ? [] : L).forEach((q, i) => {
       const a = i * w - TAU / 4,
-        at = i === s && !dial,
+        at = i === s,
         // (dark as the light gets there, and not before)
-        c1 = at && Math.abs(turned(look.a - i * w)) < w * 0.4 ? INK : dial ? "#ffffff60" : "#fff",
+        c1 = at && Math.abs(turned(look.a - i * w)) < w * 0.4 ? INK : "#fff",
         x = c + Math.cos(a) * 172,
         y = c + Math.sin(a) * 172,
         on = q.on && q.on();
-      draw(g, q.sign, x, y - 10, at ? 56 : 48, (!at && !dial && q.hue) || c1);
+      draw(g, q.sign, x, y - 10, at ? 56 : 48, (!at && q.hue) || c1);
       let f = 15;
       g.fillStyle = c1;
       do g.font = font(f, 700);

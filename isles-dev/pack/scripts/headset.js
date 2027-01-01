@@ -214,12 +214,20 @@ const HEADSET = (() => {
     steps = null; // {lean, feet}: what my body does for them, on the isles
   // what my fingers do, as they are on the controller
   const bent = {},
+    made = {},
     fingers = (side, g) => {
       const q = i => (g && g.buttons[i]) || {},
         // (the thumb rests on the stick, on A or B, or on the plate beside them)
         thumb = [2, 3, 4, 5, 6].some(i => q(i).touched || q(i).pressed),
-        G = GESTURE.of({ grip: q(1).value || 0, trigger: q(0).value || 0, on: q(0).touched || q(0).pressed, thumb }),
+        G = GESTURE.of({
+          grip: q(1).value || 0,
+          trigger: q(0).value || 0,
+          on: q(0).touched || q(0).pressed,
+          thumb,
+          was: made[side],
+        }),
         holds = !!g && (q(1).value || 0) > 0.35 && full(side);
+      made[side] = G.id;
       bent[side] = GESTURE.ease(bent[side], GESTURE.curl(G.id, G.w, holds), gapNow);
       return { curl: bent[side], gesture: holds ? 0 : G.id };
     },

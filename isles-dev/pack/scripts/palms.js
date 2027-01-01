@@ -52,7 +52,8 @@ const PALMS = (() => {
       if (!p.b || !TOGETHER.here(p)) continue;
       const q = HEADSET.hands(p.b),
         r = HEADSET.hands(p.b, true);
-      for (const s of [1, -1]) if (q[s]) put(i + s, q[s].p, q[s].fist, i, s > 0 ? "left" : "right", undefined, r[s].p);
+      for (const s of [1, -1])
+        if (q[s]) put(i + ":" + s, q[s].p, q[s].fist, i, s > 0 ? "left" : "right", undefined, r[s].p);
     }
     return L;
   };

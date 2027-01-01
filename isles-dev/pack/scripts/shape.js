@@ -1661,12 +1661,13 @@ const SHAPES = (() => {
       if (k.on === undefined || k.on === has(k.model)) return k;
       KNOWN.delete(text);
     }
-    let r;
+    let r,
+      kept = "";
     try {
       const P = [],
         model = read(JSON.parse(text), P),
         built = P.length ? null : build(model, P, fine),
-        long = JSON.stringify(model).length;
+        long = (kept = JSON.stringify(model)).length;
       if (!P.length && long > MOST.bytes) P.push("The model is " + long + " letters long, and " + MOST.bytes + " fit.");
       r = P.length ? { problems: P } : { model, built, ...(model.wear ? { on: has(model) } : null) };
     } catch (e) {
@@ -1677,10 +1678,14 @@ const SHAPES = (() => {
       };
     }
     if (fine) return r;
-    const drawn = r.model && r.model.drawn ? [...KNOWN].filter(([, q]) => q.model && q.model.drawn) : [];
-    if (drawn.length >= LARGE) KNOWN.delete(drawn[0][0]);
-    if (KNOWN.size > 40) KNOWN.delete(KNOWN.keys().next().value);
+    const forget = q => [...KNOWN].forEach(([k, v]) => v === q && KNOWN.delete(k)),
+      all = [...new Set(KNOWN.values())],
+      drawn = r.model && r.model.drawn ? all.filter(q => q.model && q.model.drawn) : [];
+    if (drawn.length >= LARGE) forget(drawn[0]);
+    else if (all.length > 40) forget(all[0]);
     KNOWN.set(text, r);
+    // (and as it is kept from now on, which is what whoever checked it asks for next: written otherwise it would be made all over again)
+    if (r.built) KNOWN.set(kept, r);
     return r;
   };
 
