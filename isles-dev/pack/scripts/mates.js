@@ -27,6 +27,27 @@ const MATES = (() => {
       attentive: "I noticed the boat needed somebody. I didn't like to say.",
       "": "Aye! I mean, yes. Do we say aye now?",
     },
+    // (and the islanders, each for themselves)
+    OWN = {
+      mudge: "Is there water? There's water. I'm in. I'll bring my own puddle.",
+      yuki: "I shall come. I will be very quiet. You may forget I'm there. Don't.",
+      bjorn: "Out on the cold sea? With a towel? You had me at cold.",
+      cinder: "I can hit things on a boat too, right? Great. Nothing that floats us.",
+      lumi: "Oh! I can be the lamp! I'll be the best lamp.",
+      coco: "I carry my house, so I'm packed. Which seat's got the best view?",
+      thistle: "For the count. Somebody has to count what's out there.",
+      basalt: "I have never gone anywhere. Let us go slowly. …Will it hold me?",
+      juniper: "Me? Yes! I'll look out. I'm good at far away.",
+      echo: "Coming. Coming. Coming.",
+      wisp: "I saw that you'd ask. I packed tomorrow.",
+      hern: "I stand very still on boats. People have remarked on it.",
+      tico: "A CRUISE! I've got the shirt on already!",
+      mort: "Splendid. Should anything happen, I have the measurements.",
+      sol: "The dawn can come to ME for once. Lead on!",
+      pip: "Sea mail! It's like mail but WETTER! Yes!",
+      tyto: "I'll bring a book. I'll bring nine. It's a short trip, I hope not.",
+      fennel: "Everything I haven't drawn is out there. Give me one minute. Ready.",
+    },
     NO = ["I'll be around. Shout if you need a hand.", "It was good. My legs still think we're at sea.", "Back to dry land, then. Look after the boat."], // prettier-ignore
     RUSH = [
       "Wait for me!",
@@ -45,7 +66,7 @@ const MATES = (() => {
   const list = () => {
     const S = H.S;
     if (checked !== S.mates || !Array.isArray(S.mates))
-      checked = S.mates = (Array.isArray(S.mates) ? S.mates : []).filter((n, k, L) => typeof n === "string" && Object.hasOwn(WORDS.names, n) && L.indexOf(n) === k).slice(0, MOST); // prettier-ignore
+      checked = S.mates = (Array.isArray(S.mates) ? S.mates : []).filter((n, k, L) => typeof n === "string" && (Object.hasOwn(WORDS.names, n) || LOCALS.may(n)) && L.indexOf(n) === k).slice(0, MOST); // prettier-ignore
     return checked.filter(n => n !== S.me);
   };
   const on = () => !!H && !TOGETHER.visiting(),
@@ -53,7 +74,8 @@ const MATES = (() => {
     any = () => on() && list().length > 0,
     far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z),
     // (the Duke has his tables)
-    may = b => on() && !b.guest && !b.held && b.name !== "duke" && DAILY.roams(b),
+    local = b => !Object.hasOwn(WORDS.names, b.name),
+    may = b => on() && !b.guest && !b.held && b.name !== "duke" && (local(b) ? LOCALS.may(b.name) : DAILY.roams(b)),
     free = b => !b.held && !b.talk && !b.hold && !b.rider && !JAM.holds(b) && !(TAG.on && TAG.holds(b)),
     ashore = () => A.st.herd.filter(b => !b.guest && has(b.name)),
     room = () => SHIPYARD.SHIPS[SHIPYARD.boat.kind].seats.length - TOGETHER.hostSeats();
@@ -63,9 +85,18 @@ const MATES = (() => {
     if (L.length >= MOST)
       return SPEECH.toast("Four is all that fits. Let somebody go first.", null, "The crew is full");
     H.S.mates = checked = [...H.S.mates, b.name];
+    // (one who stood at their place all day is one of those who walk about, from now on)
+    if (!A.st.herd.includes(b)) {
+      b.isle = g.isle;
+      b.r = 1.8;
+      b.live = {};
+      b.t = 6;
+      b.job = "walk";
+      A.st.herd.push(b);
+    }
     A.strike(b, "cheer");
     A.strike(A.st.me, "wave");
-    H.say(b, YES[WORDS.quirk[b.name]] || YES[""]);
+    H.say(b, OWN[b.name] || YES[WORDS.quirk[b.name]] || YES[""]);
     GREETING.bond(A.st.me, b, 2);
     SOUND.prize();
     H.log(called + " joined the crew.");
@@ -328,10 +359,16 @@ const MATES = (() => {
         if (d <= best) ((best = d), (near = n));
       }
       // (hopelessly far behind: a good way up the wake, where nobody looks)
-      if (off > 420 && k > 8) {
-        const n = Math.max(0, k - 22);
-        bring(o, ...TRAIL[n]);
-        near = n;
+      if (off > 420) {
+        // (I am ashore by now, somewhere else: then so are they)
+        if (!captain()) {
+          if (!g.aboard && g.isle && !AWAY.on) land(f);
+          continue;
+        }
+        const n = Math.max(0, k - 22),
+          back1 = [mine.x - Math.sin(mine.yaw) * 150, mine.z - Math.cos(mine.yaw) * 150];
+        if (k > 8) bring(o, ...TRAIL[(near = n)]);
+        else if (I.h(...back1) < I.SEA - 3) bring(o, ...back1);
       }
       const to = TRAIL[Math.min(k, near + 3)] || [mine.x, mine.z],
         d = Math.hypot(to[0] - o.x, to[1] - o.z),
@@ -373,6 +410,10 @@ const MATES = (() => {
     if (!on()) return void (FLEET.length = TRAIL.length = 0);
     T += dt;
     if (FLEET.length || captain()) fleet(dt);
+    // (an islander who was let go: home, once nobody looks)
+    for (const b of A.st.herd.slice())
+      if (!b.guest && !b.held && local(b) && LOCALS.lines(b.name).length && !has(b.name) && far(b, A.st.me) > 170)
+        A.st.herd.splice(A.st.herd.indexOf(b), 1);
     const L = ashore();
     if (!L.length) return;
     for (const b of L) {
@@ -425,6 +466,9 @@ const MATES = (() => {
     coming,
     tick,
     scene,
+    // is that islander away from home with me? (Also one who was let go, until nobody sees them leave)
+    took: k => has(k) || FLEET.some(f => f.L.some(b => b.name === k)) || (!!A && (A.st.herd.some(b => b.name === k) || g.crew.some(b => b.name === k))), // prettier-ignore
+    locals: () => (on() ? list().filter(n => !Object.hasOwn(WORDS.names, n)) : []),
     rides: n => FLEET.some(f => f.L.some(b => b.name === n)),
     hulls: () => FLEET.map(f => f.o),
     get list() {

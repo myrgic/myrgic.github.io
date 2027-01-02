@@ -38,7 +38,7 @@ const HOUSEHOLD = (() => {
         unseat(o);
       } // (a real friend needs the seat more. Whoever an agent has brought aboard stays)
     for (const b of A.st.herd.slice()) if (!b.guest && taken.has(b.name)) drop(b);
-    for (const n of Object.keys(W.names))
+    for (const n of [...Object.keys(W.names), ...MATES.locals()])
       if (
         n !== H.S.me &&
         !taken.has(n) &&
@@ -47,7 +47,7 @@ const HOUSEHOLD = (() => {
         !A.st.herd.some(b => b.name === n && !b.guest)
       ) {
         const b = A.being(n, 0, 0);
-        b.isle = ABODES.of(b);
+        b.isle = LOCALS.home(n) || ABODES.of(b);
         [b.x, b.z] = some(b, b.isle, 0.55);
         A.settleIn(b);
         b.live = {};

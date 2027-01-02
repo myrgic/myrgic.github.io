@@ -825,6 +825,11 @@ const LOCALS = (() => {
     }
     for (const k in L) {
       const i = isleOf(k);
+      // (who has gone to sea with me isn't at home: mates.js)
+      if (MATES.took(k)) {
+        B.delete(k);
+        continue;
+      }
       if (!i || Math.hypot(m.x - i.x, m.z - i.z) > i.r + 260) {
         B.delete(k);
         continue;
@@ -1157,6 +1162,13 @@ const LOCALS = (() => {
     called: k => (L[k] || {}).name || (OLD[k] ? OLD[k] : ""),
     on: i => Object.keys(L).filter(k => L[k].isle === i),
     met: k => !!of(k).met,
+    // who stands by me, and who may leave their place for a while: not who keeps the yard, nor the one with the raft
+    near: () => (X || AWAY.on ? null : B.get(near1()) || null),
+    may: k => Object.hasOwn(L, k) && k !== "chips" && !L[k].ferry && !!of(k).met,
+    home: k => (Object.hasOwn(L, k) ? isleOf(k) : null),
+    // (somewhere else than at home there is a word with them, and nothing of what they do there)
+    word: b => ["Talk to " + nameOf(b.name), () => H.chat(b, () => H.fresh(L[b.name].says))],
+    lines: k => (Object.hasOwn(L, k) ? L[k].says : []),
     bodies: B,
     who: k => B.get(k),
     get state() {

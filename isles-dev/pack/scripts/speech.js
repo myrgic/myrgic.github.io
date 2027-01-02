@@ -71,7 +71,7 @@ const SPEECH = (() => {
         [W.lines.any, 3],
         [W.lines[q] || W.lines.any, 4],
       ];
-    const own = [...MADE.says(b.name), ...RESIDENTS.says(b.name)];
+    const own = [...MADE.says(b.name), ...RESIDENTS.says(b.name), ...LOCALS.lines(b.name)];
     if (own.length) L.push([own, 1 + own.length * 1.5]);
     if (ctx && W.lines[ctx]) L.push([W.lines[ctx], 5]);
     if (dark() && ctx !== "boat") L.push([W.lines.night, 1.5]);

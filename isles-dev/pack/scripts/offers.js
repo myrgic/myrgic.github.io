@@ -150,10 +150,8 @@ const OFFERS = (() => {
       // (somebody one has turned to and stands close by comes first)
       const facing = f && dist(f, m) < 9 && Math.abs(A.turn(Math.atan2(f.x - m.x, f.z - m.z) - m.yaw)) < 0.7,
         word = b => {
-          const [t, f, ...k] = MARKET.wants(b) || [
-            b.guest ? "Say hello" : "Talk to " + name(b.name),
-            () => GREETING.hello(b),
-          ];
+          const [t, f, ...k] = (LOCALS.lines(b.name).length && LOCALS.word(b)) ||
+            MARKET.wants(b) || [b.guest ? "Say hello" : "Talk to " + name(b.name), () => GREETING.hello(b)];
           return about(b, [t, () => (EVENING.did("talk"), f()), ...k]);
         },
         // (an animal is stroked first, and spoken to second)
@@ -216,6 +214,7 @@ const OFFERS = (() => {
         const boats = !!(N.seat() || byMe(m));
         if (!boats) ask(FERRY);
         ask(LOCALS);
+        if (LOCALS.near() && MATES.offer(LOCALS.near())) acts.push(about(LOCALS.near(), MATES.offer(LOCALS.near())));
         if (chess.act && byRook) fish.unshift(chess.act);
         ask(STORM);
         ask(LOOSE);

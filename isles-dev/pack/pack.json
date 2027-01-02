@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "109bf94"
+  "commit": "7c1af19"
  },
  "files": [
   {
@@ -895,8 +895,8 @@
   {
    "path": "scripts/daily.js",
    "mediaType": "text/javascript",
-   "bytes": 13839,
-   "sha256": "02f91f3ec02dc757da6d2699de15e6ae8caacfea479cc63ec95f57ac4c431947",
+   "bytes": 13872,
+   "sha256": "a8247ed2262e0ee058b48834eafde13e4ea5f1863ed821ddd80667e03982594c",
    "annotations": {
     "order": 323
    }
@@ -1426,8 +1426,8 @@
   {
    "path": "scripts/household.js",
    "mediaType": "text/javascript",
-   "bytes": 5274,
-   "sha256": "03cb6b8e33861b301a426458dd907a9e817748bd8f3a54f8c90b8b2a14bb2ccd",
+   "bytes": 5316,
+   "sha256": "3c8f145859ca40ac220f39cf1f0e58cfc989c12d9586a297595dab9563c2e963",
    "annotations": {
     "order": 324
    }
@@ -1606,8 +1606,8 @@
   {
    "path": "scripts/locals.js",
    "mediaType": "text/javascript",
-   "bytes": 50974,
-   "sha256": "af7cc39dea96ca00c0c69184d4d6a2681e57df4fb3cb3341afcf6167aa7ccf5a",
+   "bytes": 51680,
+   "sha256": "a42fef425b06a4985ea38dd62bdac30abfe0a70101efa8b0c32611353b276b56",
    "annotations": {
     "order": 208
    }
@@ -1741,8 +1741,8 @@
   {
    "path": "scripts/mates.js",
    "mediaType": "text/javascript",
-   "bytes": 17079,
-   "sha256": "d7f0b1ddc2296c2a8bc6fe500f4ae1ad6d94e9aca8e9b04caf02a66ac52d82c5",
+   "bytes": 19731,
+   "sha256": "a744c3759d895296f0fe6e7c63e1838c6acbfc0a415d24bf56e97c9f33f81c5f",
    "annotations": {
     "order": 322
    }
@@ -1876,8 +1876,8 @@
   {
    "path": "scripts/offers.js",
    "mediaType": "text/javascript",
-   "bytes": 20723,
-   "sha256": "40ad6dc0b38eaa70b50a66608565beef996bda63a1f682eecc56ecc38b95a51a",
+   "bytes": 20867,
+   "sha256": "73f0f1d4beeeec2ee9e0bdf4908d23e4d3f2d7b1ba1f5419daeeebd78a9f66cf",
    "annotations": {
     "order": 329
    }
@@ -2470,8 +2470,8 @@
   {
    "path": "scripts/speech.js",
    "mediaType": "text/javascript",
-   "bytes": 5318,
-   "sha256": "a350df12c9b0868da5d6737f2ef63ea562b3bf753c6e4889905d23ba5c6d9679",
+   "bytes": 5343,
+   "sha256": "6cba5690b832728c8aa06689c2a17447befa59148896f7378675562616879b1e",
    "annotations": {
     "order": 319
    }
@@ -3088,8 +3088,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 132275,
-   "sha256": "6efe9c4072c9bb87c195be5fcd4780e780f1152630c89da52dcbd3cf9713cbfc",
+   "bytes": 132308,
+   "sha256": "01ce707e528d29c80719b447382573e3c87a1a002f8e79f1b7ec4fd2441b3e96",
    "annotations": {}
   },
   {

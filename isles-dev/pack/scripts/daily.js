@@ -337,6 +337,7 @@ const DAILY = (() => {
         if (
           !b.held &&
           !roams(b) &&
+          !MATES.took(b.name) &&
           b.isle !== ABODES.of(b) &&
           b.isle !== g.isle &&
           Math.hypot(b.isle.x - m.x, b.isle.z - m.z) > 170
