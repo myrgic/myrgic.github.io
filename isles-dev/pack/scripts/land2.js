@@ -938,7 +938,8 @@ const B3_MORE = (() => {
           const v = n % 4 < 2 ? 4.6 : -4.6,
             X = a + u[0] * t - u[1] * v,
             Z = b + u[1] * t + u[0] * v;
-          if (f(X, Z) >= 0.3) out.push([X, Z]);
+          // (where two ways run together one lamp does for both)
+          if (f(X, Z) >= 0.3 && !out.some(q => Math.hypot(q[0] - X, q[1] - Z) < 14)) out.push([X, Z]);
         }
         left = t - l;
       }

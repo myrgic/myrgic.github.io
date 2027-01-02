@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "95952fb"
+  "commit": "2a0f6fb"
  },
  "files": [
   {
@@ -397,8 +397,8 @@
   {
    "path": "scripts/archery.js",
    "mediaType": "text/javascript",
-   "bytes": 19141,
-   "sha256": "3ffedfb9b751bb8c04ed882e4f8272e224ad98d622f2e2af294a64031d980caf",
+   "bytes": 19142,
+   "sha256": "946fd1073acb8f12259378cd17a82d8d5a14251dce58ec54100de2c2c42414a5",
    "annotations": {
     "order": 192
    }
@@ -1441,8 +1441,8 @@
   {
    "path": "scripts/land2.js",
    "mediaType": "text/javascript",
-   "bytes": 41942,
-   "sha256": "ffcb9ce040c361f9cb53affcd7cc2a695c399ee4bc26d1f868c83b2cc2130e76",
+   "bytes": 42063,
+   "sha256": "f9f0a54366be0702d870d2a21584cf539c1aa2a1b5f3c05fd76627c0a513cc8f",
    "annotations": {
     "order": 80
    }
@@ -1792,8 +1792,8 @@
   {
    "path": "scripts/oldland.js",
    "mediaType": "text/javascript",
-   "bytes": 54710,
-   "sha256": "225c9ae3f0b84f0b8cec01414ed1fbd64adc0a4c39f65180e7828dfdb705c5c9",
+   "bytes": 55540,
+   "sha256": "0be29108ff709200baf5131c1e77232d338238c585ba54e553032adae8ed628a",
    "annotations": {
     "order": 83
    }
@@ -2440,8 +2440,8 @@
   {
    "path": "scripts/stones.js",
    "mediaType": "text/javascript",
-   "bytes": 14663,
-   "sha256": "e18f38f8fbb3f72ef98c605b1357a77f4eca5d95dfe4ad2faba05335b5b592bc",
+   "bytes": 14759,
+   "sha256": "47a2a4a448ce9ce292c5d814453c18156f92d61f34554c98ee0e6a810430e720",
    "annotations": {
     "order": 194
    }
@@ -2855,8 +2855,8 @@
   {
    "path": "text/builtin/ember.json",
    "mediaType": "application/json",
-   "bytes": 4696,
-   "sha256": "b05d7461974465561ed9944045d6b592420465399fde8e67cf0a1bd29e77738d",
+   "bytes": 4686,
+   "sha256": "a271561cc13f4b5b8f9d177006339739b6a1a18e8a9c22bd67e81926e2e048a8",
    "annotations": {}
   },
   {
@@ -2925,8 +2925,8 @@
   {
    "path": "text/builtin/palm.json",
    "mediaType": "application/json",
-   "bytes": 1960,
-   "sha256": "d2d8958aa1263d0208867c2c032368880fccb0a77df6828edf864b6da2d14c39",
+   "bytes": 1978,
+   "sha256": "4764878b9606f0fc78f92078944d05ac9493ee415ba2d56b460025cb5049e170",
    "annotations": {}
   },
   {
@@ -2946,8 +2946,8 @@
   {
    "path": "text/builtin/pine.json",
    "mediaType": "application/json",
-   "bytes": 2656,
-   "sha256": "6a8732187495d1ab72760460f3c293cca29cddd94bf4ff59512d50d1b5c8c827",
+   "bytes": 2681,
+   "sha256": "1698ce0a508b94a9ccf88a809dfca8f0936d918f139f8bfc0e841741b492b525",
    "annotations": {}
   },
   {

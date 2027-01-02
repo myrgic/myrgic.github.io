@@ -27,7 +27,8 @@ const STONES = (() => {
   const spot = () => {
     const p = place(),
       i = H.isles.L.find(q => q.id === "ember"),
-      a = Math.atan2(p.x - i.x, p.z - i.z) - 0.8;
+      // (from the end of the terrace, past the hill and out to sea)
+      a = Math.atan2(i.dz * 0.49 - i.dx * 0.87, -i.dz * 0.87 - i.dx * 0.49);
     return { ...p, a, r: [Math.cos(a), -Math.sin(a)] };
   };
   const stone = n => {
@@ -69,8 +70,8 @@ const STONES = (() => {
     m.y = A.high(m.x, m.z);
     m.want = m.yaw = Math.atan2(p.x - m.x, p.z - m.z);
     X.home = [b.x, b.z, b.yaw];
-    b.x = p.x + X.r[0] * 16 + Math.sin(a) * 4;
-    b.z = p.z + X.r[1] * 16 + Math.cos(a) * 4;
+    b.x = p.x + X.r[0] * 12 + Math.sin(a) * 6;
+    b.z = p.z + X.r[1] * 12 + Math.cos(a) * 6;
     b.y = A.high(b.x, b.z);
     b.yaw = b.want = Math.atan2(p.x - b.x, p.z - b.z);
     document.body.classList.add("stacking");
