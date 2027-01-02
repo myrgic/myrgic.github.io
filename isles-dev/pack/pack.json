@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "fefcc26"
+  "commit": "70af0ef"
  },
  "files": [
   {
@@ -1959,8 +1959,8 @@
   {
    "path": "scripts/moments.js",
    "mediaType": "text/javascript",
-   "bytes": 15506,
-   "sha256": "32ca10369e2124ff6a94eabbeee278a2e1a21b38d4d9d4401d3d207244f84012",
+   "bytes": 16015,
+   "sha256": "bf88b840e37c6ac56648851af91b68449ce16cefc7fdf0087f177e6baf162039",
    "annotations": {
     "order": 265
    }

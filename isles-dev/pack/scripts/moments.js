@@ -65,7 +65,7 @@ const MOMENTS = (() => {
       };
     let n = 0;
     for (const [x, z] of H.isles.trees) {
-      if (by(x, z, 6)) n += 22;
+      if (by(x, z, 7)) n += 46;
       // (one right before the lens fills half the picture, its crown too: then rather from the other side)
       const u = x - e[0],
         w = z - e[2],
@@ -77,6 +77,16 @@ const MOMENTS = (() => {
     for (const [x, z, r] of H.solid()) if (Math.hypot(to[0] - x, to[2] - z) > r * 0.7 && by(x, z, r * 0.8)) n += 26;
     for (const [x, z] of H.posts()) if (by(x, z, 0)) n += 14;
     for (const b of A.st.herd) if (b !== f && !b.deck && by(b.x, b.z, 2)) n += 16;
+    // (the ground itself, a knoll or the edge they stand behind, which never thins out; and whatever grows on the way, by how high it is)
+    const top = A.st.foot && A.st.foot.top;
+    for (let t = 0.06; t < 0.86; t += 0.08) {
+      const x = e[0] + d[0] * t,
+        z = e[2] + d[2] * t,
+        y = e[1] + (to[1] - 5 - e[1]) * t,
+        g = A.high(x, z) - y;
+      if (g > -0.5) n += 14 + Math.min(g, 8) * 5;
+      else if (top && top.get(Math.round(x / 4.5), Math.round(z / 4.5)) > y + 2) n += 9;
+    }
     return n;
   };
   const shot = (eye, to, fov = 0.55) => ({ eye, to, fov, at: len(sub(to, eye)) });
