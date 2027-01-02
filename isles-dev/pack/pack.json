@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "def709b"
+  "commit": "aca320a"
  },
  "files": [
   {
@@ -228,6 +228,20 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
+   "mediaType": "image/webp",
+   "bytes": 13888,
+   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
+   "mediaType": "image/webp",
+   "bytes": 27936,
+   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-31-isles-0-15-1/walk-on.mp4",
    "mediaType": "video/mp4",
    "bytes": 3185392,
@@ -246,13 +260,6 @@
    "mediaType": "image/webp",
    "bytes": 52274,
    "sha256": "aecb5ef09ccadd45c34b71cf6a27654aa8bdc93421a77e3e312bbd9469078b51",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-one-tag-too-many/one-tag-too-many.webp",
-   "mediaType": "image/webp",
-   "bytes": 56706,
-   "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
    "annotations": {}
   },
   {
@@ -284,6 +291,20 @@
    "annotations": {}
   },
   {
+   "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 988550,
+   "sha256": "c6463ce39b7eea5041603de22961211123d1cc4c113cfc15c0853aaf5f32068c",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.webp",
+   "mediaType": "image/webp",
+   "bytes": 34710,
+   "sha256": "923a5b8fd2269f841691bd7187e32a3c8cbe7a6fb6fcfce39cd9fbed718ab4fd",
+   "annotations": {}
+  },
+  {
    "path": "news/2027-01-01-four-robots-and-a-song/four-robots-and-a-song.mp4",
    "mediaType": "video/mp4",
    "bytes": 1503879,
@@ -298,17 +319,24 @@
    "annotations": {}
   },
   {
-   "path": "news/2027-01-01-out-loud/out-loud.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 1541746,
-   "sha256": "3eeeed05b1b2b915854cd9e3c7d9171f3df4af6c08e0f1cfe552f65d1dd1eeb5",
+   "path": "news/2027-01-01-happy-2027/happy-2027-before.webp",
+   "mediaType": "image/webp",
+   "bytes": 70650,
+   "sha256": "59570511255112c189d82ca6008227063b48324112469eaf6cec50a0f79d1565",
    "annotations": {}
   },
   {
-   "path": "news/2027-01-01-out-loud/out-loud.webp",
+   "path": "news/2027-01-01-happy-2027/happy-2027-shore.webp",
    "mediaType": "image/webp",
-   "bytes": 31148,
-   "sha256": "5d951aff0fe194d5ccdfc828450f75dd1adb4053aaf055bff55e0eedede31363",
+   "bytes": 91778,
+   "sha256": "cd29be1dbe6d262e1f3fd93c066a7d755c6822cf965344bb6b590b6e82a1f5d4",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-happy-2027/happy-2027.webp",
+   "mediaType": "image/webp",
+   "bytes": 140982,
+   "sha256": "70088c0115399ee68abafe26b3a4eb2337a23b75de01d5c383805e7159c8c4e7",
    "annotations": {}
   },
   {
@@ -349,8 +377,8 @@
   {
    "path": "news/2027-01-02-what-a-merge-is/what-a-merge-is.mp4",
    "mediaType": "video/mp4",
-   "bytes": 965609,
-   "sha256": "af497ed8f98f542db17ae7ded0faa93648213a728c8364ac5979705e0d14b809",
+   "bytes": 1232618,
+   "sha256": "25501948d6e76d9234e6726ac0627e65d6f47da60d8a2fec309279f934f85c26",
    "annotations": {}
   },
   {
@@ -2613,8 +2641,8 @@
   {
    "path": "scripts/tongue.js",
    "mediaType": "text/javascript",
-   "bytes": 12272,
-   "sha256": "8764f3f2fd390a6fc705530aad57a867e0a77eb2458b0dc7d172e61644a0340c",
+   "bytes": 12576,
+   "sha256": "5c98ae205b04ea88045ff2166d3e2a356313f8590c82d21285d94be872e575d1",
    "annotations": {
     "order": 137
    }
@@ -3051,8 +3079,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 130881,
-   "sha256": "ff8d3c0651acd06bc2649364f0d11a7af46b7c813210346d9391f391b46a4235",
+   "bytes": 131793,
+   "sha256": "350df3a4a45978f08e4fdc06fbfce24d3cfbf9ce1098dbb81f774cb15cd49e87",
    "annotations": {}
   },
   {

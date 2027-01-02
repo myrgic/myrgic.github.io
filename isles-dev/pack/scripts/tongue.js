@@ -115,6 +115,8 @@ const TONGUE = (() => {
   };
   // how loud, and from which side: by where they stand and how the picture is turned
   const from = b => {
+    // (on a stage it is the camera that listens: tools/stage/page.js)
+    if (b.heard) return { vol: b.heard.vol * Math.min(1.25, b.loud || 1), pan: b.heard.pan };
     const m = A.st.me;
     if (b === m) return { vol: 0.75 * Math.min(1.25, b.loud || 1), pan: 0 };
     const x = b.x - m.x,
@@ -143,9 +145,10 @@ const TONGUE = (() => {
       // (Bobobson writes like that and means nothing by it: whoever lives here shouts with a ! and not without)
       loud = b === A.st.me || b.held || TOGETHER.isPerson(b) || /!/.test(t),
       shout = !hush && loud && whole.length > 3 && /\p{Lu}/u.test(whole) && whole === whole.toUpperCase();
-    const w0 = of(b),
+    // (tone: how this one is to be said, if somebody directs it)
+    const w0 = b.tone ? { ...of(b), ...b.tone } : of(b),
       who = hush ? { ...w0, air: 1, speed: (w0.speed || 1) * 0.94 } : shout ? { ...w0, f0: (w0.f0 || 128) * 1.26, range: (w0.range || 1) * 1.4, breath: 0.02, rough: (w0.rough || 0) + 0.02 } : w0; // prettier-ignore
-    b.loud = hush ? 0.55 : shout ? 1.5 : 1;
+    b.loud = b.tone && b.tone.loud ? b.tone.loud : hush ? 0.55 : shout ? 1.5 : 1;
     const { vol } = where(b);
     if (vol < 0.03) return;
     // (real people are talking: nobody who lives here begins to chatter over them, unless it is to me. It can still be read)
