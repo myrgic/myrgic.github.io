@@ -1285,6 +1285,17 @@ const ISLES = (() => {
       on: () => S.closeups !== 0 && !WYRM.up && !SWIM.on && !TOUR.on,
       touched: () => T - A.touch() < 0.1,
     });
+    // (nor does the camera go into a hull: not into mine, unless I am on board, nor into the launch)
+    A.st.bar = e => {
+      if (AWAY.on || e[1] > I.SEA + 16) return false;
+      const at = { x: e[0], z: e[2] };
+      return (
+        (!FERRY.on && e[1] < I.SEA + 9 && !N.visiting() && FERRY.side(e[0], e[2]) < 2) ||
+        [boat, ...fleet].some(
+          o => !(g.aboard && o === ship()) && e[1] < I.SEA + SHIPS[o.kind].wide * 0.9 && SHIPYARD.toHull(o, at) < 1.5,
+        )
+      );
+    };
     launch(MINDING, {
       title: id => cap(name(id)),
       N,
