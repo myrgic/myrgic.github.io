@@ -258,7 +258,7 @@ const SETTINGS = (() => {
           SLOTS.renew(); // (another tab that has them open is not to write the old ones back)
           localStorage.removeItem(SLOTS.at("isles.links")); // (nor is an agent of theirs to come back: harness.js)
           for (const k of ["isles.along", "isles.along.was", "isles.along.joins"]) localStorage.removeItem(SLOTS.at(k)); // (and the ones begun now don't go to other devices in their place)
-          await H.album.give(SLOTS.on);
+          await ALBUM.give(SLOTS.on);
           await LOG.clear();
         } catch (e) {}
         location.reload();
@@ -320,7 +320,7 @@ const SETTINGS = (() => {
               }
               if (!meant(off) || !still(q)) return;
               SLOTS.drop(q.id);
-              await H.album.give(q.id);
+              await ALBUM.give(q.id);
               LOG.drop(q.id);
               mooring();
               more.focus();

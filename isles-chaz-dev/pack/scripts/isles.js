@@ -66,71 +66,6 @@ const ISLES = (() => {
       kept = false;
     }
   };
-  // the pictures are some megabytes. Kept with the rest they were all written again at every save, while the picture stood still, and a browser asked for that much at once may forget it: they are in its database instead, and only go there when there is a new one. Where there is none (or none that opens) they stay with the rest, as they used to
-  const ALBUM = (() => {
-    const OWN = SLOTS.at("album"); // (each of my isles has its own)
-    let db = null,
-      safe = false,
-      last = "";
-    const sign = () => S.album.map(q => q[2]).join(),
-      put = then => {
-        const s = sign();
-        if (!db || s === last) return;
-        const t = db.transaction("kept", "readwrite");
-        t.objectStore("kept").put(S.album, OWN);
-        t.oncomplete = () => {
-          last = s;
-          if (then) then();
-        };
-      };
-    return {
-      get safe() {
-        return safe;
-      },
-      keep: () => safe && put(),
-      // what is there and what came with the save, in the order it was taken
-      open: () =>
-        new Promise(done => {
-          const q = indexedDB.open("isles", 1);
-          q.onupgradeneeded = () => q.result.createObjectStore("kept");
-          q.onerror = q.onblocked = done;
-          q.onsuccess = () => {
-            db = q.result;
-            const g = db.transaction("kept").objectStore("kept").get(OWN);
-            g.onerror = done;
-            g.onsuccess = () => {
-              const had = Array.isArray(g.result) ? g.result : [],
-                mine = S.album.map(p => p[2]);
-              S.album = had
-                .filter(p => !mine.includes(p[2]))
-                .concat(S.album)
-                .sort((a, b) => a[2] - b[2])
-                .slice(-40); // (as many as the drawer holds: see snap)
-              last = had.map(p => p[2]).join();
-              // (only when they are in there do they leave the other place)
-              const good = () => {
-                safe = true;
-                keep();
-                done();
-              };
-              if (sign() === last) good();
-              else put(good);
-            };
-          };
-        }).catch(() => {}),
-      // the pictures of other isles of mine, or these: put there, or gone. It says whether that is so
-      give: (id, L) =>
-        new Promise(done => {
-          if (!db) return done(false);
-          const t = db.transaction("kept", "readwrite"),
-            o = t.objectStore("kept");
-          if (L) o.put(L, SLOTS.at("album", id));
-          else o.delete(SLOTS.at("album", id));
-          t.oncomplete = () => done(true);
-          t.onerror = t.onabort = () => done(false);
-        }).catch(() => false),
-    };
-  })();
   // true: it is safe there now
   const keep = () => {
     if (!A || leaving || WALLPAPER.on) return false;
@@ -165,7 +100,7 @@ const ISLES = (() => {
     if (!N.visiting() && !AWAY.on) S.put = putOut();
     for (;;)
       try {
-        // (the pictures lie in a drawer of their own, once they are safe there: ALBUM)
+        // (the pictures lie in a drawer of their own, once they are safe there: album.js)
         localStorage.setItem(
           KEY,
           JSON.stringify(UNREAD.whole(S), (k, v) => (v === S.album && ALBUM.safe ? undefined : v)),
@@ -174,11 +109,7 @@ const ISLES = (() => {
         kept = true;
         return true;
       } catch (e) {
-        // (pictures that lie in the drawer take no room here: letting go of them would help nobody)
-        if (!ALBUM.safe && S.album.length > 4 && /quota/i.test(e.name + e.message)) {
-          S.album.shift();
-          continue;
-        }
+        if (/quota/i.test(e.name + e.message) && ALBUM.less()) continue;
         kept = false;
         return false;
       }
@@ -280,27 +211,7 @@ const ISLES = (() => {
   const { over1, elsewhere, rounds, pointed } = AIM;
   const { choosing, key, pad, padKind, padMet, padSteps } = KEYS; // (keys.js)
   // ---- pictures
-  const wish = c => {
-    if (!g.shot) g.shot = { c, t: 0.9 };
-  };
-  // dev: how the picture is made out of what is on the screen (photo.js); then: who is to have it
-  const snap = (c, dev, then, large) => {
-    SOUND.shutter();
-    A.again(); // (a phone doesn't keep what is on the screen: it is drawn once more, and read at once)
-    // (large: how large it is to be instead, if more than what the screen has)
-    const q = large && large(A.cv.width, A.cv.height);
-    if (q) {
-      [A.cv.width, A.cv.height] = q;
-      A.frame(...q);
-    }
-    const u = dev ? dev(A.cv, c) : A.cv.toDataURL("image/png");
-    if (q) A.again();
-    S.album.push([u, c, Date.now()]);
-    if (then) then(u);
-    // (in its drawer there is room for more than in the save)
-    while (S.album.length > (ALBUM.safe ? 40 : 14)) S.album.shift();
-    keep();
-  };
+  const { wish } = ALBUM; // (a picture of this moment, for the album: album.js)
   // (little pictures of whoever and whatever there is: icons.js)
   const { icon, portrait } = ICONS;
   const { hands, thing } = DRAWN; // (drawn.js)
@@ -308,11 +219,7 @@ const ISLES = (() => {
   // home, or to an isle one has been to, at once: homeward.js
   const { over, shutIn, stuck } = HOMEWARD;
   const after = () => {
-    if (g.shot && (g.shot.t -= 0.017) <= 0) {
-      const { c, dev, then, large } = g.shot;
-      g.shot = null;
-      snap(c, dev, then, large);
-    }
+    ALBUM.after();
     CARDTABLE.lay();
     CHESS.words();
     REGATTA.lay();
@@ -692,6 +599,7 @@ const ISLES = (() => {
       },
       launch = (X, own = {}, ...more) => X.start(Object.setPrototypeOf(own, HOST), ...more);
     launch(SPEECH);
+    launch(ALBUM);
     launch(ABODES);
     launch(AIM);
     launch(BOOK);
@@ -743,7 +651,6 @@ const ISLES = (() => {
       moreIsles,
       openSlot,
       pick: oneOf,
-      album: ALBUM,
       get kept() {
         return kept;
       },
