@@ -51,7 +51,9 @@ const MOOD = (() => {
     return h < 0.46 ? "lying down" : h < (v && v.feet ? 0.91 : 0.72) ? "sitting" : "";
   };
   // (a friend's dragon is hers and not theirs: dragon.js, `follow`)
-  const flies = b => !!b.astride || [...TOGETHER.people.values()].some(p => p.b === b && p.wyrm && p.wyrm.rider);
+  const flies = b =>
+    !!b.astride ||
+    [...TOGETHER.people.values()].some(p => p.b === b && ((p.wyrm && p.wyrm.rider) || (p.steed && p.steed.rider)));
   const when = (b, o) => (last.has(b) && last.get(b).get(o)) || -REPLY;
   return {
     ALL,

@@ -706,11 +706,14 @@ const MAINLAND = (() => {
       [PLAN.kettles.x, PLAN.kettles.z, 112],
       ...LIGHTS.map(q => [q.x, q.z, 30]),
     ];
+    // (and nothing stands in the way of those who ride the Tide Run)
+    const LANE = [...TIDERUN.GATES, TIDERUN.GATES[0]],
+      lane = (x, z) => along(x, z, LANE)[0];
     const grows = (x, z, w = 14) => {
       const y = ground(x, z);
       if (y < SEA + 5 || Math.hypot(x, z) > R + 60) return false;
       if (KEEP.some(q => Math.hypot(x - q[0], z - q[1]) < q[2])) return false;
-      if (road(x, z) < w + 6 || along(x, z, RAMP)[0] < w + 12 || along(x, z, TRAIL)[0] < w + 8) return false;
+      if (road(x, z) < w + 6 || along(x, z, RAMP)[0] < w + 12 || along(x, z, TRAIL)[0] < w + 8 || lane(x, z) < w + 12) return false; // prettier-ignore
       if (Math.abs(ground(x + 9, z) - ground(x - 9, z)) > 12 || Math.abs(ground(x, z + 9) - ground(x, z - 9)) > 12)
         return false;
       return along(x, z, [[PLAN.pier.x, 430], [20, 760], [PLAN.hall.x, PLAN.hall.z]])[0] > w + 4; // prettier-ignore
@@ -779,7 +782,7 @@ const MAINLAND = (() => {
         x = inM ? PLAN.mire.x + Math.cos(a) * d : A[0] + (B[0] - A[0]) * (t - q) + (r() - 0.5) * 74,
         z = inM ? PLAN.mire.z + Math.sin(a) * d : A[1] + (B[1] - A[1]) * (t - q) + (r() - 0.5) * 74,
         y = ground(x, z);
-      if (road(x, z) < 12) continue;
+      if (road(x, z) < 12 || lane(x, z) < 20) continue;
       if (y < SEA - 0.55) {
         if (noise(x / 30, z / 30) < 0.5) continue;
         const w = 1.3 + r() * 2.2,
@@ -906,6 +909,7 @@ const MAINLAND = (() => {
           g < 0.95 ||
           r() > (high ? 0.035 : 0.3) ||
           road(x, z) < 30 ||
+          lane(x, z) < 30 ||
           along(x, z, TRAIL)[0] < 32 ||
           along(x, z, RAMP)[0] < 40
         )
@@ -1687,7 +1691,7 @@ const MAINLAND = (() => {
     m.amp = 0;
     m.yaw = m.want = fly.yaw;
     m.deck = A.b3.trs([m.x, fly.y, m.z], fly.yaw, [m.k, m.k, m.k], 0.28 + (run && on ? 0.22 : 0), -fly.roll * 0.7);
-    const jump = A.keys.has("Space");
+    const jump = A.keys.has("Space") || !!A.st.hop;
     if (!jump) fly.held = false;
     // (over the lake he lets himself be carried on: nobody can stand there)
     if (fly.y < g + 0.6 || (jump && !fly.held)) fold();
@@ -1745,6 +1749,11 @@ const MAINLAND = (() => {
   const offer = () => {
     if (BALLOON.on) return BALLOON.offer();
     if (fly) return { act: ["Let go", fold] };
+    if (HORSES.on) {
+      const o = {};
+      HORSES.offer(o);
+      return o;
+    }
     const m = A.st.me,
       o = {},
       q = LIGHTS.find(q => !lit(q.id) && Math.hypot(m.x - q.x, m.z - q.z) < 17),
@@ -1754,6 +1763,7 @@ const MAINLAND = (() => {
     else if (BALLOON.near()) o.act = ["Fly back to the isles", BALLOON.back];
     else if (b) o.act = Object.assign(["Talk to " + FOLK[b.name].name, () => AWAY.talk(b) && AWAY.tell(b, H.fresh(FOLK[b.name].say))], { on: b }); // prettier-ignore
     RETREAT.offer(o);
+    HORSES.offer(o);
     // (there is no need of a name for it: whoever stands by deep water can fish)
     if (!o.fish && !RETREAT.rest && FISHING.water(m, [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, 3.1].map(k => m.yaw + k))) o.fish = ["Fish", FISHING.fishing]; // prettier-ignore
     return o;
@@ -1762,14 +1772,18 @@ const MAINLAND = (() => {
     T += dt;
     BALLOON.tick(dt);
     RETREAT.tick(dt);
+    HORSES.tick(dt);
     const m = A.st.me;
     if (!beasts.length && (told -= dt) < 0) {
       told = 1;
       gather();
     }
     for (const b of beasts) if (Math.hypot(b.x - m.x, b.z - m.z) < 900) roam(b, dt);
-    if (fly || BALLOON.on) return;
-    const jump = A.keys.has("Space");
+    if (fly || BALLOON.on || HORSES.on) {
+      if (HORSES.on) sub1 = WHERE();
+      return;
+    }
+    const jump = A.keys.has("Space") || !!A.st.hop;
     if (jump && !tick.was && m.up > 8 && high() > 16 && m.uv < 12) unfold();
     tick.was = jump;
     const w = WHERE();
@@ -1892,11 +1906,12 @@ const MAINLAND = (() => {
       s.world.push({ m: sail(), M: A.b3.trs([A.st.me.x, fly.y, A.st.me.z], fly.yaw, [k, k, k], 0.1, -fly.roll) });
     }
     RETREAT.scene(s, out);
+    HORSES.scene(s, out);
     BALLOON.scene(s, out);
   };
   const drive = (dx, dz, run, dt) => {
     if (BALLOON.on) return BALLOON.drive(dx, dz, run, dt);
-    if (!fly) return RETREAT.drive(dx, dz, dt);
+    if (!fly) return HORSES.drive(dx, dz, run, dt) || RETREAT.drive(dx, dz, dt);
     glide(dx, dz, run, dt);
     return true;
   };
@@ -1922,6 +1937,7 @@ const MAINLAND = (() => {
         H = q;
         A = q.api;
         RETREAT.start(q);
+        HORSES.start(q);
       },
       begin: first => {
         clear();
@@ -1930,9 +1946,14 @@ const MAINLAND = (() => {
         for (const q of HERDS) MODELS.want(q[0]);
         MODELS.want("galleon");
         RETREAT.begin();
+        MODELS.want("horse");
+        HORSES.begin();
         if (first) H.log("Flew to the mainland in a balloon.");
       },
-      end: clear,
+      end: () => {
+        HORSES.end();
+        clear();
+      },
       get showing() {
         return false;
       },
@@ -1957,7 +1978,7 @@ const MAINLAND = (() => {
       tick,
       scene,
       drive,
-      eye: () => (BALLOON.on ? BALLOON.eye() : fly ? behind() : null),
+      eye: () => (BALLOON.on ? BALLOON.eye() : fly ? behind() : HORSES.eye()),
     }),
     { PLAN, LIGHTS, HERDS, make, brow, light, all, unfold }, // prettier-ignore
   );

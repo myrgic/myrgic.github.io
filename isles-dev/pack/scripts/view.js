@@ -122,6 +122,8 @@ const VIEW = (() => {
   let aimT = 0,
     round = 0;
   const tick = dt => {
+    // (somebody else has the camera, a horse's or a balloon's, and nobody asks eye(): my own eyes are closed here)
+    if (on && how !== "eyes" && !worn) eye();
     T += dt;
     point(dt);
     const st = A.st,

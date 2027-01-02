@@ -410,6 +410,60 @@ const SOUND = (() => {
   };
   // a foot: what it stands on, how hard it comes down (a stroll .5, a run 1.3, a jump 2), how loud that is from here, how big whoever it is. At a walk the heel is heard before the toes
   let foot = 0;
+  // a hoof: hollow and round on turf, hard on rock and boards. hard: 0 to 1 and a little over
+  const hoof = (kind, hard = 0.6, vol = 1, size = 1) => {
+    const v = vol * (0.35 + 0.65 * hard),
+      q = rnd(1.1, 0.92) / Math.sqrt(size);
+    if (kind === "water") {
+      puff(rnd(1100, 700) * q, 0.6, 0.16 + 0.1 * hard, 0.15 * v);
+      puff(3200 * q, 0.7, 0.22, 0.05 * v, "highpass", null, 0.03);
+    } else if (kind === "wood") {
+      note(rnd(128, 104) * q, 0.12, 0.3 * v, { bend: 0.7 });
+      note(330 * q, 0.05, 0.08 * v, { bend: 0.7, type: "triangle" });
+      puff(1200 * q, 1.2, 0.04, 0.07 * v);
+    } else if (kind === "rock") {
+      note(rnd(900, 720) * q, 0.035, 0.07 * v, { bend: 0.75, type: "triangle" });
+      puff(2100 * q, 1.6, 0.045, 0.12 * v);
+      note(150 * q, 0.06, 0.14 * v, { bend: 0.6 });
+    } else {
+      note(rnd(92, 74) * q, 0.11, 0.34 * v, { bend: 0.55 });
+      puff(rnd(420, 320) * q, 0.9, 0.07, 0.13 * v);
+      puff(1700 * q, 0.8, 0.09, 0.022 * v, "bandpass", null, 0.02);
+    }
+  };
+  // air through its nose, with the lips in it
+  const snort = (vol = 1, size = 1) => {
+    if (vol < 0.03) return;
+    const q = rnd(1.1, 0.9) / Math.sqrt(size);
+    puff(900 * q, 0.5, 0.42, 0.12 * vol, "bandpass", 420 * q);
+    for (let i = 0; i < 9; i++)
+      puff(rnd(300, 210) * q, 1.4, 0.035, 0.1 * vol * (1 - i / 11), "bandpass", null, 0.05 + i * 0.034);
+  };
+  // high, shaking, and falling away. shrill: a small one is higher
+  const whinny = (vol = 1, shrill = 1) => {
+    if (vol < 0.03) return;
+    const q = rnd(1.06, 0.94) * Math.sqrt(shrill),
+      n = 15;
+    for (let i = 0; i < n; i++) {
+      const t = i / n,
+        hz = (t < 0.18 ? 620 + 2400 * t : 1060 - 620 * (t - 0.18)) * q * (i % 2 ? 1.07 : 0.95),
+        v = 0.055 * vol * Math.sin(Math.min(1, t * 5) * 1.57) * (1 - t * 0.75);
+      note(hz, 0.085, v, { type: "sawtooth", bend: i % 2 ? 0.93 : 1.06, soft: 0.02, at: i * 0.066 });
+      note(hz * 2.02, 0.075, v * 0.35, { type: "triangle", bend: 0.95, soft: 0.02, at: i * 0.066 });
+      puff(hz * 2.4, 1.6, 0.08, v * 0.5, "bandpass", null, i * 0.066);
+    }
+    setTimeout(() => snort(vol * 0.6), 1080);
+  };
+  // two fingers
+  const fingers = () => {
+    note(1450, 0.2, 0.07, { bend: 1.55, soft: 0.03 });
+    note(2250, 0.34, 0.08, { bend: 0.62, soft: 0.03, at: 0.2 });
+    puff(2300, 3, 0.4, 0.02);
+  };
+  const leather = (vol = 1) => {
+    for (const at of [0, 0.07, 0.16])
+      note(rnd(240, 170), 0.09, 0.025 * vol, { type: "sawtooth", bend: 1.2, soft: 0.03, at });
+  };
   const step = (kind, hard = 0.7, vol = 1, big = 1) => {
     const v = vol * (0.45 + 0.6 * hard),
       // (never twice the same, and one foot a little lower than the other)
@@ -963,6 +1017,11 @@ const SOUND = (() => {
     desk,
     dip,
     step: safe(step),
+    hoof: safe(hoof),
+    snort: safe(snort),
+    whinny: safe(whinny),
+    fingers: safe(fingers),
+    leather: safe(leather),
     // for a script: play into any context, and see what comes out
     into: c => {
       C = c;

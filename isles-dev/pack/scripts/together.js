@@ -1048,6 +1048,7 @@ const TOGETHER = (() => {
     p.spot = DECK.seen(m.e);
     p.swim = SWIM.seen(m.w);
     p.aloft = m.v === 1 || m.v === 2 ? m.v : 0;
+    HORSES.seen(p, m.y);
     p.pet = BUGS.theirs(m.g);
     p.ferry = FERRY.seen(m.r);
     p.vr = HEADSET.seen(m.h);
@@ -1264,6 +1265,7 @@ const TOGETHER = (() => {
         s.v = v;
       }
       WYRM.follow(p, dt);
+      HORSES.follow(p, dt);
       const b = p.b;
       if (!b) continue;
       const o = p.on >= 0 && !p.place ? boat(p.on) : null;
@@ -1334,6 +1336,8 @@ const TOGETHER = (() => {
           a: AWAY.id || undefined,
           // (on a sail, or in the balloon)
           v: BALLOON.aloft() || undefined,
+          // (the horse I ride, or that waits for me)
+          y: HORSES.place() || undefined,
           // (who walks beside me, and the captain's boat, if I am in it)
           g: BUGS.beside(),
           r: FERRY.place(),
@@ -1450,7 +1454,7 @@ const TOGETHER = (() => {
         BOATS.gear(s, out, t, p.ship);
       }
       if (!p.b || !here(p) || !near(p.b.x, p.b.z)) continue;
-      if (!WYRM.theirs(s, p)) {
+      if (!WYRM.theirs(s, p) && !HORSES.theirs(s, p)) {
         const m = A.bodyOf(p.b);
         if (p.vr) HEADSET.stand(m, p.b, p.vr);
         s.mons.push(m);

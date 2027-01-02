@@ -33,8 +33,15 @@ const CAPTIONS = (() => {
 
       const b = s.b,
         // (a friend on their dragon is where she is, on her back)
-        up = TOGETHER.on() && !b.deck && [...TOGETHER.people.values()].find(p => p.b === b && p.wyrm && p.wyrm.rider),
-        on1 = up ? [up.wyrm.x, up.wyrm.y + (s.tag ? 0 : up.wyrm.size * 0.62), up.wyrm.z] : b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + b.up, b.z], // prettier-ignore
+        up =
+          TOGETHER.on() &&
+          !b.deck &&
+          [...TOGETHER.people.values()].find(
+            p => p.b === b && ((p.wyrm && p.wyrm.rider) || (p.steed && p.steed.rider)),
+          ),
+        // (the dragon or the horse that carries them)
+        mount = up && (p => (p.steed && p.steed.rider ? p.steed : p.wyrm))(up),
+        on1 = up ? [mount.x, mount.y + (s.tag ? 0 : mount.size * 0.62), mount.z] : b.deck ? [b.deck[12], b.deck[13], b.deck[14]] : [b.x, b.y + b.up, b.z], // prettier-ignore
         y =
           on1[1] +
           (b.size || 0) *
