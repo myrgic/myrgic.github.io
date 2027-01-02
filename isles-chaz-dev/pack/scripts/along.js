@@ -3,7 +3,7 @@
 //   ALONG.due               somebody has come by a link of mine: the page for it is shown, and no title
 //   ALONG.page(p)           the page in the book; ALONG.part(): the button to it, for Settings and for the first page
 //   ALONG.start(h)          isles.js, once the isles are there. ALONG.check() and .push() for a script
-// NOTHING IS WRITTEN OVER THAT ISN'T KNOWN TO BE OLDER. "isles.along" beside a save says which one the service had last when the two were the same (rev), and whether anything was played here since (mine). Newer there and not played here: it is taken over. Played here and not newer there: it is handed on. Both: whoever plays is asked, and the one they don't go on with stays, as isles of its own beside these.
+// NOTHING IS WRITTEN OVER THAT ISN'T KNOWN TO BE OLDER. "isles.along" beside a save says which one the service had last when the two were the same (rev), and whether anything was played here since (mine). Newer there and not played here: it is taken over. Played here and not newer there: it is handed on. Both: what can't be spent twice is joined (`joined`), and where that isn't enough whoever plays is asked, and the one they don't go on with stays, as isles of its own beside these.
 // The service takes a save only onto the one it was made from, so two devices at once can't lose each other's either. mark: the number of a handing on that went out and wasn't heard of again: by it a device knows its own.
 // What a save says of the device (DEVICE) stays on the device. Not in it either: the pictures of the album, packs as files (a save opens without them and waits for them), and the keys of agents.
 //
@@ -13,12 +13,18 @@
 //   id        for life. "isle": the engram of the isle itself, all that the place remembers: the land, the bag, the days. "greenhorn:cog": Cog's on Greenhorn Isle, as "pack:thing" in packs.js. "city", "above", "below": mine in those worlds
 //   form      the number of how a piece is written. It goes up whenever a version that is out can't read what is written now
 // WHAT THIS VERSION DOESN'T KNOW IT KEEPS: an entry of another kind, a higher form, or one that points somewhere, stays as it came in the save (S.odd: [{e: the entry, v: what its piece held}]), goes along again with everything else, and is said on the page. Nothing is fetched or run because an entry points at it. This version writes no `at`: where a pack is followed is the device's own business (courier.js).
-// The isle's engram is one piece on purpose. Whoever plays changes the land, the bag and the days at once, and a coin is out of the bag because a lamp stands on the land: put together from two devices there could be both, or neither. So where both were played one isle goes on. The engrams of Greenhorn Isle trade with nothing outside it: of those each goes on that was played, wherever that was (`choose`). City, Above and Below pay in and out of the bag, and go with the isle.
+// The isle's engram is one piece on purpose. Whoever plays changes the land, the bag and the days at once, and a coin is out of the bag because a lamp stands on the land: put together from two devices there could be both, or neither. So where both were played one isle goes on, unless all of that was changed on one of the two only. The engrams of Greenhorn Isle trade with nothing outside it: of those each goes on that was played, wherever that was (`choose`). City, Above and Below pay in and out of the bag, and go with the isle.
+// WHERE BOTH WERE PLAYED each part of the save, a name right under it, is held against what it was when the two were last the same (`parts` in "isles.along": a digest of each). Three sorts:
+//   JOIN      grows and is never spent: the book of fish, who came by, first times, best scores, the log. These are joined. Nothing is paid out twice by that: whatever was paid stands in the rest, and the rest comes from one device
+//   SMALL     where one stands, the clock, the weather, which shells of this tide are picked up (what they came to is in the purse): no reason to ask anybody
+//   the rest  trades with each other: the land, the bag, boats, critters, the worlds, and every part nobody has thought of yet. It comes from the one device that changed it, all of it. If both did, whoever plays is asked
+// Before that both are put by as they were ("isles.along.joins", the last three), and the page gives them back as isles of their own. No room for that: no joining, one is asked.
 "use strict";
 const ALONG = (() => {
   const AT = "https://isles-saves.myrgic.com/saves/",
     WAS = "isles.along.was",
     KEPT = "isles.along",
+    JOINS = "isles.along.joins", // [{at, mine, theirs}], the newest first: two saves as text
     FORM = 1, // (of the map and of each piece. A map with a higher one is left alone, and so is a save with more steps behind it than this version knows)
     WORLDS = ["city", "above", "below"],
     ENGRAMS = 50, // (as many go by themselves, the rest with the isle; the service takes 64 pieces)
@@ -34,6 +40,8 @@ const ALONG = (() => {
     ROOM = 2e7, // (as much may come unpacked, all together)
     down = new Set(), // the keys and fingers that are down
     text = new TextEncoder();
+  const PLACE = ["at", "boat", "fleet"], // (where I am and where my boats lie: always from the same device, or somebody stands on an island without one)
+    SMALL = ["beach", "last", "clock", "weather", "winter", "closeups", "run", "sight", "paper", "aside", "reel", "locoHead", "locoLast"]; // prettier-ignore
   let H = null,
     wide = 0, // (how many steps this version's saves have: OLDSAVES. Not known until the isles are there)
     looked = 0, // when it was last known what the service has
@@ -163,6 +171,102 @@ const ALONG = (() => {
     else delete save.odd;
     return { save, beside: door && thing(door.v) ? door.v : {} };
   };
+  // ---- both were played: what can be joined, and how. a goes before b where there is no telling
+  const number = v => typeof v === "number" && Number.isFinite(v),
+    most = (a, b) => (number(a) && number(b) ? Math.max(a, b) : (a ?? b)),
+    // (a time: 0 is none yet)
+    least = (a, b) => (number(a) && number(b) ? (a && b ? Math.min(a, b) : a || b) : (a ?? b)),
+    each = f => (a, b) => {
+      if (!thing(a) || !thing(b)) return a ?? b;
+      const out = { ...a };
+      for (const k of Object.keys(b)) if (k !== "__proto__") out[k] = Object.hasOwn(a, k) ? f(a[k], b[k], k) : b[k];
+      return out;
+    },
+    score = each(most),
+    timed = each((a, b, k) =>
+      k === "best" || k === "ways" ? (thing(a) ? each(least)(a, b) : least(a, b)) : most(a, b),
+    ),
+    JOIN = {
+      fish: each((a, b) => {
+        if (!thing(a) || !thing(b)) return a ?? b;
+        const top = b.best > a.best ? b : a;
+        return { ...b, ...a, n: most(a.n, b.n), best: top.best, by: top.by, first: least(a.first, b.first) };
+      }),
+      met: each((a, b) => (thing(a) && thing(b) ? { ...b, ...a, n: most(a.n, b.n), first: least(a.first, b.first) } : (a ?? b))), // prettier-ignore
+      have: each(most),
+      firsts: each(most),
+      bonds: each(most),
+      sighted: (a, b) => (Array.isArray(a) && Array.isArray(b) ? [...new Set([...b, ...a])] : (a ?? b)),
+      log: (a, b) => {
+        if (!Array.isArray(a) || !Array.isArray(b)) return a ?? b;
+        const L = new Map([...a, ...b].map(q => [JSON.stringify(q), q]));
+        return [...L.values()].sort((p, q) => q[0] - p[0]).slice(0, 60);
+      },
+      archery: score,
+      surf: score,
+      stones: score,
+      sled: score,
+      tag: score,
+      raced: timed,
+      rowed: timed,
+      sky: timed,
+      sought: timed,
+    };
+  // (the same whichever way round its names were written)
+  const even = v =>
+    Array.isArray(v)
+      ? v.map(even)
+      : thing(v)
+        ? Object.fromEntries(Object.keys(v).sort().map(k => [k, even(v[k])])) // prettier-ignore
+        : v;
+  const vacant = v => v === null || (typeof v === "object" && Object.values(v).every(vacant));
+  // the parts of a save as they are held against each other, {name: what counts of it}: without what is the device's, and what goes by itself (`apiece`) or is said by each device in its own way
+  const counted = save => {
+    const q = JSON.parse(JSON.stringify(save)),
+      kinds = [q.boat, ...(Array.isArray(q.fleet) ? q.fleet : [])].map(b => (Array.isArray(b) ? b[3] : null));
+    for (const k of [...DEVICE, ...PLACE, "album"]) delete q[k];
+    if (thing(q.greenhorn)) delete q.greenhorn.who;
+    // (what a new day or tide lays out by itself, and a meal wearing off. Whatever one got by it is in the pantry, the purse or the count beside it)
+    if (thing(q.more)) {
+      for (const k of ["day", "tide", "shaken", "got", "buff", "tick"]) delete q.more[k];
+      if (thing(q.more.errands)) q.more.errands = q.more.errands.n || undefined;
+    }
+    q.odd = odd(save).filter(o => o.e.kind !== "pack").map(o => JSON.stringify(even(o))).sort(); // prettier-ignore
+    q.boats = kinds.filter(Boolean).sort();
+    // (a part that was only laid out, with nothing in it yet, is as good as none: the jar for critters)
+    for (const k of Object.keys(q)) if (vacant(q[k])) delete q[k];
+    return q;
+  };
+  const partsOf = async save =>
+    Object.fromEntries(
+      await Promise.all(Object.entries(counted(save)).map(async ([k, v]) => [k, (await digest(even(v))).slice(0, 12)])),
+    );
+  const joins = () => {
+    try {
+      const L = JSON.parse(localStorage.getItem(SLOTS.at(JOINS)));
+      return Array.isArray(L) ? L.filter(q => q && typeof q.mine === "string" && typeof q.theirs === "string") : [];
+    } catch (e) {
+      return [];
+    }
+  };
+  // as many of them as there is room for, and some over: the isles themselves need it more. false: not even the first, and then it is as it was
+  const putBy = L => {
+    const k = SLOTS.at(JOINS),
+      had = localStorage.getItem(k);
+    for (; L.length; L = L.slice(0, -1))
+      try {
+        const t = JSON.stringify(L);
+        if (t.length > 6e5) continue;
+        localStorage.setItem(k, t + " ".repeat(2e5));
+        localStorage.setItem(k, t);
+        return true;
+      } catch (e) {}
+    try {
+      if (had) localStorage.setItem(k, had);
+    } catch (e) {}
+    return false;
+  };
+
   // what came, opened: the map with save, beside, L (its pieces) and known: {the name of a piece: [where it lies, its digest]}. It throws where a piece is missing or can't be read
   const unpack = async (k, r) => {
     const left = { n: ROOM },
@@ -179,7 +283,7 @@ const ALONG = (() => {
         }),
       ),
       q = whole(L);
-    return q ? { ...map, ...q, L, known } : { ...map, tooNew: true };
+    return q ? { ...map, ...q, L, known, parts: await partsOf(q.save) } : { ...map, tooNew: true };
   };
   // [status, what it says]; 0: it can't be reached
   const ask = async (k, method, more = "", body) => {
@@ -206,7 +310,7 @@ const ALONG = (() => {
     }
   };
 
-  // ---- what is known here of these isles: {code, rev, mine, mark, at: when they were the same, played, known: {the name of a piece: [where it lies, its digest]}, sent: the same for what went out under mark}
+  // ---- what is known here of these isles: {code, rev, mine, mark, at: when they were the same, played, known: {the name of a piece: [where it lies, its digest]}, sent: the same for what went out under mark, parts: the digest of each part of the save when they were the same, partsSent}
   const state = (id = SLOTS.on) => {
       try {
         const q = JSON.parse(localStorage.getItem(SLOTS.at(KEPT, id)));
@@ -236,6 +340,21 @@ const ALONG = (() => {
   const turn = f =>
     navigator.locks ? navigator.locks.request("isles.along." + SLOTS.on, f) : (line = line.then(f, f)); // prettier-ignore
 
+  // is whoever plays in the middle of something that the save doesn't know of, so that loading the page again would throw it away? An island or a character that is being made, a race, a battle
+  const WAIT = "What was played on your other device comes in here once you have finished what you are at.";
+  // (not the first evening: that goes on for days, and is in the save)
+  const busy = () =>
+    !!H &&
+    (!!MADE.unfinished ||
+      JAM.unkept ||
+      SAILRACE.on ||
+      DOING.is("table game away rings studio counter boats arrival carry"));
+  const wait = () => {
+    const t = JAM.unkept && !JAM.on ? "What was played on your other device comes in here once the tune you recorded is in the song book. Play it and put it there, or choose another one." : WAIT; // prettier-ignore
+    if (how !== t) H.toast(t, "Your other devices");
+    how = t;
+    return "later";
+  };
   const company = () => !!H && (TOGETHER.visiting() || TOGETHER.on());
   const beside = () => Object.fromEntries(BESIDE.map(n => [n, localStorage.getItem(SLOTS.at(n))]));
   // what goes along of these isles: {map, put, keep} for the service, and known, for when it has them
@@ -266,7 +385,7 @@ const ALONG = (() => {
       else put[(known[n] = [hex(dice(8)), d])[0]] = await seal(k, v, n);
       map.has.push({ ...e, lies: known[n][0] });
     }
-    return { known, body: { map: await seal(k, map, "map"), put, keep } };
+    return { known, parts: await partsOf(S), body: { map: await seal(k, map, "map"), put, keep } };
   };
   const tooNew = q => q.tooNew || !(q.wide <= wide);
   // An older version loses whatever it doesn't know inside of what it does (a boat that is new, a thing that was put out). So one that is no longer what lies at its own address leaves alone what another version wrote: loading it again is all it takes
@@ -313,13 +432,13 @@ const ALONG = (() => {
     H ? H.reload() : location.reload();
   };
   // the newer ones from there take the place of these. Those that were here are kept until the next time, if there is room (WAS): something may have come of the last key by itself, a walk or a sail, after they were handed on
-  const over = (q, rev, st, mine = 0) => {
+  const over = (q, rev, st, mine = 0, word = "") => {
     const had = localStorage.getItem(SLOTS.at(SLOTS.KEY)),
       { album } = saved();
     lay(
       SLOTS.on,
       q,
-      { code: st.code, rev, mine, mark: "", at: Date.now(), played: q.played, known: q.known },
+      { code: st.code, rev, mine, mark: "", at: Date.now(), played: q.played, known: q.known, parts: q.parts },
       // (the pictures lie in the save where the browser has no drawer for them)
       { ...mineOf(saved()), ...(Array.isArray(album) && { album }) },
     );
@@ -330,11 +449,12 @@ const ALONG = (() => {
     SLOTS.renew(); // (another tab that has the old ones open is not to write them back)
     try {
       SLOTS.choose(SLOTS.on);
-      sessionStorage.setItem("isles.along.came", !both && localStorage.getItem(SLOTS.at(WAS)) ? "kept" : "1");
+      sessionStorage.setItem("isles.along.came", word || (!both && localStorage.getItem(SLOTS.at(WAS)) ? "kept" : "1"));
     } catch (e) {}
     again();
   };
   const FULL = "There is no room for them in this browser. Save some isles to a file, then delete them here.",
+    JOINED = ["What you did on your other device is in here as well now. How both were before is kept under Settings, You, Your other devices.", "Your isles are joined"], // prettier-ignore
     MANY = "That is as many isles as fit in this browser. Save some to a file, then delete them here.";
 
   // ---- is there something newer? "same", "over" (it is being taken over), "both", "later", "gone", "newer" or "off"
@@ -355,7 +475,7 @@ const ALONG = (() => {
     looked = Date.now();
     if (r.rev === st.rev || (st.mark && r.mark === st.mark)) {
       // (the last one is my own: it had arrived after all)
-      set({ rev: r.rev, mark: "", at: Date.now(), ...(r.rev !== st.rev && { known: st.sent || {} }), sent: undefined });
+      set({ rev: r.rev, mark: "", at: Date.now(), ...(r.rev !== st.rev && { known: st.sent || {}, parts: st.partsSent }), sent: undefined, partsSent: undefined }); // prettier-ignore
       both = null;
       return "same";
     }
@@ -385,10 +505,21 @@ const ALONG = (() => {
     if (H && !H.settling()) H.keep();
     if (!linked()) return "off";
     if (state().mine) {
+      if (!H) {
+        looked = 0; // (joined or asked about once the isles are there: `greet`)
+        return "later";
+      }
+      if (company()) {
+        how = "Once your friends have gone, what was played on your other device comes in here.";
+        return "later";
+      }
+      const a = await join(q, r.rev, st);
+      if (a) return a;
       both = { rev: r.rev, q };
       return "both";
     }
     if (company()) return "later";
+    if (busy()) return wait();
     try {
       over(q, r.rev, st);
       return "over";
@@ -397,13 +528,91 @@ const ALONG = (() => {
       return "later";
     }
   };
+  // both were played. "over", "joined", "later", or "" where whoever plays has to be asked
+  const join = async (q, rev, st, go = 3) => {
+    const was = st.parts,
+      S = saved(),
+      said = S => {
+        const { last, ...v } = counted(S);
+        return JSON.stringify([v, (S.greenhorn || {}).who]);
+      },
+      many = S => Object.keys((S.greenhorn || {}).who || {}).length > ENGRAMS;
+    // (isles with other steps behind them aren't held against each other)
+    if (!thing(was) || S.wide !== q.save.wide || many(S) || many(q.save)) return "";
+    const mine = await partsOf(S),
+      theirs = q.parts,
+      L = apart(S, beside()),
+      some = await apiece(L, q, st),
+      // (the engrams that are held against each other by themselves: whoever was played on Greenhorn Isle, and what lies beside the save, my name and the key of my door)
+      alone = id => /^(engram greenhorn:|door door$)/.test(id),
+      mineOnes = L.filter(o => alone(named(o.e)) && o.v !== undefined),
+      hers = Object.fromEntries(await Promise.all(mineOnes.map(async o => [named(o.e), await digest(o.v)]))),
+      had = id => ((st.known || {})[id] || [])[1],
+      there = id => (q.known[id] || [])[1],
+      door = "door door",
+      // (also where both came to the same: twenty-six shells here and there may have been won twice)
+      moved = [mine, theirs].map(p =>
+        [...new Set([...Object.keys(p), ...Object.keys(was)])].filter(
+          k => p[k] !== was[k] && !Object.hasOwn(JOIN, k) && !SMALL.includes(k),
+        ),
+      );
+    if (hers[door] !== had(door)) moved[0].push(door);
+    if (there(door) !== had(door)) moved[1].push(door);
+    if (moved[0].length && moved[1].length) return "";
+    // (somebody who was played on both)
+    for (const id of new Set([...Object.keys(hers), ...Object.keys(q.known).filter(alone)]))
+      if (hers[id] !== there(id) && hers[id] !== had(id) && there(id) !== had(id)) return "";
+    if (!linked() || state().code !== st.code) return "off";
+    // (somebody plays on while this is worked out: then it is looked at again)
+    if (!H.keep() || company()) return "";
+    if (said(saved()) !== said(S)) return go ? join(q, rev, st, go - 1) : "";
+    if (moved[1].length && (busy() || !["", "along"].includes(BOOK.at()))) return wait();
+    const own = localStorage.getItem(SLOTS.at(SLOTS.KEY)),
+      before = localStorage.getItem(SLOTS.at(JOINS));
+    if (!putBy([{ at: Date.now(), mine: own, theirs: JSON.stringify({ ...q.save, album: [] }) }, ...joins()].slice(0, 3))) return ""; // prettier-ignore
+    if (moved[1].length) {
+      const save = JSON.parse(JSON.stringify(q.save));
+      for (const [k, f] of Object.entries(JOIN)) {
+        const v = f(save[k], S[k]);
+        if (v !== undefined) save[k] = v;
+      }
+      for (const k of SMALL) if (mine[k] !== was[k] && theirs[k] === was[k] && S[k] !== undefined) save[k] = S[k];
+      wear(save, some, true);
+      try {
+        over({ ...q, save }, rev, st, 1, "joined");
+      } catch (e) {
+        localStorage.removeItem(SLOTS.at(JOINS));
+        try {
+          if (before) localStorage.setItem(SLOTS.at(JOINS), before);
+        } catch (e) {}
+        return "";
+      }
+      return "over";
+    }
+    // (into the isles as they are open here, so that nothing has to load again)
+    const T = JSON.parse(JSON.stringify(q.save));
+    for (const [k, f] of Object.entries(JOIN)) {
+      const v = f(H.S[k], T[k]);
+      if (v === undefined) continue;
+      if (thing(v) && thing(H.S[k])) Object.assign(H.S[k], v);
+      else H.S[k] = v;
+    }
+    for (const k of SMALL) if (k !== "last" && theirs[k] !== was[k] && mine[k] === was[k] && T[k] !== undefined) H.S[k] = T[k]; // prettier-ignore
+    wear(H.S, some, false);
+    LESSONS.anew(); // (whoever stands on Greenhorn Isle goes on with the one that came)
+    both = null;
+    set({ rev, mark: "", mine: 1, known: q.known, parts: q.parts });
+    H.keep();
+    H.toast(...JOINED);
+    return "joined";
+  };
   const hand = async () => {
     let st = linked();
     if (!st || !H || H.settling() || both || newer || !st.mine) return "off";
     if (!((H.S.wide || 0) <= wide)) return "off";
     if (st.mark) {
       const a = await look();
-      if (a !== "same") return a;
+      if (a !== "same" && a !== "joined") return a;
       st = linked();
       if (!st) return "off";
     }
@@ -413,14 +622,18 @@ const ALONG = (() => {
       localStorage.removeItem(SLOTS.at(WAS));
       kept = H.keep();
     }
+    if (!kept && linked() && localStorage.getItem(SLOTS.at(JOINS))) {
+      localStorage.removeItem(SLOTS.at(JOINS));
+      kept = H.keep();
+    }
     if (!linked()) return "off";
     if (!kept) return ((how = FULL), "later");
     const n = stirs,
       mark = hex(dice(8)),
       k = await keys(st.code),
-      { known, body } = await packed(k, st);
+      { known, parts, body } = await packed(k, st);
     if (!linked()) return "off";
-    set({ mark, sent: known });
+    set({ mark, sent: known, partsSent: parts });
     if (state().mark !== mark) return ((how = FULL), "later"); // (nothing goes out that couldn't be known again)
     const [s, r] = await ask(k, "PUT", "", { base: st.rev, mark, ...body });
     if (!linked() || state().code !== st.code) return "off";
@@ -431,7 +644,9 @@ const ALONG = (() => {
         mark: "",
         at: looked,
         known,
+        parts,
         sent: undefined,
+        partsSent: undefined,
         ...(n === stirs && !down.size && { mine: 0 }),
       });
       how = "";
@@ -458,8 +673,13 @@ const ALONG = (() => {
     redraw();
     return a;
   };
-  const check = told(look),
-    push = told(hand);
+  // (isles that were just joined are handed on at once, so that the other device has them too. If somebody was quicker again it is for the next time)
+  const on = f => async () => {
+    const a = await f();
+    return a === "joined" ? ((await hand()) === "same" ? "same" : "joined") : a;
+  };
+  const check = told(on(look)),
+    push = told(on(hand));
 
   // ---- somebody plays here. Before the first of it counts it is asked whether they played elsewhere meanwhile, but nobody waits long for that
   const stir = () => {
@@ -520,7 +740,7 @@ const ALONG = (() => {
       H.openSlot(had.id);
       return "";
     }
-    const st = { code, rev, mine: 0, mark: "", at: Date.now(), played: q.played, known: q.known };
+    const st = { code, rev, mine: 0, mark: "", at: Date.now(), played: q.played, known: q.known, parts: q.parts };
     try {
       if (H.settling() && SLOTS.same() && !SLOTS.begun()) {
         lay(SLOTS.on, q, st);
@@ -589,9 +809,10 @@ const ALONG = (() => {
         }
         // (the one beside comes without the key to the door: that belongs to the one that goes on)
         wear(H.S, some, false);
+        LESSONS.anew();
         both = null;
         H.keep();
-        set({ rev: b.rev, mark: "", mine: 1, known: b.q.known });
+        set({ rev: b.rev, mark: "", mine: 1, known: b.q.known, parts: b.q.parts });
         await hand();
         return "";
       } catch (e) {
@@ -693,6 +914,34 @@ const ALONG = (() => {
       );
     // what was here before the last ones came
     const before = () => {
+      const [last, ...rest] = joins();
+      if (last)
+        p.append(
+          el("p", "dim", "They were played on two devices, and joined " + at(last.at) + ". How they were before that is kept here."), // prettier-ignore
+          row(
+            button("Bring back both as they were", async () => {
+              const L = [];
+              for (const t of [last.mine, last.theirs]) {
+                let id = null,
+                  no = MANY;
+                try {
+                  id = SLOTS.add(t);
+                } catch (e) {
+                  no = FULL;
+                }
+                if (!id) {
+                  for (const i of L) SLOTS.drop(i);
+                  return tell(no);
+                }
+                L.push(id);
+                await H.clean(id);
+              }
+              rest.length ? putBy(rest) : localStorage.removeItem(SLOTS.at(JOINS));
+              H.toast("They are under Settings, You, Your isles. The joined ones go on here.", "Beside these now");
+              H.show("along");
+            }),
+          ),
+        );
       const old = localStorage.getItem(SLOTS.at(WAS));
       if (old)
         p.append(
@@ -916,7 +1165,8 @@ const ALONG = (() => {
         was = sessionStorage.getItem("isles.along.came");
         sessionStorage.removeItem("isles.along.came");
       } catch (e) {}
-      if (was)
+      if (was === "joined") H.toast(...JOINED);
+      else if (was)
         H.toast(
           "As you left them on your other device." +
             (was === "kept" ? " What was here is kept under Settings, You, Your other devices." : ""),

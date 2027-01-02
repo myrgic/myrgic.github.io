@@ -15,6 +15,7 @@ const SLOTS = (() => {
       "isles.songs",
       "isles.along",
       "isles.along.was",
+      "isles.along.joins",
       MARK,
     ],
     IDS = Array.from({ length: MOST }, (_, i) => i + 1),

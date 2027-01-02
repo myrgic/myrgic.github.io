@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "e26f921"
+  "commit": "61b2ac8"
  },
  "files": [
   {
@@ -498,8 +498,8 @@
   {
    "path": "scripts/along.js",
    "mediaType": "text/javascript",
-   "bytes": 42798,
-   "sha256": "2586f42c827b385ff30ee6383fb3d81c3b5bb49f20ca4f138db44bbddcacd00d",
+   "bytes": 56052,
+   "sha256": "b9e233b572406f43a75bf0815982172e00c5370597b23e041b40a3ea6e9446ec",
    "annotations": {
     "order": 73
    }
@@ -1515,8 +1515,8 @@
   {
    "path": "scripts/jam.js",
    "mediaType": "text/javascript",
-   "bytes": 120913,
-   "sha256": "69c18b5c59f3d00bf7a1f3f67a1046cd52be13cdfff274a0a15840d7098c4f67",
+   "bytes": 121775,
+   "sha256": "2adb9c6d7a880dd9c824529fb8b6c5d78155a463a57f3d0f14234f26a5db781b",
    "annotations": {
     "order": 148
    }
@@ -2388,8 +2388,8 @@
   {
    "path": "scripts/settings.js",
    "mediaType": "text/javascript",
-   "bytes": 28832,
-   "sha256": "9dbbac6d27031e7b1b318b00c49aad1ffed29cf14a31a2c6ac31947d35cb0ffe",
+   "bytes": 28853,
+   "sha256": "82140520dad03f8ab4eeba0550128e4964146d9a5f611d93274ed0f6751f6f38",
    "annotations": {
     "order": 316
    }
@@ -2469,8 +2469,8 @@
   {
    "path": "scripts/slots.js",
    "mediaType": "text/javascript",
-   "bytes": 5074,
-   "sha256": "41adb404b46c6d65b0585c2d202b2713f414f67a367d8888c3541407cf43f7a4",
+   "bytes": 5101,
+   "sha256": "9073ec4b53e04b894cba146da1ca7969b01cb7629242f4b456e8bf3636d31d07",
    "annotations": {
     "order": 72
    }
