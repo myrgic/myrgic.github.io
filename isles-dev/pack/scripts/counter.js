@@ -299,8 +299,9 @@ const COUNTER = (() => {
     } else {
       // (from before his own face, or he would be in the way)
       const s = [Math.sin(face), Math.cos(face)],
-        l = Math.hypot(who.x - at[0], who.z - at[1]) - 6;
-      want = [at[0] + s[0] * 6, y + 12.5, at[1] + s[1] * 6];
+        // (and never nearer than this: Chips stands right behind his counter, and one looked up his nose)
+        l = Math.max(Math.hypot(who.x - at[0], who.z - at[1]) - 6, who.size * (tall ? 1.9 : 1.6));
+      want = [who.x - s[0] * l, y + 12.5, who.z - s[1] * l];
       look = [who.x, who.y + who.size * 0.62 - lower(l), who.z];
     }
     const floor = A.high(want[0], want[2]) + 3;

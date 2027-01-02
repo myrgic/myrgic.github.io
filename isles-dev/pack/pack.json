@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "7fd9c08"
+  "commit": "fefcc26"
  },
  "files": [
   {
@@ -228,20 +228,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
-   "mediaType": "image/webp",
-   "bytes": 13888,
-   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-busy-hands/busy-hands.webp",
-   "mediaType": "image/webp",
-   "bytes": 45976,
-   "sha256": "a2683262457d540757a946ee5c13026952eece8f8e032d97b3e8585a8e9c4452",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-31-isles-0-15-1/walk-on.mp4",
    "mediaType": "video/mp4",
    "bytes": 3185392,
@@ -323,6 +309,13 @@
    "mediaType": "image/webp",
    "bytes": 62694,
    "sha256": "1a4a325ad7014d9e7a11c83eda2cd07875940af3fc81c9203e22c12965fb799b",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-a-bit-of-room/a-bit-of-room.webp",
+   "mediaType": "image/webp",
+   "bytes": 50960,
+   "sha256": "954edc42794ebf404ab0d219a44b545796e9e23a417df3bdb06e9c1e0637606d",
    "annotations": {}
   },
   {
@@ -994,8 +987,8 @@
   {
    "path": "scripts/counter.js",
    "mediaType": "text/javascript",
-   "bytes": 18379,
-   "sha256": "588b4f015ffe8bd11298a3b13b7636e18188637f242f86b2e785668b48ad5ee9",
+   "bytes": 18527,
+   "sha256": "0a2fdb2a2b0dc67b4d2759de003e2feafbe96a3292eb9fd8f505efb760fdaf38",
    "annotations": {
     "order": 247
    }
@@ -1417,8 +1410,8 @@
   {
    "path": "scripts/greenhorn.js",
    "mediaType": "text/javascript",
-   "bytes": 26399,
-   "sha256": "13c89d470894a25dd9498f705cf64c1ca6eb97e70ef5343645e458dba73254e2",
+   "bytes": 26310,
+   "sha256": "fb0578677808478c23b10c39ac161d6170449f449fac042c2e674f1b8b8e70c9",
    "annotations": {
     "order": 229
    }
@@ -3250,8 +3243,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 140556,
-   "sha256": "bb5897c0a542ea2df7a8b505cd6f4cef123fbe096fe1a2d9632b7c5e360daf27",
+   "bytes": 140752,
+   "sha256": "c230b8a6504a257251c08a209d9bdcd4b9967ae202cd36da77501251d6f5fc3b",
    "annotations": {}
   },
   {

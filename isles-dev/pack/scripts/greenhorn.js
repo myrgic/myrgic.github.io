@@ -518,7 +518,6 @@ const GREENHORN = (() => {
       k = 0;
       LESSONS.begin();
       if (!first) return;
-      H.toast("Click where you want to go. Sir Trimley is waiting in the house.", NAME);
       H.log("Went over on the raft to " + NAME + ".");
     },
     sub: () => {
