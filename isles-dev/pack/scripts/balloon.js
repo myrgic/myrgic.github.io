@@ -226,7 +226,7 @@ const BALLOON = (() => {
     if (!X) return;
     dt = Math.min(dt, 0.1);
     if (!X.leg) {
-      const made = X.home || MAINLAND.make(HANDS.phone ? 5 : 8);
+      const made = X.home || MAINLAND.make(HANDS.phone ? 9 : 8);
       X.t += dt * X.fast;
       X.u = Math.min(made ? 1 : 0.985, X.t / UP);
       const e = X.u * X.u * (1.6 - 0.6 * X.u),

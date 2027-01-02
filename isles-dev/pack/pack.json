@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "959d79f"
+  "commit": "7fd9c08"
  },
  "files": [
   {
@@ -235,10 +235,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
+   "path": "news/2026-12-31-busy-hands/busy-hands.webp",
    "mediaType": "image/webp",
-   "bytes": 27936,
-   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
+   "bytes": 45976,
+   "sha256": "a2683262457d540757a946ee5c13026952eece8f8e032d97b3e8585a8e9c4452",
    "annotations": {}
   },
   {
@@ -260,6 +260,20 @@
    "mediaType": "image/webp",
    "bytes": 52274,
    "sha256": "aecb5ef09ccadd45c34b71cf6a27654aa8bdc93421a77e3e312bbd9469078b51",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-one-tag-too-many/one-tag-too-many.webp",
+   "mediaType": "image/webp",
+   "bytes": 56706,
+   "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-up-high/up-high.webp",
+   "mediaType": "image/webp",
+   "bytes": 47456,
+   "sha256": "4ec5a89eb6e2555285b9b43d937a33a692fcf544a52b78748e7f3c862b772a97",
    "annotations": {}
   },
   {
@@ -288,27 +302,6 @@
    "mediaType": "image/webp",
    "bytes": 49534,
    "sha256": "be4c8490d12c6b592e47190a1fe8f877c899b06f95b05c1edb44dafb2c3da136",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-happy-2027/happy-2027-before.webp",
-   "mediaType": "image/webp",
-   "bytes": 70650,
-   "sha256": "59570511255112c189d82ca6008227063b48324112469eaf6cec50a0f79d1565",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-happy-2027/happy-2027-shore.webp",
-   "mediaType": "image/webp",
-   "bytes": 91778,
-   "sha256": "cd29be1dbe6d262e1f3fd93c066a7d755c6822cf965344bb6b590b6e82a1f5d4",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-happy-2027/happy-2027.webp",
-   "mediaType": "image/webp",
-   "bytes": 140982,
-   "sha256": "70088c0115399ee68abafe26b3a4eb2337a23b75de01d5c383805e7159c8c4e7",
    "annotations": {}
   },
   {
@@ -456,6 +449,27 @@
    "mediaType": "image/webp",
    "bytes": 73458,
    "sha256": "ddf2df7d16848f421b593fe49ddc4937623e89e2586dfc3a3c72c92451a505cf",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-the-mainland-made-over/the-mainland-made-over-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 46674,
+   "sha256": "7c16c009117f93aab8618fa1da6c6b038182fe3bb7021f4948d48e76c4cdb862",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-the-mainland-made-over/the-mainland-made-over-3.webp",
+   "mediaType": "image/webp",
+   "bytes": 63826,
+   "sha256": "d65ea8cc3577e66c75f90fb234da529ead017c0446397ab592300f6ab33e7bc6",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-the-mainland-made-over/the-mainland-made-over.webp",
+   "mediaType": "image/webp",
+   "bytes": 66850,
+   "sha256": "32626dd5d1d13d452af824d4e64585eba0ddd891a830f5667c1347b2943aaee4",
    "annotations": {}
   },
   {
@@ -657,7 +671,7 @@
    "path": "scripts/balloon.js",
    "mediaType": "text/javascript",
    "bytes": 14792,
-   "sha256": "403028d5893cf52c53e05368ced25e23baca1d9d1db851dea7e8322113cd2f8a",
+   "sha256": "dd35891a39798707b3c08a821a124e838d37640315f4dce28621007cbd19cdf2",
    "annotations": {
     "order": 222
    }
@@ -1817,8 +1831,8 @@
   {
    "path": "scripts/mainland.js",
    "mediaType": "text/javascript",
-   "bytes": 47831,
-   "sha256": "f481d0f12d65756a1cea8b82ac714e38cfe341b6a1ec61728a345befb3a48b40",
+   "bytes": 86819,
+   "sha256": "2212ce3f1eed83778670343358ff2d4bac678842cf08abf5ca357b7cdbd574f6",
    "annotations": {
     "order": 223
    }
@@ -3236,8 +3250,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 139449,
-   "sha256": "b58ad9b56f78895e3efcbe8b9dda694f62e474847a0e6c6aa971ec9ac8dc137d",
+   "bytes": 140556,
+   "sha256": "bb5897c0a542ea2df7a8b505cd6f4cef123fbe096fe1a2d9632b7c5e360daf27",
    "annotations": {}
   },
   {
