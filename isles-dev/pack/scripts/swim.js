@@ -129,65 +129,155 @@ const SWIM = (() => {
     const HUES = [0xff7a6c, 0xff9ac0, 0xffb04c, 0xb48cf0, 0xf4e07a, 0x6cd8d0].map(hx);
     const coral = (x, z, g) => {
       const c = HUES[(r() * HUES.length) | 0],
+        pale = mix(c, hx(0xfff4e0), 0.55),
         s = 0.8 + r() * 1.1,
         kind = r();
-      if (kind < 0.42)
-        // fingers
-        for (let k = 0; k < 6; k++) {
-          const w = k * 1.05 + r(),
-            d = s * (0.4 + r() * 1.1),
+      // (on a slope as deep as its lower edge, or it hangs in the water there)
+      g = Math.min(g, ...[0, 1, 2, 3].map(k => bed(x + Math.cos(k * 1.571) * 2 * s, z + Math.sin(k * 1.571) * 2 * s)));
+      if (kind < 0.3)
+        // fingers, a few of them with one of their own, all pale at their ends
+        for (let k = 0; k < 7; k++) {
+          const w = k * 0.9 + r(),
+            d = s * (0.3 + r() * 1.0),
             u = x + Math.cos(w) * d,
             v = z + Math.sin(w) * d,
             t = s * (2.2 + r() * 2.8),
-            l = [Math.cos(w) * 0.32, Math.sin(w) * 0.32];
-          M.lathe(
-            u,
-            v,
-            [
-              [0.55 * s, g - 0.4],
-              [0.42 * s, g + t * 0.6],
-              [0.5 * s, g + t * 0.92],
-              [0.12, g + t],
-            ],
-            7,
-            q => mul(c, 0.62 + 0.5 * q),
-            { lean: l },
-          );
+            l = [Math.cos(w) * 0.36, Math.sin(w) * 0.36],
+            finger = (px, pz, y0, h, b, lean) =>
+              M.lathe(
+                px,
+                pz,
+                [
+                  [b, y0],
+                  [b * 0.74, y0 + h * 0.55],
+                  [b * 0.86, y0 + h * 0.84],
+                  [b * 0.62, y0 + h * 0.97],
+                  [0.08, y0 + h],
+                ],
+                8,
+                q => (q > 0.7 ? pale : mul(c, 0.6 + 0.55 * q)),
+                { lean },
+              );
+          finger(u, v, g - 0.4, t + 0.4, 0.55 * s, l);
+          if (k % 3 === 0)
+            finger(u + l[0] * t * 0.42, v + l[1] * t * 0.42, g + t * 0.4, t * 0.5, 0.36 * s, [
+              l[0] * 2.2 + 0.2,
+              l[1] * 2.2,
+            ]);
         }
-      else if (kind < 0.75)
-        // a brain, or a cushion
+      else if (kind < 0.5) {
+        // a brain: its folds wander
+        const a = r() * 9;
         M.ball(
           x,
           g + 0.2,
           z,
-          2.4 * s,
+          2.5 * s,
           1.9 * s,
-          2.2 * s,
-          (k, i) => mul(c, 0.6 + k * 0.45 + (((i * 14) | 0) % 2) * 0.12),
-          {
-            seg: 14,
-            rows: 6,
-            half: true,
-          },
+          2.3 * s,
+          (k, i) => mul(Math.sin(i * TAU * 8 + Math.sin(k * 7 + a) * 1.9) > 0 ? c : mul(c, 0.7), 0.66 + k * 0.5),
+          { seg: 32, rows: 8, half: true },
         );
-      // tables, one over the other
-      else
-        for (const [t, w] of [
-          [1.8, 2.7],
-          [3.5, 1.9],
-        ])
+      } else if (kind < 0.7) {
+        // tables, one over the other, each with ribs to a ruffled edge that is pale where it grows
+        const foot = [x, z];
+        for (let k = 0; k < 3; k++) {
+          const t = [1.6, 3.0, 4.2][k] * s,
+            w = [2.9, 2.3, 1.5][k] * s * (0.9 + r() * 0.25),
+            a0 = r() * TAU,
+            cx = x + Math.sin(a0) * 0.9 * k * s,
+            cz = z + Math.cos(a0) * 0.9 * k * s,
+            n = 20,
+            edge = a => w * (1 + 0.1 * Math.sin(a * 3 + a0) + 0.06 * Math.sin(a * 7 + k)),
+            at = (a, q, d = 0) => [cx + Math.cos(a) * edge(a) * q, g + t + (q * q * 0.55 + 0.16 * q * Math.sin(a * 10)) * s * 0.6 - d, cz + Math.sin(a) * edge(a) * q]; // prettier-ignore
           M.lathe(
-            x + t * 0.2,
-            z,
+            (foot[0] + cx) / 2,
+            (foot[1] + cz) / 2,
             [
-              [0.3, g - 0.4],
-              [0.4, g + t * s * 0.8],
-              [w * s, g + t * s],
-              [w * s * 0.92, g + t * s + 0.35],
+              [0.55 * s, g - 0.4],
+              [0.3 * s, g + t * 0.5],
+              [0.8 * s, g + t],
             ],
-            10,
-            q => mul(c, 0.6 + 0.45 * q),
+            7,
+            q => mul(c, 0.5 + 0.25 * q),
           );
+          for (let e = 0; e < n; e++) {
+            const a = (e / n) * TAU,
+              b = ((e + 1) / n) * TAU,
+              v = e % 2 ? 1 : 0.86;
+            M.quad(
+              at(a, 0.12),
+              at(b, 0.12),
+              at(b, 0.84),
+              at(a, 0.84),
+              [0.72, 0.72, 1, 1].map(q => mul(c, q * v)),
+              0,
+              0,
+              [0, 1, 0],
+            );
+            M.quad(at(a, 0.84), at(b, 0.84), at(b, 1), at(a, 1), pale, 0, 0, [0, 1, 0]);
+            M.quad(at(a, 1, 0.3), at(b, 1, 0.3), at(b, 0.1, 0.5), at(a, 0.1, 0.5), mul(c, 0.5), 0, 0, [0, -1, 0]);
+            M.quad(at(a, 1), at(b, 1), at(b, 1, 0.3), at(a, 1, 0.3), mul(pale, 0.85), 0, 0, [
+              Math.cos(a),
+              0.2,
+              Math.sin(a),
+            ]);
+          }
+        }
+      } else if (kind < 0.86) {
+        // a fan: one stem, and it parts and parts again, all in one plane across the stream, and sways a little
+        const t = r() * Math.PI,
+          [u, v] = [Math.cos(t), Math.sin(t)],
+          H1 = s * 5.2,
+          twig = (a, h, way, l, w, d) => {
+            const b = a + Math.sin(way) * l,
+              e = h + Math.cos(way) * l,
+              p = (k, y, o) => [x + u * (k + o), g - 0.3 + y, z + v * (k + o)],
+              n = [Math.abs(v) * 0.5, 0.6, Math.abs(u) * 0.5],
+              k0 = mul(c, 0.6 + 0.5 * (h / H1)),
+              k1 = d > 2 ? pale : mul(c, 0.6 + 0.5 * (e / H1)),
+              s0 = 0.1 + h * 0.07,
+              s1 = 0.1 + e * 0.07;
+            const P = [p(a, h, -w), p(a, h, w), p(b, e, w * 0.7), p(b, e, -w * 0.7)];
+            M.quad(...P, [k0, k0, k1, k1], 2, [s0, s0, s1, s1], n);
+            M.quad(
+              P[1],
+              P[0],
+              P[3],
+              P[2],
+              [k0, k0, k1, k1].map(q => mul(q, 0.8)),
+              2,
+              [s0, s0, s1, s1],
+              n,
+            );
+            if (d > 3) return;
+            for (const q of d ? [-1, 1] : [-1, 0, 1])
+              twig(b, e, way * 0.82 + q * (0.5 + r() * 0.14), l * (0.72 + r() * 0.1), w * 0.74, d + 1);
+          };
+        twig(0, 0, 0, H1 * 0.26, 0.24 * s, 0);
+      }
+      // tubes: a sponge, and one can see that they are hollow
+      else
+        for (let k = 0; k < 6; k++) {
+          const w = k * 1.05 + r() * 0.5,
+            d = k ? s * (0.7 + r() * 0.5) : 0,
+            h = s * (1.8 + r() * 3.2),
+            b = s * (0.42 + r() * 0.2);
+          M.lathe(
+            x + Math.cos(w) * d,
+            z + Math.sin(w) * d,
+            [
+              [b * 0.8, g - 0.4],
+              [b, g + h * 0.5],
+              [b * 1.16, g + h],
+              [b * 0.86, g + h + 0.08],
+            ],
+            9,
+            q => (q > 0.9 ? pale : mul(c, 0.6 + 0.45 * q)),
+            { lean: [Math.cos(w) * 0.1, Math.sin(w) * 0.1] },
+          );
+          M.lathe(x + Math.cos(w) * d + Math.cos(w) * 0.1 * h, z + Math.sin(w) * d + Math.sin(w) * 0.1 * h, [[b * 0.84, g + h + 0.06], [0.05, g + h + 0.1]], 9, mul(c, 0.25)); // prettier-ignore
+        }
     };
     const put = (n, f) => {
       for (let k = 0; k < n; k++) {
@@ -227,12 +317,42 @@ const SWIM = (() => {
         const t = way + k * 2.2 + r() * 0.6,
           l = (5 + r() * 3.6) * (1.1 - 0.5 * q),
           [w, v] = [Math.sin(t), Math.cos(t)],
-          m = [a[0] + w * l * 0.48, a[1] + 1.6 + l * 0.12, a[2] + v * l * 0.48],
-          h = [a[0] + w * l, a[1] + 0.4, a[2] + v * l],
-          p = 0.42 + l * 0.085,
-          tip = mix(e, hx(0xf0e478), 0.45);
-        M.tri(a, [m[0] + v * p, m[1], m[2] - w * p], [m[0] - v * p, m[1] - 0.2, m[2] + w * p], [e, tip, tip], 2, s(q), [0, 0.8, 0.6]); // prettier-ignore
-        M.tri([m[0] + v * p, m[1], m[2] - w * p], h, [m[0] - v * p, m[1] - 0.2, m[2] + w * p], [tip, mul(tip, 1.1), tip], 2, [s(q), s(q) + 0.2, s(q)], [0, 0.8, 0.6]); // prettier-ignore
+          tip = mix(e, hx(0xf0e478), 0.45),
+          // (a strap: out of a bladder of air at the stalk, up, over and down, its edges in waves)
+          R = [
+            [0.1, 0.1],
+            [0.34, 1],
+            [0.68, 0.84],
+            [1, 0],
+          ].map(([f, wide], n) => {
+            const p = (0.4 + l * 0.075) * wide,
+              o = Math.sin(n * 2.1 + k) * 0.22 * l * 0.2,
+              m = [a[0] + w * l * f + v * o, a[1] + l * (0.95 * f - 1.05 * f * f) + 0.3, a[2] + v * l * f - w * o],
+              up = 0.16 * (n % 2 ? 1 : -1) * wide;
+            return [
+              [m[0] + v * p, m[1] + up, m[2] - w * p],
+              [m[0] - v * p, m[1] - up, m[2] + w * p],
+            ];
+          });
+        for (let n = 0; n < 3; n++) {
+          const c0 = mix(e, tip, n / 3),
+            c1 = mix(e, tip, (n + 1) / 3),
+            d = s(q) + n * 0.12;
+          if (n < 2)
+            M.quad(
+              R[n][0],
+              R[n + 1][0],
+              R[n + 1][1],
+              R[n][1],
+              [c0, c1, c1, c0],
+              2,
+              [d, d + 0.12, d + 0.12, d],
+              [0, 0.8, 0.6],
+            );
+          else M.tri(R[n][0], R[n + 1][0], R[n][1], [c0, mul(c1, 1.1), c0], 2, [d, d + 0.12, d], [0, 0.8, 0.6]);
+        }
+        if (k % 2 && !HANDS.phone)
+          M.ball(a[0] + w * 0.38, a[1] + 0.1, a[2] + v * 0.38, 0.24, 0.3, 0.24, tip, { seg: 6, rows: 4 });
       }
     };
     const wood = sm(0.5, 0.72, 0.5 + 0.5 * Math.sin(x0 * 0.0137 + 1.7) * Math.cos(z0 * 0.0161 + 0.6) + 0.22 * (hash(a, b, 9) - 0.5)); // prettier-ignore
@@ -954,19 +1074,34 @@ const SWIM = (() => {
       c = [on.x, on.y + m.size * 0.12, on.z],
       tall = Math.max(1, Math.min(1.6, (1.25 / (A.cv.width / A.cv.height || 1)) ** 0.62)),
       far = (SPEED.high * 1.7 + 15) * A.st.zoom * tall; // (as far for everybody)
-    let e = null;
-    for (let d = far; d > 9; d -= 3) {
-      const p = clamp(A.st.pitch, -0.5, 1.1),
-        q = [
+    // from behind me, as far off as there is water, over whatever rises in between, and nearer where it can't get over that
+    const p = clamp(A.st.pitch, -0.5, 1.1),
+      place = (d, more) => {
+        const q = [
           c[0] + Math.sin(A.st.yaw) * Math.cos(p) * d,
-          c[1] + Math.sin(p) * d,
+          c[1] + Math.sin(p) * d + more,
           c[2] + Math.cos(A.st.yaw) * Math.cos(p) * d,
-        ],
-        b = bed(q[0], q[2]) + 2.6;
-      q[1] = clamp(q[1], Math.min(b, I.SEA - 2.4), I.SEA - 2.4);
-      e = q;
-      if (b < I.SEA - 3) break;
+        ];
+        q[1] = clamp(q[1], Math.min(bed(q[0], q[2]) + 2.6, I.SEA - 2.4), I.SEA - 2.4);
+        return q;
+      },
+      // how much higher it would have to be to see me over the ground
+      hidden = q => Math.max(0, ...[0.3, 0.45, 0.6, 0.75, 0.9].map(t => (bed(c[0] + (q[0] - c[0]) * t, c[2] + (q[2] - c[2]) * t) + 1 + m.size * 0.2 - c[1] - (q[1] - c[1]) * t) / t)); // prettier-ignore
+    // (what is hidden counts against how near it would have to come: never right behind his ears for the sake of his feet)
+    let want = null,
+      least = 1e9;
+    for (let d = far; d > Math.min(far * 0.55, 24); d -= 3) {
+      const more = Math.min(hidden(place(d, 0)), 40),
+        q = place(d, more),
+        bad = hidden(q) + (far - d) * 0.28 + (bed(q[0], q[2]) + 2.6 < I.SEA - 3 ? 0 : 60);
+      if (bad < least) ((least = bad), (want = [d, more]));
     }
+    // (not from one to the other at a stroke)
+    const dt = clamp(T - (on.seenAt || T), 0, 0.1),
+      now = (on.seen = on.seen || want.slice());
+    on.seenAt = T;
+    want.forEach((v, n) => (now[n] += (v - now[n]) * (1 - Math.exp(-dt * 7))));
+    const e = place(...now);
     const w = b3.mix(a.eye, e, k);
     if (w[1] < I.SEA + 2.2) w[1] = k > 0.45 ? Math.min(w[1], I.SEA - 2.2) : Math.max(w[1], I.SEA + 2.2);
     under = w[1] < I.SEA;

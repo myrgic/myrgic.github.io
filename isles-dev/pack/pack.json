@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "5ff0c92"
+  "commit": "d968f72"
  },
  "files": [
   {
@@ -228,13 +228,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-better-map/better-map.webp",
-   "mediaType": "image/webp",
-   "bytes": 18892,
-   "sha256": "569b8d4128ba59cd654d2aa0bfd335b4d5443b4acdc93a45da0a59634f98defc",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
    "mediaType": "image/webp",
    "bytes": 27936,
@@ -267,13 +260,6 @@
    "mediaType": "image/webp",
    "bytes": 52274,
    "sha256": "aecb5ef09ccadd45c34b71cf6a27654aa8bdc93421a77e3e312bbd9469078b51",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-new-buttons-for-controllers/new-buttons-for-controllers.webp",
-   "mediaType": "image/webp",
-   "bytes": 101454,
-   "sha256": "71a920900e19d227fabe3133cb6a2f405d9d0aed3f73cbab77817bc9075c15dc",
    "annotations": {}
   },
   {
@@ -407,6 +393,20 @@
    "mediaType": "image/webp",
    "bytes": 87008,
    "sha256": "7d74f2c4a1dc60ed7717c59baa6aa395dad2ab3bbc334554501ec922ef82f9ec",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-a-reef-to-dive-for/a-reef-to-dive-for-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 67946,
+   "sha256": "e423486a76aa618149d3689aa06d618fba41938abd98c2a21fb19b87a130071e",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-a-reef-to-dive-for/a-reef-to-dive-for.webp",
+   "mediaType": "image/webp",
+   "bytes": 55426,
+   "sha256": "5bc7eb78cfe9e0a5745548abedfec6adc48f2fb750f6de6396cf77fa0b0fccfe",
    "annotations": {}
   },
   {
@@ -2698,8 +2698,8 @@
   {
    "path": "scripts/swim.js",
    "mediaType": "text/javascript",
-   "bytes": 49567,
-   "sha256": "4c01ae023b5618bc9dcde6604ffbaac232d6d125a2acbcfb9088dab001d01895",
+   "bytes": 55882,
+   "sha256": "4aafa5cd817cfbdda255c6b342ace9b4dcb752cb52795ba46ff8e8523cbe8f39",
    "annotations": {
     "order": 264
    }
@@ -3190,8 +3190,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 135952,
-   "sha256": "73a05f6a44e9536fe64a35ae1004394917058d91fb5f190df4a5342884219eea",
+   "bytes": 136324,
+   "sha256": "40cf519735917283eafcd0b3734c25468015e04da959be6580d08c325c9720f9",
    "annotations": {}
   },
   {
