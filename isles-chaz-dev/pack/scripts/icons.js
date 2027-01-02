@@ -15,11 +15,20 @@ const ICONS = (() => {
       for (const k of [...ICON.keys()]) if (k.startsWith(n)) ICON.delete(k);
     },
     icon = (n, px = 64) => {
-      if (MODELS.soon(n)) return EMPTY; // (its shape is still being fetched: not kept, so the next time it is there)
+      if (MODELS.want(n)) return EMPTY + "#" + px + " " + encodeURIComponent(n); // (its shape is still being fetched: not kept, and wherever it is on the page it is put in once it is there)
       const k = n + px;
       let u = ICON.get(k);
       if (!u) ICON.set(k, (u = portrait(n, px)));
       return u;
+    },
+    // (one after another, with room between for whoever is playing)
+    fill = () => {
+      for (const i of document.querySelectorAll('img[src^="' + EMPTY + '#"]')) {
+        const [px, n] = i.src.slice(EMPTY.length + 1).split(/ |%20/);
+        if (MODELS.soon(decodeURIComponent(n))) continue;
+        i.src = icon(decodeURIComponent(n), +px);
+        return void setTimeout(fill, 30);
+      }
     },
     // A small picture of its own on the card, and what is in it, as a canvas. (Never on the canvas of the game: a canvas is wiped when its size is set, and until the next picture of the game came the whole of it was black)
     aside = px => {
@@ -58,7 +67,7 @@ const ICONS = (() => {
     // as: colours of its own {pal, key}, for somebody who is still being made. near: a part of them only, [how high its middle is, how wide], as the model is measured
     portrait = (n, px, turn, as, now, near) => {
       if (globalThis.UNPAINTED === "without icons") return EMPTY; // (tests/unpainted.js: a picture that nobody paints needs no working out either)
-      if (MODELS.soon(n)) return EMPTY;
+      if (MODELS.want(n)) return EMPTY;
       const K = H.api.kindOf(n),
         wd = near ? near[1] : Math.max(K.hi + K.up, (K.fr - K.bk) * 1.02, K.wd * 2),
         fish = /^f_/.test(n) && !/boot|bottle|moon/.test(n),
@@ -96,6 +105,7 @@ const ICONS = (() => {
       return clear(into.read(), px);
     };
   // (the sky behind it taken away: whatever has the colour of the corners, from the edges in)
+  MODELS.comes(fill);
   const clear = (cv, n = 64) => {
     const c = document.createElement("canvas");
     c.width = c.height = n;

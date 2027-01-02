@@ -84,6 +84,8 @@ const BAG = (() => {
       draw = () => {
         due = 0;
         if (!b.isConnected) return;
+        // (still being fetched)
+        if (MODELS.want(n)) return void (due = setTimeout(draw, 300));
         const s = step(),
           id = n + s;
         if (!turned.has(id)) {

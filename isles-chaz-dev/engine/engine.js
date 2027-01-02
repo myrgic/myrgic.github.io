@@ -3959,7 +3959,7 @@ const coloursOf=n=>HD_MONS[n].pal?HD_MONS[n].pal.map(c=>parseInt(c.slice(5,7)+c.
 const kindOf=n=>{let k=COL.get(n);if(k)return k;const P=coloursOf(n),D=HD_MONS[n];if(!P||!D)return null;const mix=(a,b,t)=>{const f=s=>Math.round((a>>s&255)+((b>>s&255)-(a>>s&255))*t);return f(0)|f(8)<<8|f(16)<<16},g=e=>Array.isArray(e)?mix(P[e[0]],P[e[1]],e[2]):P[e],i=g(D.ink[1]);
   let hi=0,wd=0,fr=0,bk=0;for(const q of monModel(n).parts)for(let j=0;j<q.c.length;j++){hi=Math.max(hi,q.p[j*3+1]);wd=Math.max(wd,Math.abs(q.p[j*3]));fr=Math.max(fr,q.p[j*3+2]);bk=Math.min(bk,q.p[j*3+2])}
   const w=D.gait.walk?Object.assign({},WALK,D.gait.walk):null,leg=D.rig.find(r=>r[5]==="leg"),foot=D.rig.find(r=>r[5]==="foot"),step=w=>2*Math.sin(w.stride)*(leg[3]-(foot?foot[3]:0))/w.duty,go=w&&leg?step(w):hi*.85,acts=!!D.gait.acts,far=w&&leg&&D.gait.run?step(Object.assign({},WALK,D.gait.run)):go*1.25; // (how far one stride carries it, in its own units)
-  COL.set(n,k={hi,wd,fr,bk,go,far,acts,flies:!!D.gait.air,legs:!!leg,up:D.gait.up||0,seat:!!D.seat,rate:.95*(D.gait.quick||1),pal:D.mats.map(r=>r.map(g)),ink:[0,8,16].map(s=>(i>>s&255)/255*.7)});if(bootTrace?.active&&++bootModels%10===0)bootTrace.mark("area.models.measured",bootModels);return k};
+  COL.set(n,k={late:!!D.late,hi,wd,fr,bk,go,far,acts,flies:!!D.gait.air,legs:!!leg,up:D.gait.up||0,seat:!!D.seat,rate:.95*(D.gait.quick||1),pal:D.mats.map(r=>r.map(g)),ink:[0,8,16].map(s=>(i>>s&255)/255*.7)});if(bootTrace?.active&&++bootModels%10===0)bootTrace.mark("area.models.measured",bootModels);return k};
 let ids=0;const being=(name,x=0,z=0,size)=>{const k=kindOf(name);if(!k)return null;const s=size||HD_MONS[name].own||TALL[name]||HD_MONS[name].tall||11;return{id:ids++,name,x,z,y:10,yaw:0,want:0,ph:Math.random()*TAU,amp:0,run:0,fly:false,air:0,v:0,vy:0,tr:0,tip:0,roll:0,glide:0,rider:null,up:0,uv:0,crouch:0,live:{},act:"",actK:0,size:s,k:s/k.hi,K:k,r:Math.min(k.wd,6/(s/k.hi),k.flies?5:99)*(s/k.hi)*.8+.4,rest:0}};
 // ---- the area
 bootTrace?.begin("area.first.model");const st={arena:"grass",tod:"day",me:HD_MONS.fox?being("fox",0,16):null,herd:[],props:[],parts:null,land:null,yaw:.5,pitch:.34,zoom:1,free:null,pick:-1,name:"meadow"},D=b3Director();bootTrace?.end("area.first.model");
@@ -4078,7 +4078,8 @@ const bodied=(b,m)=>{const me=st.me,o=b.body||(b.body={}),far=b!==me&&Math.hypot
   const dt=T-(o.t===undefined?T:o.t);o.t=T;if(dt>.25||dt<0){o.name=null;o.rel=null}const q=b.touch||{},up=!!(b.up||b.deck),act=b.act&&b.actK>.02,y=up||act&&!PLANT.test(b.act)&&!m.pose.stand||b.astride?null:ground(b.x,b.z,b.y),flat=y===null||Math.abs(y-b.y)>.5;
   b3Body(o,b.name,m.pose,m.M,dt>.25||dt<0?0:dt,{ph:act?undefined:b.ph/TAU,hands:q.hands,look:q.look,kick:q.kick,plant:act&&(m.pose.stand?m.pose.stand.k:PLANT.test(b.act)?Math.min(1,b.actK*1.6):0),lock:!flat&&(!act||PLANT.test(b.act)||!!m.pose.stand),free:!!b.deck,swims:!!q.swims,arms:!!act&&!q.swims,ground:flat?null:(x,z)=>{const h=ground(x,z,b.y);return h<-90?b.y:h},floor:b.y});if(q.kick)q.kick=null;const a=b.up>.4&&!b.deck&&!act&&!b.astride?1:0;o.air=(o.air||0)+(a-(o.air||0))*(1-Math.exp(-(dt>.25||dt<0?1:dt)*(a?16:22)));if(o.air>.02)b3Air(o,b.name,m.pose.L,b.uv||0,o.air,b.run)};
 const bodyOf=b=>{const m=body0(b);bodied(b,m);const H=b.touch&&b.touch.hands;alive(b.live,b.name,m.pose,m.M,{grip:H?Math.max(...Object.values(H).map(h=>h.k)):0,floor:b.air>.1||b.up||b.deck?undefined:b.y,air:b.K.flies?b.air:HD_MONS[b.name].gait.plan==="flyer"?1:0,press:b.crouch>0?Math.sin(Math.min(1,b.crouch/.11)*Math.PI):0});return m};
-const body0=b=>({who:b.id,soul:b.size<27?1:0,whole:b.size<27||b===st.me||b.air>.1,name:b.name,pose:monPose(b.name,{body:1,ph:b.ph%TAU,amp:b.amp,run:b.run,t:T*60,id:b.id,yaw:0,fine:1,wake:b.amp,air:b.air,glide:b.glide,act:b.act,actK:b.actK,ride:b.astride?1:0,sway:b.astride||null,ways:b.ways}),M:placeOf(b),pal:b.K.pal,palKey:b.name+(b.K===COL.get(b.name)?"":"*"),flash:[1,1,1,0],ink:b.K.ink,tint:null,shut:false});
+const whole=b=>{if(b.K.late&&HD_MONS[b.name]&&!HD_MONS[b.name].late)b.K=kindOf(b.name);return b}; // (measured while their shape was still being fetched, area/pack.js: which colours are whose goes by the shape, so they may have others now)
+const body0=b=>whole(b)&&({who:b.id,soul:b.size<27?1:0,whole:b.size<27||b===st.me||b.air>.1,name:b.name,pose:monPose(b.name,{body:1,ph:b.ph%TAU,amp:b.amp,run:b.run,t:T*60,id:b.id,yaw:0,fine:1,wake:b.amp,air:b.air,glide:b.glide,act:b.act,actK:b.actK,ride:b.astride?1:0,sway:b.astride||null,ways:b.ways}),M:placeOf(b),pal:b.K.pal,palKey:b.name+(b.K===COL.get(b.name)?"":"*"),flash:[1,1,1,0],ink:b.K.ink,tint:null,shut:false});
 const riderOf=(b,m)=>{const r=rider0(b,m);alive(b.rider.live||(b.rider.live={}),r.name,r.pose,r.M,{air:1});return r};
 const rider0=(b,m)=>{const q=b.rider,K=q.K,k=q.size/K.hi;return{soul:1,whole:true,who:b.id+"r",name:q.name,pose:monPose(q.name,{ph:0,amp:0,run:0,ride:1,sway:[b.air?clamp(b.vy*.012,-.25,.3)+.1*(b.v>40?1:0):0,clamp(b.roll*1.1,-.5,.5)],t:T*60,id:b.id+3,yaw:0,fine:1}),M:b3Ride(m,q.name,k),pal:K.pal,palKey:q.name,flash:[1,1,1,0],ink:K.ink,tint:null,shut:false}};
 // the camera: src/b3drig.js, told here whom it follows. People are all followed from as far off, however tall they are
@@ -4342,7 +4343,13 @@ bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof
   if (L && Z) for (const k in Z) if (delete L[k].late) Object.assign(L[k], Z[k]);
 };ENGINE.rest=async (files, url) => {
   ENGINE.due = files.length;
-  for (const f of files)
+  const left = [...files],
+    wanted = f => {
+      const L = globalThis[f.annotations.later];
+      return [...(ENGINE.wants || [])].some(n => Object.hasOwn(L, n) && L[n].late);
+    };
+  while (left.length) {
+    const [f] = left.splice(Math.max(0, left.findIndex(wanted)), 1);
     for (let go = 1; ; go++) {
       const stop = new AbortController();
       // (let go of when nothing has come for a while, and not when it takes long)
@@ -4371,6 +4378,7 @@ bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof
         clearTimeout(quiet);
       }
     }
+  }
 };ENGINE.run=async (at, on = () => {}, own = false) => {
   const above = !own && navigator.serviceWorker && navigator.serviceWorker.controller;
   if (
@@ -4455,7 +4463,7 @@ bootTrace?.end("area.game.start");bootTrace?.begin("area.input.start");if(typeof
       throw new Error(P.name + " " + P.version + " is for engine " + P.engine + ", and this is " + ENGINE.version);
     const url = f => at + f.path + "?" + f.sha256.slice(0, 12),
       data = P.files.filter(f => f.mediaType === "application/json" && !f.annotations.later),
-      later = P.files.filter(f => f.annotations.later),
+      later = P.files.filter(f => f.annotations.later).sort((a, b) => a.annotations.order - b.annotations.order),
       scripts = P.files
         .filter(f => f.mediaType === "text/javascript")
         .sort((a, b) => a.annotations.order - b.annotations.order),

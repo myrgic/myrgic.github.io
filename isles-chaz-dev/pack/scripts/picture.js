@@ -286,7 +286,7 @@ const PICTURE = (() => {
   // all of it into the picture
   const pour = (s, out) => {
     // (and who has no shape yet, just after the game has begun, is there and not seen)
-    s.mons = s.mons.filter(m => !MODELS.soon(m.name));
+    s.mons = s.mons.filter(m => !MODELS.want(m.name));
     // (what a friend's visit left behind goes once nobody is that any more)
     MODELS.seen(
       s.mons,
