@@ -3195,9 +3195,15 @@ function b3Rig() {
     // out of whatever stands there: now, and where it will be in a moment
     // (a cliff that rises well over the place is no hill to look across: it stays in front of that)
     const rock = e => q.ground(e[0], e[2]) > e[1] + 9;
+    // (and what rises close behind him, higher than it can climb to look over, it stays in front of as well: a rim of snow, the edge of a pit)
+    const hidden = e => {
+      for (const t of [0.22, 0.36, 0.5, 0.66, 0.83, 1])
+        if ((q.ground(to[0] + (e[0] - to[0]) * t, to[2] + (e[2] - to[2]) * t) + 2.2 - (to[1] + (e[1] - to[1]) * t)) / t > 37) return true;
+      return false;
+    };
     const room = (u, w) => {
       let d = S.far[0];
-      while (d > 14 && (q.inside(at(d, u, w)) || rock(at(d, u, w)))) d -= 1.5;
+      while (d > 14 && (q.inside(at(d, u, w)) || rock(at(d, u, w)) || (d > 22 && hidden(at(d, u, w))))) d -= 1.5;
       return d / S.far[0];
     };
     let free = room(0, 0);
@@ -3217,7 +3223,7 @@ function b3Rig() {
       up = Math.max(up, (g - (to[1] + (eye[1] - to[1]) * t)) / t);
     }
     if (q.snap || jumped) S.lift = [up, 0];
-    up = Math.min(up, 26);
+    up = Math.min(up, 38);
     damp(S.lift, up, up > S.lift[0] ? 9 : 2.4, dt);
     eye[1] += S.lift[0];
     // (pushed up by the ground under it at once, or it would be in it; let down again gently, or it would drop with every edge it passes)
