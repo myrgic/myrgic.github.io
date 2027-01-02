@@ -266,6 +266,8 @@ const BALLOON = (() => {
     }
     const q = X ? null : lies();
     if (!X && !q) return;
+    // (it hangs beside the van, and whoever sat in there looked at cloth: nobody in a room sees it from so near)
+    if (!X && INDOORS.inside && Math.hypot(q.x - A.st.me.x, q.z - A.st.me.z) < 130) return;
     const M = X ? X.M || A.b3.trs(X.p, X.yaw, 1) : A.b3.trs([q.x, q.y, q.z], 0.4, 1, 0.012 * Math.sin(T * 0.8), 0.01 * Math.sin(T * 0.6)); // prettier-ignore
     s.world = s.world.slice();
     s.world.push({ m: mesh(), M });
