@@ -438,7 +438,7 @@ const ISLES = (() => {
     if (AWAY.on) PLAYS.leave();
     if (STUDIO.drive()) return true;
     if (COUNTER.drive(dx, dz, dt)) return true;
-    if (BOATS.drive(dx)) return true;
+    if (BOATS.drive()) return true;
     if (LOST.showing) return true;
     if (PLAYS.drive(dx, dz, dt)) return true;
     if (LOCO.holds) return (A.go(m, 0, 0, false, dt), true);

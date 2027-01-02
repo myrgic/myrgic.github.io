@@ -252,7 +252,11 @@ const FISHING = (() => {
   const fishing = () => {
     const m = A.st.me;
     if (g.line) {
-      if (!ROD.pull(g.line)) return stow();
+      const may = ROD.may(g.line, H.T),
+        pulled = ROD.pull(g.line);
+      // (each press counts, also those that do nothing: it is whoever has stopped pressing that may put it away)
+      g.line.pressed = H.T;
+      if (!pulled) return may ? stow() : undefined;
       if (g.line.phase === "tussle") {
         ripple([g.line.at[0], SEA, g.line.at[1]]);
         if (navigator.vibrate) navigator.vibrate(18);

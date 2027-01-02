@@ -78,6 +78,28 @@ const COUNTER = (() => {
       return { x: x + Math.sin(w) * r, z: z + Math.cos(w) * r, yaw: w + Math.PI };
     });
   const el = (t, c, ...k) => H.el(t, c, ...k);
+  // A stick or a cross that is pushed and held: once, after a moment again, and then quicker and quicker. u: to the right, v: up. "left", "right", "up", "down", or "" while there is nothing to do
+  const pusher = () => {
+    let way = "",
+      next = 0,
+      n = 0;
+    return (u, v, t) => {
+      const big = Math.max(Math.abs(u), Math.abs(v)),
+        to = big < (way ? 0.3 : 0.45) ? "" : Math.abs(u) >= Math.abs(v) ? (u > 0 ? "right" : "left") : v > 0 ? "up" : "down"; // prettier-ignore
+      if (to !== way) ((way = to), (n = 0), (next = t));
+      if (!way || t < next) return "";
+      next = t + (n ? Math.max(0.09, 0.2 - n * 0.02) : 0.36);
+      n++;
+      return way;
+    };
+  };
+  const push = pusher();
+  // what a hand did, [to the right, up], of a way in the world that was made of it (`move` in area.js)
+  const pushed = (dx, dz) => {
+    const s = Math.sin(A.st.yaw),
+      c = Math.cos(A.st.yaw);
+    return [dx * c - dz * s, -dx * s - dz * c];
+  };
   const button = (word, f, cls = "") => {
     const b = el("button", cls, word);
     b.type = "button";
@@ -99,7 +121,7 @@ const COUNTER = (() => {
       const L = X.L.length ? [["Let me see what you've got", () => go(0), "go"]] : [];
       X.keys = [...L, ...shop.asks().map(([w, f]) => [w, () => (f(), X && ((X.said = ""), fresh(true)))]), ["Goodbye", close]]; // prettier-ignore
     } else if (q.own) {
-      text = "That one's yours already.";
+      text = X.said || "That one's yours already.";
       X.keys = [["On to the next", () => step(1), "go"]];
     } else if (X.ask) {
       text = X.said || q.name + ", for " + q.price + ". You're sure?";
@@ -108,9 +130,16 @@ const COUNTER = (() => {
       text = X.said || q.about || ABOUT[q.id] || "I couldn't tell you what it is. I could tell you what it costs.";
       X.keys = [["I'll have it", ask, "go"]];
     }
+    if (q && !X.ask) X.keys.push(["Back", () => go(-1), "dim"]);
+    X.at = clamp(X.at || 0, 0, X.keys.length - 1);
     UI.type(say, text, 42);
-    for (const [w, f, c] of X.keys) row.append(button(w, f, c));
-    if (q && !X.ask) row.append(button("Back", () => go(-1), "dim"));
+    X.keys.forEach(([w, f, c], k) => {
+      const e = button(w, f, c);
+      // (what the button for going back does as well: the last of them, where there is another)
+      if (k && k === X.keys.length - 1) e.dataset.pad = "b";
+      e.onfocus = () => choose(k);
+      row.append(e);
+    });
     if (q && !q.own) head.append(el("i", q.can() ? "" : "no", q.price));
     const arrows =
       X.L.length && !X.ask ? [button("‹", () => step(-1), "arrow l"), button("›", () => step(1), "arrow r")] : [];
@@ -118,6 +147,20 @@ const COUNTER = (() => {
     card.replaceChildren(head, ...arrows, say, row);
     if (q) card.append(el("span", "dots", ...X.L.map((_, k) => el("i", k === X.i ? "on" : X.L[k].own ? "own" : ""))));
     card.hidden = false;
+    mark();
+  };
+  // which of the answers is the one that A, E and Enter give: up and down go from one to the next
+  const mark = () => [...$("counter").querySelectorAll(".row button")].forEach((e, k) => e.classList.toggle("at", k === X.at)); // prettier-ignore
+  const choose = k => {
+    if (!X || k === X.at) return;
+    X.at = k;
+    mark();
+  };
+  const answer = d => {
+    const n = X.keys.length;
+    if (n < 2) return;
+    choose((X.at + d + n) % n);
+    SOUND.ui("over");
   };
   const fresh = keep => {
     if (!X) return;
@@ -128,6 +171,7 @@ const COUNTER = (() => {
   };
   const go = i => {
     X.i = i;
+    X.at = 0;
     X.ask = false;
     X.said = "";
     X.turned = T;
@@ -140,8 +184,26 @@ const COUNTER = (() => {
     const n = X.L.length + 1;
     go(((X.i + 1 + d + n) % n) - 1);
   };
+  // five at once, and no further than the ends of the shelf
+  const leap = d => {
+    if (!X || X.ask || !X.L.length) return;
+    const to = clamp(X.i + d * 5, d < 0 && X.i <= 0 ? -1 : 0, X.L.length - 1);
+    if (to !== X.i) go(to);
+  };
+  // along the shelf to the sides, and up and down among the answers. Asked whether one is sure there is nowhere else to go: then it is from yes to no
+  const turn = to => {
+    const d = to === "right" || to === "down" ? 1 : -1;
+    if (X.ask || to === "up" || to === "down") answer(d);
+    else step(d);
+  };
+  const back = () => {
+    if (X.ask) ((X.ask = false), (X.at = 0), fresh());
+    else if (X.i >= 0) go(-1);
+    else close();
+  };
   const ask = () => {
     const q = X.L[X.i];
+    X.at = 0;
     X.ask = true;
     X.said = q.can() ? "" : q.short;
     SOUND.pop();
@@ -157,7 +219,9 @@ const COUNTER = (() => {
     A.strike(s.who, "cheer");
     X.sold = T;
     X.L = s.goods();
-    X.i = -1;
+    // (one stays where one is, for the next thing one wants lies beside it)
+    X.i = Math.min(X.i, X.L.length - 1);
+    X.at = 0;
     show();
   };
   const open = shop => {
@@ -205,12 +269,10 @@ const COUNTER = (() => {
       if (l > 1.2) [m.x, m.z] = at;
     }
     // (from left to right as it is seen, one for each push)
-    const side = X.eye ? dx * Math.cos(X.way) - dz * Math.sin(X.way) : 0;
-    if (Math.abs(side) < 0.35) X.pushed = 0;
-    else if (X.t > 0.3 && (!X.pushed || T - X.pushed > 0.55)) {
-      X.pushed = T;
-      step(side > 0 ? 1 : -1);
-    }
+    // (dx and dz are as the camera looked that goes with one on foot, and not as the one here does: back to what the hand did, or left was wherever one had happened to come from)
+    const [side, up] = pushed(dx, dz),
+      to = X.t > 0.3 ? push(side, up, T) : "";
+    if (to) turn(to);
     return true;
   };
   const eye = () => {
@@ -274,14 +336,16 @@ const COUNTER = (() => {
     return [e * (0.9 + 0.18 * Math.sin(T * 2.4)), e * (T - X.turned) * 0.9, 1 + 0.08 * e];
   };
   const keys = e => {
-    if (!X || e.repeat) return;
-    const k = e.code;
-    if (/^(ArrowLeft|KeyA|ArrowRight|KeyD)$/.test(k)) return; // (those are the stick: drive)
-    if (/^(KeyE|Enter|Space|NumpadEnter)$/.test(k)) X.keys[0][1]();
+    // (not the very press that opened it: a controller's come to everybody at once)
+    if (!X || !X.t) return;
+    const k = e.code,
+      to = /^Arrow/.test(k) ? k.slice(5).toLowerCase() : { KeyA: "left", KeyD: "right", KeyW: "up", KeyS: "down" }[k];
+    if (to) turn(to);
+    else if (e.repeat) return;
+    else if (/^(KeyE|Enter|Space|NumpadEnter)$/.test(k)) X.keys[X.at][1]();
+    else if (/^Page(Up|Down)$/.test(k)) leap(k === "PageUp" ? -1 : 1);
     else if (/^(KeyF|KeyR|Escape|KeyQ|Backspace)$/.test(k)) {
-      if (X.ask) ((X.ask = false), fresh());
-      else if (X.i >= 0) go(-1);
-      else close();
+      back();
     } else return;
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -322,6 +386,18 @@ const COUNTER = (() => {
     scene,
     lift,
     ABOUT,
+    pusher,
+    pushed,
+    // a button of a controller, by its place: true if it meant something here
+    pad: k => {
+      if (k === "l" || k === "r") leap(k === "l" ? -1 : 1);
+      else if (/^(left|right|up|down)$/.test(k)) turn(k);
+      else if (k === "a") X.keys[X.at][1]();
+      else if (k === "b") back();
+      else if (k === "plus") close();
+      else return false;
+      return true;
+    },
     get on() {
       return !!X;
     },

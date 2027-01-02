@@ -329,7 +329,11 @@ const OFFERS = (() => {
           ? ["Pull!", fishing, "bite"]
           : g.line.phase === "tussle"
             ? ["Reel in!", fishing, "bite"]
-            : ["Stop fishing", fishing];
+            : ROD.may(g.line, H.T)
+              ? ["Stop fishing", fishing]
+              : null;
+    // (nor does a press that was meant for the fish begin to talk to somebody)
+    if (g.line && /^(tussle|reel|show)$/.test(g.line.phase) && !ROD.may(g.line, H.T)) o.act = o.deck = null;
     // (the next thing of the first evening, for whoever has no finger or mouse to press the card with)
     const eve = !g.line && !(c && c.act) && EVENING.act();
     if (eve) {

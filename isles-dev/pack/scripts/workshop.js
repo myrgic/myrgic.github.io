@@ -722,6 +722,8 @@ const WORKSHOP = (() => {
       }
     },
     eye: () => {
+      // (from one side only, and the stick is read from there)
+      A.st.yaw = 0;
       const m = A.st.me,
         tall = innerWidth < innerHeight,
         k = tall ? 1.24 : 1,

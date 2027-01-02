@@ -590,10 +590,12 @@ const LOCALS = (() => {
       go: (k, b) => {
         const m = A.st.me;
         let best = null;
-        for (let n = 0; n < 24 && !best; n++) {
-          const a = b.home + n * 0.27 * (n % 2 ? 1 : -1),
-            x = b.x + Math.sin(a) * 52,
-            z = b.z + Math.cos(a) * 52;
+        // (as far off as there is open ground, so that she looks round a few times on the way)
+        for (let n = 0; n < 72 && !best; n++) {
+          const a = b.home + (n % 24) * 0.27 * (n % 2 ? 1 : -1),
+            far = [84, 68, 52][(n / 24) | 0],
+            x = b.x + Math.sin(a) * far,
+            z = b.z + Math.cos(a) * far;
           if ([0.3, 0.5, 0.75, 1].every(u => free1(b.x + (x - b.x) * u, b.z + (z - b.z) * u))) best = [x, z];
         }
         if (!best) best = [m.x, m.z];
@@ -602,7 +604,10 @@ const LOCALS = (() => {
         A.st.yaw = m.yaw + Math.PI;
         A.settleIn(m);
         X = { who: k, b, kind: "statues", t: 0, look: 0, next: 1.6, from: best, back: Math.atan2(b.x - m.x, b.z - m.z), hits: 0 }; // prettier-ignore
-        H.toast("Come and touch her while she looks away. When she turns round, don't move.", "Yuki");
+        H.toast(
+          "Come and touch her while she looks away. Walk, for she hears you run. When she turns round, don't move.",
+          "Yuki",
+        );
       },
     },
     forge: {
@@ -911,6 +916,11 @@ const LOCALS = (() => {
         X.left = left;
       }
     } else if (X.kind === "statues") {
+      // (she hears whoever runs, and turns round at once: one was with her in a second, before she had looked at all)
+      const pace = X.at ? Math.hypot(m.x - X.at[0], m.z - X.at[1]) / Math.max(dt, 0.001) : 0;
+      X.at = [m.x, m.z];
+      X.loud = Math.max(0, Math.min(1, (X.loud || 0) + (pace > 27 && pace < 90 ? dt * 4 : -dt * 2)));
+      if (!X.look && X.loud > 0.8) X.next = Math.min(X.next, 0.12);
       if ((X.next -= dt) < 0) {
         X.look = X.look ? 0 : 1;
         X.next = X.look ? rnd(1.1, 2) : rnd(1.1, 2.9);

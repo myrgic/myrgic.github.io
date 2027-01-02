@@ -797,7 +797,7 @@ const BOATS = (() => {
       row = H.el(
         "div",
         "row",
-        ...(L.length > 1 ? [b("Another boat", () => dress(L[(L.indexOf(X.o.kind) + 1) % L.length]), "dim")] : []),
+        ...(L.length > 1 ? [b("Another boat", another, "dim")] : []),
         own
           ? b("Fitted", done, "is")
           : shut
@@ -805,6 +805,9 @@ const BOATS = (() => {
             : b(q[2] + " shells", buy, poor ? "no" : "go"),
         b("Done", done, own ? "go" : ""),
       );
+    // (which button of a controller does the same)
+    for (const e of row.children)
+      e.dataset.pad = e.textContent === "Done" ? "b" : e.textContent === "Another boat" ? "n" : "a";
     c.replaceChildren(
       nameplate(),
       tabs,
@@ -854,10 +857,28 @@ const BOATS = (() => {
     X.to = X.to ? b3.mix(X.to, look, k) : look;
     return { eye: X.eye.slice(), to: X.to.slice(), fov, focus: r };
   };
-  const drive = dx => {
+  // (the stick and the cross come as arrows: padSteps in keys.js. Turning the camera goes round her)
+  const drive = () => {
     if (!X) return false;
-    if (Math.abs(dx) < 0.4) X.pushed = 0;
     A.st.me.v = 0;
+    const { yaw, pitch } = A.st;
+    if (X.yaw !== undefined && document.body.classList.contains("padded")) {
+      X.az += A.turn(X.yaw - yaw);
+      X.el = clamp(X.el + pitch - X.pitch, -0.6, 1.1);
+    }
+    [X.yaw, X.pitch] = [yaw, pitch];
+    return true;
+  };
+  const another = () => {
+    const L = H.fleet().map(o => o.kind);
+    if (L.length > 1) dress(L[(L.indexOf(X.o.kind) + 1) % L.length]);
+  };
+  // a button of a controller, by its place: true if it meant something here
+  const pad = k => {
+    if (k === "l" || k === "r") slotTo(X.slot + (k === "r" ? 1 : -1));
+    else if (k === "b" || k === "plus") done();
+    else if (k === "n") another();
+    else return false;
     return true;
   };
   const tick = dt => {
@@ -929,7 +950,7 @@ const BOATS = (() => {
     const k = e.code;
     if (/^(ArrowLeft|KeyA)$/.test(k)) choose(X.i - 1);
     else if (/^(ArrowRight|KeyD)$/.test(k)) choose(X.i + 1);
-    else if (/^(ArrowUp|KeyW)$/.test(k)) slotTo(X.slot - 1);
+    else if (/^(ArrowUp|KeyW)$/.test(k) || (k === "Tab" && e.shiftKey)) slotTo(X.slot - 1);
     else if (/^(ArrowDown|KeyS|Tab)$/.test(k)) slotTo(X.slot + 1);
     else if (e.repeat) return;
     else if (/^(KeyE|Enter|Space|NumpadEnter)$/.test(k)) owns(X.S[X.slot], X.S[X.slot].L[X.i]) ? done() : buy();
@@ -970,7 +991,7 @@ const BOATS = (() => {
   };
   return {
     HOW,
-    start, pier, pierAt, inTheWay, hues, called, trim, fire, guns, heard, paint, gear, glow, code, read, clean, has, shop, dress, done, eye, drive, tick, scene, goods, choose, slotTo, buy,
+    start, pad, pier, pierAt, inTheWay, hues, called, trim, fire, guns, heard, paint, gear, glow, code, read, clean, has, shop, dress, done, eye, drive, tick, scene, goods, choose, slotTo, buy,
     FLEET, SLOTS, FIT, SOLID, WHO, STAGE, WALK, BERTH, DOCK,
     get on() {
       return !!X;

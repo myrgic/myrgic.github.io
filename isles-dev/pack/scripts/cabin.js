@@ -307,6 +307,8 @@ const CABIN = (() => {
     tick: (dt, moved) => {
       T += dt;
       const m = A.st.me;
+      // (one looks in from one side only, and that is where the stick is read from, whatever has been done to the camera)
+      A.st.yaw = 0;
       // (her walls are only drawn, and one went out through them, and out of the picture)
       m.x = Math.max(4 - W / 2, Math.min(W / 2 - 4, m.x));
       m.z = Math.max(3 - D / 2, Math.min(D / 2 - 4, m.z));

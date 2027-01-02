@@ -142,8 +142,10 @@ const GLASS = (() => {
     // the stick points it as well, slowly
     pan: (dx, dz, dt) => {
       if (!X) return;
-      X.yaw -= dx * dt * X.fov * 1.6;
-      X.tip = clamp(X.tip + dz * dt * X.fov * 1.4, -1.15, 0.5);
+      // (to the right as it is seen: dx and dz are ways in the world, and only looking south were they the same)
+      const [u, v] = COUNTER.pushed(dx, dz);
+      X.yaw -= u * dt * X.fov * 1.6;
+      X.tip = clamp(X.tip - v * dt * X.fov * 1.4, -1.15, 0.5);
       X.still = 0;
     },
     tick: dt => {

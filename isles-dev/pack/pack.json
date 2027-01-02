@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "5d7034e"
+  "commit": "6054d6a"
  },
  "files": [
   {
@@ -598,8 +598,8 @@
   {
    "path": "scripts/boats.js",
    "mediaType": "text/javascript",
-   "bytes": 41402,
-   "sha256": "a46da8f4719689abfae3c1e30b0f70a08669008620432c575f2b1c2cd9622874",
+   "bytes": 42323,
+   "sha256": "86b710a57cb71aebd044b97365d2d4ee9da672dc4591483ac4a0ce641041d8c6",
    "annotations": {
     "order": 202
    }
@@ -661,8 +661,8 @@
   {
    "path": "scripts/cabin.js",
    "mediaType": "text/javascript",
-   "bytes": 16862,
-   "sha256": "2dba2da565838bc5a6c930633e3011795f6d1e8a12e89762245001d228d0524e",
+   "bytes": 17005,
+   "sha256": "126c341b1a50398a8ec40e2831bebefe7c6879a8c570e367518daeb483ec328b",
    "annotations": {
     "order": 217
    }
@@ -859,8 +859,8 @@
   {
    "path": "scripts/counter.js",
    "mediaType": "text/javascript",
-   "bytes": 15207,
-   "sha256": "dd1025d671c73fe932ac90e53056b566ec385a4ee100fa5415ced6bdca5f5579",
+   "bytes": 18379,
+   "sha256": "588b4f015ffe8bd11298a3b13b7636e18188637f242f86b2e785668b48ad5ee9",
    "annotations": {
     "order": 242
    }
@@ -1156,8 +1156,8 @@
   {
    "path": "scripts/fishing.js",
    "mediaType": "text/javascript",
-   "bytes": 16587,
-   "sha256": "f088c103c169b158b35587a6418d2175d3672847912407a7cea637707e2a3b04",
+   "bytes": 16812,
+   "sha256": "d0f43b21201172e4edbd2649a5350d76df1f19354f79e140838cb5634ceffbdf",
    "annotations": {
     "order": 327
    }
@@ -1471,8 +1471,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 55176,
-   "sha256": "f2dfd2aeeabce137ae6e17223f498ad5019606400cc251f33c97010f396a6c88",
+   "bytes": 55174,
+   "sha256": "67f76b9e951f2849ae0b4fb00cdcac0cbccaad86176a3e45beb1fe16f2483521",
    "annotations": {
     "order": 338
    }
@@ -1498,8 +1498,8 @@
   {
    "path": "scripts/keys.js",
    "mediaType": "text/javascript",
-   "bytes": 18689,
-   "sha256": "032a1ca953f47ac91de4ddbee77c05d0aa5212a73d6ba018db0311cd6f5fc6b4",
+   "bytes": 18790,
+   "sha256": "bbe806bec39a6b313ca016c13c518159ad625d049b907939cc01a52132f40b16",
    "annotations": {
     "order": 312
    }
@@ -1606,8 +1606,8 @@
   {
    "path": "scripts/locals.js",
    "mediaType": "text/javascript",
-   "bytes": 50355,
-   "sha256": "e3c52e9d080410387e03836ccbe1523270ab5ba115b58488fdd451e1c01a2fbb",
+   "bytes": 50974,
+   "sha256": "af7cc39dea96ca00c0c69184d4d6a2681e57df4fb3cb3341afcf6167aa7ccf5a",
    "annotations": {
     "order": 208
    }
@@ -1867,8 +1867,8 @@
   {
    "path": "scripts/offers.js",
    "mediaType": "text/javascript",
-   "bytes": 20360,
-   "sha256": "f47a32238f8ff22ff237129a4a0b3f5f385f9e8b0830cea538f763d44244bd18",
+   "bytes": 20607,
+   "sha256": "ae63da09e6d77ad0a5a1f78ccd38f5110aeaf9fd5492243f44e04eddc6fb7e6a",
    "annotations": {
     "order": 328
    }
@@ -2218,8 +2218,8 @@
   {
    "path": "scripts/rod.js",
    "mediaType": "text/javascript",
-   "bytes": 2752,
-   "sha256": "2bb2f59a894f7a51eed51b938990f9c7fa9af1b6469d1722ebc0d9ee8dfe72f0",
+   "bytes": 3467,
+   "sha256": "3a016d26ab2ffe9f9d022bc9c7390767124bb2ddad51e7fc270632bbfe15f8bc",
    "annotations": {
     "order": 269
    }
@@ -2488,8 +2488,8 @@
   {
    "path": "scripts/spyglass.js",
    "mediaType": "text/javascript",
-   "bytes": 9387,
-   "sha256": "6a8949b6641cc77c46235d9040df4dfc395b7b882867691a0a41b1581f8ac883",
+   "bytes": 9544,
+   "sha256": "c68d30284d53e14a0d88288730928197c4df8f49197f6dbf8baca101bfa4a08e",
    "annotations": {
     "order": 244
    }
@@ -2884,8 +2884,8 @@
   {
    "path": "scripts/workshop.js",
    "mediaType": "text/javascript",
-   "bytes": 35020,
-   "sha256": "683c6a32719156b1c5d87b2dc3eb3fea187a6ec1c4e8c04da7e1b72d867f5c3d",
+   "bytes": 35104,
+   "sha256": "c278b018e1ba3b5dbc3f5aafa739ea4ac3fc4fde2c2e6013f0db6562768ee903",
    "annotations": {
     "order": 218
    }

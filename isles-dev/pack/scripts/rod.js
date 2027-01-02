@@ -2,6 +2,7 @@
 //   ROD.told(L, f, pull)   whoever has the line L reads instead of seeing: f(text, what) is told what happens to it (what: bite, off, in, catch), and pull is what they do to pull, in their words ('do "Pull!"'). A bite waits no longer for them than for a hand: whoever can't answer in that time says beforehand what they do then (reflex.js)
 //   ROD.left(L)            how long a bite can still be answered, or 0
 //   ROD.pull(L)            whoever has the line pulls: strikes when something bites, and brings in what is on it. -> whether there was anything to pull
+//   ROD.may(L, t)          whether the line may be taken in at the time t, or whoever asks is only still pulling
 //   ROD.now(L)             what there is to feel just now, in words
 //   ROD.tell(L, what, text)   something happened: bite, off, in, up. isles.js calls it
 // Author: Chaz's side.
@@ -12,7 +13,16 @@ const ROD = (() => {
   const left = L => (L.phase === "bite" ? Math.max(0, HAND - L.t) : 0),
     secs = s => Math.max(1, Math.round(s)) + (Math.round(s) > 1 ? " seconds" : " second"),
     how = L => L.pull || 'do "Pull!"';
+  // May the line be taken in just now? The button that pulls is the one that puts the rod away, and whoever is still at it when the fish is in put it away too: before it was seen, and it was gone. So not while it comes in, not at first when it is held up or a bite is over, and not before the pressing has stopped for a moment
+  const may = (L, t) => {
+    const since = t - (L.pressed ?? -9);
+    if (L.phase === "reel" || L.phase === "tussle") return false;
+    if (L.phase === "show") return L.t > 1.5 && since > 0.8;
+    if (L.phase === "wait") return since > 0.8;
+    return true;
+  };
   return {
+    may,
     HINT: 'A bite is over in about two seconds, so say it beforehand: reflex, when "bite", then "pull". Then wait.',
     left,
     told: (L, f, pull) => {

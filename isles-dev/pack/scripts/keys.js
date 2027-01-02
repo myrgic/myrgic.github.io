@@ -91,6 +91,7 @@ const KEYS = (() => {
     // (eight notes under two thumbs: the cross, and the four buttons, each from the left one round)
     if (JAM.on && JAM.pad(k)) return ["Digit" + JAM.pad(k)];
     if (GLASS.on) return { a: ["KeyE"], up: ["KeyE"], y: ["KeyF"], w: ["KeyF"], down: ["KeyF"], b: ["Escape"], n: ["Escape"] }[k] || ["None"]; // prettier-ignore
+    if ((COUNTER.on && COUNTER.pad(k)) || (BOATS.on && BOATS.pad(k))) return ["None"];
     if (choosing() || PHOTO.on || COUNTER.on) {
       if (k === "a") return ["KeyE"];
       if (k === "b") return ["Escape"];
@@ -278,7 +279,7 @@ const KEYS = (() => {
     return true;
   };
   // (there the stick goes from one thing to the next as well)
-  const padSteps = () => !UI.titled && (choosing() || !!FOLDS.unfolded());
+  const padSteps = () => !UI.titled && (choosing() || COUNTER.on || !!FOLDS.unfolded());
   // the first button of a controller that is new here
   const padMet = id => {
     padId = id;
