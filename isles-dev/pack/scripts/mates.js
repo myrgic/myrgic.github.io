@@ -291,7 +291,7 @@ const MATES = (() => {
         if (!best || bad < best.bad) best = { bad, p };
       }
       bring(o, ...best.p);
-      FLEET.push((f = { o, L: [], lag: 26 + FLEET.length * 30 }));
+      FLEET.push((f = { o, L: [], lag: 26 + FLEET.length * 30, side: FLEET.length % 2 ? -1 : 1 }));
       H.say(b, one(BEHIND));
       if (SAVE.first("own_boat")) H.log("The crew came after in a boat of their own.");
     }
@@ -381,9 +381,21 @@ const MATES = (() => {
         if (k > 8) bring(o, ...TRAIL[(near = n)]);
         else if (I.h(...back1) < I.SEA - 3) bring(o, ...back1);
       }
-      const to = TRAIL[Math.min(k, near + 3)] || [mine.x, mine.z],
+      // (over to one side of it where the sea is open: right behind me their sail stood between me and whoever looks on)
+      const p1 = TRAIL[Math.min(k, near + 3)] || [mine.x, mine.z],
+        p0 = TRAIL[Math.max(0, Math.min(k, near + 3) - 4)] || p1,
+        l0 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1,
+        [ux, uz] = [(p1[0] - p0[0]) / l0, (p1[1] - p0[1]) / l0],
+        wide = (f.side || 1) * (Q[mine.kind].wide + Q[o.kind].long + 22),
+        open = [0.4, 0.8, 1.25].every(q =>
+          [0, 40].every(w => I.h(p1[0] + uz * wide * q + ux * w, p1[1] - ux * wide * q + uz * w) < I.SEA - 6),
+        );
+      f.out = (f.out || 0) + ((open && l0 > 1 ? wide : 0) - (f.out || 0)) * (1 - Math.exp(-dt * 0.8));
+      const out = ([x, z]) => [x + uz * f.out, z - ux * f.out],
+        to = out(p1),
+        end1 = out(TRAIL[Math.max(0, k)] || p1),
         d = Math.hypot(to[0] - o.x, to[1] - o.z),
-        rest1 = Math.hypot(TRAIL[Math.max(0, k)]?.[0] - o.x, TRAIL[Math.max(0, k)]?.[1] - o.z) || 0,
+        rest1 = Math.hypot(end1[0] - o.x, end1[1] - o.z) || 0,
         // (they row as if it were a race: however fast I am they keep up, and gain on me where they have fallen behind)
         top = Math.max(Q[o.kind].go[1], Math.abs(mine.v)) * (rest1 > 60 ? 1.5 : 1.15),
         want = rest1 < 12 ? 0 : Math.min(top, Math.abs(mine.v) * 0.8 + rest1 * 0.9 + 4),
@@ -394,6 +406,16 @@ const MATES = (() => {
       o.tr = (o.tr || 0) + (Math.max(-1, Math.min(1, turn * 2)) - (o.tr || 0)) * (1 - Math.exp(-dt * 4));
       o.x += Math.sin(o.yaw) * o.v * dt;
       o.z += Math.cos(o.yaw) * o.v * dt;
+      // (and never into my own hull: they hold off)
+      const gap = SHIPYARD.toHull(mine, o) - Q[o.kind].long * 0.8 - 3;
+      if (gap < 0 && captain()) {
+        const [rx, rz] = [o.x - mine.x, o.z - mine.z],
+          r1 = Math.hypot(rx, rz) || 1,
+          by = Math.min(-gap, 30) * (1 - Math.exp(-dt * 3)),
+          [x, z] = [o.x + (rx / r1) * by, o.z + (rz / r1) * by];
+        if (I.h(x, z) < I.SEA - 3) ((o.x = x), (o.z = z));
+        o.v *= Math.exp(-dt * 1.5);
+      }
       sit(f, dt);
       // (the captain has gone ashore, and they have come as near as they can)
       if (!captain() && !g.aboard && g.isle && !AWAY.on && (o.v < 5 || off < 45)) land(f);
