@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "b146867"
+  "commit": "95952fb"
  },
  "files": [
   {
@@ -118,8 +118,8 @@
   {
    "path": "models/green.json",
    "mediaType": "application/json",
-   "bytes": 552987,
-   "sha256": "112ed289aae43bdbf50ecaf78c37223a525cfa0fdd6b6fca6a58f49bf25e8e1b",
+   "bytes": 553862,
+   "sha256": "7b4982e2134d36cf0fb434785be8ce31aceb10dcb5cf21845f2ee0d7cee6819f",
    "annotations": {}
   },
   {
@@ -132,8 +132,8 @@
   {
    "path": "models/locals.json",
    "mediaType": "application/json",
-   "bytes": 800612,
-   "sha256": "94a7b6d12942d1beea6261e15681a4da82d4955840671cb8ce1727d727c564cb",
+   "bytes": 845506,
+   "sha256": "5cbfbb104bc2fa14660fa44bf3bca983393b98ff80320297da39344a525f8042",
    "annotations": {}
   },
   {
@@ -169,8 +169,8 @@
   {
    "path": "models/wares.json",
    "mediaType": "application/json",
-   "bytes": 465229,
-   "sha256": "d14641d72e731f90f8a71bd990084e43cee68ad054a8a7fc5dfb2407f956319c",
+   "bytes": 482990,
+   "sha256": "2675c5b8489d83f98d848bfabd19917b89eea06533a45079a528f9335be444a0",
    "annotations": {}
   },
   {
@@ -586,8 +586,8 @@
   {
    "path": "scripts/cairn.js",
    "mediaType": "text/javascript",
-   "bytes": 8992,
-   "sha256": "fa2a43b1bad7894863e66e8324b7254972f97cfdd1aebbbb4e15ff48d560731d",
+   "bytes": 9182,
+   "sha256": "245e596d18283c46423f536337b64a81e4e175eb8cdd56c6286d83e9e4d20226",
    "annotations": {
     "order": 252
    }
@@ -1036,8 +1036,8 @@
   {
    "path": "scripts/ferry.js",
    "mediaType": "text/javascript",
-   "bytes": 43873,
-   "sha256": "a5fdeeb87a5857046007bb5c82a88bb4337259d7675c9f3e14fba6810074474c",
+   "bytes": 46637,
+   "sha256": "05ed7485eba89647aa13c6155cb94e8818bfb58c5752dea7f073de215b7ce626",
    "annotations": {
     "order": 208
    }
@@ -2440,8 +2440,8 @@
   {
    "path": "scripts/stones.js",
    "mediaType": "text/javascript",
-   "bytes": 14652,
-   "sha256": "bf124696a3a449d64d1fcdecfaf1833db879f8d04fc7f2fbffd066af118a3c0a",
+   "bytes": 14663,
+   "sha256": "e18f38f8fbb3f72ef98c605b1357a77f4eca5d95dfe4ad2faba05335b5b592bc",
    "annotations": {
     "order": 194
    }

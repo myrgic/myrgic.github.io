@@ -36,21 +36,52 @@ const FERRY = (() => {
     cam = null;
   const { sub, len } = b3,
     rnd = (a, b) => a + Math.random() * (b - a);
-  // where she lies at an island, and where he stands: beside the stage, as far out as she floats from end to end
-  const lies = new Map(),
-    berth = i => {
-      const key = [i.x, i.z, i.end].join();
+  // where she lies at an island: across the end of its landing stage, her bow away from it, on the one side or the other: she goes along the end of it the way she is going anyway, and later straight on. So she never turns about (Vroku, 2027-01-02)
+  // and where he stands
+  const ACROSS = 40, // (how far over from the stage her middle is: her stern is at its corner)
+    SIDES = new Map(), // (on which side she lies, where she has been: 1 or -1)
+    lies = new Map(),
+    // (0: where there is no room for that, as in the channel of the marsh: then her bow is to the stage, and she leaves it astern)
+    sideOf = i => SIDES.get(i.id) ?? ([1, -1].find(s => place(i, s)[1]) || 0),
+    // [how far out, whether it is a good place]: water enough under all of her, nothing in it, and a way in and out
+    place = (i, side) => {
+      const key = [i.x, i.z, i.end, side].join();
       if (!lies.has(key)) {
-        let u = i.quay || i.r * 0.8;
-        while (
-          u < i.end + 40 &&
-          H.isles.h(i.x + i.dx * u + i.dz * SIDE, i.z + i.dz * u - i.dx * SIDE) > H.isles.SEA - 3
-        )
-          u++;
-        lies.set(key, Math.max(i.end - 20, u + 30));
+        const at = (u, v) => [i.x + i.dx * u + i.dz * v * side, i.z + i.dz * u - i.dx * v * side],
+          wet = (x, z, deep) => H.isles.h(x, z) < H.isles.SEA - deep,
+          free = u =>
+            [-30, -15, 0, 15, 30, 45].every(t => wet(...at(u, ACROSS + t), 3)) &&
+            !MARKS.any(...at(u, ACROSS), 26) &&
+            !BOATS.inTheWay(...at(u, ACROSS), 12);
+        let u = i.end + 14;
+        while (u < i.end + 60 && !free(u)) u += 2;
+        const good =
+          free(u) &&
+          [[u + 16, 112], [u + 40, 112], [u + 34, -55], [u + 24, -4], [u + 60, 30]].every(
+            q => wet(...at(...q), 2.4) && !MARKS.any(...at(...q), 16) && !BOATS.inTheWay(...at(...q), 12),
+          ); // prettier-ignore
+        lies.set(key, [u, good]);
       }
-      const u = lies.get(key);
-      return [i.x + i.dx * u + i.dz * SIDE, i.z + i.dz * u - i.dx * SIDE, Math.atan2(i.dx, i.dz)];
+      return lies.get(key);
+    },
+    berth = (i, side = sideOf(i)) => {
+      if (!side) return [i.x + i.dx * (i.end + 46), i.z + i.dz * (i.end + 46), Math.atan2(-i.dx, -i.dz)];
+      const [u] = place(i, side);
+      return [
+        i.x + i.dx * u + i.dz * ACROSS * side,
+        i.z + i.dz * u - i.dx * ACROSS * side,
+        Math.atan2(i.dz * side, -i.dx * side),
+      ];
+    },
+    // the side for whoever comes from there
+    suits = (i, x, z) => {
+      const want = (x - i.x) * i.dz - (z - i.z) * i.dx > 0 ? -1 : 1,
+        mine = H.hulls(),
+        fits = s => {
+          const [a, b] = berth(i, s);
+          return place(i, s)[1] && !mine.some(q => Math.hypot(q[0] - a, q[1] - b) < q[2] + 42);
+        };
+      return [want, -want].find(fits) || [1, -1].find(s => place(i, s)[1]) || 0;
     },
     stand = (i, back = 0, side = 9) => {
       const u = i.end - 12 - back;
@@ -461,30 +492,40 @@ const FERRY = (() => {
     return out;
   };
   const mixp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  // the whole of it: {P (places, STEP apart), V (how fast at each), back (from which on she goes astern)}
+  // the whole of it: {P (places, STEP apart), V (how fast at each), back (how many there are)}
   const STEP = 5;
   const way = (from, to) => {
     let S = null;
-    const [x0, z0] = berth(from),
-      [x1, z1] = berth(to),
-      off = (i, x, z, u, v) => [x + i.dx * u + i.dz * v, z + i.dz * u - i.dx * v];
-    // out of the one and into the other: straight off, to whichever side is open; there past her berth, and astern into it
-    const sides = (i, x, z) => {
+    const s0 = sideOf(from),
+      [x0, z0] = berth(from),
+      s1 = suits(to, x0, z0),
+      [x1, z1, yaw] = berth(to, s1),
+      // (v: ahead of her as she lies there)
+      off = (i, x, z, u, w) => {
+        const v = w * ((i === from ? s0 : s1) || 1);
+        return [x + i.dx * u + i.dz * v, z + i.dz * u - i.dx * v];
+      };
+    // out of the one, ahead and away from the shore, and into the other, along its stage's end from the other side
+    const OUT = [
+        [60, 120],
+        [110, 90],
+        [70, 180],
+        [130, 20],
+        [150, 120],
+        [160, -40],
+      ],
+      IN = [[60, -130], [110, -100], [70, -190], [130, -20], [150, -120], [160, 60]], // prettier-ignore
+      LEAVE = [16, 62],
+      COME = [34, -95];
+    const sides = (i, x, z, way, by, s) => {
       const L = [];
-      for (const [u, v] of [
-        [74, 60],
-        [74, -60],
-        [110, 0],
-        [110, 70],
-        [110, -70],
-        [150, 40],
-        [150, -40],
-      ]) {
+      if (!s) [way, by] = [[[90, 0], [110, 60], [110, -60], [150, 0], [60, 0]], [30, 0]]; // prettier-ignore
+      for (const [u, v] of way) {
         // prettier-ignore
         const p = off(i, x, z, u, v);
-        if (S.open(...p) && S.wet(off(i, x, z, 44, 0), p)) L.push(p);
+        if (S.open(...p) && S.wet(off(i, x, z, ...by), p)) L.push(p);
       }
-      return L.length ? L : [off(i, x, z, 110, 0)];
+      return L.length ? L : [off(i, x, z, ...way[0])];
     };
     const reach = L => L.slice(1).reduce((n, p, k) => n + Math.hypot(p[0] - L[k][0], p[1] - L[k][1]), 0),
       by = (x, z) => (p, q) => Math.hypot(p[0] - x, p[1] - z) - Math.hypot(q[0] - x, q[1] - z);
@@ -494,16 +535,21 @@ const FERRY = (() => {
     // (with all the room she would like; in a narrow bay she makes do with less, and over a bar that closes a lagoon, as on Palm Cay, she skims)
     for (const [room, deep] of ROOMS) {
       S = chart(room, deep);
-      A0 = sides(from, x0, z0).sort(by(x1, z1))[0];
-      B = sides(to, x1, z1).sort(by(x0, z0));
+      A0 = sides(from, x0, z0, OUT, LEAVE, s0).sort(by(x1, z1))[0];
+      B = sides(to, x1, z1, IN, COME, s1).sort(by(x0, z0));
       for (const b of B.slice(0, 3)) {
         const L = route(A0, b, S);
         if (L && (!best || reach(L) < reach(best))) best = L;
       }
       if (best) break;
     }
-    const turn = off(to, x1, z1, 46, 0),
-      K = [[x0, z0], off(from, x0, z0, 44, 0), ...(best || [A0, B[0]]), turn];
+    const K = [
+      [x0, z0],
+      ...(s0 ? [off(from, x0, z0, 2, 34), off(from, x0, z0, ...LEAVE)] : [off(from, x0, z0, 30, 0)]),
+      ...(best || [A0, B[0]]),
+      ...(s1 ? [off(to, x1, z1, ...COME), off(to, x1, z1, 24, -44), off(to, x1, z1, 5, -20)] : [off(to, x1, z1, 30, 0)]), // prettier-ignore
+      [x1, z1],
+    ];
     // places at even steps
     const even = L => {
       const out = [L[0]];
@@ -529,7 +575,7 @@ const FERRY = (() => {
           q = mixp(b, c, d / m);
         for (let j = 0; j <= 10; j++) F.push(mixp(mixp(p, b, j / 10), mixp(b, q, j / 10), j / 10));
       }
-      F.push(turn);
+      F.push([x1, z1]);
       let P = even(F);
       // (and what is left of the corners is worn off)
       for (let n = 0; n < Math.round(6 * wide); n++)
@@ -549,8 +595,8 @@ const FERRY = (() => {
       if (n < least) [P, least] = [Q, n];
       if (!n) break;
     }
+    P.push([x1, z1]);
     const back = P.length;
-    P = [...P, ...even([P[P.length - 1], [x1, z1]]).slice(1), [x1, z1]];
     const V = P.map((p, k) => {
       if (k >= back) return 24;
       const a = P[Math.max(0, k - 5)],
@@ -564,7 +610,10 @@ const FERRY = (() => {
     V[back - 1] = Math.min(V[back - 1], 16);
     V[V.length - 1] = 5;
     for (let k = V.length - 2; k >= 0; k--) V[k] = Math.min(V[k], Math.sqrt(V[k + 1] ** 2 + 2 * 62 * STEP));
-    return { P, V, back };
+    // (astern till she is out of it)
+    const stern = s0 ? 0 : P.findIndex(q => Math.hypot(q[0] - x0, q[1] - z0) > 72);
+    for (let k = 0; k < stern; k++) V[k] = Math.min(V[k], 34);
+    return { P, V, back, side: s1, yaw, stern };
   };
   const go = id => {
     const to = H.isles.L.find(i => i.id === id),
@@ -573,11 +622,11 @@ const FERRY = (() => {
     if (O) end();
     // (out of the water, over her side)
     if (SWIM.on) SWIM.out();
-    const { P, V, back } = way(at, to),
+    const { P, V, back, side, yaw: lain, stern } = way(at, to),
       D = [0];
     for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     const [x, z, yaw] = berth(at);
-    X = { from: at, to, P, V, back, D, len: D[D.length - 1], s: 0, v: 0, t: -1.3, x, z, yaw, tr: 0 };
+    X = { from: at, to, P, V, back, side, lain, stern, D, len: D[D.length - 1], s: 0, v: 0, t: -1.3, x, z, yaw, tr: 0 };
     cam = null;
     m.act = "bench";
     m.actK = 1;
@@ -590,6 +639,7 @@ const FERRY = (() => {
     const i = X.to,
       from = X.from,
       m = A.st.me;
+    SIDES.set(i.id, X.side);
     X = null;
     // (how near and how high one looked from on the way was for the way)
     if (cam && cam.by) [, A.st.pitch, A.st.zoom] = cam.by;
@@ -680,11 +730,12 @@ const FERRY = (() => {
       X.i = i;
       const k = (X.s - X.D[i]) / (X.D[i + 1] - X.D[i] || 1),
         [x, z] = [0, 1].map(q => X.P[i][q] + (X.P[i + 1][q] - X.P[i][q]) * k),
-        // (she looks a little ahead of herself, the further the faster; before the last bit she brings her bow about, and goes astern to where she lies)
+        // (she looks a little ahead of herself, the further the faster; and at last along the stage)
         j = Math.min(X.back - 1, i + 2 + Math.round(X.v / 45)),
-        out = Math.atan2(X.to.dx, X.to.dz),
+        out = X.lain,
         about = i > X.back - 6,
-        w = A.turn((about ? out : Math.atan2(X.P[j][0] - x, X.P[j][1] - z)) - X.yaw);
+        yaw0 = Math.atan2(-X.from.dx, -X.from.dz),
+        w = A.turn((i < X.stern ? yaw0 : about ? out : Math.atan2(X.P[j][0] - x, X.P[j][1] - z)) - X.yaw);
       // (out of the way of whoever is under way there, to one side of her own way and back to it)
       const q = Math.min(X.P.length - 1, i + 1),
         along = Math.hypot(X.P[q][0] - X.P[i][0], X.P[q][1] - X.P[i][1]) || 1,
