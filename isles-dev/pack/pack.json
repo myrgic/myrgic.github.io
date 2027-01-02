@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "7253e55"
+  "commit": "def709b"
  },
  "files": [
   {
@@ -228,13 +228,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
-   "mediaType": "image/webp",
-   "bytes": 27936,
-   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-31-isles-0-15-1/walk-on.mp4",
    "mediaType": "video/mp4",
    "bytes": 3185392,
@@ -253,6 +246,13 @@
    "mediaType": "image/webp",
    "bytes": 52274,
    "sha256": "aecb5ef09ccadd45c34b71cf6a27654aa8bdc93421a77e3e312bbd9469078b51",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-one-tag-too-many/one-tag-too-many.webp",
+   "mediaType": "image/webp",
+   "bytes": 56706,
+   "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
    "annotations": {}
   },
   {
@@ -281,20 +281,6 @@
    "mediaType": "image/webp",
    "bytes": 49534,
    "sha256": "be4c8490d12c6b592e47190a1fe8f877c899b06f95b05c1edb44dafb2c3da136",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 988550,
-   "sha256": "c6463ce39b7eea5041603de22961211123d1cc4c113cfc15c0853aaf5f32068c",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.webp",
-   "mediaType": "image/webp",
-   "bytes": 34710,
-   "sha256": "923a5b8fd2269f841691bd7187e32a3c8cbe7a6fb6fcfce39cd9fbed718ab4fd",
    "annotations": {}
   },
   {
@@ -358,6 +344,20 @@
    "mediaType": "image/webp",
    "bytes": 64618,
    "sha256": "59f33037127f8f35149f8fb8c66adc8969cd20a76f11f718a17350dda76f7910",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-what-a-merge-is/what-a-merge-is.mp4",
+   "mediaType": "video/mp4",
+   "bytes": 965609,
+   "sha256": "af497ed8f98f542db17ae7ded0faa93648213a728c8364ac5979705e0d14b809",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-what-a-merge-is/what-a-merge-is.webp",
+   "mediaType": "image/webp",
+   "bytes": 28326,
+   "sha256": "f7ebabaacc0ed27d87464b4b13ceec9813335297cf7e7344e4ca4ec7a8b31551",
    "annotations": {}
   },
   {
@@ -3051,15 +3051,15 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 130556,
-   "sha256": "9d85e5e3d458ae1ebb2cdc33e8bab08543cb7320118078c71e7cbc920b14dd52",
+   "bytes": 130881,
+   "sha256": "ff8d3c0651acd06bc2649364f0d11a7af46b7c813210346d9391f391b46a4235",
    "annotations": {}
   },
   {
    "path": "text/residents/bobobson.json",
    "mediaType": "application/json",
-   "bytes": 897,
-   "sha256": "a3e15e100871f0df317f2f1cf62085b5d48d71e69da5e096fe2d335aa9583948",
+   "bytes": 1555,
+   "sha256": "cc1fa911913ca9d04479dce5b318a93ec47b41139ab9c7f57adff1fc0812129d",
    "annotations": {}
   },
   {
@@ -3086,15 +3086,15 @@
   {
    "path": "text/residents/duke.json",
    "mediaType": "application/json",
-   "bytes": 1943,
-   "sha256": "e35909fbf75ccf8c45a56734f505843bc56ab9ac013fd2580d492491d6a7b5aa",
+   "bytes": 2778,
+   "sha256": "40b8b50130f6503638c6ba9d32c7a53835eb9db5c5a8f563f74e7aac491f67f9",
    "annotations": {}
   },
   {
    "path": "text/residents/kullt.json",
    "mediaType": "application/json",
-   "bytes": 498,
-   "sha256": "1f1c5c7ccc63c26425e5ad1c7dff7bf044b8c10bde9ec7fc9db44f5c220d007a",
+   "bytes": 1098,
+   "sha256": "700670fa020f68838fcd10d8c1bea5b3f1f983452e09f29e36c107eeef9a0b91",
    "annotations": {}
   },
   {
@@ -3114,22 +3114,22 @@
   {
    "path": "text/residents/rince.json",
    "mediaType": "application/json",
-   "bytes": 853,
-   "sha256": "f4e41b1c007cf5835438ef182c44f6c4774629b8aa65c03422dce1b6c3666223",
+   "bytes": 1797,
+   "sha256": "aa811c1dbbff54dc8724f1c37d31f6bd5b7877ffaf76d23d94cb5bdd0d1e072c",
    "annotations": {}
   },
   {
    "path": "text/residents/rivet.json",
    "mediaType": "application/json",
-   "bytes": 5627,
-   "sha256": "af7148130325e51ac5f02c26e8d4ff2fae55c62f3703a51876ffef68ff67b568",
+   "bytes": 6848,
+   "sha256": "4d0d96ec54a89cb7ba8b3c9f1b392e7389a58b582b5fa63c969e064a123457ab",
    "annotations": {}
   },
   {
    "path": "text/residents/rook.json",
    "mediaType": "application/json",
-   "bytes": 4850,
-   "sha256": "10a00f9209eea1707d42a881f2955ce49b12cdb291412d7da01e2b5ac88de28a",
+   "bytes": 6379,
+   "sha256": "d724d7a6fdb0f61cd358a256c753ec4e7e97c47face3c7ed23ba3b8f6040ba13",
    "annotations": {}
   },
   {
@@ -3149,22 +3149,22 @@
   {
    "path": "text/residents/storm.json",
    "mediaType": "application/json",
-   "bytes": 1716,
-   "sha256": "960894010f054e207cc3bab7f9fa19d9f1c532c928c65ae0768e59cf943493f4",
+   "bytes": 2902,
+   "sha256": "4b044af4afc586e2bc49029a738666fb8c8cbc7e073c73a86ef25f3e6bdff271",
    "annotations": {}
   },
   {
    "path": "text/residents/vroku.json",
    "mediaType": "application/json",
-   "bytes": 983,
-   "sha256": "7e6a22a1288052348b2fd6de38449cff7df49434fe89ec5659618580c0ca6f09",
+   "bytes": 2370,
+   "sha256": "56549c182944a71846079bb7b1232f4859ccf5baaf851c0c43775617e7dba333",
    "annotations": {}
   },
   {
    "path": "text/residents/wingnut.json",
    "mediaType": "application/json",
-   "bytes": 5770,
-   "sha256": "ec00435506ce24bef30056f4c97bc8acc6a2366ca1127813a8fecdb09fc56a3c",
+   "bytes": 7211,
+   "sha256": "e10630c1290e37f306f99cb6754faa5ebfdbbc6a382c8d84e1ff2c733296031d",
    "annotations": {}
   },
   {
@@ -3177,8 +3177,8 @@
   {
    "path": "text/words.json",
    "mediaType": "application/json",
-   "bytes": 41484,
-   "sha256": "78edde46e427f7c0d0de6ef167da767426779d7212d81e17c6584628075f3496",
+   "bytes": 45198,
+   "sha256": "b9f7324ff11a9fd7b55f7626fc3c5d88cd8424b52ca64e8eb20fd42fbdb57308",
    "annotations": {}
   }
  ]
