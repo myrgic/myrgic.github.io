@@ -278,6 +278,8 @@ const MAINLAND = (() => {
     level(PLAN.posts, 150, 30 + 16 * sm(0.45, 0.6, noise(x / 90, z / 90)));
     // (a hollow, with what the wave has left in it)
     level(PLAN.wave, 130, 15 - 19 * sm(74, 30, Math.hypot(x - PLAN.wave.x - 20, z - PLAN.wave.z)));
+    // and somebody's hollow, inside one of the hills: retreat.js
+    y = RETREAT.lie(x, z, y);
     // the plateau, over all that
     const b = brow(x, z),
       P = PLAN.isle;
@@ -386,6 +388,7 @@ const MAINLAND = (() => {
     const r = Math.min(road(x, z), along(x, z, RAMP)[0] + 4, along(x, z, TRAIL)[0] + 5, along(x, z, [[P.pier.x, P.pier.from], [20, 760], [P.hall.x, P.hall.z]])[0]); // prettier-ignore
     if (r < 20) c = mix(c, PATH, sm(19, 9, r + 7 * n));
     const near = (p, r0, r1) => sm(r0, r1, Math.hypot(x - p.x, z - p.z) + 60 * (n - 0.5));
+    if (RETREAT.far(x, z) < 110) c = mix(c, HX(0x6cae4e), 0.7);
     // (salt, cracked into plates)
     const salt = near(P.crust, P.crust.r, P.crust.r * 0.86);
     if (salt) c = mix(c, mul(HX(0xfffaf2), 1.42), salt);
@@ -464,6 +467,7 @@ const MAINLAND = (() => {
       [L.x - 560, L.z - 560, L.x + 560, L.z + 380, 20],
       [-1130, L.z + 380, -260, 1860, 10],
       [PLAN.wave.x - 80, PLAN.wave.z - 90, PLAN.wave.x + 110, PLAN.wave.z + 90, 10],
+      [RETREAT.C.x - 30, RETREAT.C.z - 70, RETREAT.C.x + 100, RETREAT.C.z + 60, 10],
     ]) {
       // prettier-ignore
       for (let x = x0; x < x1; x += e) {
@@ -692,6 +696,8 @@ const MAINLAND = (() => {
       [PLAN.hall.x, PLAN.hall.z, 130],
       [PLAN.pier.x, 470, 90],
       [PLAN.tower.x, PLAN.tower.z, 95],
+      [RETREAT.C.x, RETREAT.C.z, 118],
+      ...RETREAT.CLEFT.map(q => [q[0], q[1], 24]),
       [PLAN.ship.x, PLAN.ship.z, 120],
       [PLAN.garden.x, PLAN.garden.z, PLAN.garden.r],
       [PLAN.crust.x, PLAN.crust.z, PLAN.crust.r],
@@ -890,7 +896,7 @@ const MAINLAND = (() => {
         const x = (i + r() * 1.6) * CELL - HALF,
           z = (j + r() * 1.6) * CELL - HALF,
           d = Math.hypot(x, z);
-        if (d > 1960 || brow(x, z) > -130) continue;
+        if (d > 1960 || brow(x, z) > -130 || RETREAT.far(x, z) < 128 || RETREAT.way(x, z)[0] < 36) continue;
         // (a mountain is made of its own ridges: there only a few, and large)
         const high = PLAN.peaks.some(q => Math.hypot(x - q[0], z - q[1]) < q[2]);
         const gx = (ground(x + 9, z) - ground(x - 9, z)) / 18,
@@ -1225,6 +1231,8 @@ const MAINLAND = (() => {
         was = R1;
       });
     };
+    RETREAT.build(M, { ground, worn, block, fern, tall, solid, r, LIT });
+    yield;
     // ---- Hold Fast: a tree that got hold of a rock when the water went, and has not let go
     {
       const { x, z } = PLAN.crust,
@@ -1723,6 +1731,7 @@ const MAINLAND = (() => {
     const m = A.st.me,
       near = (p, r) => Math.hypot(m.x - p.x, m.z - p.z) < r;
     if (brow(m.x, m.z) > -6) return near(PLAN.hall, 130) ? "The Harbour Hall" : "The First Isle";
+    if (near(RETREAT.C, 96)) return "Vroku's Retreat";
     if (near(PLAN.tower, 190)) return "The Long Wait";
     if (near(PLAN.ship, 200)) return "The Good Intention";
     if (near(PLAN.garden, PLAN.garden.r)) return "The Garden";
@@ -1744,11 +1753,15 @@ const MAINLAND = (() => {
     else if (q) o.act = ["Light it", () => light(q)];
     else if (BALLOON.near()) o.act = ["Fly back to the isles", BALLOON.back];
     else if (b) o.act = Object.assign(["Talk to " + FOLK[b.name].name, () => AWAY.talk(b) && AWAY.tell(b, H.fresh(FOLK[b.name].say))], { on: b }); // prettier-ignore
+    RETREAT.offer(o);
+    // (there is no need of a name for it: whoever stands by deep water can fish)
+    if (!o.fish && !RETREAT.rest && FISHING.water(m, [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, 3.1].map(k => m.yaw + k))) o.fish = ["Fish", FISHING.fishing]; // prettier-ignore
     return o;
   };
   const tick = dt => {
     T += dt;
     BALLOON.tick(dt);
+    RETREAT.tick(dt);
     const m = A.st.me;
     if (!beasts.length && (told -= dt) < 0) {
       told = 1;
@@ -1878,11 +1891,12 @@ const MAINLAND = (() => {
       const k = (A.st.me.size / 15) * (0.3 + 0.7 * fly.k);
       s.world.push({ m: sail(), M: A.b3.trs([A.st.me.x, fly.y, A.st.me.z], fly.yaw, [k, k, k], 0.1, -fly.roll) });
     }
+    RETREAT.scene(s, out);
     BALLOON.scene(s, out);
   };
   const drive = (dx, dz, run, dt) => {
     if (BALLOON.on) return BALLOON.drive(dx, dz, run, dt);
-    if (!fly) return false;
+    if (!fly) return RETREAT.drive(dx, dz, dt);
     glide(dx, dz, run, dt);
     return true;
   };
@@ -1907,6 +1921,7 @@ const MAINLAND = (() => {
       start: q => {
         H = q;
         A = q.api;
+        RETREAT.start(q);
       },
       begin: first => {
         clear();
@@ -1914,6 +1929,7 @@ const MAINLAND = (() => {
         A.st.herd = A.st.herd.slice();
         for (const q of HERDS) MODELS.want(q[0]);
         MODELS.want("galleon");
+        RETREAT.begin();
         if (first) H.log("Flew to the mainland in a balloon.");
       },
       end: clear,
@@ -1933,6 +1949,9 @@ const MAINLAND = (() => {
       h: ground,
       raw: ground,
       sail,
+      // is it deep enough to fish there? And what bites is what bites off Pinewood
+      fish: (x, z) => ground(x, z) < SEA - 1.2,
+      bites: "pine",
       own: () => false,
       offer,
       tick,

@@ -22,13 +22,18 @@ const FISHING = (() => {
   const { SHIPS, boat } = SHIPYARD;
   const { hands } = DRAWN;
   const { taker } = SAILING;
-  const isleOf = b => I.at(b.x, b.z, 1.6);
+  // (away from the isles the place says what bites there, and where it is deep enough)
+  const isleOf = b => (AWAY.on ? { id: AWAY.here.bites || "sea" } : I.at(b.x, b.z, 1.6));
   let H, A, g, ease1, rnd, one, cap, name, dist, log, wish, keep, free, ship, ripple, thing, dark;
   const water = (b, yaws) => {
     for (const a of yaws)
       for (const d of [15, 19, 24]) {
         const x = b.x + Math.sin(a) * d,
           z = b.z + Math.cos(a) * d;
+        if (AWAY.on) {
+          if (AWAY.here.fish && AWAY.here.fish(x, z)) return [a, x, z];
+          continue;
+        }
         if (I.h(x, z) < SEA - 1.2 && !I.L.some(i => onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 2))
           return [a, x, z];
       }

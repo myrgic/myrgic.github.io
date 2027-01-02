@@ -400,6 +400,7 @@ const ISLES = (() => {
     MOMENTS.tick(dt, moved);
     AHEAD.tick(dt, moved);
     AWAY.tick(dt, moved);
+    if (g.line) line(g.line, dt);
     MATES.abroad(dt);
     // (one's own body is the same there: what it holds, how it sits, and the ring to choose that from)
     HELD.tick(dt);
@@ -462,6 +463,14 @@ const ISLES = (() => {
     if (AWAY.on) {
       if (AWAY.shows) return true;
       if (AWAY.here?.drive?.(dx, dz, run, dt)) return true;
+      if (g.line) {
+        if (on) {
+          stow();
+          return false;
+        }
+        idle(m, dt);
+        return true;
+      }
       if (!on && m.look !== undefined) {
         idle(m, dt);
         return true;

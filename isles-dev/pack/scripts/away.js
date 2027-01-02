@@ -79,6 +79,8 @@ const AWAY = (() => {
     const st = A.st,
       m = st.me,
       p = here;
+    // (nobody takes a line along that is in the water)
+    H.g.line = null;
     here = null;
     if (p.end) p.end();
     film(false);

@@ -950,6 +950,8 @@ const USES = (() => {
   return {
     USE,
     SEATS,
+    seated,
+    spot,
     start: h => {
       H = h;
       A = h.api;

@@ -53,7 +53,13 @@ const PICTURE = (() => {
       if (PHOTO.on) PHOTO.scene(s);
       else if (AWAY.id !== "city") MOMENTS.scene(s);
       // (in the city everybody is a sprite: city.js sees to them)
-      if (AWAY.id !== "city") TOGETHER.scene(s, out);
+      const over = AWAY.id === "city" ? [] : TOGETHER.scene(s, out);
+      if (AWAY.here.fish)
+        for (const L of [H.g.line, ...over])
+          if (L) {
+            const m = s.mons.find(m => m.who === L.b.id);
+            if (m && dist(L.b, st.me) < 220) tackle(s, m, L, out);
+          }
       BUGS.scene(s, out);
       if (AWAY.bodily) {
         HELD.scene(s, out);

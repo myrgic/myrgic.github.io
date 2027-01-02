@@ -33,10 +33,20 @@ const OFFERS = (() => {
   };
   // (somebody who has come up with a swap or a present)
   const swaps = () => TRADE.asked() || GIFT.asked();
+  // (with a line in the water)
+  const pulls = () =>
+    g.line.phase === "bite"
+      ? ["Pull!", fishing, "bite"]
+      : g.line.phase === "tussle"
+        ? ["Reel in!", fishing, "bite"]
+        : ROD.may(g.line, H.T)
+          ? ["Stop fishing", fishing]
+          : null;
   const offer = () => {
     if (AWAY.on) {
       if (PHOTO.on) return PHOTO.offer();
       const o = AWAY.offer();
+      if (g.line) return Object.assign(o, { act: null, deck: null, fish: pulls() });
       // (somebody in here has asked me to play)
       if (BUGS.asked() && o.act !== null && !AWAY.shows) return Object.assign(o, { act: BUGS.asked() });
       // (or to swap critters: beside what there is to do in here, and in its place only if all three buttons are taken)
@@ -327,15 +337,7 @@ const OFFERS = (() => {
         o.act = swaps();
       }
     }
-    if (g.line)
-      o.fish =
-        g.line.phase === "bite"
-          ? ["Pull!", fishing, "bite"]
-          : g.line.phase === "tussle"
-            ? ["Reel in!", fishing, "bite"]
-            : ROD.may(g.line, H.T)
-              ? ["Stop fishing", fishing]
-              : null;
+    if (g.line) o.fish = pulls();
     // (nor does a press that was meant for the fish begin to talk to somebody)
     if (g.line && /^(tussle|reel|show)$/.test(g.line.phase) && !ROD.may(g.line, H.T)) o.act = o.deck = null;
     // (the next thing of the first evening, for whoever has no finger or mouse to press the card with)
