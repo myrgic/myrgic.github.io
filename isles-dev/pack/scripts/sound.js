@@ -657,6 +657,18 @@ const SOUND = (() => {
     ease(N.wind.g, 0.012, dt);
     ease(N.wind.f, 260 + 40 * Math.sin(T * 0.4), dt);
   };
+  // on the mainland: wind, the more of it the higher up, and the lake where there is one. Hardly anything else: it is large
+  const inland = dt => {
+    const m = A.st.me,
+      L = MAINLAND.PLAN.lake,
+      by = clamp(1 - Math.abs(Math.hypot(m.x - L.x, m.z - L.z) - L.r) / 90),
+      up = clamp((m.y - 60) / 260) + (MAINLAND.fly ? 0.7 : 0);
+    for (const n of ["fire", "rain", "rain2", "rumble", "swell"]) ease(N[n].g, 0, dt);
+    ease(N.wash.g, 0.07 * by * (0.3 + 0.7 * Math.max(0, Math.sin(T * 0.83)) ** 2), dt, 4);
+    ease(N.wash2.g, 0.05 * by * Math.max(0, Math.sin(T * 0.61 + 2)) ** 2, dt, 4);
+    ease(N.wind.g, (0.022 + 0.05 * up) * (0.75 + 0.25 * Math.sin(T * 0.37) + 0.12 * Math.sin(T * 1.3)), dt);
+    ease(N.wind.f, 380 + 260 * up + 110 * Math.sin(T * 0.5), dt);
+  };
   const tick = dt => {
     T += dt;
     if (!C || !N || (C.state === "suspended" && !C.startRendering)) return;
@@ -676,9 +688,11 @@ const SOUND = (() => {
             ? strand(dt)
             : AWAY.id === "cabin"
               ? berth(dt)
-              : AWAY.id === "workshop"
-                ? hollow(dt)
-                : below(dt, g);
+              : AWAY.id === "mainland"
+                ? inland(dt)
+                : AWAY.id === "workshop"
+                  ? hollow(dt)
+                  : below(dt, g);
     // how near the water: 1 at its edge, less inland, and out at sea more of the swell than of the wash
     let shore = 1e9;
     for (const i of I.L) shore = Math.min(shore, Math.abs(I.out(i, m.x, m.z) - 1) * i.r);

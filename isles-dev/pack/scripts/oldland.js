@@ -994,7 +994,14 @@ const OLDLAND = (() => {
       let k = 0;
       for (let v = -1; v < 2; v++)
         for (let u = -1; u < 2; u++)
-          if ((u || v) && a + u >= 0 && b + v >= 0 && a + u < n - 1 && b + v < n - 1 && stands[(b + v) * n + a + u] < 0.7)
+          if (
+            (u || v) &&
+            a + u >= 0 &&
+            b + v >= 0 &&
+            a + u < n - 1 &&
+            b + v < n - 1 &&
+            stands[(b + v) * n + a + u] < 0.7
+          )
             k++;
       return k < 2 && stands[b * n + a] > 0.45;
     };

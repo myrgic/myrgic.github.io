@@ -2309,7 +2309,7 @@ const B3_ISLES = (() => {
   // (b3darena.js: how much room it wants, with a little over; tools/isles-land.js says when it is too little. For a part of it only what a part needs: a phone has none to spare)
   if (O)
     Object.defineProperty(O.A.isles, "about", {
-      get: () => (typeof STREAM !== "undefined" && STREAM.part ? 12e6 : 64e6),
+      get: () => (typeof STREAM !== "undefined" && STREAM.part ? 12e6 : 68e6),
     });
   return {
     L,

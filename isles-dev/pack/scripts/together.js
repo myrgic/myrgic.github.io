@@ -108,7 +108,7 @@ const TOGETHER = (() => {
     const [x, z, y, w, a, r, u] = [
       num(q[0], -FAR, FAR),
       num(q[1], -FAR, FAR),
-      num(q[2], -30, 130), // (as high as a dragon goes for a ring, and who is on her: LIM in dragon.js)
+      num(q[2], -30, 1100), // (as high as one gets: in the balloon over the peaks of the mainland)
       num(q[3], -1e4, 1e4),
       num(q[4], 0, 1.2),
       num(q[5], 0, 1.2),
@@ -121,11 +121,12 @@ const TOGETHER = (() => {
       r2(b.x),
       r2(b.z),
       // (how deep a swimmer is stands in `w`: a page that doesn't know of it takes nothing below -30)
-      r2(Math.max(-29, b.y)),
+      // (off a cliff one is further over the ground than is taken for a leap: the rest of it goes with the height)
+      r2(Math.max(-29, b.y + Math.max(0, b.up - 39))),
       r2(b.yaw),
       r2(Math.min(1, b.amp)),
       r2(Math.min(1, b.run)),
-      r2(b.up),
+      r2(Math.min(39, b.up)),
       b.stop ? "" : b.act || "",
     ];
   // a line in the water: [phase, x, z, fish, cm]
@@ -1046,6 +1047,7 @@ const TOGETHER = (() => {
     WYRM.seen(p, m.d);
     p.spot = DECK.seen(m.e);
     p.swim = SWIM.seen(m.w);
+    p.aloft = m.v === 1 || m.v === 2 ? m.v : 0;
     p.pet = BUGS.theirs(m.g);
     p.ferry = FERRY.seen(m.r);
     p.vr = HEADSET.seen(m.h);
@@ -1330,6 +1332,8 @@ const TOGETHER = (() => {
           e: DECK.place(),
           w: SWIM.place(),
           a: AWAY.id || undefined,
+          // (on a sail, or in the balloon)
+          v: BALLOON.aloft() || undefined,
           // (who walks beside me, and the captain's boat, if I am in it)
           g: BUGS.beside(),
           r: FERRY.place(),
@@ -1435,7 +1439,8 @@ const TOGETHER = (() => {
   // what there is to draw of them: bodies, boats, and the lines they fish with
   const scene = (s, out) => {
     const m = A.st.me,
-      near = (x, z) => Math.hypot(x - m.x, z - m.z) < 280,
+      // (on the mainland one sees a friend's sail from far off, and there has to be somebody on it)
+      near = (x, z) => Math.hypot(x - m.x, z - m.z) < (AWAY.id === "mainland" ? 900 : 280),
       lines = [];
     for (const p of people.values()) {
       const far = A.afar(H.ships[p.ship.kind].room ? 2200 : 800);

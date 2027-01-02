@@ -20,6 +20,8 @@ const DOORS = (() => {
     through = p => {
       if (DOING.is("game carry tour")) return SPEECH.toast("Not with your hands full.");
       const q = p ? [0, p] : AWAY.at();
+      // (a place with a way of its own to it: the balloon)
+      if (q && q[1].fetch && !p) return q[1].fetch();
       if (q) ENGRAM.gate(q[1], () => AWAY.go(q[1]));
     },
     // to where a friend is, without the way to its door

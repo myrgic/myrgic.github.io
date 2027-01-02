@@ -57,6 +57,7 @@ const OFFERS = (() => {
     const m = A.st.me,
       o = {},
       w = !g.line && !g.aboard && !SWIM.on && WYRM.offer();
+    if (BALLOON.on) return BALLOON.offer();
     if (FERRY.on) {
       const o = { act: null, fish: null, deck: null };
       FERRY.offer(o);

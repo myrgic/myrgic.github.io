@@ -17,58 +17,60 @@ const AWAY = (() => {
       Object.keys(p.FOLK).forEach(MODELS.want);
       return H.toast("The way there isn't open yet. Try again in a moment.");
     }
-    H.behind(() => {
-      if (here) return;
-      // (whoever is out in the boat is home first: over there nobody can fetch them)
-      HELM.home("Whoever plays here has gone somewhere far away.");
-      // (from here on I am as my engram for it has me, if there is one)
-      ENGRAM.into(p);
-      const st = A.st,
-        m = st.me,
-        S = p.mine(),
-        first = !S.come;
-      kept = {
-        herd: st.herd,
-        props: st.props,
-        at: [m.x, m.z],
-        isle: H.g.isle,
-        yaw: st.yaw,
-        pitch: st.pitch,
-        zoom: st.zoom,
-      };
-      here = p;
-      S.come = (S.come || 0) + 1;
-      st.herd = [];
-      st.props = [];
-      // (friends who come in after one another don't stand inside each other)
-      [m.x, m.z] = [p.spot[0] + [0, 6, -6, 11][H.berth()], p.spot[1]];
-      m.act = "";
-      m.actK = 0;
-      A.enter(p.id, p.id, true); // (the isles stay as they are till one is back)
-      A.replant();
-      m.y = A.high(m.x, m.z, 6);
-      m.yaw = m.want = p.face;
-      m.look = undefined;
-      m.live = {};
-      [st.yaw, st.pitch, st.zoom] = p.view;
-      H.g.isle = { id: p.id, name: p.NAME, x: 0, z: 0, r: 160, dock: 0, dx: 0, dz: 1, end: 1e4, spots: [] };
-      folk = [];
-      for (const n in p.FOLK) {
-        const f = p.FOLK[n],
-          b = A.being(n, f.at[0], f.at[1], f.tall);
-        if (!b) continue;
-        b.y = A.high(b.x, b.z, 8);
-        b.home = f.at.slice();
-        b.yaw = b.want = Math.atan2(f.to[0] - b.x, f.to[1] - b.z);
-        b.rest = 2 + Math.random() * 5;
-        b.r = Math.min(b.r, 3.4);
-        folk.push(b);
-      }
-      st.herd = folk;
-      p.begin(first);
-      H.moved();
-      SOUND.chime();
-    });
+    H.behind(() => cross(p));
+  };
+  // over there at once, with nothing drawn over it: the balloon does that in the clouds (balloon.js)
+  const cross = p => {
+    if (here) return;
+    // (whoever is out in the boat is home first: over there nobody can fetch them)
+    HELM.home("Whoever plays here has gone somewhere far away.");
+    // (from here on I am as my engram for it has me, if there is one)
+    ENGRAM.into(p);
+    const st = A.st,
+      m = st.me,
+      S = p.mine(),
+      first = !S.come;
+    kept = {
+      herd: st.herd,
+      props: st.props,
+      at: [m.x, m.z],
+      isle: H.g.isle,
+      yaw: st.yaw,
+      pitch: st.pitch,
+      zoom: st.zoom,
+    };
+    here = p;
+    S.come = (S.come || 0) + 1;
+    st.herd = [];
+    st.props = [];
+    // (friends who come in after one another don't stand inside each other)
+    [m.x, m.z] = [p.spot[0] + [0, 6, -6, 11][H.berth()], p.spot[1]];
+    m.act = "";
+    m.actK = 0;
+    A.enter(p.id, p.hours ? st.tod : p.id, true); // (the isles stay as they are till one is back)
+    A.replant();
+    m.y = A.high(m.x, m.z, p.tall || 6);
+    m.yaw = m.want = p.face;
+    m.look = undefined;
+    m.live = {};
+    [st.yaw, st.pitch, st.zoom] = p.view;
+    H.g.isle = { id: p.id, name: p.NAME, x: 0, z: 0, r: 160, dock: 0, dx: 0, dz: 1, end: 1e4, spots: [] };
+    folk = [];
+    for (const n in p.FOLK) {
+      const f = p.FOLK[n],
+        b = A.being(n, f.at[0], f.at[1], f.tall);
+      if (!b) continue;
+      b.y = A.high(b.x, b.z, p.tall || 8);
+      b.home = f.at.slice();
+      b.yaw = b.want = Math.atan2(f.to[0] - b.x, f.to[1] - b.z);
+      b.rest = 2 + Math.random() * 5;
+      b.r = Math.min(b.r, 3.4);
+      folk.push(b);
+    }
+    st.herd = folk;
+    p.begin(first);
+    H.moved();
+    SOUND.chime();
   };
   // back again, at once. why: what is said about it
   const out = why => {
@@ -193,6 +195,7 @@ const AWAY = (() => {
     },
     add: p => (PLACES.push(p), p),
     go,
+    cross,
     out,
     up: why => here && H.behind(() => out(why)),
     film,

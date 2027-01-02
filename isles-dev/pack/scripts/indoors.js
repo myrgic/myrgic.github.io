@@ -1133,7 +1133,7 @@ const INDOORS = (() => {
     if (!inside || rest) bell = Math.max(bell, 5);
     else if ((bell -= dt) < 0) bell = !H.alone() || inn().length > 1 || !ask() ? 9 : 16 + Math.random() * 20;
     const m = A.st.me,
-      off = H.g.aboard || WYRM.up || SWIM.on || m.up > (was ? 15 : 6); // (a jump indoors is no leaving)
+      off = H.g.aboard || WYRM.up || BALLOON.on || SWIM.on || m.up > (was ? 15 : 6); // (a jump indoors is no leaving)
     let near = null;
     inside = false;
     if (!off)

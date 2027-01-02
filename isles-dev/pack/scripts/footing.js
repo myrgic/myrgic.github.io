@@ -47,7 +47,8 @@ const FOOTING = (() => {
       !I.L.some(i => GETABOUT.onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 2),
     // (at the water, feet first; or already on the way down, from high up over deep water: then he dives)
     plunge: (b, there, { vx, vz }) => {
-      if (SWIM.on) return;
+      // (the sea of the isles is no longer there where one has gone away to)
+      if (SWIM.on || AWAY.on) return;
       // (only a try, before anybody can swim: shutIn)
       if (HOMEWARD.tries(there)) return;
       const y = b.y + b.up;
@@ -69,7 +70,7 @@ const FOOTING = (() => {
       AWAY.on || b.up > 0.5 || I.h(b.x, b.z) > SEA || b.y > SEA
         ? 1
         : 1 - 0.5 * Math.min(1, (SEA - b.y) / SWIM.waist(b)),
-    raw: (x, z) => (AWAY.on ? -99 : I.h(x, z)),
+    raw: (x, z) => (AWAY.on ? (AWAY.here.raw ? AWAY.here.raw(x, z) : -99) : I.h(x, z)),
     // (nobody falls through the rock over a cave because it is too steep to stand on there)
     lid: (b, x, z, y) => {
       if (AWAY.on) return false;

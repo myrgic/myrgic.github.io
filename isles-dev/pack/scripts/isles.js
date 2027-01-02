@@ -92,7 +92,9 @@ const ISLES = (() => {
           ? null
           : SWIM.on
             ? SWIM.on.from
-            : [m.x, m.z];
+            : BALLOON.on
+              ? BALLOON.ashore()
+              : [m.x, m.z];
     // (one that is lent lies where it was taken from)
     const lies = HELM.lent || boat;
     S.boat = [lies.x, lies.z, lies.yaw, boat.kind];
@@ -256,6 +258,7 @@ const ISLES = (() => {
     REEL.tick(dt); // (before the places away: it goes when one goes there)
     MINIMAP.tick(dt);
     if (AWAY.on) {
+      if (AWAY.here.hours) HOURS.tick(dt, aim());
       JAM.hush();
       return under(dt, moved);
     }
@@ -1614,7 +1617,7 @@ const ISLES = (() => {
     nearer: k => VIEW.nearer(k),
     stands: USES.stands,
     // (the isles, however many of them somebody has raised, have one land for every hour)
-    flows: arena => /^isles/.test(arena),
+    flows: arena => /^isles/.test(arena) || !!AWAY.place(arena)?.hours,
     open: FOOTING.open,
     plunge: FOOTING.plunge,
     under: FOOTING.under,
@@ -1649,6 +1652,7 @@ const ISLES = (() => {
       const p = AWAY.place(a.name);
       if (p) {
         a.wide = p.wide;
+        if (p.tall) a.tall = p.tall; // (higher than any land there is)
         a.edge = p.edge;
         return;
       }

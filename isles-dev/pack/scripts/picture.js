@@ -32,7 +32,7 @@ const PICTURE = (() => {
   };
   const DOTS = new Float32Array(4096 * 16); // (what flies about in a picture. The next one writes over it)
   const scene = (s, t, cam) => {
-    if (!AWAY.on) s.env = HOURS.env(s.env, WEATHER.cloud, WEATHER.puddles);
+    if (!AWAY.on || AWAY.here.hours) s.env = HOURS.env(s.env, WEATHER.cloud, WEATHER.puddles);
     const V = A.b3,
       out = new B3FX.Out(DOTS),
       st = A.st;
@@ -286,6 +286,7 @@ const PICTURE = (() => {
   };
   // all of it into the picture
   const pour = (s, out) => {
+    BALLOON.veil(s);
     // (and who has no shape yet, just after the game has begun, is there and not seen)
     s.mons = s.mons.filter(m => !MODELS.want(m.name));
     // (what a friend's visit left behind goes once nobody is that any more)
