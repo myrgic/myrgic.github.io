@@ -295,13 +295,31 @@ const FERRY = (() => {
           t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / l));
         return Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t);
       };
+    // (rocks and wrecks out there, and the shipyard with what lies at it. r: how far from her middle)
+    // (they are asked for thousands of times: by squares, each with what reaches into it)
+    const SQ = 160,
+      squares = new Map();
+    for (const m of MARKS.list)
+      for (const h of m.hit) {
+        const r = h[2] + 40;
+        for (let i = Math.floor((h[0] - r) / SQ); i <= Math.floor((h[0] + r) / SQ); i++)
+          for (let j = Math.floor((h[1] - r) / SQ); j <= Math.floor((h[1] + r) / SQ); j++) {
+            const k = i * 4096 + j;
+            squares.has(k) ? squares.get(k).push(h) : squares.set(k, [h]);
+          }
+      }
+    const stood = (x, z, r) => {
+      const L = squares.get(Math.floor(x / SQ) * 4096 + Math.floor(z / SQ));
+      return (!!L && L.some(h => (h[0] - x) ** 2 + (h[1] - z) ** 2 < (h[2] + r) ** 2)) || BOATS.inTheWay(x, z, r);
+    };
     const open = (x, z) => {
       const key = Math.round(x / 6) * 8192 + Math.round(z / 6);
       let v = seen.get(key);
       if (v === undefined) {
         v =
           !hulls.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 20) &&
-          !stages.some(q => near(x, z, q) < 24 + room / 2);
+          !stages.some(q => near(x, z, q) < 24 + room / 2) &&
+          !stood(x, z, 12 + room / 2);
         if (v && H.isles.L.some(i => Math.hypot(i.x - x, i.z - z) < i.r * 1.7 + room))
           for (let k = 0; k < 8 && v; k++) v = H.isles.h(x + Math.sin(k * 0.785) * room, z + Math.cos(k * 0.785) * room) < H.isles.SEA - deep; // prettier-ignore
         seen.set(key, v);
@@ -330,6 +348,27 @@ const FERRY = (() => {
         const q = Math.hypot(x - a, z - b);
         if (q < r + 12 && q > 0.01) ((x += ((x - a) / q) * (r + 12 - q)), (z += ((z - b) / q) * (r + 12 - q)));
       }
+      for (const m of MARKS.list) {
+        if (Math.abs(m.x - x) > 400 || Math.abs(m.z - z) > 400) continue;
+        for (const [a, b, r] of m.hit) {
+          const q = Math.hypot(x - a, z - b),
+            far = r + 15;
+          if (q < far && q > 0.01) ((x += ((x - a) / q) * (far - q)), (z += ((z - b) / q) * (far - q)));
+        }
+      }
+      // (the yard has no middle to go away from: to whichever side is free first)
+      if (BOATS.inTheWay(x, z, 13))
+        for (let r = 4; r < 60; r += 4) {
+          let free = null;
+          for (let k = 0; k < 12 && !free; k++) {
+            const w = [x + Math.sin(k * 0.524) * r, z + Math.cos(k * 0.524) * r];
+            if (!BOATS.inTheWay(w[0], w[1], 13)) free = w;
+          }
+          if (free) {
+            [x, z] = free;
+            break;
+          }
+        }
       // (and off the sand)
       let u = 0,
         v = 0;
@@ -346,14 +385,23 @@ const FERRY = (() => {
           return false;
       return true;
     };
-    return { open, clear, off, wet };
+    // would she touch anything there? own: the ends of landing stages that she is at anyway
+    const hits = (x, z, own) =>
+      stood(x, z, 10) ||
+      hulls.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 9) ||
+      stages.some((q, k) => !own.includes(H.isles.L[k]) && near(x, z, q) < 19) ||
+      [0, 1, 2, 3, 4, 5, 6, 7].some(k => H.isles.h(x + Math.sin(k * 0.785) * 9, z + Math.cos(k * 0.785) * 9) > H.isles.SEA - Math.min(deep, 0.9)); // prettier-ignore
+    return { open, clear, off, wet, hits };
   };
   const route = (a, b, { open, clear }) => {
     if (clear(a, b)) return [a, b];
     const at = (i, j) => [a[0] + i * CELL, a[1] + j * CELL],
       far = (i, j) => Math.hypot(b[0] - a[0] - i * CELL, b[1] - a[1] - j * CELL),
-      G = new Map([["0,0", { i: 0, j: 0, g: 0, f: far(0, 0), up: null }]]),
-      heap = [G.get("0,0")];
+      // (what is still to go counts for more than what lies behind: it isn't quite the shortest way, which nobody notices, and it is found in a tenth of the time)
+      KEEN = 1.7,
+      name = (i, j) => (i + 4096) * 8192 + j + 4096,
+      G = new Map([[name(0, 0), { i: 0, j: 0, g: 0, f: far(0, 0), up: null }]]),
+      heap = [G.get(name(0, 0))];
     const push = q => {
         let k = heap.push(q) - 1;
         while (k && heap[(k - 1) >> 1].f > q.f) ((heap[k] = heap[(k - 1) >> 1]), (k = (k - 1) >> 1));
@@ -377,7 +425,7 @@ const FERRY = (() => {
         return top;
       };
     let end = null;
-    for (let n = 0; heap.length && n < 14000; n++) {
+    for (let n = 0; heap.length && n < 30000; n++) {
       const q = pop();
       if (q.done) continue;
       q.done = 1;
@@ -391,10 +439,10 @@ const FERRY = (() => {
           const i = q.i + u,
             j = q.j + v,
             g = q.g + CELL * Math.hypot(u, v),
-            key = i + "," + j,
+            key = name(i, j),
             o = G.get(key);
           if ((o && o.g <= g) || !open(...at(i, j))) continue;
-          const w = { i, j, g, f: g + far(i, j), up: q };
+          const w = { i, j, g, f: g + far(i, j) * KEEN, up: q };
           if (o) o.done = 1;
           G.set(key, w);
           push(w);
@@ -456,19 +504,6 @@ const FERRY = (() => {
     }
     const turn = off(to, x1, z1, 46, 0),
       K = [[x0, z0], off(from, x0, z0, 44, 0), ...(best || [A0, B[0]]), turn];
-    // corners rounded: as wide as there is room for
-    const F = [K[0]];
-    for (let k = 1; k < K.length - 1; k++) {
-      const [a, b, c] = [K[k - 1], K[k], K[k + 1]],
-        l = Math.hypot(b[0] - a[0], b[1] - a[1]),
-        m = Math.hypot(c[0] - b[0], c[1] - b[1]);
-      if (l < 1 || m < 1) continue;
-      const d = Math.min(95, l * 0.49, m * 0.49),
-        p = mixp(b, a, d / l),
-        q = mixp(b, c, d / m);
-      for (let j = 0; j <= 10; j++) F.push(mixp(mixp(p, b, j / 10), mixp(b, q, j / 10), j / 10));
-    }
-    F.push(turn);
     // places at even steps
     const even = L => {
       const out = [L[0]];
@@ -481,14 +516,38 @@ const FERRY = (() => {
       }
       return out;
     };
-    let P = even(F);
-    // (and what is left of the corners is worn off)
-    for (let n = 0; n < 6; n++)
-      P = P.map((p, k) => (k < 2 || k > P.length - 3 ? p : mixp(p, mixp(P[k - 2], P[k + 2], 0.5), 0.5)));
-    // clear of every stage, her own at both ends as well: there no nearer than she lies, and further off the further she has come
-    for (let n = 0; n < 9; n++) {
-      P = P.map((p, k) => (k < 2 || k > P.length - 3 ? p : S.off(p, Math.min(34, SIDE - 0.5 + Math.max(0, Math.min(k, P.length - 1 - k) - 6) * 1.2)))); // prettier-ignore
-      P = P.map((p, k) => (k < 2 || k > P.length - 3 ? p : mixp(p, mixp(P[k - 1], P[k + 1], 0.5), 0.5)));
+    // corners rounded: as wide as there is room for, and sharper where that would take her through something
+    const round = wide => {
+      const F = [K[0]];
+      for (let k = 1; k < K.length - 1; k++) {
+        const [a, b, c] = [K[k - 1], K[k], K[k + 1]],
+          l = Math.hypot(b[0] - a[0], b[1] - a[1]),
+          m = Math.hypot(c[0] - b[0], c[1] - b[1]);
+        if (l < 1 || m < 1) continue;
+        const d = Math.min(95 * wide, l * 0.49, m * 0.49),
+          p = mixp(b, a, d / l),
+          q = mixp(b, c, d / m);
+        for (let j = 0; j <= 10; j++) F.push(mixp(mixp(p, b, j / 10), mixp(b, q, j / 10), j / 10));
+      }
+      F.push(turn);
+      let P = even(F);
+      // (and what is left of the corners is worn off)
+      for (let n = 0; n < Math.round(6 * wide); n++)
+        P = P.map((p, k) => (k < 2 || k > P.length - 3 ? p : mixp(p, mixp(P[k - 2], P[k + 2], 0.5), 0.5)));
+      // clear of every stage, her own at both ends as well: there no nearer than she lies, and further off the further she has come
+      for (let n = 0; n < 9; n++) {
+        P = P.map((p, k) => (k < 2 || k > P.length - 3 ? p : S.off(p, Math.min(34, SIDE - 0.5 + Math.max(0, Math.min(k, P.length - 1 - k) - 6) * 1.2)))); // prettier-ignore
+        P = P.map((p, k) => (k < 2 || k > P.length - 3 ? p : mixp(p, mixp(P[k - 1], P[k + 1], 0.5), 0.5)));
+      }
+      return P;
+    };
+    let P = null,
+      least = 1e9;
+    for (const wide of [1, 0.6, 0.35, 0.15]) {
+      const Q = round(wide),
+        n = Q.filter(([x, z], k) => k > 8 && k < Q.length - 8 && S.hits(x, z, [from, to])).length;
+      if (n < least) [P, least] = [Q, n];
+      if (!n) break;
     }
     const back = P.length;
     P = [...P, ...even([P[P.length - 1], [x1, z1]]).slice(1), [x1, z1]];
@@ -532,6 +591,8 @@ const FERRY = (() => {
       from = X.from,
       m = A.st.me;
     X = null;
+    // (how near and how high one looked from on the way was for the way)
+    if (cam && cam.by) [, A.st.pitch, A.st.zoom] = cam.by;
     at = i;
     m.deck = null;
     m.act = "";
@@ -562,13 +623,56 @@ const FERRY = (() => {
       b.live = {};
     }
   };
+  // how far to one side she has to be to pass whatever is afloat before her: 0 if nothing is, null if there is no room on either side
+  const giveWay = (x, z, [u, v]) => {
+    let want = 0;
+    const room = (d, r) => {
+      for (let a = 0; a < 130; a += 26) {
+        const X1 = x + u * a + v * d,
+          Z1 = z + v * a - u * d;
+        if (MARKS.any(X1, Z1, r) || BOATS.inTheWay(X1, Z1, r) || H.isles.h(X1, Z1) > H.isles.SEA - 1.6) return false;
+      }
+      return true;
+    };
+    for (const o of SAILING.sailing()) {
+      const Q = SHIPYARD.SHIPS[o.kind];
+      if (!Q) continue;
+      const ahead = (o.x - x) * u + (o.z - z) * v;
+      if (ahead < -50 || ahead > 260) continue;
+      // (where it will be by the time she is there)
+      const t = Math.max(0, ahead) / Math.max(40, X.v),
+        ox = o.x + Math.sin(o.yaw) * (o.v || 0) * t,
+        oz = o.z + Math.cos(o.yaw) * (o.v || 0) * t,
+        side = (ox - x) * v - (oz - z) * u,
+        // (as broad as it lies across her way)
+        lies = Math.abs(Math.cos(o.yaw) * u - Math.sin(o.yaw) * v),
+        broad = Q.wide + Q.long * lies;
+      if (Math.abs(side - want) >= broad + 15) continue;
+      // (with room to spare, or else just past it)
+      let d;
+      for (const [r, m] of [
+        [broad + 15, 11],
+        [broad + 10, 8],
+      ]) {
+        const L = [side - r, side + r].filter(d => Math.abs(d) < 80).sort((a, b) => Math.abs(a - (X.off || 0)) - Math.abs(b - (X.off || 0))); // prettier-ignore
+        if ((d = L.find(d => room(d, m))) !== undefined) break;
+      }
+      if (d === undefined) {
+        // (near enough to run into it: he stops, and after some seconds somebody has made room, or nobody ever will)
+        X.near = ahead > -10 && ahead < 70 + Q.long;
+        return null;
+      }
+      want = d;
+    }
+    return want;
+  };
   const drive = dt => {
     if (!X) return false;
     const m = A.st.me;
     X.t += dt;
     if (X.t > 0) {
       const left = X.len - X.s,
-        want = Math.max(5, X.V[X.i || 0]) * (X.quick ? 1.5 : 1);
+        want = (X.slow < 0.01 ? 0 : 1) * Math.max(5, X.V[X.i || 0] * (X.quick ? 1.5 : 1) * (X.slow || 1));
       X.v += (want - X.v) * (1 - Math.exp(-dt * (want > X.v ? 1 : 6)));
       X.s = Math.min(X.len, X.s + X.v * dt);
       let i = X.i || 0;
@@ -581,8 +685,16 @@ const FERRY = (() => {
         out = Math.atan2(X.to.dx, X.to.dz),
         about = i > X.back - 6,
         w = A.turn((about ? out : Math.atan2(X.P[j][0] - x, X.P[j][1] - z)) - X.yaw);
-      X.x = x;
-      X.z = z;
+      // (out of the way of whoever is under way there, to one side of her own way and back to it)
+      const q = Math.min(X.P.length - 1, i + 1),
+        along = Math.hypot(X.P[q][0] - X.P[i][0], X.P[q][1] - X.P[i][1]) || 1,
+        to = [(X.P[q][0] - X.P[i][0]) / along, (X.P[q][1] - X.P[i][1]) / along],
+        aside = i > X.back - 16 || i < 12 ? 0 : giveWay(x, z, to);
+      X.held = aside === null && X.near ? (X.held || 0) + dt : Math.max(0, (X.held || 0) - dt * 0.2);
+      X.slow = aside !== null ? 1 : X.near && X.held < 6 ? 0.001 : 0.25;
+      X.off = (X.off || 0) + Math.max(-dt * 34, Math.min(dt * 34, (aside || 0) - (X.off || 0)));
+      X.x = x + to[1] * X.off;
+      X.z = z - to[0] * X.off;
       const turn = Math.max(-2.1, Math.min(2.1, w * (about ? 2.6 : 4.2)));
       X.tr += (turn - X.tr) * (1 - Math.exp(-dt * 6));
       X.yaw += X.tr * dt;
@@ -635,11 +747,21 @@ const FERRY = (() => {
       };
     cam = cam || Object.assign({ yaw: X.yaw }, want);
     for (const q in want) cam[q] += (want[q] - cam[q]) * k;
+    // (and from there whoever rides turns it, and comes nearer, as anywhere else)
+    const st = A.st,
+      by = (cam.by = cam.by || [st.yaw, st.pitch, st.zoom]);
     cam.yaw += A.turn(X.yaw - cam.yaw) * (1 - Math.exp(-dt * 3.2));
     cam.t = T;
-    const a = cam.yaw + Math.PI + cam.a,
-      e = [X.x + Math.sin(a) * cam.r, y + cam.h, X.z + Math.cos(a) * cam.r];
-    return { eye: e, to: [X.x + f[0] * cam.f, y + 8, X.z + f[1] * cam.f], fov: 0.7 + 0.2 * n, focus: len(sub(e, [X.x, y + 8, X.z])) }; // prettier-ignore
+    const turned = A.turn(st.yaw - by[0]),
+      a = cam.yaw + Math.PI + cam.a + turned,
+      near = Math.max(0.45, Math.min(2.2, st.zoom / by[2])),
+      far = Math.hypot(cam.r, cam.h) * near,
+      up = Math.max(0.07, Math.min(1.35, Math.atan2(cam.h, cam.r) + st.pitch - by[1])),
+      // (who looks to the side looks at the boat, and not at where she goes)
+      on = cam.f * (0.5 + 0.5 * Math.cos(turned)) * near,
+      e = [X.x + Math.sin(a) * far * Math.cos(up), y + far * Math.sin(up), X.z + Math.cos(a) * far * Math.cos(up)];
+    e[1] = Math.max(e[1], A.high(e[0], e[2]) + 4);
+    return { eye: e, to: [X.x + f[0] * on, y + 8, X.z + f[1] * on], fov: 0.7 + 0.2 * n, focus: len(sub(e, [X.x, y + 8, X.z])) }; // prettier-ignore
   };
   const SAYS = [
     "Retired three times. The sea keeps asking.",
