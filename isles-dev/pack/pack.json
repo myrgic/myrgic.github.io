@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "2a0f6fb"
+  "commit": "b7b19af"
  },
  "files": [
   {
@@ -1432,8 +1432,8 @@
   {
    "path": "scripts/land.js",
    "mediaType": "text/javascript",
-   "bytes": 99908,
-   "sha256": "6f396cfda1d110df3e96ed840efdf79b10c9d95c8bfd6e335ce2b62ac5d96cf4",
+   "bytes": 99914,
+   "sha256": "80ccc18dd3ee81c572f022aee480d0c870ad7f8ce45bf4d69551ef7278877640",
    "annotations": {
     "order": 85
    }
@@ -1576,8 +1576,8 @@
   {
    "path": "scripts/lost.js",
    "mediaType": "text/javascript",
-   "bytes": 43833,
-   "sha256": "e702e6f4ebc934547f9d47be72f8adc0f2eb7c40c28a195470d6e0d134e1f6a7",
+   "bytes": 50245,
+   "sha256": "fca600359c9ba231c6a96445182e19948c154de89ab02a263c96e5b4ff131856",
    "annotations": {
     "order": 180
    }
@@ -1792,8 +1792,8 @@
   {
    "path": "scripts/oldland.js",
    "mediaType": "text/javascript",
-   "bytes": 55540,
-   "sha256": "0be29108ff709200baf5131c1e77232d338238c585ba54e553032adae8ed628a",
+   "bytes": 56214,
+   "sha256": "77ced3d0e69ef99439f0c9a3c826633357656cbe5d7e230f3134ac8ace1f76a5",
    "annotations": {
     "order": 83
    }

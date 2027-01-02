@@ -1453,7 +1453,7 @@ const B3_ISLES = (() => {
           OLDLAND.dress(M, i, {
             K,
             trunk,
-            clear: (x, z, w) => typeof LOST === "undefined" || LOST.clear(i.id, x, z, w),
+            clear: (x, z, w, r) => typeof LOST === "undefined" || LOST.clear(i.id, x, z, w, r),
           });
         } else if (i.id === "palm") {
           // a ship that came too close, long ago: ribs in the sand, some of her planking, a mast that fell, and what she carried

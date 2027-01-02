@@ -615,7 +615,7 @@ const OLDLAND = (() => {
       if (way(cx, cz, a * 0.8 + 2) || falls(cx, cz, a) || dock(cx, cz)) continue;
       if (
         L.some(q => Math.hypot(q[0] - cx, q[1] - cz) < (q[2] + a) * (Math.abs(q[3] - low) > 14 ? 0.3 : 0.6)) ||
-        !clear(cx, cz, 3)
+        !clear(cx, cz, 3, a * 0.7)
       )
         continue;
       put(cx, cz, a, b, h, Math.atan2(-ux, -uz) + (r() - 0.5) * 0.5, 0.1 + r() * 0.12, low);
@@ -630,7 +630,7 @@ const OLDLAND = (() => {
       d += (r() - 0.45) * 60;
       const x = Math.sin(g) * d,
         z = Math.cos(g) * d;
-      if (way(x, z, 30) || dock(x, z) || L.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 46) || !clear(x, z, 3))
+      if (way(x, z, 30) || dock(x, z) || L.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 46) || !clear(x, z, 3, 12))
         continue;
       const y = H0(x, z);
       if (y < -8 || y > 9) continue;
@@ -1033,8 +1033,11 @@ const OLDLAND = (() => {
               if (wall >= 1 || at < O.under[0] - 0.02 || at > O.under[1] + 0.02) return O === W ? q[2] - 2 : -99;
               return y - 2 + (O.high + 2) * Math.sqrt(1 - wall ** 3);
             })) + 1.3 * noise(x / 6, z / 6), // prettier-ignore
-          top = Math.max(read(N, N.raw, x, z), q[2] + W.high + 3.5);
-        return { x: i.x + x, z: i.z + z, up: Math.min(up, top - 3), top };
+          // (where the hill is lower than the vault the rock goes over it in a bow, as thick as a crust, and not as a slab; and down into the ground at its sides)
+          foot = read(N, N.y, x, z),
+          low = Math.abs(u) > 0.99 && up < q[2] + 2 ? Math.min(up, foot - 2) : up,
+          top = Math.max(read(N, N.raw, x, z), up + 4 + 1.2 * noise(x / 9 + 3, z / 9));
+        return { x: i.x + x, z: i.z + z, up: Math.min(low, top - 3), top };
       });
     });
     const face = (a, b, c, d, shade, out) => {
@@ -1051,6 +1054,12 @@ const OLDLAND = (() => {
         const [a, b, c, d] = [R[k][m], R[k][m + 1], R[k + 1][m + 1], R[k + 1][m]];
         face(T(a), T(b), T(c), T(d), 1, [0, 1, 0]);
         face(U(a), U(d), U(c), U(b), 0.5, [0, -1, 0]);
+      }
+    // (and its two long sides, from the vault up as well: where the hill falls away beside it one saw in under it, black)
+    for (let k = 0; k + 1 < R.length; k++)
+      for (const m of [0, ACROSS]) {
+        const [a, d, o] = [R[k][m], R[k + 1][m], R[k][m ? ACROSS - 1 : 1]];
+        face(U(a), U(d), T(d), T(a), 0.9, [a.x - o.x, 0, a.z - o.z]);
       }
     // its two mouths: from the vault up to the top of the rock
     for (const k of [0, R.length - 1]) {
