@@ -473,6 +473,12 @@ const B3_ISLES = (() => {
     }
     return best;
   };
+  // the one tree that stood between whoever shoots at Juniper's and the targets is a young one. (Left out it would have moved all that is strewn after it)
+  const inTheWay = (x, z) => {
+    const i = L.find(i => i.id === "pine"),
+      [a, b] = PLAN.pine.RANGE;
+    return !!i && Math.hypot(x - i.x - i.dx * a - i.dz * b, z - i.z - i.dz * a + i.dx * b) < 26;
+  };
   let byHand = false,
     left = null; // where a tree has just been left out: then it needs no trunk either
   // what grows on an island with a map, where it has a look of its own there. The grass: its blades, their tips, how many to a tuft. leaves: how many a tree has. bush: its colour, and its leaves. toadstool: its stalk, how wide that is below and above, its hat, and whether it glows by night. bright: how much brighter its pines are than their colour says, for the snow on them
@@ -498,7 +504,7 @@ const B3_ISLES = (() => {
               return (left = [x, z]) && false;
             if (!byHand && !rooted(x, z, a)) return (left = [x, z]) && false;
             trees.push([x, z, k]);
-            return O.K[k](M, x, z, s * TREE[k][0], ...a);
+            return O.K[k](M, x, z, s * TREE[k][0] * (inTheWay(x, z) ? 0.48 : 1), ...a);
           },
         })),
         {
