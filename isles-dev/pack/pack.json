@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "2736c7f"
+  "commit": "28920c2"
  },
  "files": [
   {
@@ -38,8 +38,8 @@
   {
    "path": "models/ancients.json",
    "mediaType": "application/json",
-   "bytes": 121284,
-   "sha256": "0f5ba7a1e988fc6dc836ea1e86e1f1da6c2630ea92da09bcb41e0dbc9d8a7468",
+   "bytes": 241699,
+   "sha256": "ca31f0fc70a0e3ae2954dced6e58ad9aef6237a93ce9cace177ce744e88222fb",
    "annotations": {}
   },
   {
@@ -228,6 +228,13 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
+   "mediaType": "image/webp",
+   "bytes": 27936,
+   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-31-isles-0-15-1/walk-on.mp4",
    "mediaType": "video/mp4",
    "bytes": 3185392,
@@ -246,13 +253,6 @@
    "mediaType": "image/webp",
    "bytes": 52274,
    "sha256": "aecb5ef09ccadd45c34b71cf6a27654aa8bdc93421a77e3e312bbd9469078b51",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-one-tag-too-many/one-tag-too-many.webp",
-   "mediaType": "image/webp",
-   "bytes": 56706,
-   "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
    "annotations": {}
   },
   {
@@ -498,6 +498,13 @@
    "mediaType": "image/webp",
    "bytes": 28326,
    "sha256": "f7ebabaacc0ed27d87464b4b13ceec9813335297cf7e7344e4ca4ec7a8b31551",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-what-the-old-ones-really-left/what-the-old-ones-really-left.webp",
+   "mediaType": "image/webp",
+   "bytes": 34968,
+   "sha256": "40a7b23be764bf56fcfa99a1b90e8313828c389c28ddb01210bd14404924f7c9",
    "annotations": {}
   },
   {
@@ -3252,8 +3259,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 141263,
-   "sha256": "02b830323dc0d149946bc6cab5bf8a727b5bbc1c39a2866f13ba3670dcacf1eb",
+   "bytes": 141947,
+   "sha256": "d6514f8f7dfe86ad0ce776cc372f623ff72a440b48218893084021c99a8384f5",
    "annotations": {}
   },
   {
