@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "b7d6111"
+  "commit": "2b38c19"
  },
  "files": [
   {
@@ -1248,8 +1248,8 @@
   {
    "path": "scripts/ferry.js",
    "mediaType": "text/javascript",
-   "bytes": 47317,
-   "sha256": "0646c8ea5cf56d898c786676bd827a94e371047f4249a1fce71c717d05383ec8",
+   "bytes": 47521,
+   "sha256": "1319e3d6c75c81c231d039acd16c172f9de8c21c027c593d78703eeb54de4540",
    "annotations": {
     "order": 212
    }

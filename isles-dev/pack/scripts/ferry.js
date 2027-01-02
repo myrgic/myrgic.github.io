@@ -959,6 +959,8 @@ const FERRY = (() => {
         s.mons.push(...[bicycle("bike", O.M, O.a), A.bodyOf(bill), A.bodyOf(peep)].map(q => Object.assign(q, { far })));
     }
     if (!X && Math.hypot(s.cam.eye[0] - p[0], s.cam.eye[2] - p[1]) > far) return;
+    // (whoever rides a wave goes by there, and the picture went through his boat once a round)
+    if (!X && !O && SURF.on && Math.hypot(A.camera().eye[0] - p[0], A.camera().eye[2] - p[1]) < 48) return;
     const t = H.thing("launch", "launch", hull());
     t.whole = 1;
     if (X) t.pose = Object.assign({}, t.pose, { t: T * 60, ph: T * 30 });
