@@ -15,14 +15,14 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "e24f828"
+  "commit": "acf81a2"
  },
  "files": [
   {
    "path": "models/above-shapes.json",
    "mediaType": "application/json",
-   "bytes": 663280,
-   "sha256": "1ddf1c518db2107017f31cae53d36063259c7904d2ad5d69d651827784a5bc84",
+   "bytes": 710196,
+   "sha256": "a35cc38297fb28101c7225b578127e2551e8dc0d6b9b3dcc62cd2414497d7d8c",
    "annotations": {
     "later": "HD_ABOVE",
     "order": 15
@@ -32,7 +32,7 @@
    "path": "models/above.json",
    "mediaType": "application/json",
    "bytes": 33112,
-   "sha256": "caec64005da6f5b097ace0ffc8c558678aa6951def4fd6a83fa224d93ce889c2",
+   "sha256": "3946ea2adb6e3097c1085e0f301f075f63416503e9a0ac4a3c03f76c771b30ed",
    "annotations": {}
   },
   {
@@ -62,8 +62,8 @@
   {
    "path": "models/below-shapes.json",
    "mediaType": "application/json",
-   "bytes": 1470904,
-   "sha256": "49dbc24989536b0c0fa4b53bdf0dd4c011be3d8278c726473b18d5c9f502a194",
+   "bytes": 1650561,
+   "sha256": "410ec064e368315190653a19e615f7a50c332000ad9f5a7c09fa9c10de893087",
    "annotations": {
     "later": "HD_BELOW",
     "order": 16
@@ -72,22 +72,22 @@
   {
    "path": "models/below.json",
    "mediaType": "application/json",
-   "bytes": 73829,
-   "sha256": "9f70ef22f54a728da6e5f466219834e9ea909f2ba17a2af645b84186fbb7f541",
+   "bytes": 73913,
+   "sha256": "e1353cbad31926de643f95ae2514206fe1cad9c8aed5b3c61cc7e2a027fc6c04",
    "annotations": {}
   },
   {
    "path": "models/boats.json",
    "mediaType": "application/json",
-   "bytes": 401658,
-   "sha256": "6385e37cc71b12abb30b1188c1107dbdfba6383e56779db1d85087b3e17c6781",
+   "bytes": 447348,
+   "sha256": "99c9cbe320d51fb869ce3fe1c428b7f51f66b834ffa174706b7fd80be009ba8c",
    "annotations": {}
   },
   {
    "path": "models/bugs-shapes.json",
    "mediaType": "application/json",
-   "bytes": 402125,
-   "sha256": "7f65e62906537bdf17c0278f34ab2f874c7d6268983f1c868147fed3629c1e9b",
+   "bytes": 467385,
+   "sha256": "ab7dafe7cf098a294885588161d580d6bf328b570c0591e097f17570e9a3f6d9",
    "annotations": {
     "later": "HD_BUGS",
     "order": 7
@@ -96,8 +96,8 @@
   {
    "path": "models/bugs.json",
    "mediaType": "application/json",
-   "bytes": 152516,
-   "sha256": "af2c3b481fa4526f45d1fac0b5ecf63a5a757cabbfb4943bed24d02cf830182c",
+   "bytes": 161524,
+   "sha256": "dca2edd2d010409e8fd36e56363462e7447565e108f338fcd53d43d044aad6b0",
    "annotations": {}
   },
   {
@@ -110,15 +110,15 @@
   {
    "path": "models/chess.json",
    "mediaType": "application/json",
-   "bytes": 19830,
-   "sha256": "95716cd0fdcc30323541d2b024e743ba93763bfca39ce51019a9ea8317b5652b",
+   "bytes": 24222,
+   "sha256": "4cc4194291c65373e6a627926906b1dbeb2c21a13ac8ce8f74f79db21a108635",
    "annotations": {}
   },
   {
    "path": "models/city-shapes.json",
    "mediaType": "application/json",
-   "bytes": 799732,
-   "sha256": "7898cf34445803ad63539a2f2c1618eff1202b254bf0e94f37be0c6207255be2",
+   "bytes": 835316,
+   "sha256": "670657586cdf0d6e83ba871547c52daa5e30348a602d2e86e1e73231b6ea78f4",
    "annotations": {
     "later": "HD_CITY",
     "order": 14
@@ -127,15 +127,15 @@
   {
    "path": "models/city.json",
    "mediaType": "application/json",
-   "bytes": 55599,
-   "sha256": "328c4dc6b18e09a85c042eb4d97986b708afbde00905bb9d05528f405b80ba17",
+   "bytes": 55607,
+   "sha256": "4077b52b234d47ea03a60291126896185e710bbddfd4e171c0d0a0bf354fbffc",
    "annotations": {}
   },
   {
    "path": "models/deep-shapes.json",
    "mediaType": "application/json",
-   "bytes": 165222,
-   "sha256": "b9857a2993e79d078b3e93e2fa5b8f7f24d7e1cd9537e4c636127fb1b5b33d83",
+   "bytes": 180450,
+   "sha256": "8d89f5d9d37f2d7d74f6132c62cc0dda6e3a38ee2eef24e084cdeb8df3938def",
    "annotations": {
     "later": "HD_DEEP",
     "order": 10
@@ -144,22 +144,22 @@
   {
    "path": "models/deep.json",
    "mediaType": "application/json",
-   "bytes": 11097,
-   "sha256": "23c283220d4ce786c8e025fa4ba2cdc4df205ab47317c1f5e14af3c41c6e0c58",
+   "bytes": 11101,
+   "sha256": "e06b2ca10fd6196e5d2febb7c91b2792ddf28fc7f4bd7e8482a0628409fbddbf",
    "annotations": {}
   },
   {
    "path": "models/green.json",
    "mediaType": "application/json",
-   "bytes": 553862,
-   "sha256": "7b4982e2134d36cf0fb434785be8ce31aceb10dcb5cf21845f2ee0d7cee6819f",
+   "bytes": 644676,
+   "sha256": "f4b65467e0179715e8ee198721ace171e131e1e3c4c625e5b8480614a88c6c45",
    "annotations": {}
   },
   {
    "path": "models/life-shapes.json",
    "mediaType": "application/json",
-   "bytes": 1016668,
-   "sha256": "8c3ac81b68c83e89d722ef4e60cf66817242c1781b4a4d88398cae684adc932e",
+   "bytes": 1098736,
+   "sha256": "4f94e0661dd95b9b41fbe83f343add7d926f01f106111692c0eb37b05ed44881",
    "annotations": {
     "later": "HD_LIFE",
     "order": 3
@@ -168,8 +168,8 @@
   {
    "path": "models/life.json",
    "mediaType": "application/json",
-   "bytes": 206989,
-   "sha256": "a175735cc9e0e53956c30a35326a6cccbfd0624034c5cf81ac6e6e4ccf09eebc",
+   "bytes": 228691,
+   "sha256": "bb414dccc07ed4fc29d006b7a1d099729b2e58fe295ebac90b298f19143c5922",
    "annotations": {}
   },
   {
@@ -192,8 +192,8 @@
   {
    "path": "models/realms-shapes.json",
    "mediaType": "application/json",
-   "bytes": 369572,
-   "sha256": "796a0c6dde947e25ce8cce6de4d78a407bdfb9cf52e0191b91dadba3d94fa6d8",
+   "bytes": 414397,
+   "sha256": "c2a0501ea474e76999d46b04cb4e6e0c971d9d36324b7d324fff9fa27f5ec551",
    "annotations": {
     "later": "HD_REALMS",
     "order": 13
@@ -202,15 +202,15 @@
   {
    "path": "models/realms.json",
    "mediaType": "application/json",
-   "bytes": 28601,
-   "sha256": "3787bde6a338b055c8743d05765de3336e9af051cfcfe71191fd5d11a444b2ee",
+   "bytes": 28613,
+   "sha256": "df95a5ce61e93c8d24c5c993fbbfec780a13e0f004b9078483039cd07008a239",
    "annotations": {}
   },
   {
    "path": "models/storm.json",
    "mediaType": "application/json",
-   "bytes": 158194,
-   "sha256": "5f021a2cf2b38519d3753febb2fd7a25acaedda9931a7a85ad84bb1284e26634",
+   "bytes": 163134,
+   "sha256": "fe3dbda4a6ce9441f0276cdd24cc35007ab87226f8e941bae09f91a5f073c3a7",
    "annotations": {}
   },
   {
@@ -223,8 +223,8 @@
   {
    "path": "models/wares.json",
    "mediaType": "application/json",
-   "bytes": 482990,
-   "sha256": "2675c5b8489d83f98d848bfabd19917b89eea06533a45079a528f9335be444a0",
+   "bytes": 619496,
+   "sha256": "2f21c526d4c8788bdec066fbe9a4c7682d959d1488092fd60168b5368cccc057",
    "annotations": {}
   },
   {
