@@ -1465,63 +1465,190 @@ const B3_ISLES = (() => {
             ca = Math.cos(yaw),
             sa = Math.sin(yaw),
             // along her keel, up, to a side; she leans
+            big1 = 1.2,
             W = (a, h, b) => {
               const lean = 0.34,
-                u = b * Math.cos(lean) - h * Math.sin(lean),
-                v = h * Math.cos(lean) + b * Math.sin(lean),
-                x = wx + sa * a + ca * u,
-                z = wz + ca * a - sa * u;
-              return [x, f(wx, wz) - 0.9 + v - a * 0.04, z];
+                u = (b * Math.cos(lean) - h * Math.sin(lean)) * big1,
+                v = (h * Math.cos(lean) + b * Math.sin(lean)) * big1,
+                x = wx + sa * a * big1 + ca * u,
+                z = wz + ca * a * big1 - sa * u;
+              return [x, f(wx, wz) - 1.1 + v - a * 0.04, z];
             },
-            rib = (a, q, top) => {
-              const w = 6.4 * Math.sin(Math.PI * Math.min(1, 0.12 + (a + 14) / 30)) ** 0.7,
-                L = [];
-              for (let k = 0; k <= top; k++) {
-                const t = (k / 6) * 1.5;
-                L.push(W(a, 9.5 * (1 - Math.cos(t)) * 0.92, q * w * Math.sin(t)));
-              }
-              return L;
+            kept = [M.stands.length, M.things.length];
+          // (what this takes from the seed it takes from one of its own: all that stands on the island would move)
+          const seed0 = M.seed,
+            wr = (M.seed = b3.rnd(4711)),
+            grey = k => mul(mix(old, H(0x8c8478), 0.35), k),
+            // how wide she is there and how high her side: narrow at the bow, a little less so at the stern
+            broad = a => 6.9 * Math.sin(Math.PI * Math.min(1, 0.1 + (a + 15) / 31)) ** 0.62,
+            sheer = a => 8.6 + 0.018 * (a - 2) ** 2,
+            // a place on her side, from the keel (0) to the rail (1)
+            skin = (a, q, t, out = 0) => {
+              const e = t * 1.5;
+              return W(a, sheer(a) * (1 - Math.cos(e)) + 0.1, q * (broad(a) * Math.sin(e) + out));
             };
-          beam(W(-15, 0, 0), W(14, 0, 0), 0.75, 0.6, mul(old, 0.7));
-          beam(W(14, 0, 0), W(18.5, 9, 0), 0.7, 0.45, mul(old, 0.75));
-          for (let k = 0; k < 9; k++) {
-            const a = -13 + k * 3.1;
+          // keel, stem and sternpost
+          for (let k = -5; k < 5; k++) beam(W(k * 3, 0, 0), W(k * 3 + 3, 0, 0), 0.8, 0.8, grey(0.68 + (k % 2) * 0.05));
+          for (const [p, q, a, b] of [
+            [W(15, 0, 0), W(17.4, 3.4, 0), 0.8, 0.7],
+            [W(17.4, 3.4, 0), W(18.6, 7.4, 0), 0.7, 0.62],
+            [W(18.6, 7.4, 0), W(20.4, 11, 0), 0.62, 0.4],
+            [W(-15, 0, 0), W(-16.4, 7.6, 0), 0.75, 0.6],
+          ])
+            beam(p, q, a, b, grey(0.72));
+          // her ribs: they stand as high as the sea has left them
+          for (let k = 0; k < 13; k++) {
+            const a = -13.6 + k * 2.25;
             for (const q of [1, -1]) {
-              const L = rib(a, q, q > 0 ? 6 - ((k * 5) % 3) : 5 - ((k * 7) % 3));
-              for (let j = 0; j + 1 < L.length; j++)
-                beam(L[j], L[j + 1], 0.5 - j * 0.03, 0.47 - j * 0.03, mul(old, 0.72 + ((k * 3 + j) % 4) * 0.07));
+              const top = q > 0 ? 7 - (wr() < 0.35 ? 1 + ((wr() * 3) | 0) : 0) : 5 - ((wr() * 3) | 0);
+              for (let n = 0; n < top; n++)
+                beam(
+                  skin(a, q, n / 7),
+                  skin(a, q, (n + 1) / 7),
+                  0.5 - n * 0.02,
+                  0.48 - n * 0.02,
+                  grey(0.66 + ((k * 3 + n) % 4) * 0.06),
+                );
             }
           }
-          // (what is left of her skin, plank by plank)
-          for (let k = 0; k < 8; k++)
-            for (const q of [1, -1])
-              for (let j = 0; j < 4; j++) {
-                if ((k * 7 + j * 5 + (q > 0 ? 3 : 0)) % 5 < 2) continue;
-                const A = rib(-13 + k * 3.1, q, 6),
-                  B = rib(-13 + (k + 1) * 3.1, q, 6),
-                  c = mul(old, 0.86 + ((k * 3 + j * 5) % 5) * 0.07);
-                const P = [A[j], B[j], B[j + 1], A[j + 1]];
-                M.sides(q > 0 ? P.reverse() : P, c, mul(c, 0.7));
+          // her skin, plank by plank: most of it on the side that lies high, little on the other, each end broken off where it broke
+          for (const q of [1, -1])
+            for (let n = 0; n < 8; n++) {
+              let a = -14.6 + wr() * 2;
+              while (a < 14) {
+                const l = 4 + wr() * 7,
+                  b = Math.min(15, a + l),
+                  gone = wr() < (q > 0 ? 0.04 + n * 0.03 : 0.16 + n * 0.11);
+                if (!gone) {
+                  const c = grey(0.84 + wr() * 0.26),
+                    t0 = n / 8 + 0.006,
+                    t1 = (n + 1) / 8 - 0.012,
+                    m = Math.max(1, Math.round((b - a) / 2.4)),
+                    bite = [wr() * 0.9, wr() * 0.9];
+                  for (let e = 0; e < m; e++) {
+                    const u = a + ((b - a) * e) / m + (e ? 0 : bite[0]),
+                      v = a + ((b - a) * (e + 1)) / m - (e === m - 1 ? bite[1] : 0),
+                      P = [skin(u, q, t0, 0.34), skin(v, q, t0, 0.34), skin(v - (e === m - 1 ? 0.5 : 0), q, t1, 0.34), skin(u + (e ? 0 : 0.4), q, t1, 0.34)]; // prettier-ignore
+                    M.sides(q > 0 ? P.reverse() : P, c, mul(c, 0.62));
+                  }
+                }
+                a = b + 0.25;
               }
-          beam(W(-4, 2, 3), W(-9, 5, 25), 0.8, 0.5, mul(old, 0.8));
-          {
-            const a = W(-7, 4.6, 13),
-              b = W(-8.4, 5, 22);
-            for (const [k, c] of [
-              [0, H(0xe8dcc4)],
-              [1, H(0xd8c8ac)],
-            ])
-              M.quad(
-                [a[0], a[1] + 0.3, a[2]],
-                [b[0], b[1] + 0.3, b[2]],
-                [b[0] + 3, f(b[0] + 3, b[2]) + 0.2, b[2] + 4],
-                [a[0] + 4, f(a[0] + 4, a[2]) + 0.2, a[2] + 4.5],
-                c,
-                8,
-                k ? 0 : 0.3,
-                [0, k ? -1 : 1, 0],
-              );
+            }
+          // the rail, where there is one; beams across, and some of her deck on them
+          for (let k = 0; k < 6; k++)
+            if (k !== 3) beam(skin(-13 + k * 4.4, 1, 1, 0.2), skin(-8.8 + k * 4.4, 1, 1, 0.2), 0.62, 0.62, H(0x8a4038));
+          for (const a of [-11.3, -6.8, -2.3, 6.7]) beam(skin(a, 1, 0.74), skin(a, -1, 0.56), 0.42, 0.42, grey(0.7));
+          for (let k = 0; k < 7; k++) {
+            if (k === 3) continue;
+            const t = 0.1 + k * 0.12,
+              at = a => mix(skin(a, 1, 0.77), skin(a, -1, 0.59), t),
+              p = at(-12 + wr() * 1.5),
+              q = at(-3 - wr() * 4);
+            beam(p, q, 0.72, 0.72, grey(0.9 + wr() * 0.14));
           }
+          // her stern, board on board from side to side, and two windows in it with nobody at them
+          for (let n = 1; n < 6; n++) {
+            const p = skin(-14.9, 1, n / 8 + 0.01),
+              q = skin(-14.9, -1, n / 8 + 0.01),
+              p1 = skin(-15.1, 1, (n + 1) / 8 - 0.01),
+              q1 = skin(-15.1, -1, (n + 1) / 8 - 0.01),
+              e = n > 5 ? 0.42 : n === 3 ? 0.9 : 1,
+              c = grey(0.8 + wr() * 0.26);
+            M.sides([p, mix(p, q, e), mix(p1, q1, e), p1], c, mul(c, 0.62));
+          }
+          for (const [u, v] of [
+            [-2.2, 5.4],
+            [1.6, 5.4],
+          ]) {
+            // prettier-ignore
+            const P = (b, h) => W(-15.9 - h * 0.05, h, b);
+            M.sides(
+              [P(u - 1.2, v - 1), P(u + 1.2, v - 1), P(u + 1.2, v + 1.2), P(u - 1.2, v + 1.2)],
+              H(0x1c2430),
+              H(0x1c2430),
+            );
+            for (const [p, q] of [
+              [P(u - 1.3, v - 1.1), P(u + 1.3, v - 1.1)],
+              [P(u - 1.3, v + 1.3), P(u + 1.3, v + 1.3)],
+              [P(u - 1.3, v - 1.1), P(u - 1.3, v + 1.3)],
+              [P(u + 1.3, v - 1.1), P(u + 1.3, v + 1.3)],
+            ])
+              // prettier-ignore
+              beam(p, q, 0.34, 0.34, H(0xc89a48));
+          }
+          // her mast went over the low side: in two pieces, with the top where one stood to look out, a yard and what there is left of a sail
+          const foot = W(-2, 1.2, 1),
+            bent = W(-7.6, 6.6, 15),
+            tip0 = W(-11, 4.4, 27),
+            on = (p, h) => [p[0], Math.max(p[1], f(p[0], p[2]) + h), p[2]],
+            tip = on(tip0, 0.5);
+          beam(foot, bent, 1.05, 0.86, grey(0.86), 0, 9);
+          beam(bent, tip, 0.84, 0.5, grey(0.9), 0, 9);
+          {
+            const c = mix(bent, tip, 0.5),
+              d = b3.norm(b3.sub(tip, bent)),
+              s1 = b3.norm(b3.cross(d, [0, 1, 0]));
+            for (let k = 0; k < 9; k++) {
+              const a = (k / 9) * TAU,
+                b = ((k + 1) / 9) * TAU,
+                up = b3.cross(s1, d),
+                P = (w, r0, o) => c.map((v, n) => v + d[n] * o + (s1[n] * Math.cos(w) + up[n] * Math.sin(w)) * r0);
+              if (k === 4) continue;
+              M.sides(
+                [P(a, 1.9, 0), P(b, 1.9, 0), P(b, 2.3, 2.2), P(a, 2.3, 2.2)],
+                grey(0.8 + (k % 2) * 0.1),
+                grey(0.55),
+              );
+            }
+          }
+          const y0 = on(W(-15, 5, 13), 0.5),
+            y1 = on(W(0.5, 5.6, 20), 0.5);
+          beam(y0, y1, 0.62, 0.5, grey(0.8), 0, 7);
+          {
+            // the sail: from the yard down over the sand, in folds, torn at its edge
+            const n = 12,
+              m = 7,
+              P = (a, b) => {
+                const p = mix(y0, y1, 0.08 + 0.84 * (a / n)),
+                  t = b / m,
+                  x = p[0] + sa * 1.2 * t + ca * 12 * t * (0.84 + 0.16 * Math.sin(a * 1.9)),
+                  z = p[2] + ca * 1.2 * t - sa * 12 * t * (0.84 + 0.16 * Math.sin(a * 1.9)),
+                  low = f(x, z) + 0.28 + 0.4 * Math.sin(a * 1.25 + b * 0.8) ** 2;
+                return [x, Math.max(low, p[1] - t * 9), z];
+              };
+            for (let a = 0; a < n; a++)
+              for (let b = 0; b < m; b++) {
+                if ((b > 4 && (a * 7 + b * 3) % 5 === 0) || (a === 7 && b === 2)) continue;
+                const c = mix(H(0xe8dcc4), H(0xb8543f), ((a / 2) | 0) % 2 ? 0.8 : 0);
+                M.sides(
+                  [P(a, b), P(a + 1, b), P(a + 1, b + 1), P(a, b + 1)],
+                  mul(c, 0.9 + 0.1 * ((a + b) % 2)),
+                  mul(c, 0.68),
+                  { gap: 0.1 },
+                );
+              }
+          }
+          // and what she carried: two barrels, one of them broken open, and a ball from a gun she no longer has
+          for (const [a, b, lies] of [
+            [9.2, -9.2, 0],
+            [12.6, -8.2, 1],
+          ]) {
+            const p = W(a, 0, b),
+              y = f(p[0], p[2]);
+            if (lies) {
+              const q = [p[0] + sa * 3.6, y + 1.1, p[2] + ca * 3.6];
+              beam([p[0], y + 1.1, p[2]], q, 1.5, 1.5, H(0x8a5c38), 0, 10);
+              for (const t of [0.15, 0.85]) beam(mix([p[0], y + 1.1, p[2]], q, t - 0.05), mix([p[0], y + 1.1, p[2]], q, t + 0.05), 1.62, 1.62, H(0x4c4a50), 0, 10); // prettier-ignore
+            } else {
+              M.lathe(p[0], p[2], [[1.2, y - 0.4], [1.62, y + 1.4], [1.3, y + 3.3], [1.1, y + 3.3]], 11, t => (t > 0.16 && t < 0.24 || t > 0.66 && t < 0.76 ? H(0x4c4a50) : H(0x9a683e)), { flat: false }); // prettier-ignore
+              M.ball(p[0] + 2.6, y + 0.5, p[2] + 1.2, 0.62, 0.62, 0.62, H(0x3c3c44), { seg: 9, rows: 6 });
+            }
+          }
+          // (nothing that is asked what stands about here is told of these: boulders would make room for a barrel, and with that for everything after it)
+          M.seed = seed0;
+          M.stands.length = kept[0];
+          for (const q of M.things.slice(kept[1])) q[3] = 0;
           big.push([wx, wz, 5.5], [wx + sa * 8, wz + ca * 8, 4], [wx - sa * 8, wz - ca * 8, 4]);
           // the chest
           {

@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "1440fbd"
+  "commit": "8321c8b"
  },
  "files": [
   {
@@ -228,10 +228,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
+   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
    "mediaType": "image/webp",
-   "bytes": 13888,
-   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
+   "bytes": 27936,
+   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
    "annotations": {}
   },
   {
@@ -239,13 +239,6 @@
    "mediaType": "image/webp",
    "bytes": 45976,
    "sha256": "a2683262457d540757a946ee5c13026952eece8f8e032d97b3e8585a8e9c4452",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-hands-that-do-it/hands-that-do-it.webp",
-   "mediaType": "image/webp",
-   "bytes": 67526,
-   "sha256": "a5fdd8d3860c77727c3dfcfd26bd59324637afd1db9660a5b9e8df091581346e",
    "annotations": {}
   },
   {
@@ -274,13 +267,6 @@
    "mediaType": "image/webp",
    "bytes": 56706,
    "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-sit-where-you-like/sit-where-you-like.webp",
-   "mediaType": "image/webp",
-   "bytes": 51370,
-   "sha256": "cfaf0cab29953be417ffd4c99e89ef93761889022e989127b7f364a6df96a00c",
    "annotations": {}
   },
   {
@@ -477,6 +463,13 @@
    "mediaType": "image/webp",
    "bytes": 29016,
    "sha256": "1e982d1f8302463449c19f25bf09ccd2c093a7b6a8ba307d6c5b06e8bea63369",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-the-wreck-on-palm-isle/the-wreck-on-palm-isle.webp",
+   "mediaType": "image/webp",
+   "bytes": 99638,
+   "sha256": "d308fa5c10cdb9b0e56f97ce847945e810048e4eb55cd7588d4a125571d6d7ba",
    "annotations": {}
   },
   {
@@ -1637,8 +1630,8 @@
   {
    "path": "scripts/land.js",
    "mediaType": "text/javascript",
-   "bytes": 99914,
-   "sha256": "662d6f1e3ba1737a76a3ad2ee51c3e3f55eed0a8fe213a50e5beb612a9c82d91",
+   "bytes": 106765,
+   "sha256": "5d09f48e2499e7d56d790136ab0297cb376dfe444fde485cd026102e50765020",
    "annotations": {
     "order": 87
    }
@@ -3236,8 +3229,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 138329,
-   "sha256": "9fc88b61768c1d749c97922264501a26f407c632c8b60721e5e911fc5c690769",
+   "bytes": 138432,
+   "sha256": "9e90a8e5933703091e05bc9d648ec707aa32910477f61d00199b3783996450eb",
    "annotations": {}
   },
   {
