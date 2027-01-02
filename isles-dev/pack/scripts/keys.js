@@ -86,6 +86,7 @@ const KEYS = (() => {
     if (PANEL.on && k === "b") return (PANEL.shut(), ["None"]);
     if (RADIAL.pad(k)) return ["None"];
     if (ARRIVAL.on) return /^(b|plus)$/.test(k) ? ["Escape"] : ["KeyE"];
+    if (SCENES.on) return { b: ["Escape"], plus: ["Escape"], up: ["ArrowUp"], down: ["ArrowDown"], left: ["ArrowUp"], right: ["ArrowDown"], a: ["KeyE"], x: ["KeyE"] }[k] || ["None"]; // prettier-ignore
     if (CARDTABLE.on) return (padCards(k), ["None"]);
     const way = { up: ["ArrowUp"], down: ["ArrowDown"], left: ["ArrowLeft"], right: ["ArrowRight"] }[k];
     // (eight notes under two thumbs: the cross, and the four buttons, each from the left one round)
@@ -231,6 +232,7 @@ const KEYS = (() => {
       return true;
     }
     if (ARRIVAL.key(e)) return true;
+    if (SCENES.key(e)) return true;
     if (PANEL.key(e)) return true;
     // (whatever is going on: at a table too)
     if (k === "KeyH" && !e.repeat && !UI.titled) {

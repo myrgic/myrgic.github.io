@@ -146,6 +146,22 @@ const TOOLS = (() => {
         return v === "here" ? "Here it comes." : v === "away" ? "Gone." : "On its way.";
       },
     });
+    command("scene", {
+      use: "ID | ID again | off",
+      say: "one of the scenes people play (content/scripts.js), here and now; again: as if you had never seen it; off: skips the one that is on. Without an ID: which there are",
+      run: ([id, more]) => {
+        if (id === "off") return (SCENES.skip(), "Over.");
+        const q = SCENES.all.get(id);
+        if (!q) return [...SCENES.all.keys()].map(k => k + (SCENES.seen(k) ? " (seen)" : "")).join("\n");
+        if (more === "again") {
+          SCENES.forget(id);
+          return "As if you had never seen it.";
+        }
+        return SCENES.play(q)
+          ? "Began."
+          : "Not just now: one is on already, or it asks something and you have a headset on.";
+      },
+    });
     command("loom", {
       use: "WHO [RED GREEN BLUE] | flash | off",
       say: "a cloud that looks like that one, before you, with lightning in it of that colour (0 to 255 each) or their own; flash: now; off: as ever",

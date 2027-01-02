@@ -806,10 +806,34 @@ const SOUND = (() => {
     calm = v;
     if (N) N.all.gain.setTargetAtTime(loud(), C.currentTime, v ? 0.05 : 0.3);
   };
+  // who directs a scene says how loud each is, and what is left of it while somebody speaks (people/stage.js): desk({sea, effects, music}, dips, secs), dip(true). desk() and all is as it was
+  const DESK = { sea: [1, 1], effects: [1, 1], music: [1, 1] };
+  let dipped = false;
+  const at = k => DESK[k][0] * (dipped ? DESK[k][1] : 1),
+    faders = (secs = 0.3) => {
+      if (!N) return;
+      N.air.gain.setTargetAtTime(mix.air * (1 - 0.55 * band1) * at("sea"), C.currentTime, secs);
+      N.near.gain.setTargetAtTime(mix.fx * at("effects"), C.currentTime, secs);
+      N.music.gain.setTargetAtTime(0.5 * tune * at("music"), C.currentTime, secs);
+    };
+  const desk = (level, dips, secs) => {
+    for (const k in DESK) {
+      if (!level) DESK[k] = [1, 1];
+      else if (k in level) DESK[k][0] = level[k];
+      if (dips && k in dips) DESK[k][1] = dips[k];
+    }
+    if (!level) dipped = false;
+    faders(secs);
+  };
+  const dip = v => {
+    if (dipped === v) return;
+    dipped = v;
+    faders(v ? 0.08 : 0.4);
+  };
   const band = v => {
     if (Math.abs(v - band1) < 0.01 && (v || !band1)) return;
     band1 = v;
-    if (N) N.air.gain.setTargetAtTime(mix.air * (1 - 0.55 * v), C.currentTime, 0.3);
+    if (N) N.air.gain.setTargetAtTime(mix.air * (1 - 0.55 * v) * at("sea"), C.currentTime, 0.3);
   };
   const safe =
     (f, bus = "near") =>
@@ -922,6 +946,8 @@ const SOUND = (() => {
     under,
     hush,
     band,
+    desk,
+    dip,
     step: safe(step),
     // for a script: play into any context, and see what comes out
     into: c => {

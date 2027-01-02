@@ -650,6 +650,12 @@ const MARKS = (() => {
     },
     hit,
     // (the one there is only one of, or nothing)
+    // where the lantern aboard her is, by day too
+    get lantern() {
+      if (!great) return null;
+      const [p, yaw, k, tip, roll] = GREAT.lies;
+      return b3.at(b3.mm(b3.trs([great.x, H.isles.SEA, great.z], great.yaw, great.k), b3.trs(p, yaw, k, tip, roll)), [0, 21, -47]); // prettier-ignore
+    },
     get great() {
       return great;
     },

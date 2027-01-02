@@ -115,7 +115,7 @@ const TONGUE = (() => {
   };
   // how loud, and from which side: by where they stand and how the picture is turned
   const from = b => {
-    // (on a stage it is the camera that listens: tools/stage/page.js)
+    // (on a stage it is the camera that listens: people/stage.js)
     if (b.heard) return { vol: b.heard.vol * Math.min(1.25, b.loud || 1), pan: b.heard.pan };
     const m = A.st.me;
     if (b === m) return { vol: 0.75 * Math.min(1.25, b.loud || 1), pan: 0 };
@@ -137,6 +137,8 @@ const TONGUE = (() => {
   const say = (b, text, { lasts = secs => {}, goes = () => true } = {}) => {
     const kind = how();
     if (!SOUND.live) return;
+    // (during a cutscene those who aren't in it are quiet: people/stage.js)
+    if (window.STAGE && STAGE.hushes(b)) return;
     if (kind === "notes") return SOUND.talk(b, text);
     const t = String(text).trim(),
       whole = t.replace(/[^\p{L}]/gu, ""),

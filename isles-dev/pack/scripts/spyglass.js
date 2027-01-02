@@ -110,6 +110,12 @@ const GLASS = (() => {
     get on() {
       return !!X;
     },
+    // which way it is pointed, where from, and how wide it sees; null while it is down (core/scenes.js)
+    get sight() {
+      if (!X || X.u < 0.8) return null;
+      const p = Math.cos(X.tip);
+      return { eye: head(), dir: [-Math.sin(X.yaw) * p, -Math.sin(X.tip), -Math.cos(X.yaw) * p], fov: X.fov };
+    },
     // could it be taken up just now?
     get may() {
       return !X && H.can();
@@ -226,11 +232,11 @@ const GLASS = (() => {
       return /^(Space|Digit\d|KeyR|KeyG|KeyC|KeyP)$/.test(k);
     },
     // (for a script: point it there)
-    aim: (x, z, fov) => {
+    aim: (x, z, fov, y) => {
       const e = head();
       X.yaw = Math.atan2(e[0] - x, e[2] - z);
       X.last = undefined;
-      X.tip = 0;
+      X.tip = y === undefined ? 0 : -Math.atan2(y - e[1], Math.hypot(x - e[0], z - e[2]));
       if (fov) X.goal = X.fov = fov;
       X.u = 1;
     },
