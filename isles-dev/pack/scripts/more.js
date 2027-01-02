@@ -484,7 +484,7 @@ const MORE = (() => {
           const [a, b] = B3_MORE.IGLOO;
           if (night)
             out.lamp(
-              [i.x + a, H.isles.h(i.x + a, i.z + b) + 3, i.z + b + 13],
+              [i.x + a, H.isles.h(i.x + a, i.z + b) + 3, i.z + b + 21],
               26,
               [1.4, 0.8, 0.35],
               1.1 + 0.1 * Math.sin(T * 9),
