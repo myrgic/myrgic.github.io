@@ -229,7 +229,8 @@ const MOMENTS = (() => {
         L = H.g.line;
       let w = null;
       if (talked && T < talked.till && H.on()) step(dt);
-      if (H.on() && T > off && !A.st.free) {
+      // (out of one's own eyes there is no such camera: it went on unseen, and at the end of its way it turned one's head. Vroku, 2027-01-02)
+      if (H.on() && T > off && !A.st.free && !VIEW.on) {
         if (L && L.b === m && /^(tussle|reel|show)$/.test(L.phase) && !(L.phase === "show" && L.t > 3.1)) w = fish(L);
         else if (talked && T < talked.till && Math.hypot(talked.f.x - m.x, talked.f.z - m.z) < 30) {
           if (talked.w === undefined) talked.w = over(m, talked.f);
