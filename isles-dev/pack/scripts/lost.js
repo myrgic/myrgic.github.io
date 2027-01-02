@@ -85,7 +85,7 @@ const LOST = (() => {
       ],
       things: [
         ["x_gate", -36, 100, 0.12, 0.85],
-        ["x_gate", 60, 74, -0.9, 0.8],
+        ["x_gate", 60, 74, 0.93, 0.8],
         ...row(7, k => ["x_listener", 104 + Math.sin(-0.4 + k * 0.62) * 27, 74 + Math.cos(-0.4 + k * 0.62) * 27, V, 1]),
         ["x_col", -80, -66, 0, 0.8],
         ["x_colb", -88, -62, 0, 0.8],
@@ -308,7 +308,8 @@ const LOST = (() => {
         return;
       }
       let best = null;
-      for (let k = 0; k < 900; k++) {
+      // (a gate stays over its way)
+      for (let k = 0; k < (kind === "x_gate" ? 50 : 900); k++) {
         const r = 2.1 * Math.sqrt(k),
           x = x0 + Math.sin(k * 2.4) * r,
           z = z0 + Math.cos(k * 2.4) * r,
@@ -371,7 +372,7 @@ const LOST = (() => {
     if (id === "crown" && w >= 3 && z < -86 * GROW && x > -34 * GROW && x < 96 * GROW) return false;
     const I = settle(id),
       off = (w >= 3 ? 10 : w > 1 ? 2.5 : 0.5) + r;
-    if (I.things.some(q => Math.hypot(q[1] - x, q[2] - z) < (q[0] === "x_giant" ? 24 : q[0] === "x_head" ? 20 : q[0] === "x_dais" ? 26 : 5) * q[4] + off)) return false; // prettier-ignore
+    if (I.things.some(q => Math.hypot(q[1] - x, q[2] - z) < (q[0] === "x_giant" ? 24 : q[0] === "x_head" ? 20 : q[0] === "x_dais" ? 26 : q[0] === "x_gate" ? 13 : 5) * q[4] + off)) return false; // prettier-ignore
     if ([...I.stones, ...I.slabs, I.door].some(q => Math.hypot(q[0] - x, q[1] - z) < 8 * LARGE + off)) return false;
     // (nothing tall grows before what has to be read)
     if (w >= 2 && [...I.stones, ...I.slabs].some(q => [16, 30].some(d => Math.hypot(q[0] + Math.sin(q[2]) * d - x, q[1] + Math.cos(q[2]) * d - z) < 11 + r))) return false; // prettier-ignore
