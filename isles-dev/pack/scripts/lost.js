@@ -963,8 +963,9 @@ const LOST = (() => {
         IDS.forEach((k, n) => {
           if (!L.set[k]) return;
           const [x, z] = socket(n);
-          s.mons.push(H.thing("oldset" + k, ISLES_OLD[k].relic, b3.trs([i.x + x, 3.4 * LARGE + Math.sin(T + n) * 0.2, i.z + z], T * 0.3 + n, [1.5, 1.5, 1.5]))); // prettier-ignore
-          out.lamp([i.x + x, 7, i.z + z], 20, HUE[0], 0.8);
+          // (over its block, which is 8.8 high: they lay inside it)
+          s.mons.push(H.thing("oldset" + k, ISLES_OLD[k].relic, b3.trs([i.x + x, 8.9 * LARGE + 0.5 + Math.sin(T + n) * 0.25, i.z + z], T * 0.3 + n, [1.4, 1.4, 1.4]))); // prettier-ignore
+          out.lamp([i.x + x, 12 * LARGE, i.z + z], 20, HUE[0], 0.8);
         });
       // fire in the bowls, of the wrong colour, by night
       if (H.dark())
