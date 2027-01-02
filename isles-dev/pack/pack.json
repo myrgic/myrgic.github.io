@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "70af0ef"
+  "commit": "a74f00a"
  },
  "files": [
   {
@@ -1734,8 +1734,8 @@
   {
    "path": "scripts/locals.js",
    "mediaType": "text/javascript",
-   "bytes": 51784,
-   "sha256": "9881ec00395f0f78c57f2eb5ce35517471bc4553abab1cbb7685bd6d2eb9da9e",
+   "bytes": 52302,
+   "sha256": "b2269746f18543863a1368d30fd510f18559c3afc30e5dea6bcba63e7e35d281",
    "annotations": {
     "order": 211
    }
@@ -2013,8 +2013,8 @@
   {
    "path": "scripts/offers.js",
    "mediaType": "text/javascript",
-   "bytes": 21046,
-   "sha256": "6c0ac7dad06d77a1d68be39b685d06e85d356ded50a59dedfa1f7d3805e36380",
+   "bytes": 21119,
+   "sha256": "6e7f649e2777300e27741d47b58a3af1d2c8a19849a5e58228294c497bb64033",
    "annotations": {
     "order": 334
    }

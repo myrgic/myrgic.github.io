@@ -1169,6 +1169,14 @@ const LOCALS = (() => {
     home: k => (H && Object.hasOwn(L, k) ? isleOf(k) : null),
     // (somewhere else than at home there is a word with them, and nothing of what they do there)
     word: b => ["Talk to " + nameOf(b.name), () => H.chat(b, () => H.fresh(L[b.name].says))],
+    // (one of the crew who is back where they live does there what they always did; what Echo knows, she knows anywhere. Not what needs them on their own spot)
+    does: b => {
+      const k = b.name,
+        it = Object.hasOwn(L, k) && L[k].do;
+      if (X || !it || !of(k).met || ["statues", "forge", "nuts", "pose", "yard", "stone"].includes(it)) return null;
+      if (it !== "listen" && (!b.isle || b.isle.id !== L[k].isle)) return null;
+      return [DO[it].word, () => ((b.hold = 4), DO[it].go(k, b))];
+    },
     lines: k => (Object.hasOwn(L, k) ? L[k].says : []),
     bodies: B,
     who: k => B.get(k),

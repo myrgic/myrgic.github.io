@@ -257,6 +257,7 @@ const OFFERS = (() => {
         if (boats) ask(FERRY, true);
         if (talk && !acts.includes(talk)) acts.push(talk);
         if (talk && pet(f) && f.act !== "sleep") acts.push(word(f));
+        if (talk && LOCALS.does(f)) acts.push(about(f, LOCALS.does(f)));
         if (talk && MATES.offer(f)) acts.push(about(f, MATES.offer(f)));
         if (FRIENDS.near()) acts.push(FRIENDS.near());
         for (const b of near.slice(1, 3)) {
