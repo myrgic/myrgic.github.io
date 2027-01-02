@@ -1972,7 +1972,8 @@ const JAM = (() => {
     const st = A.st,
       m = st.me;
     if (c.seen === undefined) ((c.seen = 0), (c.zoom = Math.max(st.zoom, A.cv.height > A.cv.width ? 1.7 : 1.35)));
-    if (c.seen >= TURN || m.deck || H.pageOpen() || (c.seen > 0 && H.now() - A.touch() < c.seen)) return void (c.seen = c.seen < TURN && !H.pageOpen() ? TURN : c.seen); // prettier-ignore
+    // (and whoever looks out of their own eyes isn't turned round at all: it was half a circle)
+    if (c.seen >= TURN || VIEW.on || m.deck || H.pageOpen() || (c.seen > 0 && H.now() - A.touch() < c.seen)) return void (c.seen = c.seen < TURN && !H.pageOpen() ? TURN : c.seen); // prettier-ignore
     c.seen += dt;
     const k = 1 - Math.exp(-dt * 3.4);
     st.yaw += turn(m.yaw + 0.4 - st.yaw) * k;

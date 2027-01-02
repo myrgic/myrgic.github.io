@@ -1827,7 +1827,7 @@ const GREEN = (() => {
       else {
         if (X.in && (X.in += dt) > 1) taken();
         // the camera comes round to where faces are, and then it is one's own again
-        if (X.t < 2.6) {
+        if (X.t < 2.6 && !VIEW.on) {
           const e = Math.min(1, dt * 2.4);
           A.st.yaw += A.turn(m.yaw + 0.3 - A.st.yaw) * e;
           A.st.pitch += (0.2 - A.st.pitch) * e;
