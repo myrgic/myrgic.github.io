@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "eae1b35"
+  "commit": "e760b54"
  },
  "files": [
   {
@@ -44,8 +44,8 @@
   {
    "path": "models/animals.json",
    "mediaType": "application/json",
-   "bytes": 3540858,
-   "sha256": "219cedf8a24faa72033fa51fc301469fde24f39d40515e6c103a699c79f3654c",
+   "bytes": 3541374,
+   "sha256": "d76def516dd01e2305ba87bb9f8e05546dc790f00bd13c07987a25183cb00b3f",
    "annotations": {}
   },
   {
@@ -132,8 +132,8 @@
   {
    "path": "models/locals.json",
    "mediaType": "application/json",
-   "bytes": 845506,
-   "sha256": "5cbfbb104bc2fa14660fa44bf3bca983393b98ff80320297da39344a525f8042",
+   "bytes": 876148,
+   "sha256": "27043a52dd7a62cb86c3e09e23527922e9a88bb774e75a780594f8a81d26367c",
    "annotations": {}
   },
   {
