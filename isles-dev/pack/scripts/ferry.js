@@ -1021,6 +1021,15 @@ const FERRY = (() => {
     ports,
     go,
     way,
+    // how far it is to her side from there, as she lies or goes (nobody swims through her)
+    side: (x, z) => {
+      if (!X && !at) return 999;
+      const [a, b, yaw] = X ? [X.x, X.z, X.yaw] : berth(at),
+        s = Math.sin(yaw),
+        c = Math.cos(yaw),
+        u = Math.max(-22, Math.min(22, (x - a) * s + (z - b) * c));
+      return Math.hypot(x - a - s * u, z - b - c * u) - 10;
+    },
     // (the boat one sits in)
     get hull() {
       return X;

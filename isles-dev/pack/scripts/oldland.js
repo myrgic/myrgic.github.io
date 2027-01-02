@@ -985,18 +985,36 @@ const OLDLAND = (() => {
         T.map(q => slope(...q)),
       );
     };
+    // (which squares are rock. One all by itself is none: it would lie on the ground like a slab that somebody has lost)
+    const stands = new Float32Array(n * n);
+    for (let b = 0; b < n - 1; b++)
+      for (let a = 0; a < n - 1; a++)
+        stands[b * n + a] = halves(N, a, b).reduce((v, t) => v + steep(t.map(q => at(...q))) / 2, 0);
+    const alone = (a, b) => {
+      let k = 0;
+      for (let v = -1; v < 2; v++)
+        for (let u = -1; u < 2; u++)
+          if ((u || v) && a + u >= 0 && b + v >= 0 && a + u < n - 1 && b + v < n - 1 && stands[(b + v) * n + a + u] < 0.7)
+            k++;
+      return k < 2 && stands[b * n + a] > 0.45;
+    };
     for (let b = 0; b < n - 1; b++)
       for (let a = 0; a < n - 1; a++) {
         if (I.edge !== undefined && (b + 0.5 - far) * CELL > I.edge) continue;
         const two = halves(N, a, b),
           S = two.map(t => steep(t.map(q => at(...q)))),
           // (both halves are the same, rock or ground, unless one lies level and the other stands)
-          both = (S[0] + S[1]) / 2 < 0.7,
-          apart = Math.abs(S[0] - S[1]) > 0.42;
+          single = alone(a, b),
+          both = !single && (S[0] + S[1]) / 2 < 0.7,
+          apart = !single && Math.abs(S[0] - S[1]) > 0.42;
         two.forEach((t, k) => {
           // (and no tongue of grass hangs down a wall)
           const L = t.map(([u, v]) => y[v * n + u]);
-          tri(t, (apart ? S[k] < 0.7 : both) || (S[k] < 0.87 && Math.max(...L) - Math.min(...L) > (3.4 * CELL) / 4));
+          tri(
+            t,
+            (apart ? S[k] < 0.7 : both) ||
+              (!single && S[k] < 0.87 && Math.max(...L) - Math.min(...L) > (3.4 * CELL) / 4),
+          );
         });
       }
     // (what lies level on top of a tunnel or a bridge is ground like the ground beside it, or one sees a slab laid on the grass)

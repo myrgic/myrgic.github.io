@@ -438,6 +438,7 @@ const SWIM = (() => {
   const stage = (x, z) => I.L.some(i => GETABOUT.onDock(i, x, z) && (x - i.x) * i.dx + (z - i.z) * i.dz < i.end + 2);
   // is a hull there, for somebody that deep in the water
   const hulls = (x, z, y) =>
+    (y > I.SEA - 4 - A.st.me.size * 0.3 && !TOGETHER.visiting() && FERRY.side(x, z) < 1.5) ||
     [
       SHIPYARD.boat,
       ...(TOGETHER.visiting() ? [] : SHIPYARD.fleet),
