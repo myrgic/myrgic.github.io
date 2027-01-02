@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "7c1af19"
+  "commit": "c600610"
  },
  "files": [
   {
@@ -1606,8 +1606,8 @@
   {
    "path": "scripts/locals.js",
    "mediaType": "text/javascript",
-   "bytes": 51680,
-   "sha256": "a42fef425b06a4985ea38dd62bdac30abfe0a70101efa8b0c32611353b276b56",
+   "bytes": 51784,
+   "sha256": "9881ec00395f0f78c57f2eb5ce35517471bc4553abab1cbb7685bd6d2eb9da9e",
    "annotations": {
     "order": 208
    }

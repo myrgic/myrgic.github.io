@@ -1164,8 +1164,9 @@ const LOCALS = (() => {
     met: k => !!of(k).met,
     // who stands by me, and who may leave their place for a while: not who keeps the yard, nor the one with the raft
     near: () => (X || AWAY.on ? null : B.get(near1()) || null),
-    may: k => Object.hasOwn(L, k) && k !== "chips" && !L[k].ferry && !!of(k).met,
-    home: k => (Object.hasOwn(L, k) ? isleOf(k) : null),
+    // (household.js asks before this has started: whoever was saved as crew had been met)
+    may: k => Object.hasOwn(L, k) && k !== "chips" && !L[k].ferry && (!H || !!of(k).met),
+    home: k => (H && Object.hasOwn(L, k) ? isleOf(k) : null),
     // (somewhere else than at home there is a word with them, and nothing of what they do there)
     word: b => ["Talk to " + nameOf(b.name), () => H.chat(b, () => H.fresh(L[b.name].says))],
     lines: k => (Object.hasOwn(L, k) ? L[k].says : []),
