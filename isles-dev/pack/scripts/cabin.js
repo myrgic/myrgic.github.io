@@ -307,6 +307,9 @@ const CABIN = (() => {
     tick: (dt, moved) => {
       T += dt;
       const m = A.st.me;
+      // (her walls are only drawn, and one went out through them, and out of the picture)
+      m.x = Math.max(4 - W / 2, Math.min(W / 2 - 4, m.x));
+      m.z = Math.max(3 - D / 2, Math.min(D / 2 - 4, m.z));
       if (!rest) return;
       if (moved) return up();
       m.x = rest.x;

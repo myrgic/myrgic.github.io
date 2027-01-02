@@ -67,6 +67,10 @@ const SEACHART = (() => {
       // (what is written keeps its size however much sea there is)
       big = Math.max(1, Math.max(x1 - x0, z1 - z0) / 2000);
     v.style.setProperty("--big", big.toFixed(2));
+    const inside = (x, t) => {
+      const half = (String(t || "").length * 20 + 16) * big;
+      return x1 - x0 < half * 2 ? x : Math.max(x0 + half, Math.min(x1 - half, x));
+    };
     if (touch) {
       v.classList.add("touch");
       v.onclick = e => {
@@ -107,7 +111,8 @@ const SEACHART = (() => {
         n(
           "text",
           {
-            x: i.x,
+            // (and a long one is moved in until all of it is on the map)
+            x: inside(i.x, i.name),
             y: (i.made && i.made.n ? i.made.n % 2 : i.dz > 0.3) ? i.z - i.r - 26 : i.z + i.r + 66 * big,
             class: "isle",
           },
@@ -162,6 +167,8 @@ const SEACHART = (() => {
       n("circle", { cx: m.x, cy: m.z, r: 34 * big, fill: "none", stroke: "#e8503c", "stroke-width": 8, class: "ping" }),
       n("circle", { cx: m.x, cy: m.z, r: 16 * big, fill: "#e8503c", stroke: "#fff7e8", "stroke-width": 6 }),
     );
+    // (the names over everything else, or a cross or a sail goes through them)
+    v.append(...v.querySelectorAll(".isle"));
     return v;
   };
   return { start: q => void (H = q), draw, SAIL, DRAGON };

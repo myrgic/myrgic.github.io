@@ -64,7 +64,15 @@ const MOMENTS = (() => {
         return t > -0.05 && t < 0.92 && Math.abs((x - e[0]) * d[2] - (z - e[2]) * d[0]) / l < r + 7 * t;
       };
     let n = 0;
-    for (const [x, z] of H.isles.trees) if (by(x, z, 6)) n += 22;
+    for (const [x, z] of H.isles.trees) {
+      if (by(x, z, 6)) n += 22;
+      // (one right before the lens fills half the picture, its crown too: then rather from the other side)
+      const u = x - e[0],
+        w = z - e[2],
+        deep = (u * d[0] + w * d[2]) / l;
+      if (deep > -4 && deep < 26 && Math.abs(u * d[2] - w * d[0]) / l < 10.5 + deep * 0.42)
+        n += 170 * (1 - Math.max(0, deep) / 30);
+    }
     for (const p of A.st.props) if (!p.soft && p.r > 2 && by(p.x, p.z, p.r * 0.8)) n += 26;
     for (const [x, z, r] of H.solid()) if (Math.hypot(to[0] - x, to[2] - z) > r * 0.7 && by(x, z, r * 0.8)) n += 26;
     for (const [x, z] of H.posts()) if (by(x, z, 0)) n += 14;

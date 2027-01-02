@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "aca320a"
+  "commit": "5d7034e"
  },
  "files": [
   {
@@ -661,8 +661,8 @@
   {
    "path": "scripts/cabin.js",
    "mediaType": "text/javascript",
-   "bytes": 16653,
-   "sha256": "8448f63a162cee632388988f5b1947f066ae66de06db5c71a9b6a9bedab83cef",
+   "bytes": 16862,
+   "sha256": "2dba2da565838bc5a6c930633e3011795f6d1e8a12e89762245001d228d0524e",
    "annotations": {
     "order": 217
    }
@@ -679,8 +679,8 @@
   {
    "path": "scripts/cameras.js",
    "mediaType": "text/javascript",
-   "bytes": 1863,
-   "sha256": "9936c0fbdcd3ef1e28a3a30b840f4c10a285994ac9838285482a6e9e8392b246",
+   "bytes": 1898,
+   "sha256": "8b400d6f9c224887aadd77dc5b88fe8326a5a1e53f831c86c7c6c27624e72b6e",
    "annotations": {
     "order": 304
    }
@@ -1606,8 +1606,8 @@
   {
    "path": "scripts/locals.js",
    "mediaType": "text/javascript",
-   "bytes": 47818,
-   "sha256": "a5fddd13d7ab775aff9312b09afa7cac0c2655ad733236fddf3037e4b92fba99",
+   "bytes": 50355,
+   "sha256": "e3c52e9d080410387e03836ccbe1523270ab5ba115b58488fdd451e1c01a2fbb",
    "annotations": {
     "order": 208
    }
@@ -1813,8 +1813,8 @@
   {
    "path": "scripts/moments.js",
    "mediaType": "text/javascript",
-   "bytes": 14996,
-   "sha256": "e36c784b89016a77b950515ba5c6e6cf75bcf1a20fbae5e7af0cb7f942511044",
+   "bytes": 15349,
+   "sha256": "390493e4f333dc97037b2179ab8b50154349c370dede426afebd86997e134161",
    "annotations": {
     "order": 260
    }
@@ -2155,8 +2155,8 @@
   {
    "path": "scripts/regatta.js",
    "mediaType": "text/javascript",
-   "bytes": 21465,
-   "sha256": "66653d3cb867b97fafa26bf52a2c398b080e4b25a94f914b40e70f9e678b01a1",
+   "bytes": 21545,
+   "sha256": "0dc1781f3551aa567b584e395983f4283cea2b1882294363c61e389164668971",
    "annotations": {
     "order": 150
    }
@@ -2317,8 +2317,8 @@
   {
    "path": "scripts/seachart.js",
    "mediaType": "text/javascript",
-   "bytes": 7415,
-   "sha256": "00a7907449275a0c16086ddbd9b002970c3963b205f000f296798123130b838a",
+   "bytes": 7813,
+   "sha256": "6bf908a6b866aea4d7fd5879eba527eec73e3080ed52cd07c0fac6349c88953a",
    "annotations": {
     "order": 294
    }
@@ -3010,7 +3010,7 @@
    "path": "text/builtin/palm.json",
    "mediaType": "application/json",
    "bytes": 1978,
-   "sha256": "4764878b9606f0fc78f92078944d05ac9493ee415ba2d56b460025cb5049e170",
+   "sha256": "1afb268c4901fc1757e4c442a80c00a4903123ffe6e85e11d593ca9f00d7b5f0",
    "annotations": {}
   },
   {

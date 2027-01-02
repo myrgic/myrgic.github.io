@@ -15,6 +15,7 @@ const CAMERAS = (() => {
     ["cards", () => CARDTABLE.eye()],
     ["chess", () => CHESS.eye()],
     ["use", () => USES.eye()],
+    ["local", () => LOCALS.eye()],
     ...PLAYS.eyes(),
     ["circle", () => GREEN.eye()],
     ["ferry", () => FERRY.eye()],

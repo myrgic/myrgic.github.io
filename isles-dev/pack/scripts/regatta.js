@@ -3,7 +3,8 @@
 const REGATTA = (() => {
   const TAU = Math.PI * 2,
     { add, sub, mul, mix, len } = b3,
-    LANES = [-46, -32, -18, -4],
+    // (as far apart as a boat is wide with its oars out, and a little more)
+    LANES = [-97, -66, -35, -4],
     FROM = PLAN.hearth.r + 42,
     LONG = 300,
     DRAG = 0.55,
@@ -32,8 +33,8 @@ const REGATTA = (() => {
       white = hx(0xfff8ea),
       sea = H.sea,
       o = { num: -1 },
-      x0 = LANES[0] - 8,
-      x1 = LANES[3] + 8;
+      x0 = LANES[0] - 14,
+      x1 = LANES[3] + 14;
     M.seed = b3.rnd(8);
     for (let z = FROM; z <= FROM + LONG; z += 25)
       for (let i = 0; i <= 4; i++) {
@@ -105,7 +106,7 @@ const REGATTA = (() => {
   const SEE = {
     // along the line-up, just over the water
     line: t =>
-      shot([LANES[3] + 10 - t * 50, H.sea + 8, FROM - 33], [LANES[3] - 2 - t * 38, H.sea + 8, FROM - 6], { pace: 6 }),
+      shot([LANES[3] + 10 - t * 101, H.sea + 8, FROM - 33], [LANES[3] - 2 - t * 89, H.sea + 8, FROM - 6], { pace: 6 }),
     chase: () => {
       const o = X.me.o,
         lead = Math.max(...X.all.map(r => r.o.z)),

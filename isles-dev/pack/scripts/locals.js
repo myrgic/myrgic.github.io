@@ -435,8 +435,53 @@ const LOCALS = (() => {
     H.say(b, words);
   };
   // a course: to each of so many places before the time is up
+  // a place by somebody, as they see it: u to one side, v ahead
+  const by = (b, u, v) => [b.x + Math.cos(b.home) * u + Math.sin(b.home) * v, b.z - Math.sin(b.home) * u + Math.cos(b.home) * v]; // prettier-ignore
+  // whoever plays stands to one side of what is on the table, and not before it, or one looks at one's own back
+  const beside = (b, u, v) => {
+    const m = A.st.me;
+    if (HEADSET.on) return;
+    for (const q of [1, -1]) {
+      const [x, z] = by(b, u * q, v);
+      if (!free1(x, z) || Math.abs(A.high(x, z) - b.y) > 4) continue;
+      [m.x, m.z] = [x, z];
+      m.y = A.high(x, z);
+      break;
+    }
+    const [x, z] = by(b, 0, 7.5);
+    m.want = m.yaw = Math.atan2(x - m.x, z - m.z);
+  };
+  // the three nuts, or the iron on the anvil, seen from across them: near enough to see where the shell goes
+  let side = 0;
+  const eye = () => {
+    if (!X || (X.kind !== "nuts" && X.kind !== "forge")) return ((side = 0), null);
+    const { b } = X,
+      tall = innerWidth < innerHeight,
+      y = A.high(...by(b, 0, 7.5)) + 5,
+      far = tall ? 34 : 24,
+      from = u => {
+        const [x, z] = by(b, u, 7.5 + far * 0.86);
+        return [x, Math.max(y + far * (X.kind === "forge" ? 0.85 : 0.42), A.high(x, z) + 6), z];
+      },
+      [tx, tz] = by(b, 0, 6);
+    if (!side) side = [-7, 7, 0.1].find(u => MOMENTS.clear(from(u), [tx, y, tz], [b, A.st.me])) || -7;
+    return { eye: from(side), to: [tx, y, tz], fov: tall ? 0.62 : 0.56, focus: far };
+  };
+  // how long one may take: by how far it is from each to the next, at a run, with time to look about. It was the same however near they lay, and nine pads took four seconds of thirty-six
+  const enough = (L1, one, most) => {
+    const left = L1.slice();
+    let at = [A.st.me.x, A.st.me.z],
+      far = 0;
+    while (left.length) {
+      const to = q => Math.hypot(q[0] - at[0], q[1] - at[1]);
+      if (!one) left.sort((p, q) => to(p) - to(q));
+      far += to(left[0]);
+      at = left.shift();
+    }
+    return Math.round(Math.min(most, Math.max(14, 7 + (far / 31) * 2.3)));
+  };
   const course = (k, b, L1, secs, how) => {
-    X = Object.assign({ who: k, b, kind: "course", t: 0, secs, L: L1, n: 0 }, how);
+    X = Object.assign({ who: k, b, kind: "course", t: 0, secs: enough(L1, how.one, secs), L: L1, n: 0 }, how);
     H.toast(how.go, nameOf(k));
     SOUND.chime();
   };
@@ -563,6 +608,7 @@ const LOCALS = (() => {
     forge: {
       word: "Hit it while it's hot",
       go: (k, b) => {
+        beside(b, -9, 9);
         X = { who: k, b, kind: "forge", t: 0, n: 0, hits: 0 };
         A.st.me.want = Math.atan2(b.x + b.work[0] - A.st.me.x, b.z + b.work[1] - A.st.me.z);
         H.toast((HEADSET.on ? "Take the hammer off the stump in your fist. " : "") + "Strike as the ring closes on the iron. Five times.", "Cinder"); // prettier-ignore
@@ -574,6 +620,7 @@ const LOCALS = (() => {
       go: (k, b) => {
         if (H.shells() < 5) return say(b, "Five shells to play, friend! I don't take buttons.");
         H.pay(5);
+        beside(b, 9.5, 11);
         X = {
           who: k,
           b,
@@ -844,7 +891,7 @@ const LOCALS = (() => {
         if (q.got || (X.one && i !== X.n)) return;
         const p = X.drift ? [q[0] + Math.sin(T * 0.8 + i * 2) * 5, q[1] + Math.cos(T * 0.7 + i * 3) * 5] : q;
         q.p = p;
-        if (Math.hypot(m.x - p[0], m.z - p[1]) < (X.drift ? 6 : Math.max(4, q[2] + 1.4))) {
+        if (Math.hypot(m.x - p[0], m.z - p[1]) < (X.drift ? 6 : Math.max(5, (q[2] || 0) + 1.4))) {
           q.got = 1;
           X.n++;
           SOUND.tone(440 * 2 ** (X.n / 9), "chimes", 0.8);
@@ -854,6 +901,15 @@ const LOCALS = (() => {
       });
       if (X.n >= X.L.length) won(X.who, b, 18, X.yes);
       else if (X.t > X.secs) lost(b, X.no);
+      else {
+        // (what is left of the time: every ten seconds, and the last five)
+        const left = Math.ceil(X.secs - X.t);
+        if (left !== X.left && (left <= 5 || left % 10 === 0)) {
+          H.float(left + (left <= 5 ? "" : " seconds"), m.x, m.y + m.size + 7, m.z);
+          if (left <= 5) SOUND.tone(587, "chimes", 0.35);
+        }
+        X.left = left;
+      }
     } else if (X.kind === "statues") {
       if ((X.next -= dt) < 0) {
         X.look = X.look ? 0 : 1;
@@ -1086,6 +1142,7 @@ const LOCALS = (() => {
     scene,
     offer,
     page,
+    eye,
     closer,
     called: k => (L[k] || {}).name || (OLD[k] ? OLD[k] : ""),
     on: i => Object.keys(L).filter(k => L[k].isle === i),
