@@ -72,7 +72,7 @@ const BALLOON = (() => {
   const near = () => {
     const q = !X && lies(),
       m = A.st.me;
-    return !!q && !m.deck && Math.hypot(m.x - q.x, m.z - q.z) < 21;
+    return !!q && !m.deck && Math.hypot(m.x - q.x, m.z - q.z) < 21 && Math.abs(m.y - q.y) < 14;
   };
   // where one steps out
   const beside = q => (AWAY.on ? [q.x, q.z + 19] : [q.x + 12, q.z + 12]);

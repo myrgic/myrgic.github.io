@@ -449,6 +449,8 @@ const MAINLAND = (() => {
     // ---- the piers, that go out over nothing
     const pier = (x, z0, z1, w) => {
       const y = PLAN.isle.h + 1;
+      // (whole beneath the boards: where a gap between two of them fell on a corner of the ground's own squares, one went through)
+      M.quad([x - w / 2, y - 0.12, z0], [x + w / 2, y - 0.12, z0], [x + w / 2, y - 0.12, z1], [x - w / 2, y - 0.12, z1], mul(WOOD, 0.4), 0, 0, [0, 1, 0]); // prettier-ignore
       for (let z = z0; z > z1; z -= 4)
         box(x + (r() - 0.5) * 0.5, y - 1, z - 2, w + r() * 2, 1, 3.8, mul(WOOD, 0.84 + r() * 0.26));
       for (let z = z0 - 6; z > z1; z -= 26)
