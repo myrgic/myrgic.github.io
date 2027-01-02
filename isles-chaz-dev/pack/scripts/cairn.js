@@ -170,7 +170,16 @@ const CAIRN = (() => {
     },
     draw: (q, M, s) => {
       const z = size(q);
-      s.mons.push(H.thing("cairn" + q.id, "a_stone" + z.k, A.b3.mm(A.b3.mm(M, A.b3.trs([0, 0, 0], 0, [1, 1, 1])), A.b3.trs([0, 0, 0], 0, [z.w, z.h / 2, z.d])))); // prettier-ignore
+      s.mons.push(
+        H.thing(
+          "cairn" + q.id,
+          "a_stone" + z.k,
+          A.b3.mm(
+            A.b3.mm(M, A.b3.trs([0, 0, 0], 0, [1, 1, 1])),
+            A.b3.trs([0, 0, 0], 0, [z.w / 12, z.h / 24, z.d / 12]),
+          ),
+        ),
+      ); // (the shape is twelve times as large: tools/blender/locals.py) // prettier-ignore
     },
   };
   let later = 0,
@@ -210,7 +219,7 @@ const CAIRN = (() => {
           return H.thing(
             "cairnrock" + k,
             "a_stone" + k,
-            A.b3.trs([r.x, r.y - h, r.z], k * 0.7, [r.r + 0.5, h, r.r + 0.3]),
+            A.b3.trs([r.x, r.y - h, r.z], k * 0.7, [(r.r + 0.5) / 12, h / 12, (r.r + 0.3) / 12]),
           );
         });
         M.key = P.key;

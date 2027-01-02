@@ -1788,10 +1788,11 @@ function b3Coarse(g,cells=62,most=.7){if(g.card||!g.V||!(g.nBase>9000))return nu
   const mid=new Map(),key=o=>cell(o)*64+V[o+7];for(const e of was.L){const k=cell(e[0]*9),m=mid.get(k);if(!m||e[2]>m[2])mid.set(k,e)}for(const e of was.L){const o=e[0]*9,k=key(o);if(mid.get(cell(o))[1]===e[1]||!at.has(k))at.set(k,e[0])}
   const of=v=>{if(rep[v]>=0)return rep[v];const k=key(v*9);let r=at.get(k);if(r===undefined)at.set(k,r=v);return rep[v]=r};
   for(let i=0;i<g.nBase;i+=3){const a=of(I[i]),b=of(I[i+1]),d=of(I[i+2]);if(a!==b&&b!==d&&a!==d)out.push(a,b,d)}return out.length<g.nBase*most?Uint32Array.from(out):null}
+// (a colour is a sign, and past the twenty-sixth it is no letter: Kullt has more, and spoke with the green of his shirt)
 // Whoever has a mouth drawn on their face can open it to talk: two more looks, wide and half, made here from the mouth they have, in its own colour (packs/isles/together/voice.js says when). A beak or a grin that is part of the skin stays as it is
 // (and a smile of the eyes alone, or of the mouth: packs/isles/people/body/gesture.js)
 function b3Halves(D){const L=D.looks&&D.looks.happy,eye=q=>!!(D.st[q[0]]&&D.st[q[0]][8]);if(!L||D.halves)return;D.halves=true;for(const [k,f] of [["happyEyes",eye],["happyMouth",q=>!eye(q)]]){const H=L.filter(f);if(H.length)D.looks[k]=H}}
-function b3Talks(D){if(D.talks!==undefined)return D.talks;D.talks=false;const st=D.st||[],e=st.filter(s=>s[8]);if(!e.length)return false;const m=st.findIndex(s=>!s[8]&&Math.abs(s[1])<.01&&s[0]===e[0][0]&&s[2]<e[0][2]);if(m<0)return false;const c=(/[A-Z]/.exec(st[m][7])||["K"])[0];D.looks=Object.assign({},D.looks,{talk:[[m,0,[["e",[0,-.32,.74,.62],c]],".KKK./.KKK./.KKK.".replace(/K/g,c)]],mumble:[[m,0,[["e",[0,-.2,.62,.27],c]],".KKK.".replace(/K/g,c)]]});return D.talks=true}
+function b3Talks(D){if(D.talks!==undefined)return D.talks;D.talks=false;const st=D.st||[],e=st.filter(s=>s[8]);if(!e.length)return false;const m=st.findIndex(s=>!s[8]&&Math.abs(s[1])<.01&&s[0]===e[0][0]&&s[2]<e[0][2]);if(m<0)return false;const c=(/[^.\/\s]/.exec(st[m][7])||["K"])[0];D.looks=Object.assign({},D.looks,{talk:[[m,0,[["e",[0,-.32,.74,.62],c]],".KKK./.KKK./.KKK.".replace(/K/g,c)]],mumble:[[m,0,[["e",[0,-.2,.62,.27],c]],".KKK.".replace(/K/g,c)]]});return D.talks=true}
 // what its mesh is made of, in one word: whoever has the same has the same mesh, and differs in the colours alone (b3Renderer, shapes). Its corners by a sum over their bytes, twice, and what else b3MonMesh goes by
 const B3_SUMS=new WeakMap();
 function b3ShapeKey(name){
@@ -4101,7 +4102,7 @@ let spin=0;const comes=(b,on,dt)=>{let want=0;if(T-touched>1.2&&on){want=Math.si
   if(on&&st.pitch<LEVEL&&T-touched>1.6)st.pitch+=(.16-st.pitch)*(1-Math.exp(-dt*1.1));
   if(T-touched<.1)spin=0;spin+=(want-spin)*(1-Math.exp(-dt*3.6));st.yaw+=spin*dt};
 // how many times its size the picture is worked out. A phone does it at its own: four times the points for a picture of dots is a difference nobody sees, and more than half of the work. smooth: how often the card looks at an edge, less where there are more points than dots already
-let used=1;const large=h=>used=PHONE?1:Math.min(dot,h>600?1:h>420?2:3),edges={ms:null},smooth=()=>edges.ms!==null?edges.ms:dot<2?0:used>1?2:4;
+let used=1;const large=h=>used=PHONE?1:Math.min(dot,h>600?1:h>420?2:3),edges={ms:null},smooth=()=>edges.ms!==null?edges.ms:dot<2?(PHONE?0:2):used>1?2:4;
 // (what the renderer can be told part by part, and how smooth the edges are, which is said here)
 const knobs=o=>{if(o)edges.ms=typeof o.ms==="number"?o.ms:null;return Object.assign(R.knobs(o),{ms:smooth()})};
 // From one camera to another (from walking to a talk, to a seat, to a boat, and back) it goes over in one movement: what lay between the two is carried along and worn off. Not to another land, nor very far, nor for a camera that says it is a cut (hard)
@@ -4234,14 +4235,16 @@ let last=0,seen=1/60,pace=1/60,late=0,odd=false,even=false,still=false,ease=0,ca
 // What a machine starts with goes by what draws its pictures, or the first minute would be things turning up one after another. If it can't keep up it is told so soon enough (below)
 const CHIP=R.chip||"",START=/swiftshader|llvmpipe|software|Mali-(G3|G5|T|4)\d*|PowerVR|VideoCore/i.test(CHIP)?0:/RTX|Radeon(\(TM\))? (RX|Pro) ?(W?[6-9]\d{3})|Arc.*[AB][57]\d0|Apple M\d+ (Pro|Max|Ultra)/i.test(CHIP)?3:/GTX (9[78]|1[06]\d)0|Radeon(\(TM\))? RX ?(4[78]|5[5-9])\d|Radeon RX 5\d{3}|Apple M\d|Quadro|Arc/i.test(CHIP)?2:PHONE?(/Adreno.*[78][3-9]\d|Xclipse|Mali-G7[1-9]\d|Immortalis|Apple GPU/i.test(CHIP)?1:0):1,TOP=PHONE?2:3;
 let work=0,calm=0,most=TOP,fixed=-1,rest=0,tries=0;const rich=n=>{R.more(n);calm=0;late=0},detail=v=>{fixed=v===""||v===undefined?-1:+v;most=TOP;rich(fixed>=0?fixed:START)}; // (detail: 0 to 3, or "" to find out by itself)
-let MOST=1/60,due=0;const cap=n=>MOST=1/Math.max(20,Math.min(60,+n||60)); // (never more than sixty pictures a second, whatever the screen can show: all the rest is only heat)
+let MOST=1/60,shownAt=-1;const cap=n=>MOST=1/Math.max(20,Math.min(60,+n||60)); // (about sixty pictures a second, whatever the screen can show: all the rest is only heat)
+// every how manieth time the screen could show one it gets one: always as many, or it would be two, three, two, three on a screen of 144, which is sixty a second and looks like thirty. So it is the even number that comes nearest: 72 there, 75 on one of 75, 55 on one of 165. (A phone of 90 gets them all, and half of them where that is too much; so does a strong card up to a hundred)
+const each1=beat=>Math.max(1,Math.ceil(MOST/beat/(MOST>.018?1.26:PHONE?1.5:START>1?1.7:1.26)-.02));
 const shows=dt=>{T+=dt;move(dt);const s=frame(...size());if(G)G.after();return s};
 const DOT=dot;const loop=now=>{requestAnimationFrame(loop);if(still||st.eyes3)return;
   const gap=(now-came)/1000;came=now;if(gap>.004&&gap<seen*1.2)seen+=(gap-seen)*.04;
   const now0=performance.now();if(PHONE&&(half||seen<1/105)&&(even=!even))return;
   // (left to itself, or with a book lying over it, it is drawn half as often, for the battery)
   if((document.body.classList.contains("idle")||PHONE&&document.querySelector("dialog[open]"))&&(odd=!odd))return;
-  {const t=now/1000;if(t<due-.002)return;due=Math.max(due+MOST,t-MOST*.5)}
+  const beat=PHONE&&(half||seen<1/105)?seen*2:seen,nth=each1(beat);if(nth>1){const t=now/1000;if(t>=shownAt&&t-shownAt<(nth-.5)*beat)return;shownAt=t}
   // (st.steady: nothing gives way, for whoever measures one setting: packs/isles/ui/dev/benchmark.js)
   // (the clock of a page trembles a little: small differences are left out, a real wait is kept)
   const raw=(now-last)/1000||.016;last=now;if(raw<.1)pace+=(raw-pace)*.12;const dt=Math.min(.05,Math.abs(raw-pace)<pace*.45?pace:raw);
@@ -4250,8 +4253,8 @@ const DOT=dot;const loop=now=>{requestAnimationFrame(loop);if(still||st.eyes3)re
   padded(dt);
   // a machine that can't keep up: first the light is made simpler (G.ease), then the picture is worked out coarser. Never fewer dots. One hiccup is no reason: more than a third of the pictures of some seconds have to be late
   // And if it is no quicker for that, it isn't the picture that is slow (a phone that saves its battery shows thirty a second whatever is done): then all of it comes back, and stays
-  const wants=PHONE&&(half||seen<1/105)?seen*2:seen*Math.ceil(MOST/seen-.1);if(runtimeTrace?.active){runtimeTrace.picture(raw*1000,wants*1000,document.body.classList.contains("idle")||PHONE&&!!document.querySelector("dialog[open]"));runtimeTrace.gauge("qualityLevel",R.rich);runtimeTrace.gauge("lightEased",ease);runtimeTrace.gauge("dotSize",dot);runtimeTrace.gauge("everySecondPicture",half?1:0);runtimeTrace.gauge("picturePixels",cv.width*cv.height)}if(!done&&!st.steady&&!document.body.classList.contains("idle")&&!document.querySelector("dialog[open]")&&raw<.25&&T>4)late+=((raw>wants*1.45?1:0)-late)*.012;
-  if(fixed<0&&T>5){if(T<rest)late=0;else if(R.rich&&late>.16){most=R.rich-1;rich(most);rest=T+2.5;tries++}else if(late<.012&&!ease&&!done&&dot===DOT&&!half&&work<wants*.3&&!document.body.classList.contains("idle"))calm+=raw;else if(late>.05)calm=0;if(calm>5&&R.rich<most){rich(R.rich+1);rest=T+1}else if(calm>90&&most<TOP&&tries<3){most++;calm=0}}
+  const wants=beat*nth;if(runtimeTrace?.active){runtimeTrace.picture(raw*1000,wants*1000,document.body.classList.contains("idle")||PHONE&&!!document.querySelector("dialog[open]"));runtimeTrace.gauge("qualityLevel",R.rich);runtimeTrace.gauge("lightEased",ease);runtimeTrace.gauge("dotSize",dot);runtimeTrace.gauge("everySecondPicture",half?1:0);runtimeTrace.gauge("picturePixels",cv.width*cv.height)}if(!done&&!st.steady&&!document.body.classList.contains("idle")&&!document.querySelector("dialog[open]")&&raw<.25&&T>4)late+=((raw>wants*1.45?1:0)-late)*(st.hurry?.09:raw>wants*2.4?.03:.012); /* (sooner where it is far too slow: at twenty a second it took five seconds to each step) */
+  if(fixed<0&&T>5){if(T<rest)late=0;else if(R.rich&&late>.16){most=R.rich-1;rich(most);rest=T+(st.hurry?.15:2.5);tries++}else if(late<.012&&!ease&&!done&&dot===DOT&&!half&&work<wants*.3&&!document.body.classList.contains("idle"))calm+=raw;else if(late>.05)calm=0;if(calm>5&&R.rich<most){rich(R.rich+1);rest=T+1}else if(calm>90&&most<TOP&&tries<3){most++;calm=0}}
   if(late>.36){late=0;const start=before||(before=pace);if(PHONE&&seen<1/80&&seen>=1/105&&!half){half=true;before=0}else if(ease<2&&G&&G.ease)G.ease(++ease);else if(dot>1&&pace>.02)dot=PHONE?1:Math.max(1,Math.min(dot,used)-1);else{done=true;if(pace>start*.88){ease=0;dot=DOT;if(G&&G.ease)G.ease(0)}}}
   if(bootTrace?.active)bootTrace.begin("area.first.frame");const moveAt=runtimeTrace?.now();move(times?part:dt);for(let i=1;i<times;i++){T+=part;move(part)}runtimeTrace?.measure("simulation",moveAt);runtimeTrace?.count("simStep",times);const renderAt=runtimeTrace?.now();frame(...size());runtimeTrace?.measure("renderCpu",renderAt);const afterAt=runtimeTrace?.now();if(G)G.after();runtimeTrace?.measure("after",afterAt);if(bootTrace?.active){bootTrace.end("area.first.frame");bootTrace.finish("first.frame.returned")}work+=((performance.now()-now0)/1000-work)*.05;runtimeTrace?.measure("frameWork",now0);runtimeTrace?.count("frame")};
 // ---- keeping it: {arena, tod, me, herd: [[name, x, z, size]], props: [[name, x, z, size, yaw]]}

@@ -624,7 +624,7 @@ const SCORE = (() => {
     }
     return { isle, d };
   };
-  const flying = () => typeof ARRIVAL !== "undefined" && ARRIVAL.on;
+  const flying = () => typeof ARRIVAL !== "undefined" && ARRIVAL.on && !ARRIVAL.waits;
   // where one is, as far as music goes: "flight", "sea", "sight", "" (ashore), or null (elsewhere: nothing at all)
   const where = () => {
     if (flying()) return "flight";

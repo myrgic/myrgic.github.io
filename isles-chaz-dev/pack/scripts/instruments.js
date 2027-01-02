@@ -286,9 +286,10 @@ const INSTR = (() => {
             c = at(((i + 1) / n) * Math.PI),
             w = 0.52 + 0.04 * i,
             v = 0.52 + 0.04 * (i + 1),
-            y = norm(sub(c, a)),
-            z = [0, -y[2], y[1]],
-            R = (p, t, r) => add(p, add([Math.cos(t) * r, 0, 0], mul(z, Math.sin(t) * r)));
+            R = (p, t, r) => {
+              const g = ((p === a ? i : i + 1) / n) * Math.PI;
+              return add(p, [Math.cos(t) * r, -Math.sin(g) * Math.sin(t) * r, Math.cos(g) * Math.sin(t) * r]);
+            };
           for (let j = 0; j < 9; j++) {
             const t = (j / 9) * TAU,
               e = ((j + 1) / 9) * TAU;
@@ -361,10 +362,10 @@ const INSTR = (() => {
             c = at(((i + 1) / n) * Math.PI),
             w = 0.33 + 0.03 * i,
             v = 0.33 + 0.03 * (i + 1),
+            // (each ring stands square to the bend where it is, so that it is the same one for the piece before and the piece after)
             R = (p, t, r) => {
-              const y = norm(sub(c, a)),
-                z = [0, -y[2], y[1]];
-              return add(p, add([Math.cos(t) * r, 0, 0], mul(z, Math.sin(t) * r)));
+              const g = ((p === a ? i : i + 1) / n) * Math.PI;
+              return add(p, [Math.cos(t) * r, -Math.sin(g) * Math.sin(t) * r, Math.cos(g) * Math.sin(t) * r]);
             };
           for (let j = 0; j < 8; j++) {
             const t = (j / 8) * TAU,

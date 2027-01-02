@@ -27,7 +27,8 @@ const STONES = (() => {
   const spot = () => {
     const p = place(),
       i = H.isles.L.find(q => q.id === "ember"),
-      a = Math.atan2(p.x - i.x, p.z - i.z) - 0.8;
+      // (from the end of the terrace, past the hill and out to sea)
+      a = Math.atan2(i.dz * 0.49 - i.dx * 0.87, -i.dz * 0.87 - i.dx * 0.49);
     return { ...p, a, r: [Math.cos(a), -Math.sin(a)] };
   };
   const stone = n => {
@@ -69,8 +70,8 @@ const STONES = (() => {
     m.y = A.high(m.x, m.z);
     m.want = m.yaw = Math.atan2(p.x - m.x, p.z - m.z);
     X.home = [b.x, b.z, b.yaw];
-    b.x = p.x + X.r[0] * 16 + Math.sin(a) * 4;
-    b.z = p.z + X.r[1] * 16 + Math.cos(a) * 4;
+    b.x = p.x + X.r[0] * 12 + Math.sin(a) * 6;
+    b.z = p.z + X.r[1] * 12 + Math.cos(a) * 6;
     b.y = A.high(b.x, b.z);
     b.yaw = b.want = Math.atan2(p.x - b.x, p.z - b.z);
     document.body.classList.add("stacking");
@@ -345,7 +346,7 @@ const STONES = (() => {
       e = s.cam && s.cam.eye ? s.cam.eye : [A.st.me.x, 0, A.st.me.z];
     if (Math.hypot(e[0] - R.x, e[2] - R.z) > 300) return;
     const yaw = Math.atan2(-R.r[1], R.r[0]),
-      put = (id, q, u, y, side, lean) => s.mons.push(H.thing("st" + id, "a_stone" + q.k, V.mm(V.trs([R.x + R.r[0] * u + Math.sin(R.a) * side, y + q.h / 2, R.z + R.r[1] * u + Math.cos(R.a) * side], yaw, [1, 1, 1], 0, lean), V.trs([0, 0, 0], q.a, [q.w, q.h / 2, q.d])))); // prettier-ignore
+      put = (id, q, u, y, side, lean) => s.mons.push(H.thing("st" + id, "a_stone" + q.k, V.mm(V.trs([R.x + R.r[0] * u + Math.sin(R.a) * side, y + q.h / 2, R.z + R.r[1] * u + Math.cos(R.a) * side], yaw, [1, 1, 1], 0, lean), V.trs([0, 0, 0], q.a, [q.w / 12, q.h / 24, q.d / 12])))); // prettier-ignore
     let y = R.y - 0.5;
     const shake = X && X.near < 0.25 ? Math.sin(T * 31) * 0.05 : 0;
     for (const [i, q] of R.L.entries()) {

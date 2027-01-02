@@ -332,11 +332,12 @@ const B3_MORE = (() => {
         });
         M.stands.pop();
       }
-      // an igloo, its door to the water
+      // an igloo, its door to the water: as large as somebody needs who wants to sit in it (big: how much larger than it was first drawn)
       {
         const [x, z] = at(...IGLOO),
           y = f(x, z) - 0.4,
-          R = 8.4,
+          big = 1.7,
+          R = 8.4 * big,
           rows = 6,
           seg = 16;
         for (let j = 0; j < rows; j++)
@@ -370,20 +371,37 @@ const B3_MORE = (() => {
         for (let j = 0; j < 9; j++) {
           const a = Math.PI * (j / 9),
             b = Math.PI * ((j + 0.94) / 9),
-            p = (q, u, o = 0) => [x + Math.cos(q) * (3.3 + o), y + Math.sin(q) * (4.6 + o), z + R * 0.78 + u];
-          M.quad(p(a, 4.6), p(a, 0), p(b, 0), p(b, 4.6), mix(snow, ice, (j % 3) * 0.1), 0, 0, [
+            p = (q, u, o = 0) => [
+              x + Math.cos(q) * (3.3 * big + o),
+              y + Math.sin(q) * (4.6 * big + o),
+              z + R * 0.78 + u,
+            ];
+          M.quad(p(a, 4.6 * big), p(a, 0), p(b, 0), p(b, 4.6 * big), mix(snow, ice, (j % 3) * 0.1), 0, 0, [
             Math.cos(a),
             Math.sin(a),
             0,
           ]);
-          M.quad(p(a, 4.6), p(b, 4.6), p(b, 4.6, -0.8), p(a, 4.6, -0.8), ice, 0, 0, [0, 0, 1]);
+          M.quad(
+            p(a, 4.6 * big),
+            p(b, 4.6 * big),
+            p(b, 4.6 * big, -0.8 * big),
+            p(a, 4.6 * big, -0.8 * big),
+            ice,
+            0,
+            0,
+            [0, 0, 1],
+          );
         }
         const D = [];
         for (let j = 0; j <= 8; j++)
-          D.push([x + Math.cos((Math.PI * j) / 8) * 2.6, y + Math.sin((Math.PI * j) / 8) * 3.9, z + R * 0.78 + 3.6]);
+          D.push([
+            x + Math.cos((Math.PI * j) / 8) * 2.6 * big,
+            y + Math.sin((Math.PI * j) / 8) * 3.9 * big,
+            z + R * 0.78 + 3.6 * big,
+          ]);
         for (let j = 0; j < 8; j++)
           M.tri(
-            [x, y, z + R * 0.78 + 3.6],
+            [x, y, z + R * 0.78 + 3.6 * big],
             D[j],
             D[j + 1],
             lit ? [1.3, 0.8, 0.35] : H(0x2c4468),
@@ -391,12 +409,16 @@ const B3_MORE = (() => {
             0,
             [0, 0, 1],
           );
-        M.stands.push([x, z, R + 0.4], [x, z + R * 0.8, 3.6]);
+        M.stands.push([x, z, R + 0.4], [x, z + R * 0.8 + 2, 3.6 * big]);
         // a line of flags from it, and a sledge
-        beam([x + 9, y, z + 8], [x + 9, y + 9, z + 8], 0.35, 0.25, H(0x8c6040));
+        beam([x + 9 * big, y, z + 8 * big], [x + 9 * big, y + 9 * big, z + 8 * big], 0.45, 0.35, H(0x8c6040));
         for (let j = 0; j < 7; j++) {
           const q = (j + 0.5) / 7,
-            a = [x + 9 - q * 7.6, y + 8.6 - Math.sin(q * Math.PI) * 1.6 + q * 0.4, z + 8 - q * 7];
+            a = [
+              x + (9 - q * 7.6) * big,
+              y + (8.6 - Math.sin(q * Math.PI) * 1.6 + q * 0.4) * big,
+              z + (8 - q * 7) * big,
+            ];
           M.tri(
             [a[0] - 0.5, a[1], a[2]],
             [a[0] + 0.5, a[1], a[2]],
@@ -416,7 +438,7 @@ const B3_MORE = (() => {
             [0, 0, -1],
           );
         }
-        const [sx, sz] = [x - 12, z + 6],
+        const [sx, sz] = [x + 24, z + 2],
           sy = f(sx, sz);
         for (const q of [-1.4, 1.4])
           beam([sx - 4, sy + 0.3, sz + q], [sx + 4.4, sy + 0.4, sz + q], 0.22, 0.2, H(0xc84c44));
@@ -524,8 +546,8 @@ const B3_MORE = (() => {
       }
       const clear = (x, z, w) =>
         Math.hypot(x - px, z - pz) < POND[2] + w ||
-        [IGLOO, SPRING, HOOP, [IGLOO[0] - 12, IGLOO[1] + 6]].some(
-          q => Math.hypot(x - i.x - q[0], z - i.z - q[1]) < 11 + w,
+        [[...IGLOO, 20], SPRING, [...HOOP, 19], [IGLOO[0] + 24, IGLOO[1] + 2]].some(
+          q => Math.hypot(x - i.x - q[0], z - i.z - q[1]) < (q[2] || 11) + w,
         );
       strew(
         20,
@@ -938,7 +960,8 @@ const B3_MORE = (() => {
           const v = n % 4 < 2 ? 4.6 : -4.6,
             X = a + u[0] * t - u[1] * v,
             Z = b + u[1] * t + u[0] * v;
-          if (f(X, Z) >= 0.3) out.push([X, Z]);
+          // (where two ways run together one lamp does for both)
+          if (f(X, Z) >= 0.3 && !out.some(q => Math.hypot(q[0] - X, q[1] - Z) < 14)) out.push([X, Z]);
         }
         left = t - l;
       }

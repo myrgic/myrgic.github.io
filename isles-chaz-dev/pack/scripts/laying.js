@@ -179,6 +179,12 @@ const LAYING = (() => {
     A.enter("isles" + sea, st.tod);
     for (const [b, x, y, z] of at) Object.assign(b, { x, y, z });
     if (was !== "isles") delete B3_ARENAS.A[was];
+    // (how high the ground is where something stands is worked out the first time anybody asks, for a good piece of land each time: a few of them to a picture, or the whole game stood still for it)
+    const P = st.props;
+    for (let i = 0; i < P.length; i += 14)
+      tidying.push(() => {
+        for (const p of P.slice(i, i + 14)) A.high(p.x, p.z);
+      });
     tidying.push(
       () => {
         houses();

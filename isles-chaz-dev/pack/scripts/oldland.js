@@ -15,6 +15,8 @@ const OLDLAND = (() => {
       Array.from({ length: n + 1 }, (_, k) => P(a0 + ((a1 - a0) * k) / n, r0 + ((r1 - r0) * k) / n, y0 + ((y1 - y0) * k) / n)); // prettier-ignore
 
   const GROWS_MORE = {};
+  // (the crown's fall: from where it lands on into the bay)
+  const FALL = [P(4.35, 82, 0), P(4.35, 58, 0)];
   const LAND = {
     // ---- a ring of cliffs with the sea inside it. The breach is toward Hearth Isle, and a boat goes in
     crown: {
@@ -34,6 +36,8 @@ const OLDLAND = (() => {
         let y = r > shore - 14 ? -11 + (apron + 11) * sm(shore + 34, shore - 14, r) : floor + (rim - floor) * ring;
         // (what the three steps in the middle stand on: no boat goes over it)
         y = Math.max(y, -11 + 7.6 * sm(30, 25, r));
+        // (where the fall comes down: a pool to wade in, open to the bay. It came down on dry sand)
+        if (y > -1.5) y += (-1.5 - y) * sm(13, 8, near(x, z, FALL)[0]);
         // (the breach, and the crack at the back)
         const b = z > 40 ? sm(38 + 5 * n, 25 + 4 * n, Math.abs(x + 6 * Math.sin(z / 30))) : 0;
         y += (-10 - y) * b;
@@ -611,7 +615,7 @@ const OLDLAND = (() => {
       if (way(cx, cz, a * 0.8 + 2) || falls(cx, cz, a) || dock(cx, cz)) continue;
       if (
         L.some(q => Math.hypot(q[0] - cx, q[1] - cz) < (q[2] + a) * (Math.abs(q[3] - low) > 14 ? 0.3 : 0.6)) ||
-        !clear(cx, cz, 3)
+        !clear(cx, cz, 3, a * 0.7)
       )
         continue;
       put(cx, cz, a, b, h, Math.atan2(-ux, -uz) + (r() - 0.5) * 0.5, 0.1 + r() * 0.12, low);
@@ -626,7 +630,7 @@ const OLDLAND = (() => {
       d += (r() - 0.45) * 60;
       const x = Math.sin(g) * d,
         z = Math.cos(g) * d;
-      if (way(x, z, 30) || dock(x, z) || L.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 46) || !clear(x, z, 3))
+      if (way(x, z, 30) || dock(x, z) || L.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 46) || !clear(x, z, 3, 12))
         continue;
       const y = H0(x, z);
       if (y < -8 || y > 9) continue;
@@ -701,6 +705,8 @@ const OLDLAND = (() => {
           l = 7 + r() * 8,
           c0 = red ? mix(hex(0xa8283c), hex(0xd8503c), r()) : mul(hue(), 0.85),
           turn = r() * TAU;
+        // (its leaves reach far further than its foot: nothing that stands there, and no way, lies under them)
+        if (!clear(x - i.x, z - i.z, Math.max(3, l * 1.2))) return false;
         M.thing(x, z, l * 0.7);
         for (let k = 0; k < n; k++) {
           const a = turn + (k / n) * TAU + r() * 0.3,
@@ -878,12 +884,9 @@ const OLDLAND = (() => {
           t = Math.floor(s / 5.2);
         return mul(rock, (I.ice || 1) * (0.72 + 0.34 * hash(t, 3) + 0.05 * noise(x / 5, z / 5 + h / 5)));
       },
-      soft = (a, b) => {
-        const h = y[b * n + a],
-          x = (a - far) * CELL,
-          z = (b - far) * CELL,
-          v = trod[b * n + a],
-          wet = h < 0.6;
+      soft = (a, b) => tint((a - far) * CELL, (b - far) * CELL, y[b * n + a], trod[b * n + a]),
+      tint = (x, z, h, v) => {
+        const wet = h < 0.6;
         if (paint) {
           const q = paint(i.x + x, i.z + z, h);
           return mix(q, mul(mix(path, q, 0.45), Math.max(1, q[2] / 0.75)), I.ice ? 0 : v * 0.6);
@@ -979,8 +982,16 @@ const OLDLAND = (() => {
           tri(t, (apart ? S[k] < 0.7 : both) || (S[k] < 0.87 && Math.max(...L) - Math.min(...L) > (3.4 * CELL) / 4));
         });
       }
-    for (const W of I.ways) if (W.under) roof(M, i, N, W, layer);
-    for (const S of I.spans) span(M, i, S, layer, green);
+    // (what lies level on top of a tunnel or a bridge is ground like the ground beside it, or one sees a slab laid on the grass)
+    const turf = (q, o) => {
+      const v = [0, 1, 2].map(k => (q[0][k] + q[1][k] + q[2][k] + q[3][k]) / 4),
+        C = q.map(p => tint(p[0] - i.x, p[2] - i.z, p[1], 0)),
+        g = num ? num(v[0], v[2]) : v[1] > 5.2 ? 0 : 1;
+      M.tri(q[0], q[1], q[2], [C[0], C[1], C[2]], 6, g, o);
+      M.tri(q[0], q[2], q[3], [C[0], C[2], C[3]], 6, g, o);
+    };
+    for (const W of I.ways) if (W.under) roof(M, i, N, W, layer, turf);
+    for (const S of I.spans) span(M, i, S, layer, turf);
   };
   // so many places along a line, evenly: [x, z, height, the way it goes, how far along by its corners]
   const walk = (L, step) => {
@@ -998,7 +1009,7 @@ const OLDLAND = (() => {
     return out;
   };
   // the rock over a tunnel: outside as the hill was, inside a vault from wall to wall
-  const roof = (M, i, N, W, layer) => {
+  const roof = (M, i, N, W, layer, turf) => {
     // (and only where the hill is higher than the vault)
     const S = walk(W.p, 4).filter(q => q[4] >= W.under[0] && q[4] <= W.under[1] && read(N, N.raw, q[0], q[1]) > q[2] + W.high * 0.72), // prettier-ignore
       ACROSS = 10,
@@ -1022,24 +1033,33 @@ const OLDLAND = (() => {
               if (wall >= 1 || at < O.under[0] - 0.02 || at > O.under[1] + 0.02) return O === W ? q[2] - 2 : -99;
               return y - 2 + (O.high + 2) * Math.sqrt(1 - wall ** 3);
             })) + 1.3 * noise(x / 6, z / 6), // prettier-ignore
-          top = Math.max(read(N, N.raw, x, z), q[2] + W.high + 3.5);
-        return { x: i.x + x, z: i.z + z, up: Math.min(up, top - 3), top };
+          // (where the hill is lower than the vault the rock goes over it in a bow, as thick as a crust, and not as a slab; and down into the ground at its sides)
+          foot = read(N, N.y, x, z),
+          low = Math.abs(u) > 0.99 && up < q[2] + 2 ? Math.min(up, foot - 2) : up,
+          top = Math.max(read(N, N.raw, x, z), up + 4 + 1.2 * noise(x / 9 + 3, z / 9));
+        return { x: i.x + x, z: i.z + z, up: Math.min(low, top - 3), top };
       });
     });
     const face = (a, b, c, d, shade, out) => {
       const m = b3.norm(b3.cross(b3.sub(b, a), b3.sub(d, a))),
         v = [0, 1, 2].map(k => (a[k] + b[k] + c[k] + d[k]) / 4);
-      M.quad(a, b, c, d, mul(layer(...v), shade), 0, 0, b3.dot(m, out) < 0 ? mul(m, -1) : m);
+      const o = b3.dot(m, out) < 0 ? mul(m, -1) : m;
+      if (o[1] > 0.87) return turf([a, b, c, d], o);
+      M.quad(a, b, c, d, mul(layer(...v), shade), 0, 0, o);
     };
     const T = q => [q.x, q.top, q.z],
       U = q => [q.x, q.up, q.z];
     for (let k = 0; k + 1 < R.length; k++)
       for (let m = 0; m < ACROSS; m++) {
         const [a, b, c, d] = [R[k][m], R[k][m + 1], R[k + 1][m + 1], R[k + 1][m]];
-        // (over the walls the hill itself is there already)
-        if (m > 0 && m < ACROSS - 1) face(T(a), T(b), T(c), T(d), 1, [0, 1, 0]);
-        else face(T(a), T(b), T(c), T(d), 1, [0, 1, 0]);
+        face(T(a), T(b), T(c), T(d), 1, [0, 1, 0]);
         face(U(a), U(d), U(c), U(b), 0.5, [0, -1, 0]);
+      }
+    // (and its two long sides, from the vault up as well: where the hill falls away beside it one saw in under it, black)
+    for (let k = 0; k + 1 < R.length; k++)
+      for (const m of [0, ACROSS]) {
+        const [a, d, o] = [R[k][m], R[k + 1][m], R[k][m ? ACROSS - 1 : 1]];
+        face(U(a), U(d), T(d), T(a), 0.9, [a.x - o.x, 0, a.z - o.z]);
       }
     // its two mouths: from the vault up to the top of the rock
     for (const k of [0, R.length - 1]) {
@@ -1049,7 +1069,7 @@ const OLDLAND = (() => {
     }
   };
   // a bridge that nobody built: from one place to another, thick in the middle, thicker at its ends, level enough on top to walk
-  const span = (M, i, { from, to, w, thick, bow }, layer, green) => {
+  const span = (M, i, { from, to, w, thick, bow }, layer, turf) => {
     const n = Math.max(6, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / 5)),
       l = Math.hypot(to[0] - from[0], to[1] - from[1]),
       d = [(to[0] - from[0]) / l, (to[1] - from[1]) / l],
@@ -1087,8 +1107,8 @@ const OLDLAND = (() => {
           mid = [0, 1, 2].map(a => (R[k][0][a] + R[k][4][a] + R[k + 1][6][a]) / 3);
         let o = b3.norm(b3.cross(b3.sub(q[1], q[0]), b3.sub(q[3], q[0])));
         if (b3.dot(o, b3.sub(c, mid)) < 0) o = mul(o, -1);
-        const top = m < 4;
-        M.quad(...q, top ? mix(green, layer(...c), 0.35) : mul(layer(...c), 0.86), top ? 6 : 0, 0, o);
+        if (m < 4) turf(q, o);
+        else M.quad(...q, mul(layer(...c), 0.86), 0, 0, o);
       }
   };
   return {

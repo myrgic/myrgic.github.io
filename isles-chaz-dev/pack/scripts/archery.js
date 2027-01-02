@@ -28,7 +28,7 @@ const ARCHERY = (() => {
   const lay = n => {
     const R = range();
     return [36, 54, 72, 92, 112].map((d, k) => {
-      const w = (k % 2 ? 1 : -1) * (n % 2 ? 1 : -1) * rnd(5, 9 + d * 0.12),
+      const w = (k % 2 ? 1 : -1) * (n % 2 ? 1 : -1) * rnd(5, 8 + d * 0.055),
         x = R.x + Math.sin(R.a) * d + Math.cos(R.a) * w,
         z = R.z + Math.cos(R.a) * d - Math.sin(R.a) * w;
       return { x, z, y: A.high(x, z), k: 0.8 + k * 0.07, yaw: Math.atan2(R.x - x, R.z - z), hit: 0, d };

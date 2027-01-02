@@ -49,8 +49,8 @@ const LOST = (() => {
         ["x_col", ...P(5.86, 168), 0, 0.9],
         ["x_bowl", ...P(0.56, 158), 0, 1],
         ["x_bowl", ...P(5.9, 158), 0, 1],
-        ["x_bowl", ...P(1.1, 82), 0, 0.9],
-        ["x_bowl", ...P(1.5, 82), 0, 0.9],
+        ["x_bowl", ...P(1.2, 84), 0, 0.9],
+        ["x_bowl", ...P(1.4, 84), 0, 0.9],
         ["x_colb", ...P(2.9, 214), 0.5, 1],
         ["x_listener", ...P(0.25, 82), V, 1],
         ["x_listener", ...P(5.95, 83), V, 1],
@@ -85,9 +85,9 @@ const LOST = (() => {
       ],
       things: [
         ["x_gate", -36, 100, 0.12, 0.85],
-        ["x_gate", 60, 74, -0.9, 0.8],
+        ["x_gate", 60, 74, 0.93, 0.8],
         ...row(7, k => ["x_listener", 104 + Math.sin(-0.4 + k * 0.62) * 27, 74 + Math.cos(-0.4 + k * 0.62) * 27, V, 1]),
-        ["x_col", -58, -78, 0, 0.8],
+        ["x_col", -80, -66, 0, 0.8],
         ["x_colb", -88, -62, 0, 0.8],
         ["x_listener", -86, -38, V, 1.5],
         ["x_listener", 66, -34, V, 1.5],
@@ -97,7 +97,7 @@ const LOST = (() => {
         ["x_colb", 40, 74, 0.2, 1],
         ["x_col", -70, 60, 0, 1],
         ["x_col", -86, 30, 0, 1],
-        ["x_bowl", -56, 12, 0, 1.1],
+        ["x_bowl", -56, 24, 0, 1.1],
         ["x_colb", 138, 40, 2.2, 1],
       ],
       say: [
@@ -121,8 +121,8 @@ const LOST = (() => {
     stair: {
       song: [3, 1, 4, 0],
       relic: "x_fork",
-      door: [-86, -116.7, 0.95, 1],
-      keep: [-105, -103, 0.95 + 0],
+      door: [-86, -116.7, 2.19, 1],
+      keep: [-105, -103, 2.19],
       stones: row(5, k => [(k - 2) * 15 + (k === 2 ? 0.01 : 0), 116 - Math.abs(k - 2) * 5, 0]),
       slabs: [
         [150, 122, -0.7],
@@ -200,6 +200,27 @@ const LOST = (() => {
     ["pine", 0.86],
     ["high", 0.8],
   ].map(([id, d]) => ({ id, d }));
+  // (one that stands alone: the nearest place to where it was meant to be that is level under its foot. Looked for once)
+  const FIRM = new Map();
+  const firm = (name, h, x0, z0, size, far) => {
+    if (FIRM.has(name)) return FIRM.get(name);
+    const w = 3.2 * size,
+      y0 = h(x0, z0);
+    let best = null;
+    for (let k = 0; k < (far / 1.2) ** 2; k++) {
+      const r = 1.2 * Math.sqrt(k),
+        x = x0 + Math.sin(k * 2.4) * r,
+        z = z0 + Math.cos(k * 2.4) * r,
+        at = [-1, 0, 1].flatMap(u => [-1, 0, 1].map(v => h(x + u * w, z + v * w))),
+        lo = Math.min(...at),
+        cost =
+          Math.max(0, Math.max(...at) - lo - 1) + r * 0.1 + (lo < 0.6 ? 20 : 0) + Math.max(0, Math.abs(lo - y0) - 5);
+      if (!best || cost < best.cost) best = { cost, x, z, y: lo + 0.2 };
+      if (best.cost < r * 0.1) break;
+    }
+    FIRM.set(name, best);
+    return best;
+  };
   const outlook = () =>
     OUTLOOK.flatMap(({ id, d }) => {
       const i = isleOf(id);
@@ -209,8 +230,8 @@ const LOST = (() => {
       let u = i.r * d;
       const at = () => [i.x + Math.sin(a) * u, i.z + Math.cos(a) * u];
       while (u > 30 && !(B3_ISLES.h(...at()) > 1.6)) u -= 4;
-      const [x, z] = at();
-      return [{ id, a, x, z, y: B3_ISLES.h(x, z) }];
+      const { x, z, y } = firm("out " + id, B3_ISLES.h, ...at(), 1.25, 40);
+      return [{ id, a, x, z, y }];
     });
 
   // and one in a cave on each of four islands we thought we knew: [island, x, z, what one hears there]
@@ -228,23 +249,133 @@ const LOST = (() => {
   const nooks = () =>
     NOOKS.flatMap(q => {
       const i = isleOf(q.id);
-      return i && i.cut ? [Object.assign({ at: [i.x + q.x, floor(q.id, q.x, q.z), i.z + q.z] }, q)] : [];
+      if (!i || !i.cut) return [];
+      const { x, z, y } = firm(q.id, (u, v) => floor(q.id, u, v), q.x, q.z, 1, 18);
+      return [Object.assign({ at: [i.x + x, y, i.z + z] }, q)];
     });
+
+  // both, where they stand
+  const alone = () => [
+    ...outlook().map(q => ({ id: q.id, kind: "out", at: [q.x, q.y, q.z] })),
+    ...nooks().map(q => ({ id: q.id, kind: "nook", at: q.at })),
+  ];
 
   // ---- the land's own part: steps, what lies in the water, and where nobody can walk (land.js)
   const isleOf = id => B3_ISLES.L.find(i => i.id === id),
     floor = (id, x, z) => OLDLAND.h(id, x, z);
   const SOLID = { x_giant: 15, x_head: 13.5, x_listener: 2.6, x_sing: 2.4, x_slab: 4, x_col: 2.8, x_colb: 2.8, x_bowl: 2.6, x_frame: 0, x_gate: 0, x_dais: 0 }; // prettier-ignore
-  const height = (id, q) => (q[5] !== undefined && q[0] === "x_dais" ? q[5] : floor(id, q[1], q[2]));
+  // ---- each of them on ground that bears it. The table says about where: on land this rough and this much larger than it was drawn that was half over an edge or half in a wall as often as not. So each looks about for the nearest place that is level under all of its foot, with nothing before its face, and is let in as deep as its lowest corner
+  const STOOD = new Map(),
+    DONE = new Set(),
+    // half as wide and half as deep as the foot is, at the size it was modelled
+    FEET = {
+      x_listener: [3.2, 3.2],
+      x_col: [3, 3],
+      x_colb: [3, 3],
+      x_bowl: [2.4, 2.4],
+      x_sing: [3.4, 2.6],
+      x_slab: [5.2, 3],
+      x_gate: [3.2, 3.4],
+    },
+    key = (id, x, z) => id + x + "," + z;
+  const settle = id => {
+    if (DONE.has(id)) return ISLES_OLD[id];
+    DONE.add(id);
+    const I = ISLES_OLD[id],
+      i = isleOf(id),
+      W = OLDLAND.LAND[id].ways,
+      // (who stands already, and how much room that one wants)
+      there = [
+        [I.door[0], I.door[1], 17 * LARGE],
+        ...I.things.filter(q => !FEET[q[0]]).map(q => [q[1], q[2], (q[0] === "x_dais" ? 22 : 15) * q[4]]),
+      ];
+    const one = (kind, q, n, yaw, size) => {
+      // (q[n], q[n + 1] is its place; what stands about stands on top of a tunnel, what has to be read is in it)
+      const reads = kind === "x_slab" || kind === "x_sing",
+        high = reads ? floor : OLDLAND.over,
+        [x0, z0] = [q[n], q[n + 1]],
+        // (the five that sing stand together, so all at the height of the middle one)
+        y0 = kind === "x_sing" ? level : high(id, x0, z0),
+        [w, d] = FEET[kind].map(v => v * size),
+        wide = Math.hypot(w, d),
+        // (a gate goes over a way, and the middle one of the five at the foot of the stair stands on it)
+        over = kind === "x_gate" || (id === "stair" && Math.abs(x0) < 5),
+        legs = kind === "x_gate" ? [-11 * size, 11 * size] : [0];
+      // (in the water on purpose: no more of its foot to be seen than there would be)
+      if (y0 < B3_ISLES.SEA) {
+        STOOD.set(key(id, x0, z0), y0 < -6 ? y0 : y0 - 2.6);
+        there.push([x0, z0, wide]);
+        return;
+      }
+      let best = null;
+      // (a gate stays over its way)
+      for (let k = 0; k < (kind === "x_gate" ? 50 : 900); k++) {
+        const r = 2.1 * Math.sqrt(k),
+          x = x0 + Math.sin(k * 2.4) * r,
+          z = z0 + Math.cos(k * 2.4) * r,
+          turns = kind === "x_slab" ? [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI] : [0];
+        if (best && best.cost < r * 0.14) break;
+        let most = r * 0.14;
+        for (const [a, b, o] of there) if (Math.hypot(a - x, b - z) < o + wide + 3) most += 20;
+        if (id === "stair" && Math.abs(x) < 29 + wide && !over) most += 20;
+        if (!over) for (const o of W) if (OLDLAND.near(x, z, o.p)[0] < Math.min(7, o.w * 0.5)) most += 2;
+        if (best && best.cost <= most) continue;
+        for (const turn of turns) {
+          const a = yaw(x, z) + turn,
+            [s, c] = [Math.sin(a), Math.cos(a)];
+          let lo = 99,
+            hi = -99;
+          for (const l of legs)
+            for (const u of [-1, 0, 1])
+              for (const v of [-1, 0, 1]) {
+                const h = high(id, x + c * (l + u * w) + s * v * d, z - s * (l + u * w) + c * v * d);
+                lo = Math.min(lo, h);
+                hi = Math.max(hi, h);
+              }
+          let cost =
+            most +
+            Math.max(0, hi - lo - 1.5) * 0.7 +
+            (hi - lo > 5 ? 12 : 0) +
+            Math.abs(turn) * 0.8 +
+            (lo < 0.4 ? 20 : 0) +
+            Math.max(0, Math.abs(lo - y0) - 6) * 0.5;
+          if (reads) for (const e of [10, 16, 22, 28]) if (high(id, x + s * e, z + c * e) > lo + 5 || high(id, x + s * e, z + c * e) < lo - 9) cost += 5; // prettier-ignore
+          if (!best || cost < best.cost) best = { cost, x, z, y: lo + 0.2, turn };
+        }
+      }
+      q[n] = best.x;
+      q[n + 1] = best.z;
+      if (best.turn) q[n + 2] += best.turn;
+      STOOD.set(key(id, best.x, best.z), best.y);
+      there.push([best.x, best.z, wide]);
+    };
+    const looks = q => (x, z) => (q === V ? Math.atan2(VOID[0] - i.x - x, VOID[1] - i.z - z) : q);
+    const level = floor(id, I.stones[2][0], I.stones[2][1]);
+    for (const q of I.stones) one("x_sing", q, 0, looks(q[2]), LARGE);
+    for (const q of I.slabs) one("x_slab", q, 0, looks(q[2]), LARGE);
+    for (const q of I.things) if (FEET[q[0]]) one(q[0], q, 1, looks(q[3]), q[4]);
+    return I;
+  };
+  const standing = (id, x, z) => STOOD.get(key(id, x, z)) ?? floor(id, x, z);
+  const height = (id, q) => (q[5] !== undefined && q[0] === "x_dais" ? q[5] : standing(id, q[1], q[2]));
   const yawOf = (i, q) => (q[3] === V ? Math.atan2(VOID[0] - i.x - q[1], VOID[1] - i.z - q[2]) : q[3]);
-  const clear = (id, x, z, w) => {
-    if (!ISLES_OLD[id]) return true;
+  // (w: what kind of thing asks, 3 and more for a tree; r: how far it reaches, if that is further than a tree does)
+  const clear = (id, x, z, w, r = 0) => {
+    // (on those that are on the chart there is one, or two)
+    if (!ISLES_OLD[id]) {
+      const i = isleOf(id);
+      return !alone().some(
+        q => q.id === id && Math.hypot(q.at[0] - i.x - x, q.at[2] - i.z - z) < 4 + w * (w >= 3 ? 0.7 : 0.5) + r,
+      );
+    }
     // (nor in front of the camera, when it looks out from the crown)
     if (id === "crown" && w >= 3 && z < -86 * GROW && x > -34 * GROW && x < 96 * GROW) return false;
-    const I = ISLES_OLD[id],
-      off = w >= 3 ? 7 : w > 1 ? 2.5 : 0.5;
-    if (I.things.some(q => Math.hypot(q[1] - x, q[2] - z) < (q[0] === "x_giant" ? 24 : q[0] === "x_head" ? 20 : q[0] === "x_dais" ? 26 : 5) * q[4] + off)) return false; // prettier-ignore
+    const I = settle(id),
+      off = (w >= 3 ? 10 : w > 1 ? 2.5 : 0.5) + r;
+    if (I.things.some(q => Math.hypot(q[1] - x, q[2] - z) < (q[0] === "x_giant" ? 24 : q[0] === "x_head" ? 20 : q[0] === "x_dais" ? 26 : q[0] === "x_gate" ? 13 : 5) * q[4] + off)) return false; // prettier-ignore
     if ([...I.stones, ...I.slabs, I.door].some(q => Math.hypot(q[0] - x, q[1] - z) < 8 * LARGE + off)) return false;
+    // (nothing tall grows before what has to be read)
+    if (w >= 2 && [...I.stones, ...I.slabs].some(q => [16, 30].some(d => Math.hypot(q[0] + Math.sin(q[2]) * d - x, q[1] + Math.cos(q[2]) * d - z) < 11 + r))) return false; // prettier-ignore
     return !I.say.some(q => w >= 3 && Math.hypot(q[0] - x, q[1] - z) < 14);
   };
   const lookouts = M => {
@@ -252,7 +383,7 @@ const LOST = (() => {
     for (const q of nooks()) M.stands.push([q.at[0], q.at[2], 2, q.at[1] - 5, q.at[1] + 18]);
   };
   const build = (M, i) => {
-    const I = ISLES_OLD[i.id],
+    const I = settle(i.id),
       r = b3.rnd(i.id.length * 41),
       stone = b3.hex(0xd2c2a2),
       dark = b3.hex(0xa08f74),
@@ -268,8 +399,8 @@ const LOST = (() => {
           solid(q[1] + Math.cos(a) * 11 * s * q[4], q[2] - Math.sin(a) * 11 * s * q[4], 3.4 * q[4], y);
         }
     }
-    for (const q of I.stones) solid(q[0], q[1], SOLID.x_sing * LARGE, floor(i.id, q[0], q[1]));
-    for (const q of I.slabs) solid(q[0], q[1], 3.2 * LARGE, floor(i.id, q[0], q[1]));
+    for (const q of I.stones) solid(q[0], q[1], SOLID.x_sing * LARGE, standing(i.id, q[0], q[1]));
+    for (const q of I.slabs) solid(q[0], q[1], 3.2 * LARGE, standing(i.id, q[0], q[1]));
     {
       const [x, z, a] = I.door,
         y = floor(i.id, x, z);
@@ -379,7 +510,7 @@ const LOST = (() => {
   };
   const world = (id, x, z) => {
     const i = isleOf(id);
-    return [i.x + x, floor(id, x, z), i.z + z];
+    return [i.x + x, standing(id, x, z), i.z + z];
   };
   const here = () => {
     const i = H.g.isle;
@@ -923,6 +1054,8 @@ const LOST = (() => {
     VOID,
     build,
     lookouts,
+    // (the ones that stand alone, for the tools that look at them)
+    figures: alone,
     told,
     called,
     clear,
@@ -930,6 +1063,7 @@ const LOST = (() => {
       H = h;
       A = h.api;
       parts = null;
+      FIRM.clear();
       signs = null;
       rolls = {};
       show = null;
