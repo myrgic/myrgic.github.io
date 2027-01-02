@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "fe6ac13"
+  "commit": "c8aa253"
  },
  "files": [
   {
@@ -228,10 +228,24 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
+   "mediaType": "image/webp",
+   "bytes": 13888,
+   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
    "mediaType": "image/webp",
    "bytes": 27936,
    "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-busy-hands/busy-hands.webp",
+   "mediaType": "image/webp",
+   "bytes": 45976,
+   "sha256": "a2683262457d540757a946ee5c13026952eece8f8e032d97b3e8585a8e9c4452",
    "annotations": {}
   },
   {
@@ -246,6 +260,48 @@
    "mediaType": "image/webp",
    "bytes": 34592,
    "sha256": "1f07c2f0a64f38bd8a5cdafcd46b5a696daaedcf6071265f7420301f1e1e62c2",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-lefty-loosey/lefty-loosey.webp",
+   "mediaType": "image/webp",
+   "bytes": 52274,
+   "sha256": "aecb5ef09ccadd45c34b71cf6a27654aa8bdc93421a77e3e312bbd9469078b51",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-new-buttons-for-controllers/new-buttons-for-controllers.webp",
+   "mediaType": "image/webp",
+   "bytes": 101454,
+   "sha256": "71a920900e19d227fabe3133cb6a2f405d9d0aed3f73cbab77817bc9075c15dc",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-one-tag-too-many/one-tag-too-many.webp",
+   "mediaType": "image/webp",
+   "bytes": 56706,
+   "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-show-of-hands/show-of-hands.webp",
+   "mediaType": "image/webp",
+   "bytes": 97674,
+   "sha256": "5debe09aacd5c12c52cd123284044fb1288bd105c6b6e64feba1d85a99731ac9",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-sit-where-you-like/sit-where-you-like.webp",
+   "mediaType": "image/webp",
+   "bytes": 51370,
+   "sha256": "cfaf0cab29953be417ffd4c99e89ef93761889022e989127b7f364a6df96a00c",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-up-high/up-high.webp",
+   "mediaType": "image/webp",
+   "bytes": 47456,
+   "sha256": "4ec5a89eb6e2555285b9b43d937a33a692fcf544a52b78748e7f3c862b772a97",
    "annotations": {}
   },
   {
@@ -270,17 +326,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.mp4",
-   "mediaType": "video/mp4",
-   "bytes": 988550,
-   "sha256": "c6463ce39b7eea5041603de22961211123d1cc4c113cfc15c0853aaf5f32068c",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-captain-bill-has-a-bicycle/captain-bill-has-a-bicycle.webp",
+   "path": "news/2027-01-01-a-second-look/a-second-look.webp",
    "mediaType": "image/webp",
-   "bytes": 34710,
-   "sha256": "923a5b8fd2269f841691bd7187e32a3c8cbe7a6fb6fcfce39cd9fbed718ab4fd",
+   "bytes": 49534,
+   "sha256": "be4c8490d12c6b592e47190a1fe8f877c899b06f95b05c1edb44dafb2c3da136",
    "annotations": {}
   },
   {
@@ -298,6 +347,27 @@
    "annotations": {}
   },
   {
+   "path": "news/2027-01-01-happy-2027/happy-2027-before.webp",
+   "mediaType": "image/webp",
+   "bytes": 70650,
+   "sha256": "59570511255112c189d82ca6008227063b48324112469eaf6cec50a0f79d1565",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-happy-2027/happy-2027-shore.webp",
+   "mediaType": "image/webp",
+   "bytes": 91778,
+   "sha256": "cd29be1dbe6d262e1f3fd93c066a7d755c6822cf965344bb6b590b6e82a1f5d4",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-01-happy-2027/happy-2027.webp",
+   "mediaType": "image/webp",
+   "bytes": 140982,
+   "sha256": "70088c0115399ee68abafe26b3a4eb2337a23b75de01d5c383805e7159c8c4e7",
+   "annotations": {}
+  },
+  {
    "path": "news/2027-01-01-peep-is-a-spider-again/peep-is-a-spider-again.webp",
    "mediaType": "image/webp",
    "bytes": 71408,
@@ -312,6 +382,13 @@
    "annotations": {}
   },
   {
+   "path": "news/2027-01-01-the-isles-on-a-tv/hearth-at-night.webp",
+   "mediaType": "image/webp",
+   "bytes": 62694,
+   "sha256": "1a4a325ad7014d9e7a11c83eda2cd07875940af3fc81c9203e22c12965fb799b",
+   "annotations": {}
+  },
+  {
    "path": "news/2027-01-02-a-crew-of-your-own/a-crew-of-your-own-2.webp",
    "mediaType": "image/webp",
    "bytes": 125362,
@@ -323,6 +400,20 @@
    "mediaType": "image/webp",
    "bytes": 99930,
    "sha256": "22e09b7cb907c8b96df45d738e32c1e3074b0be2ff152407aa78816a3fbdeaf4",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-a-heaven-to-look-at/a-heaven-to-look-at-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 61416,
+   "sha256": "b88824e905a5420f4be2d66cf874187acca10327833fb1f101ace52aff5e62c2",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-a-heaven-to-look-at/a-heaven-to-look-at.webp",
+   "mediaType": "image/webp",
+   "bytes": 87008,
+   "sha256": "7d74f2c4a1dc60ed7717c59baa6aa395dad2ab3bbc334554501ec922ef82f9ec",
    "annotations": {}
   },
   {
@@ -411,8 +502,8 @@
   {
    "path": "scripts/above.js",
    "mediaType": "text/javascript",
-   "bytes": 45330,
-   "sha256": "ab2e19a05fde896800b869627df7c3e536c642fa903d2a204b42d4a5a210c12f",
+   "bytes": 55142,
+   "sha256": "fc4ca051fd613b3b901550f5f9620b006851a1967cf762561f8db0a0ae1feab5",
    "annotations": {
     "order": 219
    }
@@ -555,8 +646,8 @@
   {
    "path": "scripts/below.js",
    "mediaType": "text/javascript",
-   "bytes": 48231,
-   "sha256": "2b0b04a41a0dc7337d69f9d7addd3789e6a0195c5e84f5d84dcbe2d2094c56da",
+   "bytes": 50185,
+   "sha256": "e4c6dfa92466ae8bd773cd9664ea1758caf2967026f59eac920cacd47791941d",
    "annotations": {
     "order": 216
    }
@@ -3099,8 +3190,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 133209,
-   "sha256": "3dbfa5be55a91811b1ffe96b4efaf0f35d044bd9765d2b37aec27e18d0c1fac1",
+   "bytes": 135716,
+   "sha256": "50d9c508af45213476f081dc9f1b7841acd98864b08b18795401ec97d760d349",
    "annotations": {}
   },
   {

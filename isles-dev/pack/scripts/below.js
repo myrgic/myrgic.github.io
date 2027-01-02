@@ -648,42 +648,63 @@ const BELOW = (() => {
         y = h(x, z) - 0.4,
         c = HX(0x7a4a8c),
         d = HX(0xe8c0d8);
-      lathe(
-        x,
-        z,
-        [
-          [6, y],
-          [9.6, y + 2],
-          [11.4, y + 6.5],
-          [9.8, y + 11],
-          [6.2, y + 13.4],
-        ],
-        (q, k) => (Math.floor(q * 8) % 3 === 1 ? d : c),
-        { seg: 18, flat: false },
-      );
-      lathe(
-        x,
-        z,
-        [
-          [6.6, y + 13.2],
-          [5.6, y + 14.6],
-          [2, y + 16],
-          [0.8, y + 16.4],
-          [1.7, y + 17.6],
-          [0.2, y + 18.8],
-        ],
-        d,
-        { seg: 14, flat: false },
-      );
-      for (let i = 0; i < 9; i++) {
-        const q = i / 8;
-        M.ball(x + 10.5 + q * 7.5, y + 5 + q * q * 8.4, z - 3 - q * 2, 2 - q * 0.9, 1.7, 2 - q * 0.9, c, {
-          seg: 9,
-          rows: 6,
-        });
-        const a = -1.4 + q * 2.9;
-        M.ball(x - 10 - Math.cos(a) * 5, y + 7 + Math.sin(a) * 4.4, z + 2, 1, 1, 1, c, { seg: 8, rows: 6 });
+      // (round its belly, with a band of petals; a rim; a lid that sits in it; a knob)
+      const curve = (P, n = 5) => {
+          const at = (p, q, r, v, t) =>
+              0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - v) * t * t + (3 * q - p - 3 * r + v) * t ** 3),
+            L = [];
+          for (let k = 0; k < P.length - 1; k++)
+            for (let e = 0; e < n; e++)
+              L.push(
+                [0, 1].map(c =>
+                  at(P[Math.max(0, k - 1)][c], P[k][c], P[k + 1][c], P[Math.min(P.length - 1, k + 2)][c], e / n),
+                ),
+              );
+          return [...L, P[P.length - 1]];
+        },
+        dark = HX(0x5a3070),
+        GILT = HX(0xe8b84c),
+        bow = (L, n, R) => {
+          for (let k = 0; k <= n; k++) {
+            const q = k / n,
+              p = L(q);
+            M.ball(...p, R(q), R(q), R(q), c, { seg: 12, rows: 8 });
+          }
+        };
+      lathe(x, z, curve([[6.6, y - 0.4], [6.9, y + 0.5], [6.2, y + 1.1], [9.4, y + 2.6], [11.5, y + 6.2], [10.6, y + 9.6], [7.4, y + 12.6], [6.5, y + 13.2]]), q => (q < 0.13 ? GILT : q > 0.34 && q < 0.37 ? d : q > 0.6 && q < 0.63 ? d : c), { seg: 40, flat: false }); // prettier-ignore
+      lathe(x, z, curve([[6.7, y + 12.9], [7.1, y + 13.2], [6.7, y + 13.6]], 3), GILT, { seg: 40, flat: false, kind: 5, cap: false }); // prettier-ignore
+      lathe(x, z, curve([[6.5, y + 13.3], [5.9, y + 14.3], [3.6, y + 15.6], [1.3, y + 16.1], [0.8, y + 16.5]]), q => (q > 0.3 && q < 0.42 ? c : d), { seg: 40, flat: false }); // prettier-ignore
+      lathe(x, z, curve([[0.7, y + 16.3], [0.9, y + 16.8], [1.8, y + 17.7], [1.5, y + 18.7], [0.2, y + 19.2]]), GILT, { seg: 20, flat: false, kind: 5 }); // prettier-ignore
+      for (let i = 0; i < 14; i++) {
+        // (a flower on the broadest of it, and the next)
+        const a = (i / 14) * TAU;
+        if (i % 2)
+          M.ball(x + Math.sin(a) * 11.25, y + 6.1, z + Math.cos(a) * 11.25, 0.5, 0.5, 0.5, GILT, { seg: 8, rows: 6 });
+        else
+          for (let e = 0; e < 6; e++) {
+            const t = (e / 6) * TAU,
+              b = a + Math.cos(t) * 0.1;
+            M.ball(x + Math.sin(b) * 11.3, y + 6.1 + Math.sin(t) * 1.1, z + Math.cos(b) * 11.3, 0.62, 0.62, 0.62, d, {
+              seg: 8,
+              rows: 6,
+            });
+          }
       }
+      bow(
+        q => [x + 10 + q * 8.6, y + 4.6 + q * q * 9.4, z - 3 - q * 2],
+        22,
+        q => 2.3 - q * 1.15,
+      );
+      M.ball(x + 18.9, y + 14.5, z - 5.05, 1.5, 0.5, 1.5, GILT, { seg: 14, rows: 6 });
+      M.ball(x + 19.0, y + 14.85, z - 5.08, 0.95, 0.3, 0.95, dark, { seg: 12, rows: 5 });
+      bow(
+        q => {
+          const a = -1.5 + q * 3.1;
+          return [x - 9.6 - Math.cos(a) * 5.6, y + 7 + Math.sin(a) * 4.6, z + 2];
+        },
+        26,
+        q => 0.85 + 0.35 * Math.cos((q - 0.5) * Math.PI),
+      );
       box(x - 6.4, y, z - 8.4, 5, 7, 2, HX(0x3a2242), 0, 0.65);
       box(x - 7.0, y + 0.3, z - 9.2, 3.4, 6, 0.5, [1.4, 0.8, 0.45], 1, 0.65);
       solid.push([x, z, 11.5]);

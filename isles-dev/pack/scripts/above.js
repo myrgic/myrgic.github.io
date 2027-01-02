@@ -232,6 +232,25 @@ const ABOVE = (() => {
         q = (x, z) => add(p, add(mul(u, x * s), mul(v, z * s)));
       M.quad(q(-1, 0), q(0, -1), q(1, 0), q(0, 1), mix(HX(0xffffff), HX(0x8fb0ff), r()), 7);
     }
+    // the Milky Way, all the way round and through below: most of its stars small, a few of them not, and where they lie thickest it is faintly rosy
+    {
+      const n = norm([0.38, 0.76, 0.6]),
+        u0 = norm(b3.cross(n, [0, 0, 1])),
+        v0 = b3.cross(n, u0);
+      for (let i = 0; i < 2600; i++) {
+        const b = r() * TAU,
+          thick = 0.17 + 0.06 * Math.sin(b * 2 + 1) + 0.04 * Math.sin(b * 5),
+          off = (r() + r() + r() - 1.5) * thick * 1.5,
+          p = mul(norm(add(add(mul(u0, Math.cos(b)), mul(v0, Math.sin(b))), mul(n, off))), 398),
+          near = 1 - Math.min(1, Math.abs(off) / thick),
+          s = i % 60 === 0 ? 2 + r() * 1.2 : 0.55 + r() * r() * 0.95,
+          u = norm(b3.cross([0.1, 1, 0], p)),
+          v = norm(b3.cross(p, u)),
+          q = (x, z) => add(p, add(mul(u, x * s), mul(v, z * s))),
+          c = mix(mix(HX(0x6f86d8), HX(0xffffff), r()), HX(0xffb8d0), near * 0.45 * r());
+        M.quad(q(-1, 0), q(0, -1), q(1, 0), q(0, 1), mul(c, i % 60 ? 0.5 + 0.5 * r() : 1.2), 7);
+      }
+    }
     // home, a long way down: the air round it, the sea, six islands and some weather
     {
       const Y = -250,
@@ -448,36 +467,226 @@ const ABOVE = (() => {
         const a = 1.0 + i * 0.27,
           px = x + Math.sin(a) * 14.4,
           pz = z + Math.cos(a) * 14.4;
-        box(px, 0, pz, 2.6, 2.4, 2.6, BONE, 0, a);
-        box(
-          px + Math.sin(a) * (i === 3 ? -1.2 : 1.2),
-          2.4,
-          pz + Math.cos(a) * (i === 3 ? -1.2 : 1.2),
-          2.6,
-          3.2,
-          0.4,
-          WHITE,
-          0,
-          a,
-        );
+        // (a seat with a cushion, four gold feet, a back with a round top)
+        const t = a + (i === 3 ? Math.PI : 0),
+          p = (u, v) => [px + Math.cos(t) * u + Math.sin(t) * v, pz - Math.sin(t) * u + Math.cos(t) * v];
+        for (const u of [-1.05, 1.05])
+          for (const v of [-1.05, 1.05]) box(p(u, v)[0], 0, p(u, v)[1], 0.32, 1.7, 0.32, GOLD, 5, t);
+        box(px, 1.7, pz, 2.7, 0.45, 2.7, WHITE, 0, t);
+        M.ball(px, 2.2, pz, 1.15, 0.34, 1.15, HX(0x6c7cc8), { seg: 14, rows: 6 });
+        for (const u of [-1.15, 1.15]) box(p(u, 1.15)[0], 2.1, p(u, 1.15)[1], 0.3, 2.6, 0.3, GOLD, 5, t);
+        box(p(0, 1.15)[0], 3.0, p(0, 1.15)[1], 2.1, 1.7, 0.22, WHITE, 0, t);
+        for (let k = 0; k < 9; k++) {
+          const b = (k / 8) * Math.PI,
+            [qx, qz] = p(Math.cos(b) * 1.15, 1.15);
+          M.ball(qx, 4.7 + Math.sin(b) * 0.75, qz, 0.26, 0.26, 0.26, GOLD, { seg: 7, rows: 5, kind: 5 });
+        }
         solid.push([px, pz, 1.7]);
       }
     }
-    // the pillars: slabs of white with a gold foot, writing on the side that the Eye can't see
+    // the pillars: each a front of a cathedral that has no cathedral behind it. Two columns, a wall set back between them with writing on the
+    // side that the Eye can't see, and one of four tops: a gable with a rose in it, a sun, a spire with a ring, and, in the dark ones, a piece of sky
     POSTS.forEach(([x, z, w], i) => {
       const a = Math.atan2(x, z),
+        kind = i % 4,
         hi = 21 + (i % 3) * 5,
-        o = (u, y, v) => [x + Math.cos(a) * u + Math.sin(a) * v, y, z - Math.sin(a) * u + Math.cos(a) * v];
-      box(x, 0, z, w * 2, hi, 2.4, i % 4 === 3 ? HX(0x20253a) : WHITE, 0, a);
-      box(x, 0, z, w * 2 + 0.8, 1.4, 3.2, GOLD, 5, a);
-      box(x, hi, z, w * 2 + 0.6, 0.8, 3, GOLD, 5, a);
-      for (let k = 0; k < 9; k++)
-        for (let j = 0; j < 4; j++) {
-          if ((k * 5 + j * 3 + i) % 4 === 0) continue;
-          const p = o((j - 1.5) * w * 0.42, 4 + k * 1.5, 1.24),
-            b = 0.3 + 0.4 * ((k + j + i) % 3 ? 1 : 0.4);
-          box(p[0], p[1], p[2], b * 1.6, 0.4, 0.12, i % 4 === 3 ? BLUE : HX(0x8890b0), i % 4 === 3 ? 1 : 0, a);
+        wall = kind === 3 ? HX(0x20253a) : WHITE,
+        edge = kind === 3 ? HX(0x333a58) : BONE,
+        glow = kind === 3 ? BLUE : [1.5, 1.05, 0.5],
+        o = (u, y, v) => [x + Math.cos(a) * u + Math.sin(a) * v, y, z - Math.sin(a) * u + Math.cos(a) * v],
+        out = (u, v) => [Math.cos(a) * u + Math.sin(a) * v, 0, -Math.sin(a) * u + Math.cos(a) * v],
+        // a face given by its corners, turned so that it is seen from where n points
+        face = (P, n, c, k = 0) => {
+          const q = b3.cross(sub(P[1], P[0]), sub(P[2], P[0]));
+          if (q[0] * n[0] + q[1] * n[1] + q[2] * n[2] < 0) P = P.slice().reverse();
+          if (P.length === 4) M.quad(...P, c, k, 0, n);
+          else for (let e = 1; e < P.length - 1; e++) M.tri(P[0], P[e], P[e + 1], c, k, 0, n);
+        },
+        // a flat shape [[u, y]] as thick as from v0 to v1, its edge in another colour
+        cut = (L, v0, v1, c, e = c, k = 0) => {
+          const cu = L.reduce((t, p) => t + p[0], 0) / L.length,
+            cy = L.reduce((t, p) => t + p[1], 0) / L.length;
+          L.forEach((p, n) => {
+            const q = L[(n + 1) % L.length],
+              d = [q[1] - p[1], p[0] - q[0]],
+              l = Math.hypot(...d) || 1,
+              s = d[0] * ((p[0] + q[0]) / 2 - cu) + d[1] * ((p[1] + q[1]) / 2 - cy) < 0 ? -1 : 1,
+              m = out((s * d[0]) / l, 0);
+            for (const [v, t] of [
+              [v1, 1],
+              [v0, -1],
+            ])
+              face([o(cu, cy, v), o(...p, v), o(...q, v)], out(0, t), c, k);
+            face([o(...p, v0), o(...q, v0), o(...q, v1), o(...p, v1)], [m[0], (s * d[1]) / l, m[2]], e, k);
+          });
+        },
+        mark = (u0, y0, u1, y1, v, c, k) => {
+          for (const t of v ? [1] : [1, -1])
+            face(
+              [o(u0, y0, t * (v || 1)), o(u1, y0, t * (v || 1)), o(u1, y1, t * (v || 1)), o(u0, y1, t * (v || 1))],
+              out(0, t),
+              c,
+              k,
+            );
+        },
+        round = (n, R, cy, u = 0) =>
+          Array.from({ length: n }, (_, k) => [u + Math.cos((k / n) * TAU) * R, cy + Math.sin((k / n) * TAU) * R]);
+      // steps up to it
+      box(x, 0, z, w * 2 + 1.6, 0.6, 4.2, edge, 0, a);
+      box(x, 0.6, z, w * 2 + 0.9, 0.7, 3.5, GOLD, 5, a);
+      box(x, 1.3, z, w * 2 - 1, hi - 1.3, 1.7, wall, 0, a);
+      for (const q of [1, -1]) {
+        const [px, , pz] = o(q * (w - 0.55), 0, 0);
+        lathe(
+          px,
+          pz,
+          [
+            [1.25, 1.3],
+            [1.25, 1.9],
+            [0.9, 2.3],
+            [0.86, hi * 0.5],
+            [0.78, hi - 2.2],
+            [1.0, hi - 1.7],
+            [1.35, hi - 0.9],
+            [1.35, hi],
+          ],
+          t => (t < 0.045 || t > 0.915 ? GOLD : edge),
+          { seg: 12, flat: false },
+        );
+        // a band of gold half way up
+        lathe(px, pz, [[1.02, hi * 0.52], [1.1, hi * 0.52 + 0.3], [1.02, hi * 0.52 + 0.6]], GOLD, { seg: 12, flat: false, kind: 5, cap: false }); // prettier-ignore
+      }
+      box(x, hi, z, w * 2 + 0.5, 0.9, 3.1, GOLD, 5, a);
+      const top = hi + 0.9;
+      if (kind === 0) {
+        // a gable, its two sides bowed as they are in a cathedral, and a window like a rose
+        const arc = Array.from({ length: 15 }, (_, k) => {
+          const t = k / 7 - 1;
+          return [t * w, top + w * 1.5 * (1 - Math.abs(t) ** 1.55)];
+        });
+        cut(arc, -1, 1, wall, GOLD, 0);
+        cut(round(20, w * 0.44, top + w * 0.56), -1.12, 1.12, GOLD, GOLD, 5);
+        cut(round(20, w * 0.36, top + w * 0.56), -1.2, 1.2, HX(0x2a3050));
+        for (let k = 0; k < 8; k++) {
+          const t = (k / 8) * TAU,
+            c = [Math.cos(t) * w * 0.22, top + w * 0.56 + Math.sin(t) * w * 0.22];
+          cut(round(6, w * 0.085, c[1], c[0]), -1.26, 1.26, k % 2 ? BLUE : glow, GOLD, 1);
         }
+        cut(round(8, w * 0.08, top + w * 0.56), -1.28, 1.28, glow, GOLD, 1);
+        const [fx, , fz] = o(0, 0, 0);
+        M.ball(fx, top + w * 1.5 + 0.7, fz, 0.7, 0.7, 0.7, GOLD, { seg: 10, rows: 7 });
+      } else if (kind === 1) {
+        // half a sun, and its rays
+        cut(
+          Array.from({ length: 17 }, (_, k) => [
+            Math.cos((k / 16) * Math.PI) * w * 0.62,
+            top + Math.sin((k / 16) * Math.PI) * w * 0.62,
+          ]),
+          -0.9,
+          0.9,
+          wall,
+          GOLD,
+        );
+        cut(Array.from({ length: 17 }, (_, k) => [Math.cos((k / 16) * Math.PI) * w * 0.4, top + 0.05 + Math.sin((k / 16) * Math.PI) * w * 0.4]), -1.02, 1.02, glow, GOLD, 1); // prettier-ignore
+        for (let k = 0; k < 9; k++) {
+          const t = ((k + 0.5) / 9) * Math.PI,
+            R = w * (k % 2 ? 1.05 : 1.45),
+            p = (r, d) => [Math.cos(t + d) * r, top + Math.sin(t + d) * r];
+          cut([p(w * 0.66, -0.1), p(R, 0), p(w * 0.66, 0.1)], -0.45, 0.45, GOLD, GOLD, 5);
+        }
+      } else if (kind === 2) {
+        // a spire, and a ring that it has been given
+        const y1 = top + w * 2.1;
+        for (const [q, v] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ])
+          // prettier-ignore
+          face(
+            [
+              o(q ? q * w * 0.62 : -w * 0.62, top, v ? v * 1.3 : -1.3),
+              o(q ? q * w * 0.62 : w * 0.62, top, v ? v * 1.3 : 1.3),
+              o(0, y1, 0),
+            ],
+            add(out(q * 0.9, v * 0.9), [0, 0.35, 0]),
+            q ? edge : wall,
+          );
+        for (let k = 1; k < 5; k++) {
+          const t = k / 5;
+          box(x, top + (y1 - top) * t, z, w * 1.24 * (1 - t) + 0.3, 0.28, 2.6 * (1 - t) + 0.3, GOLD, 5, a);
+        }
+        M.ball(x, y1 + 0.3, z, 0.6, 0.6, 0.6, glow, { seg: 9, rows: 6, kind: 1 });
+        for (let k = 0; k < 28; k++) {
+          const t = (k / 28) * TAU;
+          M.ball(x + Math.cos(t) * w * 0.75, y1 - w * 0.35 + Math.sin(t * 2) * 0.25, z + Math.sin(t) * w * 0.75, 0.26, 0.26, 0.26, GOLD, { seg: 6, rows: 4, kind: 5 }); // prettier-ignore
+        }
+      } else {
+        // points, as on a crown, and a light on each
+        for (let k = 0; k < 5; k++) {
+          const u = (k - 2) * w * 0.42,
+            l = w * [0.5, 0.8, 1.25, 0.8, 0.5][k];
+          cut([[u - w * 0.2, top], [u, top + l], [u + w * 0.2, top]], -0.6, 0.6, edge, GOLD); // prettier-ignore
+          M.ball(...o(u, top + l + 0.45, 0), 0.42, 0.42, 0.42, BLUE, { seg: 8, rows: 5, kind: 1 });
+        }
+      }
+      // the wall: a frame of gold, and what is written in it
+      const u1 = w - 1.75,
+        y0 = 3,
+        y1 = hi - 2.4;
+      for (const t of [1, -1]) {
+        for (const [p, q, e, f] of [
+          [-u1, y0, u1, y0 + 0.24],
+          [-u1, y1 - 0.24, u1, y1],
+          [-u1, y0, -u1 + 0.24, y1],
+          [u1 - 0.24, y0, u1, y1],
+        ])
+          // prettier-ignore
+          mark(p, q, e, f, t === 1 ? 0.95 : -0.95, GOLD, 5);
+      }
+      if (kind === 3) {
+        // (a piece of sky: stars, and which belong together)
+        const S = Array.from({ length: 13 }, (_, k) => [
+          (r() * 2 - 1) * (u1 - 0.9),
+          y0 + 1.4 + ((k + r() * 0.7) / 13) * (y1 - y0 - 2.6),
+        ]);
+        S.forEach(([u, y], k) => {
+          const b = 0.14 + 0.16 * r();
+          face([o(u - b, y, 0.97), o(u, y - b, 0.97), o(u + b, y, 0.97), o(u, y + b, 0.97)], out(0, 1), BLUE, 1);
+          const q = S[k + 1];
+          if (!q || k % 5 === 4) return;
+          const d = [q[0] - u, q[1] - y],
+            l = Math.hypot(...d),
+            n = [(-d[1] / l) * 0.035, (d[0] / l) * 0.035];
+          face(
+            [
+              o(u + n[0], y + n[1], 0.94),
+              o(u - n[0], y - n[1], 0.94),
+              o(q[0] - n[0], q[1] - n[1], 0.94),
+              o(q[0] + n[0], q[1] + n[1], 0.94),
+            ],
+            out(0, 1),
+            [0.2, 0.55, 0.8],
+            1,
+          );
+        });
+      } else {
+        const INK = HX(0x6d769c);
+        for (let y = y1 - 1.6; y > y0 + 0.9; y -= 1.35)
+          for (let u = -u1 + 0.7; u < u1 - 0.9;) {
+            // (a letter: a stem, and one or two of three things to it)
+            const k = (r() * 6) | 0,
+              b = 0.5 + r() * 0.35;
+            if (k < 5) {
+              mark(u, y, u + 0.14, y + 0.85, 0.94, INK, 0);
+              if (k !== 1) mark(u, y + (k % 2 ? 0.71 : 0.3), u + b, y + (k % 2 ? 0.85 : 0.44), 0.94, INK, 0);
+              if (k > 2) mark(u + b - 0.14, y, u + b, y + 0.44, 0.94, INK, 0);
+              if (k === 2) mark(u + b * 0.6, y + 0.62, u + b * 0.6 + 0.18, y + 0.8, 0.94, GOLD, 5);
+            }
+            u += b + 0.34;
+          }
+      }
       for (const u of [-0.62, 0, 0.62]) solid.push([...[0, 2].map(k => o(u * w, 0, 0)[k]), w * 0.42]);
     });
     // organ pipes, far out, as high as weather. Nobody has found the keyboard
