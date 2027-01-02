@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "1c4a056"
+  "commit": "957e9fc"
  },
  "files": [
   {
@@ -1344,8 +1344,8 @@
   {
    "path": "scripts/getabout.js",
    "mediaType": "text/javascript",
-   "bytes": 7714,
-   "sha256": "35a14d63ffe5e1af65fd414d9f0174c56009b8d9e8fab7b63d5e3cd3cf1baebf",
+   "bytes": 7900,
+   "sha256": "e2602dac72a11147ee6a5caf5aa1a56ed8a331bb14c7a6c940406d0529645831",
    "annotations": {
     "order": 156
    }
