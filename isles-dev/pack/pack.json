@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "a57eac2"
+  "commit": "f8d80e4"
  },
  "files": [
   {
@@ -79,8 +79,8 @@
   {
    "path": "models/boats.json",
    "mediaType": "application/json",
-   "bytes": 447348,
-   "sha256": "99c9cbe320d51fb869ce3fe1c428b7f51f66b834ffa174706b7fd80be009ba8c",
+   "bytes": 428907,
+   "sha256": "0a283e7bec459f71955726d66eee954e0dd9396009734d7711836904fd52d350",
    "annotations": {}
   },
   {
@@ -151,8 +151,8 @@
   {
    "path": "models/green.json",
    "mediaType": "application/json",
-   "bytes": 644676,
-   "sha256": "f4b65467e0179715e8ee198721ace171e131e1e3c4c625e5b8480614a88c6c45",
+   "bytes": 646364,
+   "sha256": "e23cadf9ace288a6fcd3900d9a0c4e126e4a8264a011be722dbdd077335b232a",
    "annotations": {}
   },
   {
@@ -223,8 +223,8 @@
   {
    "path": "models/wares.json",
    "mediaType": "application/json",
-   "bytes": 713894,
-   "sha256": "15de4ee71b0ddb9524658eb53e95d05d58809d969d66191fddaeeb7221fabe3a",
+   "bytes": 727874,
+   "sha256": "84cccd77930b0a0eccfca53b0cee72b2b48802ffed1b9a32f778aaed55f0dd95",
    "annotations": {}
   },
   {
