@@ -46,6 +46,7 @@ const OFFERS = (() => {
       }
       // (a friend who is in there as well, if there is nothing else to be done)
       if (o.act === undefined && !AWAY.shows && FRIENDS.near()) o.act = FRIENDS.near();
+      if (o.act === undefined && !AWAY.shows && MATES.beside()) o.act = MATES.beside();
       // (what is in one's hand, or lies there, comes after all that the place has)
       if (AWAY.bodily && o.act !== null) {
         const q = {};

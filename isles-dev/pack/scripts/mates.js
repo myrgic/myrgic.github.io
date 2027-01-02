@@ -2,6 +2,7 @@
 //   MATES.has(name), .any()     is that one of the crew; is there anybody
 //   MATES.offer(b)              what there is to ask of a friend who stands near: to come along, or to go their own way again. null for who can't
 //   MATES.coming(kind)          those who would come aboard a boat of that kind just now, for the words on a button
+//   MATES.abroad(dt), .beside()  away from the isles (GOES): they walk along, and who of them can be talked to
 //   b.rush                      they are on their way aboard, and daily.js leaves them alone
 //   MATES.tick(dt), .scene(s, out)   .hulls(): the boats that follow
 // Kept in S.mates: their names. On a visit to a friend one's crew stays at home. How one gets a seat is boarding.js's, how they walk getabout.js's.
@@ -463,7 +464,114 @@ const MATES = (() => {
       }
     }
   };
+
+  // ---- and away from the isles, where there is room to walk about: they come along on foot. What walks there is theirs for the time being, and who
+  // stands on the isles stays as they are (away.js lays them by)
+  const GOES = ["mainland", "below"],
+    HERE = ["We took the next one.", "So THIS is where it goes.", "Lead on. We're right behind you.", "Nobody said it was this big."], // prettier-ignore
+    LONG = ["Wait! Short legs!", "You walk fast.", "Coming, coming!"];
+  let troop = null; // {id, L: [body], said}
+  const abroad = dt => {
+    if (!AWAY.on || !GOES.includes(AWAY.id)) return void (troop = null);
+    if (AWAY.shows || !on()) return;
+    const m = A.st.me,
+      tall = AWAY.here.tall || 8,
+      // (a place behind me and to the side, each their own)
+      spot = (k, d) => {
+        const a = m.yaw + Math.PI + (k - 1.5) * 0.62;
+        return [m.x + Math.sin(a) * d, m.z + Math.cos(a) * d];
+      },
+      good = (x, z) => AWAY.dry(x, z) && Math.abs(A.high(x, z, tall) - m.y) < 14,
+      set = (b, k) => {
+        for (const d of [38, 26, 16, 52]) {
+          const [x, z] = spot(k, d);
+          if (!good(x, z)) continue;
+          Object.assign(b, {
+            x,
+            z,
+            y: A.high(x, z, tall),
+            live: {},
+            stuck: false,
+            lost: 0,
+            v: 0,
+            yaw: m.yaw,
+            want: m.yaw,
+          });
+          A.settleIn(b);
+          return true;
+        }
+        return false;
+      };
+    if (!troop || troop.id !== AWAY.id) {
+      // (not while one is still in the air)
+      if (m.up > 2 || BALLOON.on) return;
+      troop = { id: AWAY.id, L: [], said: 0 };
+      A.st.herd = A.st.herd.slice(); // (a list of its own: away.js has the other one for those who live there)
+      list().forEach((n, k) => {
+        const b = A.being(n, m.x, m.z);
+        if (!b) return;
+        Object.assign(b, { r: 1.8, rest: 3, mate: 1 });
+        if (!set(b, k)) return;
+        troop.L.push(b);
+        A.st.herd.push(b);
+      });
+      if (troop.L[0]) H.say(troop.L[0], one(HERE));
+    }
+    troop.said -= dt;
+    const calm = m.up < 2 && !BALLOON.on;
+    troop.L.forEach((b, k) => {
+      A.settle(b, dt);
+      const d = far(b, m);
+      // (out of sight behind, or held up by something: they are there again as soon as I am on my feet)
+      b.lost = d > 26 && (b.stuck || d > (b.was || 0) + 0.02) ? (b.lost || 0) + dt : Math.max(0, (b.lost || 0) - dt);
+      b.was = d;
+      b.stuck = false;
+      if (calm && (d > 210 || b.lost > (d > 45 ? 2.5 : 7))) {
+        if (set(b, k) && troop.said < 0) ((troop.said = 25), H.say(b, one(LONG)));
+        return;
+      }
+      if (b.act && d < 30) {
+        A.go(b, 0, 0, false, dt);
+        return;
+      }
+      const [x, z] = spot(k, 13),
+        l = Math.hypot(x - b.x, z - b.z) || 1;
+      b.goes = b.goes ? l > 3.5 : d > 25;
+      if (b.goes) {
+        b.act = "";
+        // (whoever has fallen behind makes up for it, or one would only ever see them from afar)
+        return A.go(
+          b,
+          (x - b.x) / l,
+          (z - b.z) / l,
+          d > 32 || m.amp > 0.9,
+          dt * Math.min(1.9, 1 + Math.max(0, d - 28) / 45),
+        );
+      }
+      A.go(b, 0, 0, false, dt);
+      // (standing about they look at one another, at me, or round)
+      if ((b.rest -= dt) < 0) {
+        b.rest = 3 + Math.random() * 6;
+        const o = Math.random() < 0.4 ? m : one(troop.L);
+        b.look = o === b ? b.yaw + (Math.random() - 0.5) * 2 : Math.atan2(o.x - b.x, o.z - b.z);
+        if (troop.said < 0 && d < 30 && Math.random() < 0.25)
+          ((troop.said = 30 + Math.random() * 40), H.say(b, SPEECH.lineOf(b)));
+      }
+      if (b.look !== undefined) {
+        b.yaw += A.turn(b.look - b.yaw) * (1 - Math.exp(-dt * 4));
+        b.want = b.yaw;
+      }
+    });
+  };
+  // the nearest of them there, to be talked to
+  const beside = () => {
+    if (!troop || !AWAY.on) return null;
+    const b = troop.L.filter(b => far(b, A.st.me) < 15).sort((a, b) => far(a, A.st.me) - far(b, A.st.me))[0];
+    return b ? Object.assign(["Talk to " + H.name(b.name), () => H.chat(b, () => SPEECH.lineOf(b))], { on: b }) : null;
+  };
   return {
+    abroad,
+    beside,
     start: h => {
       H = h;
       ({ A, g } = h);

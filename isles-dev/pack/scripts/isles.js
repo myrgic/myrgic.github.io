@@ -400,6 +400,7 @@ const ISLES = (() => {
     MOMENTS.tick(dt, moved);
     AHEAD.tick(dt, moved);
     AWAY.tick(dt, moved);
+    MATES.abroad(dt);
     // (one's own body is the same there: what it holds, how it sits, and the ring to choose that from)
     HELD.tick(dt);
     PALMS.tick(dt);

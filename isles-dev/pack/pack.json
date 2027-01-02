@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "b44f2ee"
+  "commit": "1440fbd"
  },
  "files": [
   {
@@ -228,17 +228,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-27-storm-round/storm-round.webp",
+   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
    "mediaType": "image/webp",
-   "bytes": 24446,
-   "sha256": "801e9e5a8d9626c4ce674d6e9607f973b75e70a57df4245e8489838d546ebdce",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
-   "mediaType": "image/webp",
-   "bytes": 27936,
-   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
+   "bytes": 13888,
+   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
    "annotations": {}
   },
   {
@@ -246,6 +239,13 @@
    "mediaType": "image/webp",
    "bytes": 45976,
    "sha256": "a2683262457d540757a946ee5c13026952eece8f8e032d97b3e8585a8e9c4452",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-hands-that-do-it/hands-that-do-it.webp",
+   "mediaType": "image/webp",
+   "bytes": 67526,
+   "sha256": "a5fdd8d3860c77727c3dfcfd26bd59324637afd1db9660a5b9e8df091581346e",
    "annotations": {}
   },
   {
@@ -267,13 +267,6 @@
    "mediaType": "image/webp",
    "bytes": 52274,
    "sha256": "aecb5ef09ccadd45c34b71cf6a27654aa8bdc93421a77e3e312bbd9469078b51",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-new-buttons-for-controllers/new-buttons-for-controllers.webp",
-   "mediaType": "image/webp",
-   "bytes": 101454,
-   "sha256": "71a920900e19d227fabe3133cb6a2f405d9d0aed3f73cbab77817bc9075c15dc",
    "annotations": {}
   },
   {
@@ -463,6 +456,13 @@
    "mediaType": "image/webp",
    "bytes": 114166,
    "sha256": "5faea5cd2c793c3aee3a42d1313eed85011bcc120d1007184d15bc38c4d05388",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-the-crew-comes-ashore/the-crew-comes-ashore.webp",
+   "mediaType": "image/webp",
+   "bytes": 73458,
+   "sha256": "ddf2df7d16848f421b593fe49ddc4937623e89e2586dfc3a3c72c92451a505cf",
    "annotations": {}
   },
   {
@@ -1592,8 +1592,8 @@
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 55923,
-   "sha256": "c4ea2ff52a1370047cae45222d9cd8157c4e2a49cde70f0f083cebd69948a485",
+   "bytes": 55945,
+   "sha256": "c72c88197e95c6252de946f872b419c1f5c50c8e8f614628cc0c4c48fb199c8b",
    "annotations": {
     "order": 344
    }
@@ -1871,8 +1871,8 @@
   {
    "path": "scripts/mates.js",
    "mediaType": "text/javascript",
-   "bytes": 20128,
-   "sha256": "b379a576392a36e3f144289b12729eaebfb1a7aebaf8f9e4cb5ce37d89c13c67",
+   "bytes": 24437,
+   "sha256": "e93c1fa15a1f10b60cbe25e0611e6050cc28369042bf71b25f301700463e2ecd",
    "annotations": {
     "order": 327
    }
@@ -2006,8 +2006,8 @@
   {
    "path": "scripts/offers.js",
    "mediaType": "text/javascript",
-   "bytes": 20958,
-   "sha256": "64c235535ac9c7dee08ed5b2263517cca4041c5778898bf2cb91470204f4ca40",
+   "bytes": 21046,
+   "sha256": "6c0ac7dad06d77a1d68be39b685d06e85d356ded50a59dedfa1f7d3805e36380",
    "annotations": {
     "order": 334
    }
@@ -3236,8 +3236,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 137880,
-   "sha256": "8bb03ef20d25ec0e2ccd5f49d7ab768fd41f24a75b4cd46b04c501f40b918da7",
+   "bytes": 138329,
+   "sha256": "9fc88b61768c1d749c97922264501a26f407c632c8b60721e5e911fc5c690769",
    "annotations": {}
   },
   {
