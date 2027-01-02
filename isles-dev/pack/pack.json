@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "c8aa253"
+  "commit": "5ff0c92"
  },
  "files": [
   {
@@ -228,10 +228,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
+   "path": "news/2026-12-27-better-map/better-map.webp",
    "mediaType": "image/webp",
-   "bytes": 13888,
-   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
+   "bytes": 18892,
+   "sha256": "569b8d4128ba59cd654d2aa0bfd335b4d5443b4acdc93a45da0a59634f98defc",
    "annotations": {}
   },
   {
@@ -281,13 +281,6 @@
    "mediaType": "image/webp",
    "bytes": 56706,
    "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-show-of-hands/show-of-hands.webp",
-   "mediaType": "image/webp",
-   "bytes": 97674,
-   "sha256": "5debe09aacd5c12c52cd123284044fb1288bd105c6b6e64feba1d85a99731ac9",
    "annotations": {}
   },
   {
@@ -442,6 +435,13 @@
    "mediaType": "image/webp",
    "bytes": 64618,
    "sha256": "59f33037127f8f35149f8fb8c66adc8969cd20a76f11f718a17350dda76f7910",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-real-palms/real-palms.webp",
+   "mediaType": "image/webp",
+   "bytes": 91202,
+   "sha256": "eea62ea39c4c62a67dbda401ca27982f5b3f581b233f57a25810998e6ff45dd6",
    "annotations": {}
   },
   {
@@ -1969,8 +1969,8 @@
   {
    "path": "scripts/oldland.js",
    "mediaType": "text/javascript",
-   "bytes": 56214,
-   "sha256": "77ced3d0e69ef99439f0c9a3c826633357656cbe5d7e230f3134ac8ace1f76a5",
+   "bytes": 57003,
+   "sha256": "43667689ab6f09b471737581fe256a7e7477293d43f871fafd0b7bf1fa1d067c",
    "annotations": {
     "order": 85
    }
@@ -3190,8 +3190,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 135716,
-   "sha256": "50d9c508af45213476f081dc9f1b7841acd98864b08b18795401ec97d760d349",
+   "bytes": 135952,
+   "sha256": "73a05f6a44e9536fe64a35ae1004394917058d91fb5f190df4a5342884219eea",
    "annotations": {}
   },
   {

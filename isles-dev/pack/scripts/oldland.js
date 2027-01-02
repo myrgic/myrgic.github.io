@@ -717,16 +717,33 @@ const OLDLAND = (() => {
               y - 0.3 + l * up * (1.5 * t - 1.05 * t * t),
               z + c * l * 0.85 * t - s * w,
             ];
-          const W = [0.12, 0.95, 1.15, 0.05].map(v => v * l * 0.13);
-          for (let q = 0; q < 3; q++) {
-            const [t0, t1] = [q / 3, (q + 1) / 3],
-              shade = 0.8 + 0.13 * q + 0.08 * (k % 2);
-            M.sides(
-              [at(t0, -W[q]), at(t0, W[q]), at(t1, W[q + 1]), at(t1, -W[q + 1])],
-              mul(c0, shade),
-              mul(c0, shade * 0.72),
-              { kind: 0 },
-            );
+          // (from stem to tip: how far along, how wide. Folded along the middle, its edges up, and the rib in there paler)
+          const W = [
+              [0, 0.1],
+              [0.4, 1.05],
+              [0.72, 0.84],
+              [1, 0.02],
+            ],
+            rib = mix(c0, red ? [1, 0.75, 0.55] : [0.85, 0.95, 0.5], 0.4);
+          for (let q = 0; q + 1 < W.length; q++) {
+            const [t0, w0] = W[q],
+              [t1, w1] = W[q + 1],
+              shade = 0.78 + 0.09 * q + 0.06 * (k % 2),
+              side = (t, w, e) => {
+                const p = at(t, e * w * l * 0.15);
+                p[1] += w * l * 0.055;
+                return p;
+              };
+            for (const e of [1, -1]) {
+              const P = [at(t0, 0), side(t0, w0, e), side(t1, w1, e), at(t1, 0)];
+              M.sides(e > 0 ? P : P.reverse(), mul(c0, shade * (e > 0 ? 1.08 : 0.92)), mul(c0, shade * 0.66), {
+                kind: 0,
+              });
+            }
+            const u = 0.02 * l * (1 - t0 * 0.75),
+              v = 0.02 * l * (1 - t1 * 0.75),
+              lift = p => ((p[1] += 0.1), p);
+            M.quad(lift(at(t0, -u)), lift(at(t0, u)), lift(at(t1, v)), lift(at(t1, -v)), rib, 0);
           }
         }
       });
