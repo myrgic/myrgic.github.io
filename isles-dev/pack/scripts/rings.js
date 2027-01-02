@@ -100,14 +100,44 @@ const RINGS = (() => {
           y = Math.max(y, A.over(x + (k ? Math.cos(k * 0.785) * 9 : 0), z + (k ? Math.sin(k * 0.785) * 9 : 0)));
         return b ? y + 2 + mid(b) : y;
       };
-    return WAYS[which][1]
-      .map(([id, y, x, z]) => {
-        const i = H.isles.L.find(i => i.id === id),
-          X = i.x + x * WIDER,
-          Z = i.z + z * WIDER;
-        return { p: [X, Math.max(least(X, Z), y + (id === "pine" || id === "ember" ? 12 : 0)), Z] };
-      })
-      .map((r, k, L) => ({ p: r.p, d: norm(sub(L[Math.min(L.length - 1, k + 1)].p, L[Math.max(0, k - 1)].p)) }));
+    return (
+      WAYS[which][1]
+        .map(([id, y, x, z]) => {
+          const i = H.isles.L.find(i => i.id === id),
+            X = i.x + x * WIDER,
+            Z = i.z + z * WIDER;
+          return { p: [X, Math.max(least(X, Z), y + (id === "pine" || id === "ember" ? 12 : 0)), Z] };
+        })
+        // (from one island to the next it is far: a string of them over the sea, now to one side and now to the other, and each a good push)
+        .flatMap((r, k, L) => {
+          const q = L[k + 1];
+          if (!q) return [r];
+          const d = sub(q.p, r.p),
+            l = Math.hypot(d[0], d[2]),
+            n = l > 420 ? Math.round(l / 210) : 1,
+            side = k % 2 ? 1 : -1;
+          return [
+            r,
+            ...Array.from({ length: n - 1 }, (_, j) => {
+              const u = (j + 1) / n,
+                w = Math.sin(u * n * 0.9) * 34 * side * Math.min(1, 3 * u, 3 * (1 - u)),
+                x = r.p[0] + d[0] * u + (d[2] / l) * w,
+                z = r.p[2] + d[2] * u - (d[0] / l) * w,
+                y =
+                  r.p[1] +
+                  d[1] * u +
+                  (34 - r.p[1] - d[1] * u) * Math.min(1, 4 * u, 4 * (1 - u)) * 0.7 +
+                  Math.sin(j * 1.7) * 7;
+              return { p: [x, Math.max(least(x, z), y), z], far: 1 };
+            }),
+          ];
+        })
+        .map((r, k, L) => ({
+          p: r.p,
+          far: r.far,
+          d: norm(sub(L[Math.min(L.length - 1, k + 1)].p, L[Math.max(0, k - 1)].p)),
+        }))
+    );
   };
   const burst = (p, c, n, v) => {
     for (let i = 0; i < n; i++) {
@@ -187,6 +217,8 @@ const RINGS = (() => {
         return;
       }
       if (X.on) X.t += d;
+      // (a ring carries her on for as long as it takes to the next of a string: whoever misses one slows down)
+      if ((X.rush = (X.rush || 0) - d) > 0 && b.v > 30) b.v += Math.max(0, 92 - b.v) * (1 - Math.exp(-d * 4));
       const r = X.L[X.i],
         c = [b.x, b.y + mid(b), b.z],
         to = sub(r.p, c),
@@ -198,6 +230,7 @@ const RINGS = (() => {
         X.on = true;
         X.i++;
         b.v += 15;
+        if (r.far || (X.L[X.i] && X.L[X.i].far)) X.rush = 2.6;
         SOUND.tone(262 * 2 ** (((X.i * 2 + Math.floor(X.i / 3)) % 25) / 12), "chimes", 0.9);
         burst(r.p, HUE(X.i - 1), 34, 24);
         if (navigator.vibrate) navigator.vibrate(20);

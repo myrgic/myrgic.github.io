@@ -406,21 +406,45 @@ const FISHING = (() => {
         const K = A.kindOf(L.f.as || L.f.id),
           len = Math.max(K.fr - K.bk, K.hi),
           z = Math.min(1.5, Math.max(0.62, 0.5 + L.cm / 60)) * (6.2 / len) * 1.15,
-          up = /boot|bottle|moon/.test(L.f.id);
+          up = /boot|bottle|moon/.test(L.f.id),
+          // (and then it is held up for all to see: across him, in both hands, its side to whoever looks. What has no long side stands between them)
+          flat = /star|ray/.test(L.f.as || L.f.id), // (its back to whoever looks)
+          stands = up || flat || K.hi > (K.fr - K.bk) * 1.15,
+          up1 = p === "show" && !other ? Math.min(1, t / 0.45) : 0,
+          u = up1 * up1 * (3 - 2 * up1),
+          wag = Math.sin(T * 9) * Math.exp(-t * 0.5) * 0.1;
+        if (u) {
+          const on = b.size * (flat ? 0.3 : 0.33),
+            at = [b.x + Math.sin(yaw) * on, bob[1], b.z + Math.cos(yaw) * on],
+            half = (stands ? Math.max(K.wi || 0, 2.2) * 0.5 : Math.min(len * 0.27, 3)) * z * (stands ? 1 : 0.9);
+          at[1] =
+            (b.deck ? m.M[13] : b.y) +
+            b.size *
+              ((/ray/.test(L.f.as || L.f.id) ? 0.24 : stands ? 0.36 : 0.42) +
+                0.1 * Math.max(0, Math.min(1, (b.size - 17) / 3)));
+          bob = bob.map((v, i) => v + (at[i] - v) * u);
+          // (said in his own measure, and without bowing down to it)
+          const k = b.k,
+            y = (at[1] - (b.deck ? m.M[13] : b.y) - (stands ? 0 : K.hi * 0.3 * z)) / k;
+          for (const q of [1, -1])
+            GRIP.hold(b, q, { own: [(half * q) / k, y, (on * 0.96) / k], bow: 0 }, 0.25, u, true);
+        }
         f = thing(
           "f" + b.id,
           L.f.as || L.f.id,
           V.mm(
             V.trs(
-              [bob[0], bob[1] - 1, bob[2]],
-              yaw + 1.57 + Math.sin(T * 2) * 0.25,
+              [bob[0], bob[1] - (1 - u), bob[2]],
+              yaw + 1.57 * (flat ? 1 + u : stands ? 1 - u : 1) + Math.sin(T * 2) * (0.25 - 0.13 * u),
               [z, z, z],
-              up ? 0 : -1.25 - 0.12 * Math.sin(T * 9),
+              up ? 0 : (-1.25 - 0.12 * Math.sin(T * 9)) * (1 - u) + ((flat ? -1.3 : 0) + wag) * u,
             ),
-            V.trs([0, -K.hi * (up ? 1 : 0.5), up ? 0 : -K.fr], 0, [1, 1, 1]),
+            V.trs([0, -K.hi * (up ? 1 - 0.5 * u : 0.5), up ? 0 : -K.fr + (K.fr - (K.fr + K.bk) / 2) * u], 0, [1, 1, 1]),
           ),
           L.live,
         );
+        // (it is what there is to see, and never thins out for being in the way)
+        f.whole = true;
         s.mons.push(f);
       }
     }

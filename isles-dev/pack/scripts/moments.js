@@ -190,8 +190,8 @@ const MOMENTS = (() => {
                 0.62,
               )
             : shot(
-                add(add(add(a, mul(d, h * 1.3)), side(q * h * 0.45)), [0, h * 0.52, 0]),
-                add(add(a, mul(d, h * 0.2)), [0, h * 0.62, 0]),
+                add(add(add(a, mul(d, h * 1.66)), side(q * h * 0.42)), [0, h * 0.62, 0]),
+                add(add(a, mul(d, h * 0.22)), [0, h * 0.56, 0]),
                 0.66,
               );
     // (one side is tried, then the other; what was found for this part of it is kept to)

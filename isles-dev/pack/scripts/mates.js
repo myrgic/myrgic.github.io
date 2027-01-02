@@ -175,7 +175,8 @@ const MATES = (() => {
       return true;
     }
     // (she is under way and out of reach, she is full, or somebody doesn't find the way: a boat of their own, then)
-    if (q.t > 16 || (gap > 60 && q.t > 4) || (q.full && gap < 40)) {
+    const off = Math.abs(o.v) > 6;
+    if (q.t > (off ? 16 : 30) || (off && gap > 60 && q.t > 4) || (q.full && gap < 40)) {
       launch(b, q);
       return true;
     }

@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "41b4cad"
+  "commit": "e24f828"
  },
  "files": [
   {
@@ -45,8 +45,8 @@
   {
    "path": "models/animals-shapes.json",
    "mediaType": "application/json",
-   "bytes": 393539,
-   "sha256": "c6a36aeb6f20d0174777d52c0dcb6d58af259f3e08a712cb2260595bb56bc485",
+   "bytes": 446008,
+   "sha256": "7e4f4de14e3b1b027f79ee52a08caed7a530eec1c5523c12a54ad811edb4f0f8",
    "annotations": {
     "later": "HD_ANIMALS",
     "order": 0
@@ -55,8 +55,8 @@
   {
    "path": "models/animals.json",
    "mediaType": "application/json",
-   "bytes": 3150676,
-   "sha256": "a6cbde650d92b3f696870404f28e614c0564c8fed82499f47745ec105f450208",
+   "bytes": 3151318,
+   "sha256": "3ac1e407a5e886d972238a6e84f34abd2a6b440db20d8e4e044495365e8919e3",
    "annotations": {}
   },
   {
@@ -158,8 +158,8 @@
   {
    "path": "models/life-shapes.json",
    "mediaType": "application/json",
-   "bytes": 934648,
-   "sha256": "429c07978340c08ab181f01d00d21ae3bfcbf151826961256156216e68d62180",
+   "bytes": 1016668,
+   "sha256": "8c3ac81b68c83e89d722ef4e60cf66817242c1781b4a4d88398cae684adc932e",
    "annotations": {
     "later": "HD_LIFE",
     "order": 3
@@ -168,8 +168,8 @@
   {
    "path": "models/life.json",
    "mediaType": "application/json",
-   "bytes": 206319,
-   "sha256": "30a396ffbcb20c5471e0962d66901d39aac8d9ddad0286514644583aacd64fe5",
+   "bytes": 206989,
+   "sha256": "a175735cc9e0e53956c30a35326a6cccbfd0624034c5cf81ac6e6e4ccf09eebc",
    "annotations": {}
   },
   {
@@ -228,13 +228,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
-   "mediaType": "image/webp",
-   "bytes": 13888,
-   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
    "mediaType": "image/webp",
    "bytes": 27936,
@@ -256,20 +249,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-31-lefty-loosey/lefty-loosey.webp",
-   "mediaType": "image/webp",
-   "bytes": 52274,
-   "sha256": "aecb5ef09ccadd45c34b71cf6a27654aa8bdc93421a77e3e312bbd9469078b51",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-one-tag-too-many/one-tag-too-many.webp",
-   "mediaType": "image/webp",
-   "bytes": 56706,
-   "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
-   "annotations": {}
-  },
-  {
    "path": "news/2027-01-01-a-band-of-your-own/a-band-of-your-own.mp4",
    "mediaType": "video/mp4",
    "bytes": 1349437,
@@ -288,13 +267,6 @@
    "mediaType": "image/webp",
    "bytes": 55746,
    "sha256": "be5bcfa9a71579514c9681b09a2b798752762b0fa70e8c40f469d0980549a79b",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-a-second-look/a-second-look.webp",
-   "mediaType": "image/webp",
-   "bytes": 49534,
-   "sha256": "be4c8490d12c6b592e47190a1fe8f877c899b06f95b05c1edb44dafb2c3da136",
    "annotations": {}
   },
   {
@@ -340,13 +312,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2027-01-01-the-isles-on-a-tv/hearth-at-night.webp",
-   "mediaType": "image/webp",
-   "bytes": 62694,
-   "sha256": "1a4a325ad7014d9e7a11c83eda2cd07875940af3fc81c9203e22c12965fb799b",
-   "annotations": {}
-  },
-  {
    "path": "news/2027-01-02-a-crew-of-your-own/a-crew-of-your-own-2.webp",
    "mediaType": "image/webp",
    "bytes": 125362,
@@ -361,6 +326,20 @@
    "annotations": {}
   },
   {
+   "path": "news/2027-01-02-every-fish-made-anew/every-fish-made-anew-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 54536,
+   "sha256": "8c7f99299ba22a2b212edb062cca0e9b0bb3b93cfdf0dce96d44511b6bde6eb7",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-every-fish-made-anew/every-fish-made-anew.webp",
+   "mediaType": "image/webp",
+   "bytes": 58798,
+   "sha256": "f2c04dd82c588a8513a0530eeabc59972f85a1f8833f011522b9a754f90bee57",
+   "annotations": {}
+  },
+  {
    "path": "news/2027-01-02-everything-in-its-place/everything-in-its-place-2.webp",
    "mediaType": "image/webp",
    "bytes": 64162,
@@ -372,6 +351,13 @@
    "mediaType": "image/webp",
    "bytes": 64618,
    "sha256": "59f33037127f8f35149f8fb8c66adc8969cd20a76f11f718a17350dda76f7910",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-rings-all-the-way/rings-all-the-way.webp",
+   "mediaType": "image/webp",
+   "bytes": 114166,
+   "sha256": "5faea5cd2c793c3aee3a42d1313eed85011bcc120d1007184d15bc38c4d05388",
    "annotations": {}
   },
   {
@@ -1163,8 +1149,8 @@
   {
    "path": "scripts/fishing.js",
    "mediaType": "text/javascript",
-   "bytes": 16812,
-   "sha256": "d0f43b21201172e4edbd2649a5350d76df1f19354f79e140838cb5634ceffbdf",
+   "bytes": 18393,
+   "sha256": "47f9f2f92fdf76c075c59e9f6de6afa75e7887671b3aad199218379ccc1e9d23",
    "annotations": {
     "order": 331
    }
@@ -1748,8 +1734,8 @@
   {
    "path": "scripts/mates.js",
    "mediaType": "text/javascript",
-   "bytes": 19731,
-   "sha256": "a744c3759d895296f0fe6e7c63e1838c6acbfc0a415d24bf56e97c9f33f81c5f",
+   "bytes": 19786,
+   "sha256": "7fcfd619453a2e9d27ae219f3498c05452558cc6d621e42c96e3b1fdada9ec4d",
    "annotations": {
     "order": 325
    }
@@ -1829,8 +1815,8 @@
   {
    "path": "scripts/moments.js",
    "mediaType": "text/javascript",
-   "bytes": 15504,
-   "sha256": "d227d474b6a395d69513afe1d6c7f9b341b367481fdca294dca2da3929c4f8b4",
+   "bytes": 15506,
+   "sha256": "32ca10369e2124ff6a94eabbeee278a2e1a21b38d4d9d4401d3d207244f84012",
    "annotations": {
     "order": 263
    }
@@ -2216,8 +2202,8 @@
   {
    "path": "scripts/rings.js",
    "mediaType": "text/javascript",
-   "bytes": 9630,
-   "sha256": "180a73440661893d0990e46e18ec0f988e70c535221806e0842b5e99caa0688c",
+   "bytes": 11031,
+   "sha256": "a5da5a5c6b6338f39142bddb2384f940dd8548d376f2d33128cb0b156d757f34",
    "annotations": {
     "order": 153
    }
@@ -3113,8 +3099,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 133102,
-   "sha256": "bb673860fb7cbc182b59ef2115c3b6ca7f6a8a3b8e702183bf4a2c4735989cd5",
+   "bytes": 133209,
+   "sha256": "3dbfa5be55a91811b1ffe96b4efaf0f35d044bd9765d2b37aec27e18d0c1fac1",
    "annotations": {}
   },
   {
