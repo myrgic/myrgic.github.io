@@ -683,14 +683,21 @@ const LOST = (() => {
       L = mine();
     if (AWAY.on || !G || !G.stands) return;
     for (const id of IDS) {
-      const at = G.stands.indexOf(bolts.get(id)),
-        shut = !L.open[id] || (rolls[id] !== undefined && rolls[id] < 0.8);
-      if (shut && at < 0) {
-        const [x, z] = ISLES_OLD[id].door,
+      const shut = !L.open[id] || (rolls[id] !== undefined && rolls[id] < 0.8),
+        there = bolts.has(id) && G.stands.includes(bolts.get(id)[0]);
+      if (shut && !there) {
+        // (as flat as the door: a row of posts across the mouth. With one thick one in the middle one could squeeze in beside it, into the stone)
+        const [x, z, a] = ISLES_OLD[id].door,
           p = world(id, x, z);
-        bolts.set(id, [p[0], p[2], 9.5 * LARGE, p[1] - 5, p[1] + 42]);
-        G.stands.push(bolts.get(id));
-      } else if (!shut && at >= 0) G.stands.splice(at, 1);
+        bolts.set(
+          id,
+          [-10, -6, -2, 2, 6, 10].map(u => [p[0] + Math.cos(a) * u * LARGE, p[2] - Math.sin(a) * u * LARGE, 4.4 * LARGE, p[1] - 5, p[1] + 42]), // prettier-ignore
+        );
+        G.stands.push(...bolts.get(id));
+      } else if (!shut && there) {
+        for (const q of bolts.get(id)) G.stands.splice(G.stands.indexOf(q), 1);
+        bolts.delete(id);
+      }
     }
   };
   const tick = dt => {
