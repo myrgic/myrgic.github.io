@@ -914,6 +914,7 @@ const OLDLAND = (() => {
         return h < -3 ? mul(c, 0.68) : c;
       };
     // One face of rock. A tall one is laid in courses, each a little in or out of the one below, or it would be one long splinter. Where an edge is cut follows from its two ends alone, so that the face beside it is cut in the same places
+    let bank = 0;
     const cuts = (p, q) => {
         const n = Math.floor(Math.abs(p[1] - q[1]) / (I.big ? 19 : I.worn ? 13 : 5.4));
         if (n < 1) return [p, q];
@@ -937,18 +938,27 @@ const OLDLAND = (() => {
         let m = b3.cross(b3.sub(b, a), b3.sub(c, a));
         if (Math.hypot(...m) < 1e-4) return;
         m = b3.norm(m);
-        const v = [0, 1, 2].map(k => (a[k] + b[k] + c[k]) / 3);
+        const v = [0, 1, 2].map(k => (a[k] + b[k] + c[k]) / 3),
+          low = Math.min(a[1], b[1], c[1]) < 0 ? 0.7 : 1;
         M.tri(
           a,
           b,
           c,
-          mul(layer(...v), Math.min(a[1], b[1], c[1]) < 0 ? 0.7 : 1),
+          // (a low bank is of what lies on top of it, damp, and not bare rock)
+          bank > 0.01
+            ? mix(
+                mul(layer(...v), low),
+                mul(tint(v[0] - i.x, v[2] - i.z, Math.max(1, v[1]), 0), low < 1 ? 0.62 : 0.8),
+                bank,
+              )
+            : mul(layer(...v), low),
           0,
           0,
           b3.dot(m, toward) < 0 ? mul(m, -1) : m,
         );
       },
       wall = p => {
+        bank = sm(6.4, 4.2, Math.max(p[0][1], p[1][1], p[2][1]));
         let m = b3.norm(b3.cross(b3.sub(p[1], p[0]), b3.sub(p[2], p[0])));
         if (m[1] < 0) m = mul(m, -1);
         // (from the corner between its two longest sides down to the third)
