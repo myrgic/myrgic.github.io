@@ -76,6 +76,15 @@ const MATES = (() => {
     // (the Duke has his tables)
     local = b => !Object.hasOwn(WORDS.names, b.name),
     may = b => on() && !b.guest && !b.held && b.name !== "duke" && (local(b) ? LOCALS.may(b.name) : DAILY.roams(b)),
+    // (whoever only stands and talks breaks it off for the boat, or to come after me)
+    breaks = b => {
+      if (b.talk) {
+        const c = b.talk;
+        c.a.talk = c.b.talk = null;
+      }
+      b.hold = 0;
+    },
+    bound = b => b.held || b.rider || JAM.holds(b) || (TAG.on && TAG.holds(b)),
     free = b => !b.held && !b.talk && !b.hold && !b.rider && !JAM.holds(b) && !(TAG.on && TAG.holds(b)),
     ashore = () => A.st.herd.filter(b => !b.guest && has(b.name)),
     room = () => SHIPYARD.SHIPS[SHIPYARD.boat.kind].seats.length - TOGETHER.hostSeats();
@@ -426,8 +435,9 @@ const MATES = (() => {
       // (with friends over there are their pages as well, which know nothing of a second boat: then only who has a seat)
       let left = room() - L.filter(b => b.rush && !b.rush.full).length;
       for (const b of L) {
-        if (b.rush || !free(b) || (left < 1 && TOGETHER.people.size)) continue;
+        if (b.rush || bound(b) || (left < 1 && TOGETHER.people.size)) continue;
         left--;
+        breaks(b);
         drop(b);
         b.trots = null;
         const near = b.isle === SHIPYARD.boat.from || SHIPYARD.toHull(SHIPYARD.boat, b) < 260;
@@ -443,7 +453,7 @@ const MATES = (() => {
     lostT = away.length && g.isle && !g.isle.old ? lostT + dt : 0;
     if (lostT > 5) {
       lostT = 2.5; // (one after the other)
-      if (free(away[0])) follow(away[0]);
+      if (!bound(away[0])) (breaks(away[0]), follow(away[0]));
     }
     for (const b of L) {
       if (b.isle !== g.isle || b.rush || b.trots || !free(b) || T < (b.minded || 0)) continue;
