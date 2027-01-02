@@ -215,7 +215,7 @@ const SHORES = (() => {
             5,
           );
         }
-        K.leafy(M, x, z, t, mix(hex(0x5c7c34), hex(0x8ca444), r()), { y: 4.4 * t, leaves: 60 });
+        K.leafy(M, x, z, t, mix(hex(0x5c7c34), hex(0x8ca444), r()), { y: 4.4 * t, leaves: 60, stilts: 1 });
         M.stands.push([x, z, 2.2]);
         n++;
       }

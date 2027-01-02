@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "8e8167d"
+  "commit": "8600e9e"
  },
  "files": [
   {
@@ -228,24 +228,24 @@
    "annotations": {}
   },
   {
+   "path": "news/2026-12-27-storm-round/storm-round.webp",
+   "mediaType": "image/webp",
+   "bytes": 24446,
+   "sha256": "801e9e5a8d9626c4ce674d6e9607f973b75e70a57df4245e8489838d546ebdce",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
+   "mediaType": "image/webp",
+   "bytes": 27936,
+   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
+   "annotations": {}
+  },
+  {
    "path": "news/2026-12-31-busy-hands/busy-hands.webp",
    "mediaType": "image/webp",
    "bytes": 45976,
    "sha256": "a2683262457d540757a946ee5c13026952eece8f8e032d97b3e8585a8e9c4452",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-dry-decks/dry-decks.webp",
-   "mediaType": "image/webp",
-   "bytes": 62304,
-   "sha256": "78838a938bf70f5bca5465770f17278e6b56a9540e574724abe87f4ec9845b56",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-hands-that-do-it/hands-that-do-it.webp",
-   "mediaType": "image/webp",
-   "bytes": 67526,
-   "sha256": "a5fdd8d3860c77727c3dfcfd26bd59324637afd1db9660a5b9e8df091581346e",
    "annotations": {}
   },
   {
@@ -281,13 +281,6 @@
    "mediaType": "image/webp",
    "bytes": 56706,
    "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-show-of-hands/show-of-hands.webp",
-   "mediaType": "image/webp",
-   "bytes": 97674,
-   "sha256": "5debe09aacd5c12c52cd123284044fb1288bd105c6b6e64feba1d85a99731ac9",
    "annotations": {}
   },
   {
@@ -442,6 +435,20 @@
    "mediaType": "image/webp",
    "bytes": 64618,
    "sha256": "59f33037127f8f35149f8fb8c66adc8969cd20a76f11f718a17350dda76f7910",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-no-two-trees-alike/no-two-trees-alike-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 89058,
+   "sha256": "35afbf57a0471773f1f5e416a5ea41e06d199eb5898b108bccc50580126500ef",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-no-two-trees-alike/no-two-trees-alike.webp",
+   "mediaType": "image/webp",
+   "bytes": 92674,
+   "sha256": "3378778af30960345cd382a039daa34defef6a89315617016f91797a3ea192df",
    "annotations": {}
   },
   {
@@ -2548,8 +2555,8 @@
   {
    "path": "scripts/shores.js",
    "mediaType": "text/javascript",
-   "bytes": 15015,
-   "sha256": "c2f8c56dd8ab6a3bfa564f0aed83f4191713fd5ef6db9eea0e6b3c67d29bd6e1",
+   "bytes": 15026,
+   "sha256": "b1ad5497adff42689ce297992c88aabb599eec51696e7ae62afdb5714e314a95",
    "annotations": {
     "order": 80
    }
@@ -3229,8 +3236,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 137482,
-   "sha256": "27995b5a896e0e37c52346f6567c05305dc540cc82861d8607aa091374186be7",
+   "bytes": 137880,
+   "sha256": "8bb03ef20d25ec0e2ccd5f49d7ab768fd41f24a75b4cd46b04c501f40b918da7",
    "annotations": {}
   },
   {
