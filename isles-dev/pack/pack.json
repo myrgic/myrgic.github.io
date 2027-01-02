@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "2477ffb"
+  "commit": "3452ea6"
  },
  "files": [
   {
@@ -600,8 +600,8 @@
   {
    "path": "scripts/archery.js",
    "mediaType": "text/javascript",
-   "bytes": 19142,
-   "sha256": "946fd1073acb8f12259378cd17a82d8d5a14251dce58ec54100de2c2c42414a5",
+   "bytes": 19231,
+   "sha256": "55266aef4ab059cbbb8116245ba1cb302905e86748f52a03ed0d453fb6f1f86f",
    "annotations": {
     "order": 194
    }
@@ -2697,8 +2697,8 @@
   {
    "path": "scripts/stones.js",
    "mediaType": "text/javascript",
-   "bytes": 14759,
-   "sha256": "47a2a4a448ce9ce292c5d814453c18156f92d61f34554c98ee0e6a810430e720",
+   "bytes": 14816,
+   "sha256": "59528c8409cd66bf434280b10ccd9dff0e5f26079f3f2777a89f9cef50ded9b6",
    "annotations": {
     "order": 196
    }

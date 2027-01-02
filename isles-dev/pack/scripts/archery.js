@@ -360,11 +360,11 @@ const ARCHERY = (() => {
       e = X.e + Math.cos(T * 2.7) * shake + Math.sin(T * 9.1) * shake * 0.4,
       d = dirOf(a, e),
       back = (tall ? 33 : 23) - (tall ? 5 : 6) * X.zoom,
-      off = tall ? 5.8 : 7,
+      off = tall ? 5.8 : 8.6,
       // (over the shoulder of the drawing arm)
       p = [
         m.x - Math.sin(a) * back - Math.cos(a) * off,
-        m.y + 17.4 - 1.2 * X.zoom,
+        m.y + Math.max(17.4, m.size * 1.08) - 1.2 * X.zoom, // (past the ear and not through the head, of a tall one too)
         m.z - Math.cos(a) * back + Math.sin(a) * off,
       ];
     X.eye = { eye: p, to: add(p, mul(d, 100)), fov: (tall ? 0.9 : 0.7) - 0.2 * X.zoom, focus: 80 };

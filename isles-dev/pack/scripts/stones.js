@@ -293,13 +293,13 @@ const STONES = (() => {
     cam = cam || { h: want, t: T };
     cam.h += ((X.ph === "fall" ? want * 0.5 : want) - cam.h) * (1 - Math.exp(-dt * 2.5));
     cam.t = T;
-    const d = (tall ? 70 : 50) + Math.min(14, cam.h * 0.25),
+    const d = 50 + Math.min(14, cam.h * 0.25), // (no further off upright either: there is a lamp on the path behind)
       a = X.a + Math.PI + 0.06 * Math.sin(T * 0.23),
       y = X.y + cam.h;
     return {
       eye: [X.x + Math.sin(a) * d, y + 10, X.z + Math.cos(a) * d],
       to: [X.x, y + (tall ? 1 : 3), X.z],
-      fov: tall ? 0.72 : 0.62,
+      fov: tall ? 0.96 : 0.62,
       focus: d,
     };
   };
