@@ -106,7 +106,7 @@ const TAG = (() => {
     const L = legs.get(q) || { a: b.yaw, next: 0, puff: 1 };
     legs.set(q, L);
     const it = G.it === q,
-      foe = it ? L.after && body(L.after) : body(G.it);
+      foe = it ? L.after != null && body(L.after) : body(G.it);
     if (it && (!foe || (L.next -= dt) < 0)) {
       L.next = rnd(2, 4);
       // (whoever is nearest, and now and then somebody else)
@@ -114,13 +114,21 @@ const TAG = (() => {
       L.after = Math.random() < 0.8 ? O[0] : one(O);
     }
     if (!foe) return A.go(b, 0, 0, false, dt);
-    const dx = foe.x - b.x,
-      dz = foe.z - b.z,
-      l = Math.hypot(dx, dz) || 1,
+    // (how long they have been it, and where whoever they are after will be by the time they get there)
+    L.been = it ? (L.been || 0) + dt : 0;
+    const go0 = foe.x - (L.fx ?? foe.x),
+      go1 = foe.z - (L.fz ?? foe.z),
+      near = Math.hypot(foe.x - b.x, foe.z - b.z),
+      lead = it && L.foe === foe && dt > 0 && Math.hypot(go0, go1) < 4 ? Math.min(0.8, near / 60) / dt : 0,
+      dx = foe.x + go0 * lead - b.x,
+      dz = foe.z + go1 * lead - b.z,
+      l = near || 1,
       far = Math.hypot(b.x - G.x, b.z - G.z);
+    [L.fx, L.fz, L.foe] = [foe.x, foe.z, foe];
     let want = Math.atan2(dx, dz),
       v = 0;
-    if (it) v = 38.5;
+    // (the longer it goes on the more they want to be rid of it: or the same one would be it till the whistle)
+    if (it) v = 39 + Math.min(6.5, L.been * 0.6);
     else if (l < 46) {
       // away, and rather along the edge than into it
       want += Math.PI;
@@ -132,7 +140,7 @@ const TAG = (() => {
     } else if (l > 70 && Math.random() < dt * 0.3) A.strike(b, one(["wave", "cheer", "dance"]));
     // (nobody runs flat out for long)
     L.puff = Math.max(0, Math.min(1, L.puff + dt * (v ? -0.13 : 0.35)));
-    v *= 0.82 + 0.18 * L.puff;
+    v *= it ? 0.93 + 0.07 * L.puff : 0.82 + 0.18 * L.puff;
     if (b.act && v) {
       b.act = "";
       b.actK = 0;
@@ -141,7 +149,12 @@ const TAG = (() => {
     const free = a => {
       const x = b.x + Math.sin(a) * 6,
         z = b.z + Math.cos(a) * 6;
-      return !A.blocked(b, x, z) && !A.blocked(b, b.x + Math.sin(a) * 2.5, b.z + Math.cos(a) * 2.5) && H.isles.h(x, z) > 0.4 && Math.hypot(x - G.x, z - G.z) < FIELD; // prettier-ignore
+      return (
+        !A.blocked(b, x, z) &&
+        !A.blocked(b, b.x + Math.sin(a) * 2.5, b.z + Math.cos(a) * 2.5) &&
+        H.isles.h(x, z) > 0.4 &&
+        Math.hypot(x - G.x, z - G.z) < (it ? FIELD + 85 : FIELD)
+      ); // prettier-ignore (whoever is it may follow somebody out of it)
     };
     let a = want;
     for (const o of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.7, -1.7, 2.3, -2.3]) {

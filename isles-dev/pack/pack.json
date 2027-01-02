@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "929ce4b"
+  "commit": "e485039"
  },
  "files": [
   {
@@ -228,20 +228,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
-   "mediaType": "image/webp",
-   "bytes": 27936,
-   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-busy-hands/busy-hands.webp",
-   "mediaType": "image/webp",
-   "bytes": 45976,
-   "sha256": "a2683262457d540757a946ee5c13026952eece8f8e032d97b3e8585a8e9c4452",
-   "annotations": {}
-  },
-  {
    "path": "news/2026-12-31-isles-0-15-1/walk-on.mp4",
    "mediaType": "video/mp4",
    "bytes": 3185392,
@@ -442,6 +428,13 @@
    "mediaType": "image/webp",
    "bytes": 114166,
    "sha256": "5faea5cd2c793c3aee3a42d1313eed85011bcc120d1007184d15bc38c4d05388",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-tag-they-run-after-you/tag-they-run-after-you.webp",
+   "mediaType": "image/webp",
+   "bytes": 73458,
+   "sha256": "ddf2df7d16848f421b593fe49ddc4937623e89e2586dfc3a3c72c92451a505cf",
    "annotations": {}
   },
   {
@@ -2755,8 +2748,8 @@
   {
    "path": "scripts/tag.js",
    "mediaType": "text/javascript",
-   "bytes": 17374,
-   "sha256": "b2f18014831d9df13469589ccc341308925966b5a86f99530adc4c021c911888",
+   "bytes": 18097,
+   "sha256": "5d41d0eb3b8a2a6c86715686abe0699d6a39b34e55b1c9f3c8609e33b1a0c32c",
    "annotations": {
     "order": 193
    }
@@ -3229,8 +3222,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 138432,
-   "sha256": "9e90a8e5933703091e05bc9d648ec707aa32910477f61d00199b3783996450eb",
+   "bytes": 138609,
+   "sha256": "3bfcceef02ad691f7653abc087cf95305335b3987787f20191cfeeb85d12b791",
    "annotations": {}
   },
   {
