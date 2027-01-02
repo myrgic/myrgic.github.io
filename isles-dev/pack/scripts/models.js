@@ -1,7 +1,9 @@
 // Models the engine can draw, by name. Whoever brings some says so here, and then they are known everywhere: to the engine, with the face and the way of standing that go with them.
 //   MODELS.has(name), .of(name)        is there one of that name, and what it is: {rig, pal, gait, face, ...} as tools/blender writes it, or undefined. Only ask: whoever changes one goes by what follows
 //   MODELS.names()                     all there are
-//   MODELS.soon(name)                  whether its shape is one of those that are fetched once the game has begun (`later` in pack.json), and not here yet. Until then it is as large as it will be, and not drawn (picture.js)
+//   MODELS.soon(name)                  whether its shape is one of those that are fetched once the game has begun (`later` in pack.json), and not here yet. Until then it is as large as it will be, and not drawn (picture.js).
+//   MODELS.want(name)                  the same, for whoever would show it now: it is fetched before the others
+//   MODELS.comes(f)                    f() whenever more shapes have come, for whoever left something blank till then
 //   MODELS.add(HD_BOATS)               a whole file of them, as tools/blender writes it
 //   MODELS.put(name, D)                one as it is, and nothing said of its face or stance
 //   MODELS.like(to, from, {pal})       the same shape under another name, with what is given in place of its own
@@ -21,7 +23,10 @@
 const MODELS = (() => {
   const has = name => Object.hasOwn(HD_MONS, name),
     of = name => (has(name) ? HD_MONS[name] : undefined);
+  const wants = new Set(), // who was to be seen before their shape was there
+    blank = [];
   const soon = name => !!(has(name) && HD_MONS[name].late);
+  const want = name => soon(name) && !!wants.add(HD_MONS[name].late);
   const add = list => {
     Object.assign(HD_MONS, list);
     for (const n in list) {
@@ -75,8 +80,9 @@ const MODELS = (() => {
       delete MON_M[name];
       forget(name);
     }
+    for (const f of blank) f();
   };
-  if (typeof ENGINE !== "undefined") ENGINE.came = came;
+  if (typeof ENGINE !== "undefined") Object.assign(ENGINE, { came, wants });
   const gone = name => {
     drop(name);
     for (const o of [MON_EYE, MON_LOOK, MON_DOT, MON_SMALL]) delete o[name];
@@ -103,6 +109,8 @@ const MODELS = (() => {
     has,
     of,
     soon,
+    want,
+    comes: f => void blank.push(f),
     names: () => Object.keys(HD_MONS),
     add,
     put,

@@ -18,7 +18,7 @@ const DOORS = (() => {
     atRing = () => H.g.isle && H.g.isle.id === "ember" && H.dist(ring(), H.A.st.me) < 9,
     // (p: a place that somebody offers to take me to, without standing at its door)
     through = p => {
-      if (CARRY.on || SEEK.on || TOUR.on) return SPEECH.toast("Not with your hands full.");
+      if (DOING.is("game carry tour")) return SPEECH.toast("Not with your hands full.");
       const q = p ? [0, p] : AWAY.at();
       if (q) ENGRAM.gate(q[1], () => AWAY.go(q[1]));
     },
@@ -26,7 +26,7 @@ const DOORS = (() => {
     follow = id => {
       const q = AWAY.place(id);
       if (!q || AWAY.on) return;
-      if (H.g.line || DOING.is("table seek tour carry indoors") || H.adrift())
+      if (H.g.line || DOING.is("table game tour carry indoors") || H.adrift())
         return SPEECH.toast("Go ashore, or put down whatever you're doing, and you can follow them.");
       ENGRAM.gate(q, () => AWAY.go(q));
     };

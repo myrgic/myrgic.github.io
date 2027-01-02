@@ -87,6 +87,11 @@ const FERRY = (() => {
       const u = i.end - 12 - back;
       return [i.x + i.dx * u + i.dz * side, i.z + i.dz * u - i.dx * side];
     };
+  // can whoever plays ask him over? Beside him, or from the end of the landing stage: he waits on board, and she lies to one side of it
+  const hail = m => {
+    const [x, z] = stand(at, 0, 0);
+    return Math.hypot(m.x - bill.x, m.z - bill.z) < 34 || Math.hypot(m.x - x, m.z - z) < 34;
+  };
   const hull = () => {
     const b = X || { x: 0, z: 0, yaw: 0, v: 0, tr: 0 },
       [x, z, yaw] = X ? [b.x, b.z, b.yaw] : berth(at),
@@ -852,7 +857,7 @@ const FERRY = (() => {
       if (O.ph === "ride" && Math.hypot(m.x - bill.x, m.z - bill.z) < 18) o.also = Object.assign(["Talk to Captain Bill", () => H.chat(bill, () => H.fresh(WHEELS))], { on: bill }); // prettier-ignore
       return;
     }
-    if (Math.hypot(m.x - bill.x, m.z - bill.z) > 34) return;
+    if (!hail(m)) return;
     o[second ? "deck" : "act"] = Object.assign(["Speedboat", () => H.show("ferry")], { on: bill });
     o.also = Object.assign(["Talk to Captain Bill", () => H.chat(bill, () => H.fresh(SAYS))], { on: bill });
   };
@@ -937,11 +942,11 @@ const FERRY = (() => {
         if (b.act && b.actK >= 1 && Math.random() < dt * 0.6) b.stop = true;
       }
       const l = Math.hypot(m.x - bill.x, m.z - bill.z);
-      if (l < 38 && !bill.hi && !H.g.aboard) {
+      if ((l < 38 || hail(m)) && !bill.hi && !H.g.aboard) {
         bill.hi = 1;
         A.strike(bill, "wave");
         H.say(bill, SAVE.had("ferry") ? H.fresh(["Where to?", "Back again! Peep, wake up.", "Lovely day for going somewhere quickly."]) : "Ahoy! Captain Bill. Any island you like, there before your hat lands. No charge, I'd only spend it on fish."); // prettier-ignore
-      } else if (l > 70) bill.hi = 0;
+      } else if (l > 70 && !hail(m)) bill.hi = 0;
     }
   };
   const scene = (s, out) => {

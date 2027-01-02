@@ -59,7 +59,7 @@ const HOMEWARD = (() => {
     });
   // where one has been before one can be again at once, boat and all
   const stuck = () =>
-    g.line || DOING.is("seek carry indoors dragon swim") || g.aboard
+    g.line || DOING.is("game carry indoors dragon swim") || g.aboard
       ? "Go ashore, or put down whatever you're doing, and you can be anywhere you've been before."
       : "";
   // (to: a place on it, and not by its jetty)

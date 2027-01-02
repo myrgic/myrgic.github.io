@@ -1,7 +1,7 @@
 // How somebody goes about on foot by themselves: where they may stand, a place to go to, the way there with whatever is in it, and how they sit down, get up and turn round.
 //   GETABOUT.send(b, [x, z], then)   sets out; then() once there. walk(b, dt) is a frame of it: true while on the way. idle(b, dt): a frame of standing about
 //   GETABOUT.pose(b, act), rest(b)   something done where one stands, and the end of it. face(b, o): turns to o
-//   GETABOUT.some(b, i, k)           somewhere on the isle i, k of the way out at the most. beside(b, o): where to stand to talk to o, or null. root(i): the landward end of its landing stage
+//   GETABOUT.some(b, i, k)           somewhere dry on the isle i, k of the way out at the most if there is any ground so far in. beside(b, o): where to stand to talk to o, or null. root(i): the landward end of its landing stage
 //   GETABOUT.land(x, z), open(b, x, z), onDock(i, x, z)   how high it is there; whether b may stand there, on dry land; whether that is on the landing stage of i
 // b: one of A.st.herd, or whoever plays. Whoever is wedged, or too long about it, gives up, and is put somewhere else if nobody is near to see it. How to get round what stands in the way is trek.js's.
 // For isles.js: GETABOUT.start({A}) before anybody takes a step.
@@ -38,14 +38,16 @@ const GETABOUT = (() => {
           z = i.z + c + rnd(-1.5, 1.5);
         if (Math.hypot(a, c) < i.r * k && open(b, x, z)) return [x, z];
       }
-    for (let n = 0; n < 40; n++) {
+    // (and farther out where it is water so far in: Palm Isle is a ring about its lagoon)
+    for (let n = 0; n < 120; n++) {
       const a = rnd(TAU),
-        d = i.r * k * Math.sqrt(Math.random()),
+        far = n < 40 ? k : k + Math.max(0, 0.9 - k) * Math.min(1, (n - 40) / 40),
+        d = i.r * far * Math.sqrt(Math.random()),
         x = i.x + Math.cos(a) * d,
         z = i.z + Math.sin(a) * d;
       if (open(b, x, z)) return [x, z];
     }
-    return [i.x + i.dx * 20, i.z + i.dz * 20];
+    return root(i);
   };
   // where to stand and talk to somebody: on the near side if that bears, else as near to it as does. Out on a landing stage that is along the boards, never beside them in the sea
   const beside = (b, o) => {

@@ -13,7 +13,10 @@ const AWAY = (() => {
   const soon = p => Object.keys(p.FOLK).some(MODELS.soon);
   const go = p => {
     if (here) return;
-    if (soon(p)) return H.toast("The way there isn't open yet. Try again in a moment.");
+    if (soon(p)) {
+      Object.keys(p.FOLK).forEach(MODELS.want);
+      return H.toast("The way there isn't open yet. Try again in a moment.");
+    }
     H.behind(() => {
       if (here) return;
       // (whoever is out in the boat is home first: over there nobody can fetch them)

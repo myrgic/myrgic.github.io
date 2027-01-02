@@ -84,6 +84,15 @@ const JAM = (() => {
       return false;
     }
   };
+  // is that tune really kept? (without room for it, it can be played and is gone when the page loads again)
+  const stored = h => {
+    if (TUNES.some(t => sum(t) === h)) return true;
+    try {
+      return JSON.parse(localStorage.getItem(SLOTS.at(KEY)) || "[]").some(q => sum(q.t) === h);
+    } catch (e) {
+      return false;
+    }
+  };
   const bring = (text, name) => {
     text = String(text).slice(0, ABC.MOST.letters);
     const b = know(text);
@@ -97,11 +106,13 @@ const JAM = (() => {
     let kept = mine.length <= MOST.songs && mine.reduce((a, q) => a + q.t.length, 0) <= MOST.letters;
     if (kept) kept = shelve();
     if (!kept) H.toast("You can play it now, but there's no room left to keep it. Take another one out of the list first.", "The song book is full"); // prettier-ignore
+    if (!kept) took = b.h;
     pick = { h: b.h, w: 0, p: 0 };
     return true;
   };
   // what is chosen on the page before anything is played
-  let pick = null;
+  let pick = null,
+    took = null; // (the tune with what I last recorded in it, or one there was no room for: `unkept`)
   const first = () => know(TUNES[0]);
   const chosen = () => {
     if (!pick || !BOOK.has(pick.h)) {
@@ -1470,6 +1481,7 @@ const JAM = (() => {
     becomes(J, now, 0, J.style || "");
     J.next = false; // (or it would be gone with the next tune)
     if (pick) Object.assign(pick, { h: now.h, w: 0 });
+    took = now.h;
     changed(J);
     H.toast("It goes round with the rest now. Play the next one on top, or on something else.", "Kept");
   };
@@ -1479,6 +1491,8 @@ const JAM = (() => {
     if (!now) return;
     const S = J.base || J.song;
     for (const c of J.crew.values()) if (S.parts[c.part] && S.parts[c.part].layer === id) c.part = 0;
+    took = S.parts.some(p => p.layer && p.layer !== id) ? now.h : null;
+    if (pick && pick.h === b.h) Object.assign(pick, { h: now.h, w: 0 });
     becomes(J, now, 0, J.style || "");
     changed(J);
     fresh();
@@ -1505,7 +1519,7 @@ const JAM = (() => {
     if (bring(b.text, "")) {
       const q = mine.find(q => sum(q.t) === b.h);
       if (q) ((q.j = J.id), shelve());
-      H.toast("You'll find it under Tunes.", "In the song book");
+      if (stored(b.h)) H.toast("You'll find it under Tunes.", "In the song book");
     }
     pick = was;
     fresh();
@@ -2763,6 +2777,10 @@ const JAM = (() => {
     // do I play?
     get on() {
       return !!mineIn();
+    },
+    // have I recorded something that is still chosen and isn't in the song book? It is gone when the page loads again
+    get unkept() {
+      return !!took && !!pick && pick.h === took && !stored(took);
     },
     // is there anything of it to be heard here?
     get loud() {
