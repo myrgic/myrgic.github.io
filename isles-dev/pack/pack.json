@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "acf81a2"
+  "commit": "fe6ac13"
  },
  "files": [
   {
@@ -45,8 +45,8 @@
   {
    "path": "models/animals-shapes.json",
    "mediaType": "application/json",
-   "bytes": 446008,
-   "sha256": "7e4f4de14e3b1b027f79ee52a08caed7a530eec1c5523c12a54ad811edb4f0f8",
+   "bytes": 462756,
+   "sha256": "8ea3e89d9a35e689ef63ca2c87648b4d1ee8f30a21a26b402c727529a84f1ada",
    "annotations": {
     "later": "HD_ANIMALS",
     "order": 0
@@ -55,8 +55,8 @@
   {
    "path": "models/animals.json",
    "mediaType": "application/json",
-   "bytes": 3151318,
-   "sha256": "3ac1e407a5e886d972238a6e84f34abd2a6b440db20d8e4e044495365e8919e3",
+   "bytes": 3221299,
+   "sha256": "63f1c5d825490a2cc4bd7d580ba1ce8f1aef43af5f894c63dd1f0d1218d4ce16",
    "annotations": {}
   },
   {
@@ -134,8 +134,8 @@
   {
    "path": "models/deep-shapes.json",
    "mediaType": "application/json",
-   "bytes": 180450,
-   "sha256": "8d89f5d9d37f2d7d74f6132c62cc0dda6e3a38ee2eef24e084cdeb8df3938def",
+   "bytes": 196180,
+   "sha256": "edf07eca91eb2a94cdb795e14d93261b1f700d6fcf107b81059936cbb8762dea",
    "annotations": {
     "later": "HD_DEEP",
     "order": 10
@@ -144,8 +144,8 @@
   {
    "path": "models/deep.json",
    "mediaType": "application/json",
-   "bytes": 11101,
-   "sha256": "e06b2ca10fd6196e5d2febb7c91b2792ddf28fc7f4bd7e8482a0628409fbddbf",
+   "bytes": 9724,
+   "sha256": "d1df0025f9fb5a92c92477d3c045a4d382823be3549cede2e0d330991a3404c1",
    "annotations": {}
   },
   {
@@ -175,8 +175,8 @@
   {
    "path": "models/locals-shapes.json",
    "mediaType": "application/json",
-   "bytes": 695447,
-   "sha256": "ee9da53e459b7871897b27d80a0a90ecfe534dc90978ec77f6452d2c3563f8fa",
+   "bytes": 782023,
+   "sha256": "609d79bad98f61fc3f88916051eb8437368cec269d41eddcfdf081abf458ddc0",
    "annotations": {
     "later": "HD_LOCALS",
     "order": 6
@@ -185,8 +185,8 @@
   {
    "path": "models/locals.json",
    "mediaType": "application/json",
-   "bytes": 184085,
-   "sha256": "9a303f4b336a1df26bb13e3fd4c9f4397abe974a057ce041e046a67289361a41",
+   "bytes": 199809,
+   "sha256": "1600e79b6bf4bbfbc7b56ba8f5ceaac91dafac301e2ed0b9510817bde44484c5",
    "annotations": {}
   },
   {
