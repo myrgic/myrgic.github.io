@@ -225,7 +225,8 @@ const SAILING = (() => {
           boat.v *= 1 - Math.min(0.5, dt * 1.5);
         }
     }
-    if (g.aboard && boat.v > 9 && H.T - A.touch() > 1.6)
+    // (the camera comes round behind her. Not one's own eyes: they go where one looks, and view.js turns them with the ship)
+    if (g.aboard && boat.v > 9 && H.T - A.touch() > 1.6 && !VIEW.on)
       A.st.yaw += A.turn(boat.yaw + Math.PI - A.st.yaw) * (1 - Math.exp(-dt * 0.8));
   };
   const WHEELS = { sloop: -18.7, brigantine: -25.3, galleon: -33.6 };

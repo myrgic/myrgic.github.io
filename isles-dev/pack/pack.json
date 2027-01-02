@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "22e9704"
+  "commit": "929ce4b"
  },
  "files": [
   {
@@ -1810,8 +1810,8 @@
   {
    "path": "scripts/mainland.js",
    "mediaType": "text/javascript",
-   "bytes": 47382,
-   "sha256": "b7d8402468632e534e6accfc8a387edd66ddf8eb31ab7af45c86f3a6dc9ea107",
+   "bytes": 47831,
+   "sha256": "f481d0f12d65756a1cea8b82ac714e38cfe341b6a1ec61728a345befb3a48b40",
    "annotations": {
     "order": 223
    }
@@ -2377,8 +2377,8 @@
   {
    "path": "scripts/sailing.js",
    "mediaType": "text/javascript",
-   "bytes": 10633,
-   "sha256": "50bdf303eb28124dcb7326f742941ecd6b91111c246cc1fa3f4e32c2423637fa",
+   "bytes": 10771,
+   "sha256": "9ab48db2c1a293c7f3d01cb6704c88831da05309338113ca69ffe03c327566c6",
    "annotations": {
     "order": 318
    }
@@ -2647,8 +2647,8 @@
   {
    "path": "scripts/stage.js",
    "mediaType": "text/javascript",
-   "bytes": 70547,
-   "sha256": "ff7e20984d085ef8405e9cd89dd1b63f14a67e794e7f0d561e14ccccc6537306",
+   "bytes": 71127,
+   "sha256": "3dd12ce562a0037ca11dd61eb62df9ff615a986a0489ef70f86176d3c0fc6388",
    "annotations": {
     "order": 198
    }

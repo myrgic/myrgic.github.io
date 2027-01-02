@@ -642,6 +642,18 @@ const STAGING = () => {
     const w = (bx * qx + by * qy + bz * qz) / det;
     return w > 0.5 && w < l;
   };
+  // (the lamps are in the land itself, and in no list of things that is asked here: one stood right before Rivet's face)
+  const posts = (e, t) => {
+    const x = t[0] - e[0],
+      z = t[2] - e[2],
+      n = x * x + z * z || 1;
+    return (B3_MORE.POSTS || []).some(([a, c]) => {
+      const u = ((a - e[0]) * x + (c - e[2]) * z) / n;
+      if (u < 0 || u > 0.97 || Math.hypot(e[0] + x * u - a, e[2] + z * u - c) > 1.6) return false;
+      const y = e[1] + (t[1] - e[1]) * u - ground(a, c);
+      return y > -1 && y < 19;
+    });
+  };
   // what lies between two points: the name of it, or ""
   const between = (e, t, not) => {
     if (base.kind === "ship") return amidships(e, t) || others(e, t, not);
@@ -657,6 +669,7 @@ const STAGING = () => {
       done.add(k);
       for (const q of grid.get(k) || []) if (hits(q, e, d, l - 0.4)) return "something that stands there";
     }
+    if (posts(e, t)) return "a lamp post";
     return others(e, t, not);
   };
   // (masts, sails and rails, in her own measure)
