@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "e485039"
+  "commit": "a57eac2"
  },
  "files": [
   {
@@ -223,8 +223,22 @@
   {
    "path": "models/wares.json",
    "mediaType": "application/json",
-   "bytes": 619496,
-   "sha256": "2f21c526d4c8788bdec066fbe9a4c7682d959d1488092fd60168b5368cccc057",
+   "bytes": 713894,
+   "sha256": "15de4ee71b0ddb9524658eb53e95d05d58809d969d66191fddaeeb7221fabe3a",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
+   "mediaType": "image/webp",
+   "bytes": 13888,
+   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
+   "mediaType": "image/webp",
+   "bytes": 27936,
+   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
    "annotations": {}
   },
   {
@@ -246,20 +260,6 @@
    "mediaType": "image/webp",
    "bytes": 52274,
    "sha256": "aecb5ef09ccadd45c34b71cf6a27654aa8bdc93421a77e3e312bbd9469078b51",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-one-tag-too-many/one-tag-too-many.webp",
-   "mediaType": "image/webp",
-   "bytes": 56706,
-   "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-31-up-high/up-high.webp",
-   "mediaType": "image/webp",
-   "bytes": 47456,
-   "sha256": "4ec5a89eb6e2555285b9b43d937a33a692fcf544a52b78748e7f3c862b772a97",
    "annotations": {}
   },
   {
@@ -428,6 +428,20 @@
    "mediaType": "image/webp",
    "bytes": 114166,
    "sha256": "5faea5cd2c793c3aee3a42d1313eed85011bcc120d1007184d15bc38c4d05388",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-sharper-from-afar/sharper-from-afar-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 28228,
+   "sha256": "4bc4b14108f2727a2d0b5dddc7c4bea280bc2547088d1c6306c9a3eb8b87f3b3",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-sharper-from-afar/sharper-from-afar.webp",
+   "mediaType": "image/webp",
+   "bytes": 39138,
+   "sha256": "6065f64badbbd8f6d2c78af4e7457a0250857359b68d6561f14e2939110becc5",
    "annotations": {}
   },
   {
@@ -3222,8 +3236,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 138609,
-   "sha256": "3bfcceef02ad691f7653abc087cf95305335b3987787f20191cfeeb85d12b791",
+   "bytes": 139449,
+   "sha256": "b58ad9b56f78895e3efcbe8b9dda694f62e474847a0e6c6aa971ec9ac8dc137d",
    "annotations": {}
   },
   {
