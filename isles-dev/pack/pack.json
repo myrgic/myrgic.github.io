@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "2b38c19"
+  "commit": "95866c9"
  },
  "files": [
   {
@@ -38,8 +38,8 @@
   {
    "path": "models/ancients.json",
    "mediaType": "application/json",
-   "bytes": 108409,
-   "sha256": "ef55eec33daa58c2a5108096057ebe1db60bbd48f29ca79b00658dfd5579b35a",
+   "bytes": 121284,
+   "sha256": "0f5ba7a1e988fc6dc836ea1e86e1f1da6c2630ea92da09bcb41e0dbc9d8a7468",
    "annotations": {}
   },
   {
@@ -256,13 +256,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-31-up-high/up-high.webp",
-   "mediaType": "image/webp",
-   "bytes": 47456,
-   "sha256": "4ec5a89eb6e2555285b9b43d937a33a692fcf544a52b78748e7f3c862b772a97",
-   "annotations": {}
-  },
-  {
    "path": "news/2027-01-01-a-band-of-your-own/a-band-of-your-own.mp4",
    "mediaType": "video/mp4",
    "bytes": 1349437,
@@ -358,6 +351,13 @@
    "mediaType": "image/webp",
    "bytes": 55426,
    "sha256": "5bc7eb78cfe9e0a5745548abedfec6adc48f2fb750f6de6396cf77fa0b0fccfe",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-doors-that-were-built-to-roll/doors-that-were-built-to-roll.webp",
+   "mediaType": "image/webp",
+   "bytes": 51454,
+   "sha256": "8f61155fa8dd281707cdbe57da5fc71a429498f99d1d15896ecbc0a2d71f9e0f",
    "annotations": {}
   },
   {
@@ -1788,8 +1788,8 @@
   {
    "path": "scripts/lost.js",
    "mediaType": "text/javascript",
-   "bytes": 50334,
-   "sha256": "21b4325019905be9ae3783eae0267080dd88209c18d1b410ce7baef7042171b3",
+   "bytes": 50935,
+   "sha256": "b4f6452959f6a2a3fe795e2dfe3009c507bd2ffa9efe0123d1981d33f0580250",
    "annotations": {
     "order": 182
    }
@@ -3252,8 +3252,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 140752,
-   "sha256": "c230b8a6504a257251c08a209d9bdcd4b9967ae202cd36da77501251d6f5fc3b",
+   "bytes": 141263,
+   "sha256": "02b830323dc0d149946bc6cab5bf8a727b5bbc1c39a2866f13ba3670dcacf1eb",
    "annotations": {}
   },
   {

@@ -702,7 +702,21 @@ const LOST = (() => {
     // (for the long look out over the water there is nothing else on the screen)
     const far = !!show && show.kind === "void";
     if (far !== wide) document.body.classList.toggle("vast", (wide = far));
-    for (const id of IDS) if (L.open[id]) rolls[id] = Math.min(1, (rolls[id] === undefined ? 1 : rolls[id]) + (show && show.kind === "door" && show.t < 1.2 ? 0 : dt * 0.36)); // prettier-ignore
+    for (const id of IDS)
+      if (L.open[id]) {
+        const was = rolls[id] === undefined ? 1 : rolls[id];
+        rolls[id] = Math.min(1, was + (show && show.kind === "door" && show.t < 1.2 ? 0 : dt * 0.36));
+        // (it grinds along, and comes to rest in the wall)
+        if (was < 1 && Math.floor(was * 9) !== Math.floor(rolls[id] * 9)) SOUND.thump(0.5);
+        if (was < 1 && rolls[id] === 1) SOUND.thud(1.3);
+      }
+    // (and whoever sang it open turns to look)
+    if (show && show.kind === "door") {
+      const m = A.st.me,
+        p = world(show.isle, ...ISLES_OLD[show.isle].door);
+      m.yaw += A.turn(Math.atan2(p[0] - m.x, p[2] - m.z) - m.yaw) * (1 - Math.exp(-dt * 4));
+      m.want = m.yaw;
+    }
     for (const [k, t] of ring) if (T - t > 1.6) ring.delete(k);
     for (const q of bits) {
       q.t += dt;
@@ -918,8 +932,8 @@ const LOST = (() => {
         const [x, z, a] = I.door,
           p = world(id, x, z),
           u = ease(rolls[id] === undefined ? (L.open[id] ? 1 : 0) : rolls[id]),
-          d = 21.6 * LARGE * u;
-        s.mons.push(H.thing("olddoor" + id, "x_door", b3.mm(b3.trs([p[0] + Math.cos(a) * d, p[1] + 10.2 * LARGE + (u > 0 && u < 1 ? Math.random() * 0.12 : 0), p[2] - Math.sin(a) * d], a), b3.trs([0, 0, 0], 0, LARGE, 0, -d / (10.6 * LARGE))))); // prettier-ignore
+          d = 26 * LARGE * u; // (its own half and the mouth's: then it is all in the wall)
+        if (u < 1) s.mons.push(H.thing("olddoor" + id, "x_door", b3.mm(b3.trs([p[0] + Math.cos(a) * d, p[1] + 9.1 * LARGE + (u > 0 && u < 1 ? Math.random() * 0.12 : 0), p[2] - Math.sin(a) * d], a), b3.trs([0, 0, 0], 0, LARGE, 0, -d / (14.2 * LARGE))))); // prettier-ignore
         if (u > 0 && u < 1 && Math.random() < 0.6) out.dot([p[0] + Math.cos(a) * d + Math.random() * 4 - 2, p[1] + 0.8, p[2] - Math.sin(a) * d + Math.random() * 4 - 2], 1.6, H.dust ? H.dust(0, 0) : [0.8, 0.72, 0.56], 0.5, { s: 4 }); // prettier-ignore
         // (a little light of its own, or nobody would find it down there; and some along the way in)
         out.lamp(
