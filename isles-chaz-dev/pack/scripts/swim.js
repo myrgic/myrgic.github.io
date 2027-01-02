@@ -710,7 +710,8 @@ const SWIM = (() => {
       ux = push ? dx / Math.hypot(dx, dz) : 0,
       uz = push ? dz / Math.hypot(dx, dz) : 0;
     if (!on) {
-      if (!push || m.deck || DOING.is("indoors carry seek race tour") || !!H.g.line || (m.mv && m.mv.grab))
+      // (tag lets one in, and then whoever was hiding there is it: tag.js)
+      if (!push || m.deck || DOING.is("indoors carry game race tour", "tag") || !!H.g.line || (m.mv && m.mv.grab))
         return false;
       // (off the edge of something he falls first, like anywhere: leap, below)
       if (m.up > 0.02) return false;

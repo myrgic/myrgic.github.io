@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "chaz/dev",
-  "commit": "c69e122"
+  "commit": "184740b"
  },
  "files": [
   {
@@ -598,7 +598,7 @@
    "path": "scripts/arrival.js",
    "mediaType": "text/javascript",
    "bytes": 15619,
-   "sha256": "b65debfe26b80a42e9bebfb7e72d2fe538073e6e849eadd590b4a48c89d0a412",
+   "sha256": "03fc80b9a635f09dcafea5a9c5ee2ab43999bb69397508d7a4d5120ee26ae91d",
    "annotations": {
     "order": 287
    }
@@ -688,7 +688,7 @@
    "path": "scripts/boarding.js",
    "mediaType": "text/javascript",
    "bytes": 18943,
-   "sha256": "f7119ba75fd829146381e4cd863f4be7bd3bfbb04af0fb8ced91e0ff301ee713",
+   "sha256": "eeb184791c8be8f7417441c56cf86c31e3a28aafd50230df2e7c78a2558c60db",
    "annotations": {
     "order": 316
    }
@@ -1074,8 +1074,8 @@
   {
    "path": "scripts/doors.js",
    "mediaType": "text/javascript",
-   "bytes": 1843,
-   "sha256": "b7719f2a24940366447b9918512703a68bd5069f7b75c409f714c8247aceb39b",
+   "bytes": 1840,
+   "sha256": "b5d7538e05792cf56924fa79caf400c056930a5af00294f16c54fd27041f5fa7",
    "annotations": {
     "order": 305
    }
@@ -1507,7 +1507,7 @@
    "path": "scripts/homeward.js",
    "mediaType": "text/javascript",
    "bytes": 5146,
-   "sha256": "d7c5a47cac456291e01ba60dfe5c14b3e7ffe8ca56f3e74af7c23293f4513a23",
+   "sha256": "b4f8207ec80969bcc42d8e5924635c0270923538551ba4ce0d736ec2cac2efb4",
    "annotations": {
     "order": 300
    }
@@ -2685,8 +2685,8 @@
   {
    "path": "scripts/swim.js",
    "mediaType": "text/javascript",
-   "bytes": 49484,
-   "sha256": "42d34c6d7baa783d65ffc601b2d5afa84406cc9c655eb5ec6c4332c610fa32d2",
+   "bytes": 49567,
+   "sha256": "4c01ae023b5618bc9dcde6604ffbaac232d6d125a2acbcfb9088dab001d01895",
    "annotations": {
     "order": 261
    }

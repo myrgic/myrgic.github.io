@@ -470,7 +470,7 @@ const BOARDING = (() => {
   const boardGuest = (p, grant) => {
       if (
         g.aboard ||
-        DOING.is("table seek away ferry dragon indoors arrival title carry") ||
+        DOING.is("table game away ferry dragon indoors arrival title carry") ||
         CABIN.aboard ||
         (SWIM.on && !SWIM.top) ||
         !p ||

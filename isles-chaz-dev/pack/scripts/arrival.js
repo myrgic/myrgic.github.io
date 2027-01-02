@@ -335,7 +335,7 @@ const ARRIVAL = (() => {
   // (an invitation that is opened meanwhile goes before it)
   const over = () => TOGETHER.on() || TOGETHER.visiting() || TOGETHER.asked;
   // whoever is in the middle of something, or has friends over, isn't taken away from it
-  const busy = () => H.adrift() || over() || DOING.is("table seek indoors carry photo") || !!H.g.line;
+  const busy = () => H.adrift() || over() || DOING.is("table game indoors carry photo") || !!H.g.line;
   return {
     start: h => {
       H = h;
