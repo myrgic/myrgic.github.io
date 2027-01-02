@@ -74,7 +74,10 @@ const DAILY = (() => {
     roamT = rnd(9, 20);
     const P = players(),
       far = (x, z, d) => P.every(p => Math.hypot(p.x - x, p.z - z) > d),
-      L = A.st.herd.filter(b => roams(b) && free(b) && !b.inn && !b.fishing && b.act !== "sleep" && far(b.x, b.z, 150));
+      L = A.st.herd.filter(
+        b =>
+          roams(b) && !MATES.has(b.name) && free(b) && !b.inn && !b.fishing && b.act !== "sleep" && far(b.x, b.z, 150),
+      );
     if (!L.length) return;
     const b = one(L),
       wanted = P.filter(
@@ -279,6 +282,8 @@ const DAILY = (() => {
       } else if (q.job === "chat") q.t = 1;
   };
   const friend = (b, dt) => {
+    // (on the way to the boat: mates.js)
+    if (b.rush || b.trots) return;
     A.settle(b, dt);
     A.leaping(b, dt);
     if (b.fishing) FISHING.line(b.fishing, dt);
@@ -355,6 +360,7 @@ const DAILY = (() => {
       ({ A, HOME, adrift, dark, dist, free, g, one, rnd, say } = h); // prettier-ignore
     },
     chatter,
+    roams,
     tick,
     topic,
   };

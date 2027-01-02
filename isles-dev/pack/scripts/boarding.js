@@ -12,7 +12,8 @@ const BOARDING = (() => {
   const { bond } = GREETING;
   let H, A, HOME, cap, dist, g, keep, log, name, one, rnd, say, stow, wish; // prettier-ignore
   const near4 = (m, k = boat.kind) =>
-    N.people.size
+    // (whoever has a crew has nobody else along: those come by themselves, mates.js)
+    N.people.size || MATES.any()
       ? []
       : A.st.herd
           .filter(o => !o.guest && !o.held && !o.fishing && dist(o, m) < (R0(k) ? 32 : 75))
@@ -535,6 +536,7 @@ const BOARDING = (() => {
     },
     near4,
     names,
+    takeOn,
     board,
     join,
     joined,

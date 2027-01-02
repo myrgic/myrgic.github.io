@@ -15,7 +15,7 @@
  "build": {
   "release": false,
   "of": "dev",
-  "commit": "6054d6a"
+  "commit": "59ee2af"
  },
  "files": [
   {
@@ -228,17 +228,10 @@
    "annotations": {}
   },
   {
-   "path": "news/2026-12-26-packs-with-friends/packs-with-friends.webp",
+   "path": "news/2026-12-27-better-map/better-map.webp",
    "mediaType": "image/webp",
-   "bytes": 13888,
-   "sha256": "da102f0d94c1a616e608e7bc52fecb0128fe7fd0b1120623d316f145618b1898",
-   "annotations": {}
-  },
-  {
-   "path": "news/2026-12-30-the-isles-in-words/the-isles-in-words.webp",
-   "mediaType": "image/webp",
-   "bytes": 27936,
-   "sha256": "a41d427acf09842570247d421f206bbd49b9b69160ee158ab40f22e08ac6d62b",
+   "bytes": 18892,
+   "sha256": "569b8d4128ba59cd654d2aa0bfd335b4d5443b4acdc93a45da0a59634f98defc",
    "annotations": {}
   },
   {
@@ -260,6 +253,20 @@
    "mediaType": "image/webp",
    "bytes": 52274,
    "sha256": "aecb5ef09ccadd45c34b71cf6a27654aa8bdc93421a77e3e312bbd9469078b51",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-one-tag-too-many/one-tag-too-many.webp",
+   "mediaType": "image/webp",
+   "bytes": 56706,
+   "sha256": "aa47996bbd32df9e5a65b8ee152358aa7376fe1a19e90d1d3328c545d3082e85",
+   "annotations": {}
+  },
+  {
+   "path": "news/2026-12-31-up-high/up-high.webp",
+   "mediaType": "image/webp",
+   "bytes": 47456,
+   "sha256": "4ec5a89eb6e2555285b9b43d937a33a692fcf544a52b78748e7f3c862b772a97",
    "annotations": {}
   },
   {
@@ -319,27 +326,6 @@
    "annotations": {}
   },
   {
-   "path": "news/2027-01-01-happy-2027/happy-2027-before.webp",
-   "mediaType": "image/webp",
-   "bytes": 70650,
-   "sha256": "59570511255112c189d82ca6008227063b48324112469eaf6cec50a0f79d1565",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-happy-2027/happy-2027-shore.webp",
-   "mediaType": "image/webp",
-   "bytes": 91778,
-   "sha256": "cd29be1dbe6d262e1f3fd93c066a7d755c6822cf965344bb6b590b6e82a1f5d4",
-   "annotations": {}
-  },
-  {
-   "path": "news/2027-01-01-happy-2027/happy-2027.webp",
-   "mediaType": "image/webp",
-   "bytes": 140982,
-   "sha256": "70088c0115399ee68abafe26b3a4eb2337a23b75de01d5c383805e7159c8c4e7",
-   "annotations": {}
-  },
-  {
    "path": "news/2027-01-01-peep-is-a-spider-again/peep-is-a-spider-again.webp",
    "mediaType": "image/webp",
    "bytes": 71408,
@@ -358,6 +344,20 @@
    "mediaType": "image/webp",
    "bytes": 62694,
    "sha256": "1a4a325ad7014d9e7a11c83eda2cd07875940af3fc81c9203e22c12965fb799b",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-a-crew-of-your-own/a-crew-of-your-own-2.webp",
+   "mediaType": "image/webp",
+   "bytes": 125362,
+   "sha256": "8a38db29058048261d2b129b9fe73dd14ddee95a22db99e5f3a775d70fc5b73a",
+   "annotations": {}
+  },
+  {
+   "path": "news/2027-01-02-a-crew-of-your-own/a-crew-of-your-own.webp",
+   "mediaType": "image/webp",
+   "bytes": 99930,
+   "sha256": "22e09b7cb907c8b96df45d738e32c1e3074b0be2ff152407aa78816a3fbdeaf4",
    "annotations": {}
   },
   {
@@ -589,8 +589,8 @@
   {
    "path": "scripts/boarding.js",
    "mediaType": "text/javascript",
-   "bytes": 18943,
-   "sha256": "eeb184791c8be8f7417441c56cf86c31e3a28aafd50230df2e7c78a2558c60db",
+   "bytes": 19056,
+   "sha256": "3897b542ff71dee4499d05725e1367e10cc9a6b86ca0ee211371f8bd41074b5c",
    "annotations": {
     "order": 316
    }
@@ -619,7 +619,7 @@
    "bytes": 14781,
    "sha256": "a7ad7a260ceea6ecadb8a79fc34ee79a36c2dc94a6fd97235486f125ec637416",
    "annotations": {
-    "order": 335
+    "order": 336
    }
   },
   {
@@ -628,7 +628,7 @@
    "bytes": 2345,
    "sha256": "002a055de97e01d58162df561431ae808571f1417b0055515905c0e20176b9d7",
    "annotations": {
-    "order": 336
+    "order": 337
    }
   },
   {
@@ -655,7 +655,7 @@
    "bytes": 5024,
    "sha256": "da343be0ff162ccd0a932546f7129428b782a3b597270a96e9b13c255164ac31",
    "annotations": {
-    "order": 332
+    "order": 333
    }
   },
   {
@@ -691,7 +691,7 @@
    "bytes": 4531,
    "sha256": "41f6cf9c886d79c4c46746941fda58d0e51ec7c8bed46df63c3df8f790268a48",
    "annotations": {
-    "order": 331
+    "order": 332
    }
   },
   {
@@ -808,7 +808,7 @@
    "bytes": 2731,
    "sha256": "486500772c58459694a159a17d179604315adc19f6c61bf0a5cc4572228a52f9",
    "annotations": {
-    "order": 329
+    "order": 330
    }
   },
   {
@@ -844,7 +844,7 @@
    "bytes": 3028,
    "sha256": "54c1d1a76efa4e1dd70eff658147f38c23ae5aa9b04234d9daee7102e4400c17",
    "annotations": {
-    "order": 337
+    "order": 338
    }
   },
   {
@@ -895,10 +895,10 @@
   {
    "path": "scripts/daily.js",
    "mediaType": "text/javascript",
-   "bytes": 13702,
-   "sha256": "c703952de3f573896b050b039a32b53fea084b0c5121849b9da0922bf5b9f4b8",
+   "bytes": 13839,
+   "sha256": "02f91f3ec02dc757da6d2699de15e6ae8caacfea479cc63ec95f57ac4c431947",
    "annotations": {
-    "order": 322
+    "order": 323
    }
   },
   {
@@ -916,7 +916,7 @@
    "bytes": 2733,
    "sha256": "9208631042f0c5cea6ef96af779a24de93f7fa738d458bf1438c96fec858aa78",
    "annotations": {
-    "order": 324
+    "order": 325
    }
   },
   {
@@ -1159,7 +1159,7 @@
    "bytes": 16812,
    "sha256": "d0f43b21201172e4edbd2649a5350d76df1f19354f79e140838cb5634ceffbdf",
    "annotations": {
-    "order": 327
+    "order": 328
    }
   },
   {
@@ -1195,7 +1195,7 @@
    "bytes": 3806,
    "sha256": "cb91a6305484ac6fc578518c9df0f26ed321b98d656da19342adfd18e43b8984",
    "annotations": {
-    "order": 330
+    "order": 331
    }
   },
   {
@@ -1426,10 +1426,10 @@
   {
    "path": "scripts/household.js",
    "mediaType": "text/javascript",
-   "bytes": 5247,
-   "sha256": "04d8e703de1c47b01063339e8395109273f7c5fb8e8d1ed731ba6531f5649ec0",
+   "bytes": 5274,
+   "sha256": "03cb6b8e33861b301a426458dd907a9e817748bd8f3a54f8c90b8b2a14bb2ccd",
    "annotations": {
-    "order": 323
+    "order": 324
    }
   },
   {
@@ -1465,16 +1465,16 @@
    "bytes": 2379,
    "sha256": "f22bf3f4bbba63737b523bf95e157f58dabee4dfde35215710ad10a6e5455d17",
    "annotations": {
-    "order": 334
+    "order": 335
    }
   },
   {
    "path": "scripts/isles.js",
    "mediaType": "text/javascript",
-   "bytes": 55174,
-   "sha256": "67f76b9e951f2849ae0b4fb00cdcac0cbccaad86176a3e45beb1fe16f2483521",
+   "bytes": 55213,
+   "sha256": "ad42d9024ef262d603e11c5116731ff96f987bf182016d888f1453e491d118fa",
    "annotations": {
-    "order": 338
+    "order": 339
    }
   },
   {
@@ -1546,7 +1546,7 @@
    "bytes": 10651,
    "sha256": "3f15ce850589142978b8e538a766b6ef3912fedf8bb14175c6f1ab6176f388a6",
    "annotations": {
-    "order": 325
+    "order": 326
    }
   },
   {
@@ -1699,7 +1699,7 @@
    "bytes": 10060,
    "sha256": "059b7e1103a1dc906500980a9062cff924317df31172d28ca078ff3ad20f01a7",
    "annotations": {
-    "order": 326
+    "order": 327
    }
   },
   {
@@ -1736,6 +1736,15 @@
    "sha256": "ed59e4370e6e5ce1fc8e800f79f65aee58cb8805da278d2fe73193e2805b2fd4",
    "annotations": {
     "order": 203
+   }
+  },
+  {
+   "path": "scripts/mates.js",
+   "mediaType": "text/javascript",
+   "bytes": 17079,
+   "sha256": "d7f0b1ddc2296c2a8bc6fe500f4ae1ad6d94e9aca8e9b04caf02a66ac52d82c5",
+   "annotations": {
+    "order": 322
    }
   },
   {
@@ -1867,10 +1876,10 @@
   {
    "path": "scripts/offers.js",
    "mediaType": "text/javascript",
-   "bytes": 20607,
-   "sha256": "ae63da09e6d77ad0a5a1f78ccd38f5110aeaf9fd5492243f44e04eddc6fb7e6a",
+   "bytes": 20723,
+   "sha256": "40ad6dc0b38eaa70b50a66608565beef996bda63a1f682eecc56ecc38b95a51a",
    "annotations": {
-    "order": 328
+    "order": 329
    }
   },
   {
@@ -1993,10 +2002,10 @@
   {
    "path": "scripts/picture.js",
    "mediaType": "text/javascript",
-   "bytes": 14701,
-   "sha256": "0fdbef2c47093df4c1087062a869231813c458ec12560709dfff09d190e18deb",
+   "bytes": 14726,
+   "sha256": "ada7d59e43d0a99ab5e68cd6ab0c6128dbb78f1dd16ef843429055e463775b08",
    "annotations": {
-    "order": 333
+    "order": 334
    }
   },
   {
@@ -2245,8 +2254,8 @@
   {
    "path": "scripts/sailing.js",
    "mediaType": "text/javascript",
-   "bytes": 10587,
-   "sha256": "d3d01c4041d26c047e4646033bb176eef1ffb7f5ddb54c78b0b714870c5456d5",
+   "bytes": 10633,
+   "sha256": "50bdf303eb28124dcb7326f742941ecd6b91111c246cc1fa3f4e32c2423637fa",
    "annotations": {
     "order": 313
    }
@@ -3079,8 +3088,8 @@
   {
    "path": "text/news.json",
    "mediaType": "application/json",
-   "bytes": 131793,
-   "sha256": "350df3a4a45978f08e4fdc06fbfce24d3cfbf9ce1098dbb81f774cb15cd49e87",
+   "bytes": 132275,
+   "sha256": "6efe9c4072c9bb87c195be5fcd4780e780f1152630c89da52dcbd3cf9713cbfc",
    "annotations": {}
   },
   {

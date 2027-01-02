@@ -327,6 +327,7 @@ const ISLES = (() => {
     INDOORS.tick(dt);
     WINTER.tick(dt);
     BUGS.tick(dt);
+    MATES.tick(dt);
     DAILY.tick(dt);
     VISITORS.tick(dt);
     PICTURE.tick(dt);
@@ -625,6 +626,7 @@ const ISLES = (() => {
     launch(SAILING);
     launch(BOARDING);
     launch(DAILY);
+    launch(MATES);
     launch(VISITORS);
     launch(OFFERS);
     launch(FISHING, {

@@ -88,6 +88,7 @@ const SAILING = (() => {
       boat,
       ...(N.visiting() ? [] : fleet),
       ...TRAFFIC.hulls(true),
+      ...MATES.hulls(),
       ...[...N.people.values()].filter(p => p.ship.to).map(p => p.ship),
     ]) {
       const Q = SHIPS[o.kind];
@@ -121,6 +122,7 @@ const SAILING = (() => {
     boat,
     ...(N.visiting() ? [] : fleet),
     ...TRAFFIC.hulls(true),
+    ...MATES.hulls(),
     ...[...N.people.values()].filter(p => p.ship.to).map(p => p.ship),
   ];
   const place = (b, x, z, rel, o = boat, y = 2) => {

@@ -192,6 +192,7 @@ const PICTURE = (() => {
       }
     }
     for (const o of H.g.crew) s.mons.push(A.bodyOf(o));
+    MATES.scene(s, out);
     WYRM.scene(s, out);
     // (after whoever is over is in the picture: they hold things as well)
     PLAYS.scene(s, out, (far, f) => dusk(s, A.afar(far) - 90, f));

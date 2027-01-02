@@ -247,7 +247,7 @@ const OFFERS = (() => {
                     (k === "rowboat" ? "Row out" : "Sail " + BOATS.called(k)) +
                     (C.length > 3 ? " with everybody" : C.length ? " with " + names(C) : ""))(
                     byMe(m).kind,
-                    near4(m, byMe(m).kind),
+                    MATES.any() ? MATES.coming(byMe(m).kind) : near4(m, byMe(m).kind),
                   ),
               board,
             ]),
@@ -255,6 +255,7 @@ const OFFERS = (() => {
         if (boats) ask(FERRY, true);
         if (talk && !acts.includes(talk)) acts.push(talk);
         if (talk && pet(f) && f.act !== "sleep") acts.push(word(f));
+        if (talk && MATES.offer(f)) acts.push(about(f, MATES.offer(f)));
         if (FRIENDS.near()) acts.push(FRIENDS.near());
         for (const b of near.slice(1, 3)) {
           const q = pet(b) || word(b);

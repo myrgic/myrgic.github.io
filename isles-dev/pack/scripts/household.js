@@ -43,6 +43,7 @@ const HOUSEHOLD = (() => {
         n !== H.S.me &&
         !taken.has(n) &&
         !g.crew.some(o => o.name === n) &&
+        !MATES.rides(n) &&
         !A.st.herd.some(b => b.name === n && !b.guest)
       ) {
         const b = A.being(n, 0, 0);
